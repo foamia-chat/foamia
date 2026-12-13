@@ -20,6 +20,7 @@ app/accounts-firebase-config.js
 app/chat-widgets.js
 app/config.js
 app/cursor.png
+app/emergency-chat.js
 app/foamia-backend.js
 app/manifest.json
 app/report-review.js

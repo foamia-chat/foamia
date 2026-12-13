@@ -85,7 +85,7 @@ clefGuard:"1"===c("f-clef-guard","1")
 document.querySelectorAll(`.message[data-author="${CSS.escape(e)}"]`).forEach((e=>{if(a){const t=e.querySelector(".message-meta");t&&(t.textContent=a)}if(void 0!==n){
 const t=e.querySelector(".msg-avatar");if(t){const curImg=t.querySelector("img");if(n&&at(n)&&curImg&&curImg.getAttribute("src")===n)return;const e=t.querySelector(".avatar-online-dot");if(t.replaceChildren(),n&&at(n)){const e=document.createElement("img");e.src=n,e.loading="lazy",e.decoding="async",
 t.appendChild(e)}else t.appendChild(document.createTextNode(st(a||"ゲスト")));e&&t.appendChild(e)}}}))}
-let G=null,V=!1,J=!1,K=null,Z=0,X=!1,Q="",Y=0,ee=null,te=!1,ne=0,ae=0,oe=!1,se=!1,re="",ie="chat",ce="images",le=!1,de=null,me="",ue="all",pe="",he=!1,fe=[],ge=0,ve=!1,ye=d("f-last-read",{}),we=d("f-react-freq",{}),be=d("f-schedules",[]),Ee=null,xe=0,Le=null,ke=new Map,fmReplyMap=new Map,fmLastTypingKey="",fmLastAuthorUiState=new Map,fmLastReadTimer=null,fmPostMsgRaf=0,fmPostMsgNeedsScroll=!1,fmPendingUnverified=d("f-pending-unverified",[]).filter(x=>x&&x.id&&x.roomId).slice(0,50),fmFlushingUnverified=!1,fmSavePendingUnverified=()=>{try{l("f-pending-unverified",JSON.stringify(fmPendingUnverified.slice(0,50)))}catch{}},fmEnqueuePendingUnverified=(rId,mId)=>{if(!rId||!mId||fmPendingUnverified.some(x=>x.id===mId))return;fmPendingUnverified.push({roomId:rId,id:mId});fmSavePendingUnverified()},fmDequeuePendingUnverified=mId=>{const n=fmPendingUnverified.length;fmPendingUnverified=fmPendingUnverified.filter(x=>x.id!==mId);if(fmPendingUnverified.length!==n)fmSavePendingUnverified()},fmSyncUnverifiedWithRetry=(rId,mId,attempt=0)=>{fmChat.rpc("unverified",{roomId:rId,messageId:mId,clientToken:u},()=>lt("markMessageUnverified",rId,mId,u)).then(res=>{const upd=res&&res.message?res.message:res;fmDequeuePendingUnverified(mId);if(upd&&upd.id){an(upd);P2P.update(upd)}}).catch(()=>{if(attempt<3)setTimeout(()=>fmSyncUnverifiedWithRetry(rId,mId,attempt+1),1500*(attempt+1));else fmEnqueuePendingUnverified(rId,mId)})},fmFlushPendingUnverified=async()=>{if(!navigator.onLine||!fmPendingUnverified.length||fmFlushingUnverified)return;fmFlushingUnverified=!0;try{for(const item of [...fmPendingUnverified]){try{const res=await fmChat.rpc("unverified",{roomId:item.roomId,messageId:item.id,clientToken:u},()=>lt("markMessageUnverified",item.roomId,item.id,u));const upd=res&&res.message?res.message:res;fmDequeuePendingUnverified(item.id);if(upd&&upd.id){an(upd);P2P.update(upd)}}catch{break}}}finally{fmFlushingUnverified=!1}},fmTrackReply=m=>{if(!m||!m.id||!m.replyToId)return;let s=fmReplyMap.get(m.replyToId);if(m.deleted){s&&s.delete(m.id);return}if(!s){s=new Set;fmReplyMap.set(m.replyToId,s)}s.add(m.id)},fmReplyCount=id=>{const s=fmReplyMap.get(id);return s?s.size:0},fmIsAtBottom=()=>{const e=a("messages");return !e||e.scrollHeight-e.scrollTop-e.clientHeight<160},fmScrollPollIv=0,fmScrollToBottomSmooth=()=>{const e=a("messages");if(!e)return;if(fmScrollPollIv){clearInterval(fmScrollPollIv);fmScrollPollIv=0}e.scrollTo({top:e.scrollHeight,behavior:"smooth"});const check=()=>{if(fmIsAtBottom()){if(fmScrollPollIv){clearInterval(fmScrollPollIv);fmScrollPollIv=0}Ue=0;fmAdvanceLastRead();Ta();return true}return false};if(check())return;if("onscrollend"in window){e.addEventListener("scrollend",check,{once:true})}else{const deadline=Date.now()+3e3;fmScrollPollIv=setInterval(()=>{if(Date.now()>=deadline){clearInterval(fmScrollPollIv);fmScrollPollIv=0;return}check()},250)}},fmScheduleLastReadSave=()=>{if(fmLastReadTimer)return;fmLastReadTimer=setTimeout(()=>{fmLastReadTimer=null;try{l("f-last-read",JSON.stringify(ye))}catch{}},150)},fmAdvanceLastRead=(ts)=>{if(!fmIsAtBottom())return;let mx=Number(ts)||0;if(!mx)U.forEach(m=>{if(m&&!m.deleted&&!m._optimistic&&!m._p2pPending&&Number(m.timestamp)>mx)mx=Number(m.timestamp)});if(mx>(ye[q]||0)){ye[q]=mx;fmScheduleLastReadSave()}},Ce=(()=>{
+let G=null,V=!1,J=!1,K=null,Z=0,X=!1,Q="",Y=0,ee=null,te=!1,ne=0,ae=0,oe=!1,se=!1,re="",ie="chat",ce="images",le=!1,de=null,me="",ue="all",pe="",he=!1,fe=[],ge=0,ve=!1,ye=d("f-last-read",{}),we=d("f-react-freq",{}),be=d("f-schedules",[]),Ee=null,xe=0,Le=null,ke=new Map,fmReplyMap=new Map,fmLastTypingKey="",fmLastAuthorUiState=new Map,fmLastReadTimer=null,fmPostMsgRaf=0,fmPostMsgNeedsScroll=!1,fmPendingUnverified=d("f-pending-unverified",[]).filter(x=>x&&x.id&&x.roomId).slice(0,50),fmFlushingUnverified=!1,fmSavePendingUnverified=()=>{try{l("f-pending-unverified",JSON.stringify(fmPendingUnverified.slice(0,50)))}catch{}},fmEnqueuePendingUnverified=(rId,mId)=>{if(!rId||!mId||fmPendingUnverified.some(x=>x.id===mId))return;fmPendingUnverified.push({roomId:rId,id:mId});fmSavePendingUnverified()},fmDequeuePendingUnverified=mId=>{const n=fmPendingUnverified.length;fmPendingUnverified=fmPendingUnverified.filter(x=>x.id!==mId);if(fmPendingUnverified.length!==n)fmSavePendingUnverified()},fmSyncUnverifiedWithRetry=(rId,mId,attempt=0)=>{fmChat.rpc("unverified",{roomId:rId,messageId:mId,clientToken:u},()=>lt("markMessageUnverified",rId,mId,u)).then(res=>{const upd=res&&res.message?res.message:res;fmDequeuePendingUnverified(mId);if(upd&&upd.id){an(upd);P2P.update(upd)}}).catch(()=>{if(attempt<3)setTimeout(()=>fmSyncUnverifiedWithRetry(rId,mId,attempt+1),1500*(attempt+1));else fmEnqueuePendingUnverified(rId,mId)})},fmFlushPendingUnverified=async()=>{if(!navigator.onLine||!fmPendingUnverified.length||fmFlushingUnverified)return;fmFlushingUnverified=!0;try{for(const item of [...fmPendingUnverified]){try{const res=await fmChat.rpc("unverified",{roomId:item.roomId,messageId:item.id,clientToken:u},()=>lt("markMessageUnverified",item.roomId,item.id,u));const upd=res&&res.message?res.message:res;fmDequeuePendingUnverified(item.id);if(upd&&upd.id){an(upd);P2P.update(upd)}}catch{break}}}finally{fmFlushingUnverified=!1}},fmTrackReply=m=>{if(!m||!m.id||!m.replyToId)return;let s=fmReplyMap.get(m.replyToId);if(m.deleted){s&&s.delete(m.id);return}if(!s){s=new Set;fmReplyMap.set(m.replyToId,s);if(fmReplyMap.size>800){const fk0=fmReplyMap.keys().next().value;fk0!==m.replyToId&&fmReplyMap.delete(fk0)}}s.add(m.id)},fmReplyCount=id=>{const s=fmReplyMap.get(id);return s?s.size:0},fmIsAtBottom=()=>{const e=a("messages");return !e||e.scrollHeight-e.scrollTop-e.clientHeight<160},fmScrollPollIv=0,fmScrollToBottomSmooth=()=>{const e=a("messages");if(!e)return;if(fmScrollPollIv){clearInterval(fmScrollPollIv);fmScrollPollIv=0}e.scrollTo({top:e.scrollHeight,behavior:"smooth"});const check=()=>{if(fmIsAtBottom()){if(fmScrollPollIv){clearInterval(fmScrollPollIv);fmScrollPollIv=0}Ue=0;fmAdvanceLastRead();Ta();return true}return false};if(check())return;if("onscrollend"in window){e.addEventListener("scrollend",check,{once:true})}else{const deadline=Date.now()+3e3;fmScrollPollIv=setInterval(()=>{if(Date.now()>=deadline){clearInterval(fmScrollPollIv);fmScrollPollIv=0;return}check()},250)}},fmScheduleLastReadSave=()=>{if(fmLastReadTimer)return;fmLastReadTimer=setTimeout(()=>{fmLastReadTimer=null;try{l("f-last-read",JSON.stringify(ye))}catch{}},150)},fmAdvanceLastRead=(ts)=>{if(!fmIsAtBottom())return;let mx=Number(ts)||0;if(!mx)U.forEach(m=>{if(m&&!m.deleted&&!m._optimistic&&!m._p2pPending&&Number(m.timestamp)>mx)mx=Number(m.timestamp)});if(mx>(ye[q]||0)){ye[q]=mx;fmScheduleLastReadSave()}},Ce=(()=>{
 const e=String(navigator.userAgentData&&navigator.userAgentData.platform||navigator.platform||""),t=navigator.userAgent||""
 ;return/iPhone|iPad|iPod/i.test(t)||/Mac/i.test(e)&&navigator.maxTouchPoints>1?"iOS":/Android/i.test(t)?"Android":/CrOS/i.test(t)?"ChromeOS":/Win/i.test(e)||/Windows/i.test(t)?"Windows":/Mac/i.test(e)||/Macintosh/i.test(t)?"macOS":/Linux/i.test(e)||/Linux/i.test(t)?"Linux":"その他"
 })(),Se="",Me=null,Ie=null,Ae=null,Ne=null,Te="create",Re=null,Be=0,Pe="",$e="",De=0,_e=0,Fe=null,qe=0,Ue=0,Oe=null,je=null,We=null,He=0,ze=null,Ge=0,Ve=0,Je=0,Ke=0,Ze=0,Xe=0,fmPrunedIds=new Set(),Qe=[],Ye=!1,et=0,tt=!0
@@ -195,7 +195,7 @@ function fmLoadingStart(label){
     fmLoadingRender();
   };
   st.api=api;
-  if(!fmLoadingWatch)fmLoadingWatch=setInterval(()=>{const now=Date.now();for(const g of fmLoadingActive){if(!g.ended&&now-g.last>75000){console.warn("[foamia] loading guard timeout:",g.label);try{g.api()}catch(_e){}}}},10000);
+  if(!fmLoadingWatch)fmLoadingWatch=setInterval(()=>{const now=Date.now();for(const g of fmLoadingActive){if(!g.ended&&now-g.last>75000){console.warn("[foamia] loading guard timeout:",g.label);try{g.api()}catch(_e){}}}if(!fmLoadingActive.size){clearInterval(fmLoadingWatch);fmLoadingWatch=0}},10000);
   return api;
 }
 /* P2Pメディア転送の進捗を読み込み中表示へ反映する (media-progressは送信側が発火)。 */
@@ -777,7 +777,7 @@ const P2P=(()=>{
       if((Number(p.hop)||0)===0&&p.authorId!==peerId)return;
       if((Number(p.hop)||0)>0&&!onlinePeer(p.authorId))return;
       forwardPacket(peerId,p);if(!existing||existing.authorId!==p.authorId)return;
-      clearPending(id);p2pMessageIds.delete(id);blockedIds.add(id);U.delete(id);yn(id);return;
+      clearPending(id);p2pMessageIds.delete(id);blockedIds.add(id);blockedIds.size>1000&&blockedIds.delete(blockedIds.values().next().value);U.delete(id);yn(id);return;
     }
     if(p.type!=="message"&&p.type!=="commit"&&p.type!=="update")return;
     const m=p.message;if(!m||m.roomId!==q||typeof m.id!=="string"||!/^[-a-zA-Z0-9_]{1,80}$/.test(m.id))return;
@@ -974,7 +974,7 @@ const a=t[n++],o=i();if(("/"===a||"%"===a)&&0===o)throw new Error("0で割るこ
 ;return e}const e=t.slice(n).match(/^\d+(?:\.\d+)?/);if(!e)throw new Error("計算式を確認してください");return n+=e[0].length,Number(e[0])}const l=s()
 ;if(n!==t.length||!Number.isFinite(l))throw new Error("計算できませんでした");return Math.round(1e9*l)/1e9}a("updateCopyUrlBtn").addEventListener("click",(()=>{
 navigator.clipboard.writeText(re||location.href).then((()=>gt(T_("latestUrlCopied")))).catch((()=>gt(T_("copyFailed"))))})),a("updateDismissBtn").addEventListener("click",(()=>{se=!0,
-a("updateBanner").classList.remove("visible")}));/* 8.3.96: 更新バーを /app/manifest.json 参照方式へ作り直し。従来はサーバー応答の appVersion と実行中の版を比較していたが、Firebase/GAS 配信ではサーバーが返すのが常に実行中と同じ版のため、新版を公開しても既に開いているタブにバーが出なかった。静的マニフェストの appVersion を実行中の版と比較し、新しければ表示する。10分ごととタブ復帰時に再確認する。*/function fmManifestNewer(n,o){const p=String(n||"0").split(".").map(v=>parseInt(v,10)||0),q=String(o||"0").split(".").map(v=>parseInt(v,10)||0);for(let i=0;i<Math.max(p.length,q.length);i++){if((p[i]||0)>(q[i]||0))return!0;if((p[i]||0)<(q[i]||0))return!1}return!1}let fmManifestChecking=!1;async function fmManifestUpdateCheck(){if(se||fmManifestChecking)return;fmManifestChecking=!0;try{const r=await fetch("/app/manifest.json",{cache:"no-cache",credentials:"omit"});if(!r||!r.ok)return;const m=await r.json();const v=String((m&&m.appVersion)||"");if(!v)return;const cur=String(window.__FOAMIA_APP_VERSION__||e||"");if(!fmManifestNewer(v,cur))return;const note=String((m&&m.releaseMessage)||"");const bn=a("updateBanner");if(!bn)return;a("updateBannerText").textContent=`新しいバージョン (v${v}) が公開されました${note?" — "+note:""}`;const here=location.pathname+location.search;const lk=a("updateBannerLink"),nt=a("updateNewTabLink");if(lk){lk.href=here;lk.style.display="inline-block"}if(nt){nt.href=here;nt.style.display="inline-block"}const db=a("updateDismissBtn");if(db)db.style.display="";bn.classList.add("visible");try{window.FoamiaGlass&&window.FoamiaGlass.notifyUpdate({version:v,note:note})}catch(_e){}}catch(_e){}finally{fmManifestChecking=!1}}fmManifestUpdateCheck();setInterval(()=>fmManifestUpdateCheck(),600000);document.addEventListener("visibilitychange",()=>{if(!document.hidden)fmManifestUpdateCheck()});/* 8.3.96: モデルメニューの幅をAIパネルの実測幅へ追従させる。#aiModelMenu の上限は index/ai.html の foamia-fix-8396 が var(--ai-panel-w) 基準になっており、この監視が実測値を供給する（従来の min(320px,100vw-24px) 固定は、狭いAIパネルではみ出していた）。*//* 9.0.0.0: モデルメニューはトグルチップの wrap（position:relative）を基準に right:0 で開くため、チップがパネル右端に寄るとメニューの左端がパネルの外へはみ出し、パネルのクリップで先頭の文字が欠けていた。メニューが開くたび・パネル幅が変わるたびに、メニュー全体がパネル内に収まるよう位置を補正する（ベータのON/OFFにかかわらず）。*/function fmAiMenuClamp(){const p=document.getElementById("foamiaAiPanel"),m=document.getElementById("aiModelMenu");if(!p||!m)return;const wrap=m.parentElement;if(!wrap){return}if(m.hidden){m.style.left="";m.style.right="";return}const pr=p.getBoundingClientRect(),wr=wrap.getBoundingClientRect(),mr=m.getBoundingClientRect();const width=mr.width,lo=pr.left+8,hi=pr.right-8,defLeft=wr.right-width;if(defLeft>=lo&&defLeft<=hi){m.style.left="";m.style.right="";return}const leftAbs=Math.min(Math.max(defLeft,lo),hi-width);m.style.left=(leftAbs-wr.left)+"px";m.style.right="auto"}function fmAiMenuClampWatch(){const m=document.getElementById("aiModelMenu");if(!m||window.__fmMenuClampMO)return;const mo=new MutationObserver(()=>{requestAnimationFrame(fmAiMenuClamp)});mo.observe(m,{attributes:!0,attributeFilter:["hidden","style","class"]});window.__fmMenuClampMO=mo;window.addEventListener("resize",fmAiMenuClamp);fmAiMenuClamp()}function fmAiPanelWidthWatch(){const p=document.getElementById("foamiaAiPanel");if(!p||typeof ResizeObserver==="undefined")return;fmAiMenuClampWatch();const set=()=>{try{p.style.setProperty("--ai-panel-w",Math.round(p.getBoundingClientRect().width)+"px")}catch(_e){}try{fmAiMenuClamp()}catch(_e){}};set();if(window.__fmAiPanelRO&&window.__fmAiPanelRO.disconnect)window.__fmAiPanelRO.disconnect();const ro=new ResizeObserver(()=>set());ro.observe(p);window.__fmAiPanelRO=ro}fmAiPanelWidthWatch();let yt="syncing";function wt(e){yt=e,bt()}function bt(){const e=a("netStatusPill"),t=a("netStatusText")
+a("updateBanner").classList.remove("visible")}));/* 8.3.96: 更新バーを /app/manifest.json 参照方式へ作り直し。従来はサーバー応答の appVersion と実行中の版を比較していたが、Firebase/GAS 配信ではサーバーが返すのが常に実行中と同じ版のため、新版を公開しても既に開いているタブにバーが出なかった。静的マニフェストの appVersion を実行中の版と比較し、新しければ表示する。10分ごととタブ復帰時に再確認する。*/function fmManifestNewer(n,o){const p=String(n||"0").split(".").map(v=>parseInt(v,10)||0),q=String(o||"0").split(".").map(v=>parseInt(v,10)||0);for(let i=0;i<Math.max(p.length,q.length);i++){if((p[i]||0)>(q[i]||0))return!0;if((p[i]||0)<(q[i]||0))return!1}return!1}let fmManifestChecking=!1;async function fmManifestUpdateCheck(){if(se||fmManifestChecking||document.hidden)return;fmManifestChecking=!0;try{const r=await fetch("/app/manifest.json",{cache:"no-cache",credentials:"omit"});if(!r||!r.ok)return;const m=await r.json();const v=String((m&&m.appVersion)||"");if(!v)return;const cur=String(window.__FOAMIA_APP_VERSION__||e||"");if(!fmManifestNewer(v,cur))return;const note=String((m&&m.releaseMessage)||"");const bn=a("updateBanner");if(!bn)return;a("updateBannerText").textContent=`新しいバージョン (v${v}) が公開されました${note?" — "+note:""}`;const here=location.pathname+location.search;const lk=a("updateBannerLink"),nt=a("updateNewTabLink");if(lk){lk.href=here;lk.style.display="inline-block"}if(nt){nt.href=here;nt.style.display="inline-block"}const db=a("updateDismissBtn");if(db)db.style.display="";bn.classList.add("visible");try{window.FoamiaGlass&&window.FoamiaGlass.notifyUpdate({version:v,note:note})}catch(_e){}}catch(_e){}finally{fmManifestChecking=!1}}fmManifestUpdateCheck();setInterval(()=>fmManifestUpdateCheck(),600000);document.addEventListener("visibilitychange",()=>{if(!document.hidden)fmManifestUpdateCheck()});/* 8.3.96: モデルメニューの幅をAIパネルの実測幅へ追従させる。#aiModelMenu の上限は index/ai.html の foamia-fix-8396 が var(--ai-panel-w) 基準になっており、この監視が実測値を供給する（従来の min(320px,100vw-24px) 固定は、狭いAIパネルではみ出していた）。*//* 9.0.0.0: モデルメニューはトグルチップの wrap（position:relative）を基準に right:0 で開くため、チップがパネル右端に寄るとメニューの左端がパネルの外へはみ出し、パネルのクリップで先頭の文字が欠けていた。メニューが開くたび・パネル幅が変わるたびに、メニュー全体がパネル内に収まるよう位置を補正する（ベータのON/OFFにかかわらず）。*/function fmAiMenuClamp(){const p=document.getElementById("foamiaAiPanel"),m=document.getElementById("aiModelMenu");if(!p||!m)return;const wrap=m.parentElement;if(!wrap){return}if(m.hidden){m.style.left="";m.style.right="";return}const pr=p.getBoundingClientRect(),wr=wrap.getBoundingClientRect(),mr=m.getBoundingClientRect();const width=mr.width,lo=pr.left+8,hi=pr.right-8,defLeft=wr.right-width;if(defLeft>=lo&&defLeft<=hi){m.style.left="";m.style.right="";return}const leftAbs=Math.min(Math.max(defLeft,lo),hi-width);m.style.left=(leftAbs-wr.left)+"px";m.style.right="auto"}function fmAiMenuClampWatch(){const m=document.getElementById("aiModelMenu");if(!m||window.__fmMenuClampMO)return;const mo=new MutationObserver(()=>{requestAnimationFrame(fmAiMenuClamp)});mo.observe(m,{attributes:!0,attributeFilter:["hidden","style","class"]});window.__fmMenuClampMO=mo;window.addEventListener("resize",fmAiMenuClamp);fmAiMenuClamp()}function fmAiPanelWidthWatch(){const p=document.getElementById("foamiaAiPanel");if(!p||typeof ResizeObserver==="undefined")return;fmAiMenuClampWatch();const set=()=>{try{p.style.setProperty("--ai-panel-w",Math.round(p.getBoundingClientRect().width)+"px")}catch(_e){}try{fmAiMenuClamp()}catch(_e){}};set();if(window.__fmAiPanelRO&&window.__fmAiPanelRO.disconnect)window.__fmAiPanelRO.disconnect();const ro=new ResizeObserver(()=>set());ro.observe(p);window.__fmAiPanelRO=ro}fmAiPanelWidthWatch();let yt="syncing";function wt(e){yt=e,bt()}function bt(){const e=a("netStatusPill"),t=a("netStatusText")
 ;e.className="net-pill"+("error"===yt?" error":"syncing"===yt?" syncing":"");const n=O.filter((e=>e.roomId===q)).length,pend=R.filter((e=>!e._failed)).length
 ;t.textContent="error"===yt?navigator.onLine?`${n}${T_("onlineSuffix")}${T_("connErr")}`:T_("offline")+(pend?` (${pend})`:""):"syncing"===yt?`${n}${T_("syncingSuffix")}`:`${n}${T_("onlineSuffix")}`+(pend?`${T_("pendingSend")}${pend}`:"")}/* 8.3.96: 設定のオンオフ（fm-switch）へ状態を反映する共通ヘルパ。ボタンのテキスト（オン/オフ）は各言語のまま残し、スイッチとしての見た目とアクセシブルな状態は data-on / aria-checked で伝える。 */
 function fmSw(id,v){const b=a(id);if(!b)return;b.setAttribute("data-on",v?"1":"0");b.setAttribute("aria-checked",v?"true":"false")}
@@ -1108,7 +1108,7 @@ function frStartPolling(){
   const refresh = () => {
     if (document.visibilityState !== "visible" || navigator.onLine === false) return;
     const managing = document.querySelector("#friendsModal.open, #friendProfileModal.open");
-    const interval = managing ? 60000 : 180000;
+    const interval = managing ? 120000 : 180000;
     if (Date.now() - FR.loadedAt < interval) return;
     frLoad(false).then(() => frRefreshOpenViews()).catch(() => {});
   };
@@ -1246,10 +1246,11 @@ document.addEventListener("click",ev=>{   if(!ev.target||!ev.target.closest||!ev
 function fmScheduleFaceIdleRelease(){
  if(fmFaceIdleTimer)return;
  fmFaceIdleTimer=setInterval(()=>{
-  if(!Tt||Date.now()-fmFaceLastUse<5*60*1000)return;
+  if(!Tt||Date.now()-fmFaceLastUse<30*1000)return;
   Tt=null;
   try{if(window.faceapi&&faceapi.nets&&faceapi.nets.tinyFaceDetector&&typeof faceapi.nets.tinyFaceDetector.dispose==="function")faceapi.nets.tinyFaceDetector.dispose()}catch{}
- },60*1000);
+  clearInterval(fmFaceIdleTimer);fmFaceIdleTimer=0;
+ },10*1000);
 }
 async function Pt(){fmFaceLastUse=Date.now();fmScheduleFaceIdleRelease();return Tt||(Tt=fmWithTfRegistrationWarningFilter(async()=>{if(!await fmEnsureModelStorage(FM_FACE_GUARD_MIN_FREE_BYTES))throw new Error("サイトデータ保存が利用できないため、顔の自動検出をスキップします（画像をサーバーへ送って判定することはありません）");if(window.faceapi||await Bt(At),!window.faceapi||!faceapi.nets||!faceapi.nets.tinyFaceDetector)throw new Error("顔検出ライブラリを初期化できません");if(!window.tf&&window.faceapi.tf)window.tf=window.faceapi.tf;if(!window.tf)throw new Error("TensorFlow.js を初期化できません");try{window.tf.enableProdMode();await window.tf.ready()}catch(e){}let e=null;for(const t of Nt)try{return await faceapi.nets.tinyFaceDetector.loadFromUri(t),!0}catch(t){e=t}throw e||new Error("顔検出モデルを読み込めませんでした")}).catch((e=>{throw Tt=null,e}))),Tt}
 let fmImageClassifier=null,fmImageClassifierPromise=null,fmImageClassifyUI=null;
@@ -1257,28 +1258,26 @@ let fmImageLastUse=0,fmImageIdleTimer=0;
 function fmScheduleImageIdleRelease(){
  if(fmImageIdleTimer)return;
  fmImageIdleTimer=setInterval(async()=>{
-  if(!fmImageClassifier||fmImageClassifierPromise&&Date.now()-fmImageLastUse<5*60*1000)return;
-  if(Date.now()-fmImageLastUse<5*60*1000)return;
+  if(!fmImageClassifier||fmImageClassifierPromise&&Date.now()-fmImageLastUse<30*1000)return;
+  if(Date.now()-fmImageLastUse<30*1000)return;
   const c=fmImageClassifier;fmImageClassifier=null;fmImageClassifierPromise=null;
   try{if(c&&typeof c.dispose==="function")await c.dispose()}catch{}
- },60*1000);
+  clearInterval(fmImageIdleTimer);fmImageIdleTimer=0;
+ },10*1000);
 }
 async function Ft(){
  fmImageLastUse=Date.now();fmScheduleImageIdleRelease();
  if(fmImageClassifier)return fmImageClassifier;
  if(fmImageClassifierPromise)return fmImageClassifierPromise;
  fmImageClassifierPromise=(async()=>{
-  const lib=await fmGetTransformers();
-  const model=await lib.pipeline("image-classification","onnx-community/nsfw_image_detection-ONNX",{
-   dtype:"q4",
-   progress_callback(info){
+  const model=fmGuardWorkerProxy("image-classification","onnx-community/nsfw_image_detection-ONNX","q4",info=>{
     if(info&&info.status==="progress_total"&&Number.isFinite(info.progress)&&Me&&Me.dataUrl){
      const pct=Math.max(0,Math.min(100,Number(info.progress)||0));
      a("imageReviewSummary").textContent="顔検出・モザイク処理: 続行中\n性的な不適切画像チェック: 画像モデルを取得しています… "+pct.toFixed(1)+"% (初回約56.8MB)";
      try{if(fmImageClassifyUI)fmImageClassifyUI.percent(Math.round(pct),"画像判定モデルを取得しています… (初回約56.8MB)")}catch(_e){}
     }
-   }
-  });
+   });
+  await model.load();
   fmImageClassifier=model;
   return model;
  })().catch(error=>{fmImageClassifierPromise=null;throw error;});
@@ -1453,9 +1452,9 @@ const n=document.createElement("div");n.className="msg-body",Kt(n,t.text,me),c.a
 const a=n[t],o=document.createElement("button");o.type="button",o.className="reaction-chip"+(a.includes(f)?" mine":""),o.dataset.act="react",o.dataset.emoji=t,o.textContent=`${t} ${a.length}`,
 e.appendChild(o)})),o.appendChild(e)}}const isPending=Boolean(t._pending),isFailed=Boolean(t._failed),isOpt=Boolean((n||t._optimistic)&&!isFailed);e.classList.toggle("optimistic",isOpt);e.classList.toggle("pending-outbox",isPending);e.classList.toggle("send-failed",isFailed);e.classList.toggle("p2p-pending",Boolean(t._p2pPending));const ftr=e.querySelector(".msg-footer");if(ftr){ftr.replaceChildren();const ftxt=isFailed?("送信に失敗しました: "+(t._failReason||"再送または復元できます")):isPending?"送信待ち（自動再送中）":isOpt?"送信中…":(Zt(t.timestamp)+(t.editedAt&&!t.deleted?" (編集済)":""));ftr.appendChild(document.createTextNode(ftxt));if(isFailed){const row=document.createElement("div");row.className="msg-fail-actions";const bRetry=document.createElement("button");bRetry.type="button";bRetry.className="msg-fail-btn retry";bRetry.dataset.act="retryOutbox";bRetry.textContent="再送";const bRest=document.createElement("button");bRest.type="button";bRest.className="msg-fail-btn";bRest.dataset.act="restoreOutbox";bRest.textContent="入力欄へ復元";const bDel=document.createElement("button");bDel.type="button";bDel.className="msg-fail-btn del";bDel.dataset.act="deleteOutbox";bDel.textContent="削除";row.append(bRetry,bRest,bDel);ftr.appendChild(row)}else if(isPending){const bDel=document.createElement("button");bDel.type="button";bDel.className="msg-fail-btn del";bDel.style.marginLeft="6px";bDel.dataset.act="deleteOutbox";bDel.textContent="取消";ftr.appendChild(bDel)}if(t._p2pPending){const b=document.createElement("span");b.className="msg-badge p2p-pending";b.textContent="仮表示・確認中";ftr.appendChild(b)}if(t.meta&&"ai"===t.meta.type&&!t.deleted){const b=document.createElement("span");b.className="msg-badge ai-badge";b.title="Foamia AIの回答を共有"+(t.meta.model?("（"+t.meta.model+"）"):"");b.textContent="Foamia AI";ftr.appendChild(b)}if(t.meta&&t.meta.guardUnverified===!0&&t.meta.guardFlow===!0&&!t.deleted){const b=document.createElement("span");b.className="msg-badge guard-unverified";b.title="モデルガードの検証を完了できませんでした";b.textContent="未検証";ftr.appendChild(b)}}const d=e.querySelector(".msg-actions")
 ;if(d.replaceChildren(),!t.deleted&&!n){const e=(e,t,n,a="")=>{const o=document.createElement("button");o.type="button",o.className="act-btn"+(a?" "+a:""),o.title=t,o.dataset.act=n,
-o.appendChild(function(e,t=!1){const n=document.createElementNS(r,"svg");return n.setAttribute("viewBox","0 0 24 24"),n.setAttribute("fill",t?"currentColor":"none"),
+o.classList.add(((e,f)=>{const k="fm-i-"+e+(f?"-f":""),m=window.__fmIconCss||(window.__fmIconCss=new Set);if(!m.has(k)){m.add(k);const g=(function(e,t=!1){const n=document.createElementNS(r,"svg");return n.setAttribute("viewBox","0 0 24 24"),n.setAttribute("fill",t?"currentColor":"none"),
 n.setAttribute("stroke","currentColor"),n.setAttribute("stroke-width","2"),n.setAttribute("stroke-linecap","round"),n.setAttribute("stroke-linejoin","round"),n.style.pointerEvents="none",
-(i[e]||[]).forEach((([e,t])=>{const a=document.createElementNS(r,e);for(const e in t)a.setAttribute(e,t[e]);n.appendChild(a)})),n}(e,"starred"===a)),d.appendChild(o)};e("smile","リアクション","openReact"),
+(i[e]||[]).forEach((([e,t])=>{const a=document.createElementNS(r,e);for(const e in t)a.setAttribute(e,t[e]);n.appendChild(a)})),n})(e,f);g.setAttribute("xmlns",r);g.setAttribute("stroke","#000");f&&g.setAttribute("fill","#000");const st=document.createElement("style");st.textContent=`.act-btn.${k}{--fm-ico:url("data:image/svg+xml,${encodeURIComponent(new XMLSerializer().serializeToString(g))}")}`;document.head.appendChild(st)}return k})(e,"starred"===a),"fm-ico"),d.appendChild(o)};e("smile","リアクション","openReact"),
 e("reply","返信する","reply"),(()=>{const count=fmReplyCount(t.id);e("thread",count?`${count}件の返信`:"返信スレッドを開く","thread");const btn=d.lastElementChild;if(btn&&count){btn.classList.add("thread-has-replies");const badge=document.createElement("span");badge.className="thread-count";badge.textContent=String(count);btn.appendChild(badge)}})(),e("star","お気に入り","fav",L.some((e=>e.id===t.id))?"starred":""),t.text&&(e("copy","コピー","copy"),e("speak","読み上げる","speak")),
 e("pin","上に固定する","pin"),e("clock","リマインド設定","remind"),a||(e("flag","運営に通報","report","danger"),e("eyeOff","このユーザーを非表示","hideAuthor")),a&&(t.text&&"poll"!==s&&e("edit","直す","edit"),
 e("trash","取り消す","delete","danger"))}ln(e,t)}let en=0;function tn(){const l=a("messages"),e=a("messagesInner"),all=Array.from(e.querySelectorAll("article.message")),t=all.filter(el=>!el.classList.contains("optimistic")&&!el.classList.contains("pending-outbox")&&!el.classList.contains("send-failed")&&!el.classList.contains("p2p-pending"));if(t.length>300){const n=t.length-300,beforeH=l?l.scrollHeight:0,keepPos=l&&!fmIsAtBottom();for(let i=0;i<n;i++){
@@ -1647,7 +1646,7 @@ try{window.__fmBootUI&&window.__fmBootUI.setStage(84,T_("boot_syncprep"))}catch{
 fmChat.connectWs(e);try{window.__fmBootUI&&window.__fmBootUI.setStage(86,T_("boot_rt"))}catch{}const presObj={token:u,name:v,status:b,statusMsg:E,roomName:bn().name,typing:!document.hidden&&x.shareTyping&&le,stealth:"stealth"===b,...fmDevicePresence(),music:window.__foamiaRoomMusic&&window.__foamiaRoomMusic.getPresence?window.__foamiaRoomMusic.getPresence():null};try{if(!window.__FOAMIA_CHAT_READY__)window.__fmBootUI&&window.__fmBootUI.setStage(88,T_("boot_syncstart"))}catch{}const requestAuthEpoch=fmAccountAuthEpoch,o=await fmChat.rpc("sync",{roomId:e,since:n,clientToken:u,presence:presObj},()=>lt("syncRoom",e,n,t?"":Q,presObj));if(requestAuthEpoch!==fmAccountAuthEpoch){fmSyncNeedsAuthRefresh=!0;return}if(!o)return;bootSyncFailureCount=0;try{window.__fmBootUI&&window.__fmBootUI.setStage(94,T_("boot_syncrecv"))}catch{}__markBoot("firstRoomSyncDone");if(ae=0,Pe=ht(o.appUrl||Pe)||Pe,ft(o.appVersion,o.appUrl,o.appUrlUpdatedAt,o.criticalUpdate,o.minimumSupportedVersion,o.releaseMessage),e!==q)return;if(X=!0,
 o.myAuthorId&&fmSetAuthorIdentity(o.myAuthorId,o.myPublicUserId,o.myAuthorAliases),v&&"ゲスト"!==v||!o.myDisplayName||(v=o.myDisplayName,l("foamia-chat-nickname",v)),g||$a(),function(e,t){O=e||[];const n=Date.now();fmPurgeAliasVisitors(O);O.forEach((e=>{it(e.roomId,e.id,e.name,e.lastSeen||n,e.publicId),e.id&&e.name&&H.get(e.id)&&H.get(e.id)!==e.name&&z(e.id,e.name,void 0)}))
 ;const o=O.length,s=O.filter((e=>e.roomId===q)).length,pSig=O.map(x=>`${x.id}|${x.roomId}|${x.name}|${x.status}|${x.statusMsg}|${x.roomName||""}|${x.os||""}|${x.chargingFlash?1:0}|${x.battery?x.battery.level:""}|${x.battery&&x.battery.charging?1:0}`).join(";");if(window.__fmLastPresSig!==pSig){window.__fmLastPresSig=pSig;a("onlineBadgeDesktop").textContent=o,a("onlineBadgeMobile").textContent=o;const r=a("roomOnlineBadge");r&&(r.textContent=`${s}人`),bt()};(
-function(e){Array.isArray(e)&&(Qe=e);fmRenderTypingUsers(t)})(t||[]);const i=new Map(O.map((e=>[e.id,e]))),c=Date.now();O.forEach((e=>{e.chargingFlash&&!(e.battery&&e.battery.charging)&&(ke.get(e.id)||0)<=c&&ke.set(e.id,c+1e4)}));
+function(e){Array.isArray(e)&&(Qe=e);fmRenderTypingUsers(t)})(t||[]);const i=new Map(O.map((e=>[e.id,e]))),c=Date.now();if(ke.size)for(const [fk1,fv1] of ke)if(fv1<=c)ke.delete(fk1);O.forEach((e=>{e.chargingFlash&&!(e.battery&&e.battery.charging)&&(ke.get(e.id)||0)<=c&&ke.set(e.id,c+1e4)}));
 const changedAuthors=new Set();fmLastAuthorUiState.forEach((_,id)=>{if(!i.has(id)){fmLastAuthorUiState.delete(id);changedAuthors.add(id)}});
 i.forEach((n,id)=>{const rb=Boolean((n.battery&&n.battery.charging)||n.chargingFlash||(ke.get(n.id)||0)>c),lb=Boolean(!rb&&n.battery&&!n.battery.charging&&n.battery.level<10),stKey=(n.status||"on")+"|"+(rb?1:0)+"|"+(lb?1:0);if(fmLastAuthorUiState.get(id)!==stKey){fmLastAuthorUiState.set(id,stKey);changedAuthors.add(id)}});
 if(changedAuthors.size)document.querySelectorAll(".message[data-author]").forEach((e=>{const aid=e.dataset.author;if(!changedAuthors.has(aid))return;const t=e.querySelector(".avatar-online-dot"),n=i.get(aid)
@@ -1868,7 +1867,7 @@ async function Gn(e){
     }
     return{ok:!0,unverified:!(d&&d.available&&d.checked!==!1)};
   }catch{return{ok:!0,unverified:!0}}
-}function Gp(e,t,n){if(!t)return;Gn(t).then((a=>{if(a&&!a.ok){blockedIds.add(n);blockedIds.add(e.id);U.delete(e.id);yn(e.id);P2P.reject(n,e.roomId);fmChat.rpc("delete",{roomId:e.roomId,messageId:e.id,clientToken:u},(()=>lt("deleteMessage",e.roomId,e.id,u))).catch((()=>{}))}else if(a&&a.unverified===!0&&e&&e.id){const rId=e.roomId||q,cur=U.get(e.id)||e;cur.meta=Object.assign({},cur.meta||{},{guardUnverified:!0,guardFlow:!0});U.set(e.id,cur);const el=document.querySelector(`.message[data-id="${CSS.escape(e.id)}"]`);if(el)Yt(el,cur,!1);fmEnqueuePendingUnverified(rId,e.id);fmSyncUnverifiedWithRetry(rId,e.id,0)}})).catch((()=>{}))}let Vn={y:"",h:"",r:"",t:0};function Jn(){
+}function Gp(e,t,n){if(!t)return;Gn(t).then((a=>{if(a&&!a.ok){blockedIds.add(n);blockedIds.add(e.id);blockedIds.size>1000&&blockedIds.delete(blockedIds.values().next().value);U.delete(e.id);yn(e.id);P2P.reject(n,e.roomId);fmChat.rpc("delete",{roomId:e.roomId,messageId:e.id,clientToken:u},(()=>lt("deleteMessage",e.roomId,e.id,u))).catch((()=>{}))}else if(a&&a.unverified===!0&&e&&e.id){const rId=e.roomId||q,cur=U.get(e.id)||e;cur.meta=Object.assign({},cur.meta||{},{guardUnverified:!0,guardFlow:!0});U.set(e.id,cur);const el=document.querySelector(`.message[data-id="${CSS.escape(e.id)}"]`);if(el)Yt(el,cur,!1);fmEnqueuePendingUnverified(rId,e.id);fmSyncUnverifiedWithRetry(rId,e.id,0)}})).catch((()=>{}))}let Vn={y:"",h:"",r:"",t:0};function Jn(){
 try{if(crypto.randomUUID)return crypto.randomUUID()}catch{}return"m_"+Date.now().toString(36)+"_"+Math.random().toString(36).slice(2,10)}function Kn(e,t){
 return e&&t&&!e.deleted&&e.id===t.clientMsgId&&(!e.imageUrl&&t.imageUrl&&(e.imageUrl=t.imageUrl),!e.meta&&t.meta&&(e.meta=t.meta)),e}/* 9.1.9.16: @Sarashina は投稿した本人の画面が /__chat/sarashina を呼んで返信させる（Worker Cron 廃止）。本人の AI 利用枠が使われる。 */
 const __fmSaiRe=/[@＠]sarashina(?![A-Za-z0-9_])/i,__fmSaiAsked=new Set;
@@ -2264,6 +2263,51 @@ async function fmGetTransformers(){
  }
  return fmTransformersImport;
 }
+
+/* 端末内モデルは専用Workerで実行し、解放時はWorkerごと終了する。
+   メインスレッドで動かすとWASMアリーナがdispose後もタブに残り続け、
+   長時間タブで数百MBまで膨らむため。 */
+function fmGuardWorkerProxy(task,model,dtype,onProgress){
+ const src=[
+  "import {pipeline,env} from 'https://cdn.jsdelivr.net/npm/@huggingface/transformers@4.3.2';",
+  "env.allowLocalModels=false;env.allowRemoteModels=true;env.useBrowserCache=true;env.useCustomCache=false;",
+  "if(env.backends&&env.backends.onnx&&env.backends.onnx.wasm)env.backends.onnx.wasm.numThreads=1;",
+  "env.remoteHost='https://huggingface.co';env.remotePath='/{model}/resolve/{revision}/';",
+  "let clf=null;",
+  "onmessage=async e=>{const d=e.data||{};",
+  " try{",
+  "  if(d.type==='load'){clf=await pipeline(d.payload.task,d.payload.model,{dtype:d.payload.dtype,progress_callback:info=>postMessage({type:'progress',info:{status:info&&info.status,progress:info&&info.progress}})});postMessage({id:d.id,type:'loaded'});}",
+  "  else if(d.type==='classify'){const out=await clf(d.payload.input,d.payload.options);postMessage({id:d.id,type:'result',output:out});}",
+  " }catch(err){postMessage({id:d.id,type:'error',error:String(err&&err.message||err)});}",
+  "};"
+ ].join("\n");
+ const blobUrl=URL.createObjectURL(new Blob([src],{type:'text/javascript'}));
+ const worker=new Worker(blobUrl,{type:'module'});
+ let seq=0;const pending=new Map();
+ worker.onmessage=e=>{
+  const d=e.data||{};
+  if(d.type==='progress'){try{onProgress&&onProgress(d.info)}catch{}return;}
+  const pr=pending.get(d.id);if(!pr)return;pending.delete(d.id);
+  if(d.type==='error')pr.reject(new Error(d.error||'guard worker error'));else pr.resolve(d.output);
+ };
+ worker.onerror=e=>{
+  const err=new Error((e&&e.message)||'guard worker error');
+  pending.forEach(pr=>pr.reject(err));pending.clear();
+  try{URL.revokeObjectURL(blobUrl)}catch{}
+ };
+ const call=(type,payload)=>new Promise((resolve,reject)=>{
+  const id=++seq;pending.set(id,{resolve,reject});
+  worker.postMessage({id,type,payload});
+ });
+ const fn=async(input,options)=>{
+  let inp=input;
+  if(inp&&typeof inp==='object'&&typeof inp.toDataURL==='function')inp=inp.toDataURL('image/jpeg',0.92);
+  return call('classify',{input:inp,options});
+ };
+ fn.dispose=async()=>{try{worker.terminate()}catch{}try{URL.revokeObjectURL(blobUrl)}catch{}};
+ fn.load=()=>call('load',{task,model,dtype});
+ return fn;
+}
 let fmTextGuardClassifier=null,fmTextGuardLoading=null,fmTextGuardState="idle",fmTextGuardError="";
 async function fmLoadTextGuardAtStartup(){
  if(fmTextGuardClassifier)return true;
@@ -2273,17 +2317,14 @@ async function fmLoadTextGuardAtStartup(){
  fmTextGuardLoading=(async()=>{
   /* No model request (including the JS runtime) unless both localStorage and CacheStorage work. */
   if(!await fmEnsureModelStorage(FM_TEXT_GUARD_MIN_FREE_BYTES)){fmTextGuardState="server";return false;}
-  const lib=await fmGetTransformers();
-  const classifier=await lib.pipeline("text-classification","tsubu-ai/modernbert-ja-130m-toxicity",{
-   dtype:"q8",
-   progress_callback(info){
+  const classifier=fmGuardWorkerProxy("text-classification","tsubu-ai/modernbert-ja-130m-toxicity","q8",info=>{
     if(info&&info.status==="progress_total"&&Number.isFinite(info.progress)){
      const pct=Math.max(0,Math.min(100,Number(info.progress)||0));
      try{window.dispatchEvent(new CustomEvent("foamia-local-guard-progress",{detail:{percent:pct}}))}catch{}
     }
-   }
-  });
-  fmTextGuardClassifier=classifier;fmTextGuardState="ready";
+   });
+  await classifier.load();
+  fmTextGuardClassifier=classifier;fmTextGuardState="ready";fmTextGuardLastUse=Date.now();fmScheduleTextGuardIdleRelease();
   try{window.dispatchEvent(new CustomEvent("foamia-local-guard-ready"))}catch{}
   return true;
  })().catch(error=>{
@@ -2310,10 +2351,11 @@ function fmScheduleTextGuardIdleRelease(){
  if(fmTextGuardIdleTimer)return;
  fmTextGuardIdleTimer=setInterval(async()=>{
   if(!fmTextGuardClassifier||fmTextGuardLoading)return;
-  if(Date.now()-fmTextGuardLastUse<5*60*1000)return;
+  if(Date.now()-fmTextGuardLastUse<30*1000)return;
   const c=fmTextGuardClassifier;fmTextGuardClassifier=null;fmTextGuardState="idle";
   try{if(c&&typeof c.dispose==="function")await c.dispose()}catch{}
- },60*1000);
+  clearInterval(fmTextGuardIdleTimer);fmTextGuardIdleTimer=0;
+ },10*1000);
 }
 async function fmLocalTextGuard(target){
  target=String(target||"").slice(0,6000);
@@ -4157,7 +4199,7 @@ const roomMusicFailedUrls=new Set();
 try{roomMusicSession=localStorage.getItem("f-room-music-session")||"";if(!roomMusicSession){roomMusicSession=(crypto&&crypto.randomUUID?crypto.randomUUID():"fm-"+Date.now().toString(36)+"-"+Math.random().toString(36).slice(2));localStorage.setItem("f-room-music-session",roomMusicSession)}}catch{roomMusicSession="fm-"+Date.now().toString(36)}
 const syncMusicUi=()=>{if(!roomSyncBtn)return;roomSyncBtn.dataset.state=roomMusicSync?"on":"off";roomSyncBtn.classList.toggle("is-on",roomMusicSync);roomSyncBtn.title="ルーム同期: "+(roomMusicSync?"オン":"オフ");roomSyncBtn.setAttribute("aria-pressed",roomMusicSync?"true":"false")};
 const getRoomMusicPresence=()=>{if(!roomMusicSync||roomMusicFollowing||!active||!(active.currentSrc||active.src))return null;const tm=active.__fmTrackMeta||{};const audio=fmOrigSrc(active);if(!/^https:\/\//i.test(audio)||audio.length>2048)return null;lastLocalMusicTs=Date.now();return {audio,title:String(tm.title||title.textContent||"埋め込み音楽").slice(0,120),artist:String(tm.artist||artist.textContent||"Foamia Chat").slice(0,120),img:String(tm.img||artUrl||"").slice(0,2048),state:active.paused?"paused":"playing",pos:Math.max(0,Number(active.currentTime)||0),ts:Date.now(),sessionId:roomMusicSession}};
-const applyRoomMusicSync=items=>{if(!roomMusicSync||!Array.isArray(items)||!items.length)return;const candidates=items.filter(m=>m&&m.sessionId!==roomMusicSession&&Number(m.ts)>Math.max(lastRoomMusicTs,lastLocalMusicTs)&&/^https:\/\//i.test(String(m.audio||""))&&!roomMusicFailedUrls.has(String(m.audio))&&Number.isFinite(Number(m.pos))).sort((a,b)=>Number(b.ts)-Number(a.ts));const m=candidates[0];if(!m)return;lastRoomMusicTs=Number(m.ts);roomMusicFollowing=true;roomMusicApplying=true;if(roomMusicApplyTimer)clearTimeout(roomMusicApplyTimer);roomMusicApplyTimer=setTimeout(()=>{roomMusicApplying=false;roomMusicApplyTimer=null},5000);const elapsed=m.state==="playing"?Math.max(0,(Date.now()-Number(m.ts))/1000):0,target=Math.max(0,Number(m.pos)+elapsed);let audio=active;const sameTrack=!!(audio&&fmOrigSrc(audio)===m.audio);if(!sameTrack){try{if(active)active.pause()}catch{}audio=new Audio();roomSyncAudio=audio;audio.preload="auto";audio.__fmRemoteSyncUntil=Date.now()+2000;audio.__fmGasSrc="";audio.__fmTrackMeta={audio:m.audio,title:m.title||"埋め込み音楽",artist:m.artist||"Foamia Chat",img:m.img||""};try{const savedVol=Number(fmLsGet("f-music-vol","100"));audio.volume=(Number.isFinite(savedVol)?Math.max(0,Math.min(100,savedVol)):100)/100;audio.muted=fmLsGet("f-music-mute","0")==="1"}catch{}active=audio;audio.src=m.audio;audio.load()}else{audio.__fmRemoteSyncUntil=Date.now()+2000;audio.__fmTrackMeta={audio:m.audio,title:m.title||"埋め込み音楽",artist:m.artist||"Foamia Chat",img:m.img||""}}setMeta(m.title||"埋め込み音楽",m.artist||"Foamia Chat",m.img||"");bar.classList.add("visible");const clearApplyTimer=()=>{if(roomMusicApplyTimer){clearTimeout(roomMusicApplyTimer);roomMusicApplyTimer=null}};const onSyncError=()=>{clearApplyTimer();audio.removeEventListener("loadedmetadata",seekAndSet);roomMusicFailedUrls.add(m.audio);roomMusicApplying=false};const seekAndSet=()=>{clearApplyTimer();audio.removeEventListener("error",onSyncError);const shouldSeek=!(sameTrack&&m.state==="playing"&&!audio.paused)||Math.abs((Number(audio.currentTime)||0)-target)>1.5;if(shouldSeek){try{if(isFinite(audio.duration))audio.currentTime=Math.min(target,audio.duration)}catch{}}if(m.state==="playing"){if(audio.paused)audio.play().catch(()=>{})}else{audio.pause()}roomMusicApplying=false};if(audio.readyState>=1)seekAndSet();else{audio.addEventListener("loadedmetadata",seekAndSet,{once:true});audio.addEventListener("error",onSyncError,{once:true})}nav();};
+const applyRoomMusicSync=items=>{if(!roomMusicSync||!Array.isArray(items)||!items.length)return;const candidates=items.filter(m=>m&&m.sessionId!==roomMusicSession&&Number(m.ts)>Math.max(lastRoomMusicTs,lastLocalMusicTs)&&/^https:\/\//i.test(String(m.audio||""))&&!roomMusicFailedUrls.has(String(m.audio))&&Number.isFinite(Number(m.pos))).sort((a,b)=>Number(b.ts)-Number(a.ts));const m=candidates[0];if(!m)return;lastRoomMusicTs=Number(m.ts);roomMusicFollowing=true;roomMusicApplying=true;if(roomMusicApplyTimer)clearTimeout(roomMusicApplyTimer);roomMusicApplyTimer=setTimeout(()=>{roomMusicApplying=false;roomMusicApplyTimer=null},5000);const elapsed=m.state==="playing"?Math.max(0,(Date.now()-Number(m.ts))/1000):0,target=Math.max(0,Number(m.pos)+elapsed);let audio=active;const sameTrack=!!(audio&&fmOrigSrc(audio)===m.audio);if(!sameTrack){try{if(active)active.pause()}catch{}audio=new Audio();roomSyncAudio=audio;audio.preload="auto";audio.__fmRemoteSyncUntil=Date.now()+2000;audio.__fmGasSrc="";audio.__fmTrackMeta={audio:m.audio,title:m.title||"埋め込み音楽",artist:m.artist||"Foamia Chat",img:m.img||""};try{const savedVol=Number(fmLsGet("f-music-vol","100"));audio.volume=(Number.isFinite(savedVol)?Math.max(0,Math.min(100,savedVol)):100)/100;audio.muted=fmLsGet("f-music-mute","0")==="1"}catch{}active=audio;audio.src=m.audio;audio.load()}else{audio.__fmRemoteSyncUntil=Date.now()+2000;audio.__fmTrackMeta={audio:m.audio,title:m.title||"埋め込み音楽",artist:m.artist||"Foamia Chat",img:m.img||""}}setMeta(m.title||"埋め込み音楽",m.artist||"Foamia Chat",m.img||"");bar.classList.add("visible");const clearApplyTimer=()=>{if(roomMusicApplyTimer){clearTimeout(roomMusicApplyTimer);roomMusicApplyTimer=null}};const onSyncError=()=>{clearApplyTimer();audio.removeEventListener("loadedmetadata",seekAndSet);roomMusicFailedUrls.add(m.audio);if(roomMusicFailedUrls.size>100)roomMusicFailedUrls.delete(roomMusicFailedUrls.values().next().value);roomMusicApplying=false};const seekAndSet=()=>{clearApplyTimer();audio.removeEventListener("error",onSyncError);const shouldSeek=!(sameTrack&&m.state==="playing"&&!audio.paused)||Math.abs((Number(audio.currentTime)||0)-target)>1.5;if(shouldSeek){try{if(isFinite(audio.duration))audio.currentTime=Math.min(target,audio.duration)}catch{}}if(m.state==="playing"){if(audio.paused)audio.play().catch(()=>{})}else{audio.pause()}roomMusicApplying=false};if(audio.readyState>=1)seekAndSet();else{audio.addEventListener("loadedmetadata",seekAndSet,{once:true});audio.addEventListener("error",onSyncError,{once:true})}nav();};
 window.__foamiaRoomMusic={getPresence:getRoomMusicPresence,apply:applyRoomMusicSync,isEnabled:()=>roomMusicSync,roomChanged:()=>{if(roomMusicSync){roomMusicSync=false;roomMusicFollowing=false;fmLsSet("f-room-music-sync","0");syncMusicUi()}}};
 if(roomSyncBtn){syncMusicUi();roomSyncBtn.addEventListener("click",()=>{roomMusicSync=!roomMusicSync;roomMusicFollowing=false;fmLsSet("f-room-music-sync",roomMusicSync?"1":"0");syncMusicUi();window.dispatchEvent(new Event("foamia:room-music-change"))})}
 window.addEventListener("foamia:room-music-change",()=>{if(typeof pn==="function"){clearTimeout(ee);ee=setTimeout(pn,0)}});

@@ -1,9 +1,9 @@
 {
-  "appJsSha256": "54aa53bd89ed3915a8c6c042fba7fe5d856e6863ab615ea435f56956fa42171e",
+  "appJsSha256": "c39a67240591fc56c5ed8397f4fdc6ad45378aebf1c9cc42f52ae1b4b487f3fa",
   "appJsUrl": "/app/9.1.2.0/app.js",
   "appVersion": "9.1.2.0",
-  "generatedAt": "2026-12-13T07:40:00.000Z",
+  "generatedAt": "2026-12-13T09:10:00.000Z",
   "hosting": "firebase-static",
   "modalsUrl": "/app/9.1.2.0/modals",
-  "source": "Foamia Chat 9.1.2.0 — 400msスクロールバータイマー廃止、MutationObserver監視範囲限定・差分適用・デバウンス化（2026-12-13）"
+  "source": "Foamia Chat 9.1.2.0 — 放置時メモリ肥大対策: ガードWorker用Blob URL解放、blockedIds/fmReplyMap/roomMusicFailedUrls上限化、chargingFlash期限 pruning、モデル解放後のアイドル監視Interval自己停止、非表示中manifestポール停止（2026-12-13）"
 }
