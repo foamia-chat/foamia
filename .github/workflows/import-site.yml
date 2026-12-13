@@ -1,0 +1,44 @@
+name: Import Foamia site for Vercel mirror
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - .github/workflows/import-site.yml
+permissions:
+  contents: write
+jobs:
+  import:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Fetch manifest and vercel.json from Pages mirror
+        run: |
+          mkdir -p .github
+          curl -fsSL "https://foamia.pages.dev/site-manifest.txt" -o .github/site-manifest.txt
+          curl -fsSL "https://foamia.pages.dev/vercel.json" -o vercel.json
+      - name: Download site files from foamia.web.app
+        run: |
+          set -u
+          fail=0
+          while IFS= read -r p; do
+            [ -z "$p" ] && continue
+            mkdir -p "$(dirname "$p")"
+            if ! curl -fsSL --retry 3 "https://foamia.web.app/$p" -o "$p"; then
+              echo "FAILED: $p"
+              fail=$((fail+1))
+            fi
+          done < .github/site-manifest.txt
+          echo "failed downloads: $fail"
+          [ "$fail" -eq 0 ]
+      - name: Commit imported site
+        run: |
+          git config user.name "foamia-import"
+          git config user.email "import@foamia.local"
+          git add -A
+          if git diff --cached --quiet; then
+            echo "no changes"
+          else
+            git commit -m "Import Foamia site from foamia.web.app"
+            git push
+          fi
