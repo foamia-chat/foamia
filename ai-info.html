@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="ja" data-theme="system">
+<head><script>/* アセット読込失敗フォールバック(9.1.9.5): /assets を proxy しないオリジン(Nexora等)やfoamia.pages.dev障害時でも、foamia.web.app / foamia.pages.dev から再取得する。link/img は属性差し替え、script はノード差し替えで再実行する。 */window.__fmAssetFb=function(el,prop,step){try{step=step||1;if(!el||el.dataset&&el.dataset.fbe&&Number(el.dataset.fbe)>=step)return;if(el.dataset)el.dataset.fbe=String(step);var BASES=["__REL__","https://foamia.web.app","https://foamia.pages.dev"];var base=BASES[step-1];if(!base)return;var attrName=prop==="href"?"href":"src";var raw=el.getAttribute(attrName)||"";var path=raw;try{path=new URL(raw,location.href).pathname}catch(e){}if(!path||path.charAt(0)!=="/")return;var url=base==="__REL__"?path:base+path;var next=function(){window.__fmAssetFb(el,prop,step+1)};if(prop==="src"&&el.tagName==="SCRIPT"){var n=document.createElement("script");var attrs=el.attributes;for(var i=0;i<attrs.length;i++){var a=attrs[i];if(a.name==="src"||a.name==="onerror"||a.name==="data-fbe")continue;n.setAttribute(a.name,a.value)}if(!n.hasAttribute("async")&&!n.hasAttribute("defer"))n.async=false;n.dataset.fbe=String(step);n.onerror=next;n.src=url;if(el.parentNode)el.parentNode.replaceChild(n,el);}else{el.onerror=next;el.setAttribute(attrName,url);}}catch(e){}};</script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<meta name="color-scheme" content="light dark">
+<title>FoamSpark — AIアシスタント | Foamia</title>
+<meta name="description" content="FoamSparkはFoamiaが提供するAIアシスタント。質問、文章作成・要約・翻訳、必要に応じたWeb検索、ログインユーザー向けのオートタスクをサポートします。">
+<link rel="canonical" href="https://foamia.web.app/foamspark">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Foamia">
+<meta property="og:title" content="FoamSpark｜FoamiaのAIアシスタント">
+<meta property="og:description" content="質問も、文章づくりも、調べものも。FoamiaのAIアシスタント FoamSpark。">
+<meta property="og:url" content="https://foamia.web.app/foamspark">
+<meta property="og:image" content="https://foamia.web.app/foamspark-512.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#0F9D91">
+<link rel="icon" href="/foamspark-48.png" sizes="48x48" onerror="__fmAssetFb(this,'href',2)">
+<link rel="apple-touch-icon" href="/foamspark-192.png" onerror="__fmAssetFb(this,'href',2)">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/css/shared2.70277025.css" onerror="__fmAssetFb(this,'href',2)">
+<link rel="stylesheet" href="/assets/css/fx-style.59c0e6ef.css" onerror="__fmAssetFb(this,'href',2)">
+<link rel="stylesheet" href="/assets/css/polish-style.324b5d32.css" onerror="__fmAssetFb(this,'href',2)">
+<link rel="stylesheet" href="/assets/css/shared1.0b2e4284.css" onerror="__fmAssetFb(this,'href',2)">
+<link rel="stylesheet" href="/assets/css/index-1.01c8b92d.css" onerror="__fmAssetFb(this,'href',2)">
+<link rel="stylesheet" href="/assets/css/index-2.10284df1.css" onerror="__fmAssetFb(this,'href',2)">
+<link rel="stylesheet" href="/assets/css/index-3.12e56ede.css" onerror="__fmAssetFb(this,'href',2)">
+<link rel="stylesheet" href="/assets/css/index-4.d765f83b.css" onerror="__fmAssetFb(this,'href',2)">
+<link rel="stylesheet" href="/assets/css/page-polish.18504a90.css" onerror="__fmAssetFb(this,'href',2)">
+<link rel="stylesheet" href="/assets/css/page-dark.1816370f.css" onerror="__fmAssetFb(this,'href',2)">
+<style>
+/* FoamSpark product content uses the same shared Foamia page components. */
+.fm-spark-hero .badge{margin-inline:auto}
+.fm-spark-hero h1 em{background:linear-gradient(100deg,#0f9d91,#4d91ee 58%,#9b70df);-webkit-background-clip:text;background-clip:text;color:transparent;font-style:normal}
+.fm-spark-overview .fm-overview-icon{background:linear-gradient(135deg,rgba(15,157,145,.16),rgba(95,125,240,.16))}
+.fm-spark-services .card .copy{min-width:0}
+.fm-spark-services .stage{min-width:0}
+.fm-spark-mock{width:min(100%,430px);min-height:280px;margin:auto;padding:22px;display:flex;flex-direction:column;gap:14px;border:1px solid var(--line);border-radius:24px;background:var(--surface);box-shadow:var(--shadow-soft)}
+.fm-spark-mock-top{display:flex;align-items:center;gap:9px;font-size:12px;font-weight:700}
+.fm-spark-orb{width:30px;height:30px;border-radius:10px;background:linear-gradient(135deg,#16a79a,#6479ed 65%,#bf72d9);box-shadow:0 6px 18px rgba(92,111,220,.24)}
+.fm-spark-mock-status{margin-left:auto;color:var(--muted);font-size:9px;letter-spacing:.13em}
+.fm-spark-msg{max-width:90%;padding:13px 15px;border:1px solid var(--line);border-radius:6px 17px 17px 17px;background:var(--surface-soft);font-size:12px;line-height:1.75;color:var(--on-surface)}
+.fm-spark-msg.user{align-self:flex-end;border-radius:17px 6px 17px 17px;background:rgba(15,157,145,.12)}
+.fm-spark-input{margin-top:auto;min-height:43px;padding:10px 13px;display:flex;align-items:center;justify-content:space-between;gap:12px;border:1px solid var(--line);border-radius:999px;color:var(--muted);font-size:11px;background:var(--surface)}
+.fm-spark-input i{width:25px;height:25px;display:grid;place-items:center;border-radius:50%;background:var(--primary);color:white;font-style:normal}
+.fm-spark-input svg{width:13px;height:13px}
+.fm-spark-notice{margin:26px auto 0;max-width:900px;padding:18px 22px;border:1px solid var(--line);border-radius:18px;background:var(--surface);color:var(--muted);font-size:12px;line-height:1.9}
+.fm-spark-faq{scroll-margin-top:100px}
+@media(max-width:700px){.fm-spark-mock{min-height:240px;padding:16px}.fm-spark-notice{padding:14px 16px}.fm-spark-overview{grid-template-columns:1fr 1fr!important}}
+@media(prefers-reduced-motion:reduce){.fm-spark-mock *{animation:none!important;transition:none!important}}
+
+/* FoamSpark official product page: Foamia shared UI, explicit theme and responsive corrections. */
+.fm-site-header .fm-home-nav{gap:clamp(8px,1.4vw,18px)}
+.fm-site-header .fm-nav-cta,.fm-home .fm-spark-hero a[href="/ai"],.fm-home .fm-spark-services a[href="/ai"],.fm-home-final a[href="/ai"],.site-foot a[href="/ai"]{display:inline-flex!important;visibility:visible!important;opacity:1!important}
+.fm-theme-toggle{width:40px;height:40px;flex:0 0 40px;border:1px solid var(--outline);border-radius:50%;background:var(--glass-strong);color:var(--on-surface);display:inline-grid;place-items:center;font:600 18px/1 var(--font);cursor:pointer;transition:transform .2s ease,background .2s ease,border-color .2s ease}
+.fm-theme-toggle:hover{transform:rotate(12deg) scale(1.04)}
+.fm-theme-toggle:focus-visible{outline:3px solid var(--primary);outline-offset:3px}
+.fm-spark-disclosure{margin-bottom:34px}
+html[data-theme="dark"]{color-scheme:dark;--on-surface:#e8f4f1;--muted:#a4bbb7;--outline:#34504b;--tertiary:#80d9cf;--lime:#244c47;--lime-ink:#d2fff4;--surface:#111b19;--surface-soft:#172622;--line:rgba(213,255,248,.13);--shadow-soft:0 12px 36px rgba(0,0,0,.34);--sand:#0a1211;--glass:rgba(16,27,25,.66);--glass-strong:rgba(14,24,22,.9);--glass-border:rgba(213,255,248,.13);--shadow:0 12px 38px rgba(0,0,0,.34)}
+html[data-theme="dark"] body{background:#0a1211;color:var(--on-surface)}
+html[data-theme="dark"] .fm-site-header .fm-home-nav,html[data-theme="dark"] .m-panel,html[data-theme="dark"] .fm-spark-mock,html[data-theme="dark"] .fm-spark-notice,html[data-theme="dark"] .fm-home-services .card,html[data-theme="dark"] .fm-home-overview .fm-overview-item{background:var(--glass-strong);border-color:var(--outline);color:var(--on-surface)}
+html[data-theme="dark"] .fm-spark-msg{background:#172622;border-color:#34504b;color:#e8f4f1}
+html[data-theme="dark"] .fm-spark-msg.user{background:rgba(15,157,145,.2)}
+html[data-theme="dark"] .fm-spark-input{background:#0d1816;border-color:#34504b;color:#a4bbb7}
+html[data-theme="dark"] .fm-home-slogan,html[data-theme="dark"] .fm-home-faq,html[data-theme="dark"] .site-foot{color:var(--on-surface)}
+html[data-theme="dark"] .fm-home-faq details,html[data-theme="dark"] .fm-home-faq details p{color:var(--on-surface);border-color:var(--outline)}
+html[data-theme="dark"] .fm-spark-notice{color:var(--muted)}
+html[data-theme="light"]{color-scheme:light;--on-surface:#102321;--muted:#526765;--outline:#b8d5d1;--tertiary:#176b70;--lime:#bfe8df;--lime-ink:#14534d;--surface:#fff;--surface-soft:#f1f8f7;--line:rgba(13,84,78,.14);--shadow-soft:0 12px 32px rgba(0,0,0,.06);--sand:#eaf6f3;--glass:rgba(255,255,255,.4);--glass-strong:rgba(255,255,255,.78);--glass-border:rgba(255,255,255,.6);--shadow:0 8px 32px rgba(0,0,0,.05)}
+html[data-theme="light"] body{background:#eaf6f3!important;color:#102321!important}
+html[data-theme="light"] .fm-site-header .fm-home-nav,html[data-theme="light"] .m-panel,html[data-theme="light"] .fm-spark-mock,html[data-theme="light"] .fm-spark-notice,html[data-theme="light"] .fm-home-services .card,html[data-theme="light"] .fm-home-overview .fm-overview-item{background:#fff!important;border-color:#b8d5d1!important;color:#102321!important}
+@media(prefers-color-scheme:dark){html[data-theme="system"] .m-panel,html[data-theme="system"] .m-panel a{background:#12211f!important;color:#e8f4f2!important}html[data-theme="system"] .skip-link{background:#12211f!important;color:#e8f4f2!important}}
+html[data-theme="light"] .m-panel,html[data-theme="light"] .m-panel a{background:#fff!important;color:#102321!important}
+html[data-theme="light"] input,html[data-theme="light"] select,html[data-theme="light"] textarea{background:#fff!important;color:#102321!important;border-color:#b8d5d1!important}
+@media(prefers-color-scheme:dark){html[data-theme="system"]{color-scheme:dark;--on-surface:#e8f4f1;--muted:#a4bbb7;--outline:#34504b;--tertiary:#80d9cf;--lime:#244c47;--lime-ink:#d2fff4;--surface:#111b19;--surface-soft:#172622;--line:rgba(213,255,248,.13);--shadow-soft:0 12px 36px rgba(0,0,0,.34);--sand:#0a1211;--glass:rgba(16,27,25,.66);--glass-strong:rgba(14,24,22,.9);--glass-border:rgba(213,255,248,.13);--shadow:0 12px 38px rgba(0,0,0,.34)}html[data-theme="system"] body{background:#0a1211;color:var(--on-surface)}html[data-theme="system"] .fm-site-header .fm-home-nav,html[data-theme="system"] .m-panel,html[data-theme="system"] .fm-spark-mock,html[data-theme="system"] .fm-spark-notice,html[data-theme="system"] .fm-home-services .card,html[data-theme="system"] .fm-home-overview .fm-overview-item{background:var(--glass-strong);border-color:var(--outline);color:var(--on-surface)}html[data-theme="system"] .fm-spark-msg{background:#172622;border-color:#34504b;color:#e8f4f1}html[data-theme="system"] .fm-spark-input{background:#0d1816;border-color:#34504b;color:#a4bbb7}}
+@media(max-width:900px){.fm-site-header .fm-home-nav{gap:8px}.fm-site-header .links{display:none}.fm-theme-toggle{margin-left:auto}.fm-site-header .fm-nav-cta{max-width:180px;padding-inline:13px;font-size:12px}}
+@media(max-width:600px){.fm-site-header .fm-home-nav{padding-inline:12px}.fm-site-header .brand{font-size:17px}.fm-theme-toggle{width:36px;height:36px;flex-basis:36px}.fm-site-header .fm-nav-cta{max-width:145px;min-height:38px;padding:9px 10px;font-size:11px;white-space:nowrap}.fm-spark-hero h1{font-size:clamp(38px,11vw,58px);line-height:1.12}.fm-spark-hero .lead{font-size:14px;line-height:1.85}.fm-spark-hero .cta{display:grid;grid-template-columns:1fr;gap:10px}.fm-spark-hero .cta .btn{width:100%;justify-content:center}.fm-spark-overview{grid-template-columns:1fr 1fr!important;gap:8px}.fm-spark-overview .fm-overview-item{min-width:0;padding:12px 9px;gap:8px}.fm-spark-overview .fm-overview-copy strong{font-size:12px}.fm-spark-overview .fm-overview-copy small{font-size:9px}.fm-spark-services .features{gap:14px}.fm-spark-services .card{padding:18px!important;border-radius:20px}.fm-spark-mock{min-height:215px;padding:13px;border-radius:18px}.fm-spark-msg{font-size:11px;padding:10px 12px}.fm-spark-disclosure{font-size:11px;line-height:1.85;margin:18px 0 25px;padding:14px}.fm-home-final .fm-final-actions{display:grid;grid-template-columns:1fr}.fm-home-final .fm-final-actions .btn{width:100%;justify-content:center}}
+@media(prefers-reduced-motion:reduce){.fm-theme-toggle,.fm-home a,.fm-spark-mock *{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+
+</style>
+<script type="application/ld+json">
+{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://foamia.web.app/#org","name":"Foamia","url":"https://foamia.web.app/"},{"@type":"SoftwareApplication","@id":"https://foamia.web.app/foamspark#app","name":"FoamSpark","applicationCategory":"UtilitiesApplication","operatingSystem":"Web browser","url":"https://foamia.web.app/foamspark","description":"Foamiaが提供するAIアシスタント。質問、文章作成・要約・翻訳、必要に応じたWeb検索をサポートします。","publisher":{"@id":"https://foamia.web.app/#org"},"inLanguage":"ja","featureList":["日本語での質問応答","文章作成・要約・翻訳","AIによる自動Web検索","画像を使った質問（ログインが必要）","音声入力・読み上げ","ログインユーザー向けオートタスク"]}]}
+</script>
+<!-- Foamia GA4: shared privacy-aware event layer -->
+<script defer src="/assets/js/foamia-ga4.js"></script>
+</head>
+<body class="fm-home-page">
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14m-6-6 6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol><symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12 4 4L19 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol><symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol><symbol id="i-spark" viewBox="0 0 24 24"><path d="m12 2 1.8 7.2L21 12l-7.2 2.8L12 22l-2.8-7.2L2 12l7.2-2.8L12 2Z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></symbol><symbol id="i-edit" viewBox="0 0 24 24"><path d="m4 16.5-.8 4.3 4.3-.8L20 7.5 16.5 4 4 16.5Z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="m14.8 5.7 3.5 3.5" fill="none" stroke="currentColor" stroke-width="1.7"/></symbol><symbol id="i-search" viewBox="0 0 24 24"><circle cx="10.8" cy="10.8" r="6.8" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m16 16 5 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol><symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 7v5l3.5 2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol></svg>
+
+<a class="skip-link" href="#main">本文へ移動</a>
+<header class="fm-site-header">
+  <nav class="glass fm-home-nav" aria-label="メイン">
+    <a class="brand" href="/" aria-label="Foamia ホーム">
+      <svg viewBox="0 0 48 48" fill="none" aria-hidden="true"><defs><linearGradient id="fmlg-spark-nav" x1="0" y1="0" x2="48" y2="48" gradientUnits="userSpaceOnUse"><stop stop-color="#15B8A6"/><stop offset="1" stop-color="#0E7A6E"/></linearGradient></defs><rect x="3" y="3" width="42" height="42" rx="12" fill="url(#fmlg-spark-nav)"/><circle cx="37" cy="11" r="2.6" fill="#fff" opacity=".5"/><circle cx="41" cy="15.5" r="1.6" fill="#fff" opacity=".35"/><rect x="12" y="15" width="24" height="16" rx="6" fill="#fff"/><path d="M19 31v6.4c0 .8.9 1.3 1.6.9L26 34.6V31z" fill="#fff"/><circle cx="19.5" cy="23" r="2.3" fill="#0E7A6E"/><circle cx="28.5" cy="23" r="2.3" fill="#0E7A6E"/></svg>
+      <span>Foamia</span>
+    </a>
+    <div class="links" aria-label="サービスへのリンク">
+      <a href="/">トップ</a><a href="/products/chat">Foamia Chat</a><a href="/products/blocks">Foamia Blocks</a><a href="/products/canvas">Foamia Canvas</a><a href="/foamspark" aria-current="page">FoamSpark</a>
+    </div>
+    <details class="m-menu" id="fmSparkMenu">
+      <summary aria-label="メニューを開く" aria-controls="fmSparkMobileNav" aria-expanded="false"><span class="m-ico" aria-hidden="true"></span><span class="sr-only">メニュー</span></summary>
+      <div class="m-panel" id="fmSparkMobileNav" role="navigation" aria-label="モバイルメニュー"><a href="/">Foamiaトップ</a><a href="/products/chat">Foamia Chat</a><a href="/products/blocks">Foamia Blocks</a><a href="/products/canvas">Foamia Canvas</a><a href="#features">できること</a><a href="#faq">よくある質問</a><a href="/privacy">プライバシー</a><a href="/contact">お問い合わせ</a></div>
+    </details>
+    <button type="button" class="fm-theme-toggle" id="themeToggle" aria-label="テーマを切り替える" title="テーマを切り替える">◐</button>
+    <a class="btn btn-primary fm-nav-cta" href="/ai">AIチャットを開く <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></a>
+  </nav>
+</header>
+<main class="wrap fm-home" id="main">
+  <section class="hero fm-home-hero fm-spark-hero" aria-labelledby="fmSparkTitle">
+    <div class="badge glass"><b>FOAMSPARK</b><span>FOAMIA AI PRODUCT · ベータ版として提供中</span></div>
+    <h1 id="fmSparkTitle">問いから、<br><em>ひらめきを。</em></h1>
+    <p class="lead">FoamSparkは、Foamiaが提供する日本語対応のAIアシスタントです。気になることを質問したり、文章を整えたり、必要な情報を調べたり。考えを次の一歩につなげるお手伝いをします。</p>
+    <div class="cta"><a class="btn btn-primary" href="/ai">FoamSparkを使ってみる <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></a><a class="btn btn-glass" href="#features">機能を見る</a></div>
+    <div class="chips" aria-label="FoamSparkの特徴"><span class="chip">日本語対応</span><span class="chip">Web検索は自動判断</span><span class="chip">ブラウザーで利用</span><span class="chip">一部機能はログインが必要</span></div>
+  </section>
+  <section class="fm-home-overview fm-spark-overview" aria-label="FoamSparkの概要">
+    <a class="fm-overview-item" href="#features"><span class="fm-overview-number">01</span><span class="fm-overview-icon"><svg aria-hidden="true"><use href="#i-spark"/></svg></span><span class="fm-overview-copy"><strong>質問と会話</strong><small>Ask & Explore</small></span><svg class="fm-overview-arrow" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+    <a class="fm-overview-item" href="#features"><span class="fm-overview-number">02</span><span class="fm-overview-icon"><svg aria-hidden="true"><use href="#i-edit"/></svg></span><span class="fm-overview-copy"><strong>文章づくり</strong><small>Write & Refine</small></span><svg class="fm-overview-arrow" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+    <a class="fm-overview-item" href="#features"><span class="fm-overview-number">03</span><span class="fm-overview-icon"><svg aria-hidden="true"><use href="#i-search"/></svg></span><span class="fm-overview-copy"><strong>情報を調べる</strong><small>Automatic Search</small></span><svg class="fm-overview-arrow" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+    <a class="fm-overview-item" href="#features"><span class="fm-overview-number">04</span><span class="fm-overview-icon"><svg aria-hidden="true"><use href="#i-clock"/></svg></span><span class="fm-overview-copy"><strong>定期的に確認</strong><small>Scheduled Tasks</small></span><svg class="fm-overview-arrow" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+  </section>
+  <section class="slogan fm-home-slogan"><h2>聞く。考える。整える。<br><span>日々のアイデアを、次の行動へ。</span></h2></section>
+  <section class="fm-home-services fm-spark-services" id="features" aria-labelledby="fmSparkFeatures">
+    <div class="sec-head"><span class="label">WHAT YOU CAN DO</span><h2 id="fmSparkFeatures">ひとつのチャットから、いろいろなことを。</h2><p>目的をそのまま伝えてください。必要な機能はFoamSparkが判断して使います。</p></div>
+    <div class="features">
+      <article class="card glass"><div class="copy"><span class="label">01 / ASK & EXPLORE</span><h3>質問に、わかりやすく答える。</h3><p>日常の疑問から学習のヒントまで、会話の流れを踏まえて回答します。難しい内容も、必要に応じて順序立てて整理します。</p><ul><li><svg><use href="#i-check"/></svg>日本語で自然に質問</li><li><svg><use href="#i-check"/></svg>要点の整理・説明</li><li><svg><use href="#i-check"/></svg>会話の文脈を踏まえた応答</li></ul><div class="fm-card-actions"><a class="btn btn-primary" href="/ai">質問してみる <svg><use href="#i-arrow"/></svg></a></div></div><div class="stage"><div class="fm-spark-mock" aria-label="FoamSparkの会話画面イメージ"><div class="fm-spark-mock-top"><span class="fm-spark-orb"></span><b>FoamSpark</b><span class="fm-spark-mock-status">AI CHAT</span></div><div class="fm-spark-msg user">わかりやすく説明して！</div><div class="fm-spark-msg">もちろんです。大切なポイントから順番に整理して説明します。</div><div class="fm-spark-input">メッセージを入力 <i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 19V5m-6 6 6-6 6 6"/></svg></i></div></div></div></article>
+      <article class="card glass flip"><div class="copy"><span class="label">02 / WRITE & CREATE</span><h3>文章づくりや整理をサポート。</h3><p>メール、説明文、アイデアの整理、要約、翻訳など、書きたい内容や目的に合わせて文章を整えます。</p><ul><li><svg><use href="#i-check"/></svg>下書き・言い換え・校正</li><li><svg><use href="#i-check"/></svg>長い文章の要約</li><li><svg><use href="#i-check"/></svg>日本語・英語の翻訳</li></ul><div class="fm-card-actions"><a class="btn btn-glass" href="/ai">文章を整える <svg><use href="#i-arrow"/></svg></a></div></div><div class="stage"><div class="fm-spark-mock"><div class="fm-spark-mock-top"><span class="fm-spark-orb"></span><b>Writing Assistant</b><span class="fm-spark-mock-status">DRAFT</span></div><div class="fm-spark-msg user">この文章を、丁寧で自然な表現にして。</div><div class="fm-spark-msg">内容はそのままに、読みやすさと丁寧さを整えました。</div><div class="fm-spark-input">文章を入力 <i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 19V5m-6 6 6-6 6 6"/></svg></i></div></div></div></article>
+      <article class="card glass"><div class="copy"><span class="label">03 / AUTOMATIC WEB SEARCH</span><h3>必要なときは、自動でWeb検索。</h3><p>新しい情報や確認が必要な質問では、検索の必要性をAIが判断します。検索ボタンや設定スイッチをオンにする必要はありません。</p><ul><li><svg><use href="#i-check"/></svg>質問に応じて自動で検索</li><li><svg><use href="#i-check"/></svg>取得した情報を回答に反映</li><li><svg><use href="#i-check"/></svg>利用可能な場合は出典を表示</li></ul><div class="fm-card-actions"><a class="btn btn-glass" href="/ai">調べものを始める <svg><use href="#i-arrow"/></svg></a></div></div><div class="stage"><div class="fm-spark-mock"><div class="fm-spark-mock-top"><span class="fm-spark-orb"></span><b>Automatic Search</b><span class="fm-spark-mock-status">SEARCH</span></div><div class="fm-spark-msg user">最近の情報を調べて要点をまとめて。</div><div class="fm-spark-msg">必要な情報を探し、確認できた内容を整理して回答します。</div><div class="fm-spark-input">質問を入力 <i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 19V5m-6 6 6-6 6 6"/></svg></i></div></div></div></article>
+      <article class="card glass flip"><div class="copy"><span class="label">04 / SCHEDULED TASKS</span><h3>決まったタイミングで、自動確認。</h3><p>Foamia Accountにログインすると、確認したい内容を毎日・毎週・1回のみのスケジュールで登録できます。Foamia側で自動的に実行するため、ページを閉じても動作します。</p><ul><li><svg><use href="#i-check"/></svg>ログインユーザー向け機能</li><li><svg><use href="#i-check"/></svg>スケジュールは自動で管理</li><li><svg><use href="#i-check"/></svg>実行結果と出典を保存</li></ul><div class="fm-card-actions"><a class="btn btn-primary" href="/ai/task">オートタスクを開く <svg><use href="#i-arrow"/></svg></a></div></div><div class="stage"><div class="fm-spark-mock"><div class="fm-spark-mock-top"><span class="fm-spark-orb"></span><b>Scheduled Task</b><span class="fm-spark-mock-status">WORKER</span></div><div class="fm-spark-msg">毎朝、指定したキーワードの最新情報を確認。</div><div class="fm-spark-msg user">スケジュール登録済み · 毎日 09:00</div><div class="fm-spark-input">サーバー側でスケジュール実行 <i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 19V5m-6 6 6-6 6 6"/></svg></i></div></div></div></article>
+    </div>
+    <p class="fm-spark-notice">FoamSparkのAI機能はベータ版です。自動Web検索やオートタスクは、AI・検索サービスの稼働状況や利用枠により実行できない場合があります。</p>
+  </section>
+
+  <section class="fm-spark-notice fm-spark-disclosure" aria-label="利用条件とデータの取り扱い">
+    <strong>ベータ版として提供中</strong>。FoamSparkのAI機能は試験提供中です。質問・回答などの会話履歴はこの端末に保存され、通常のAI会話はサーバー側の会話履歴として保存しません。入力内容や添付画像は回答生成のため外部AIサービスへ送信されます。画像添付はログイン中にAutoモデルを選択した場合に利用できます。3.2 mini、コード実行、オートタスクなど一部機能にはログインが必要です。利用回数やトークンには上限があります。
+  </section>
+  <section class="faq fm-home-faq fm-spark-faq" id="faq" aria-labelledby="fmSparkFaqTitle"><div class="faq-in"><h2 id="fmSparkFaqTitle">よくある質問</h2><div>
+    <details><summary>Foamia Accountへのログインは必要ですか？<svg><use href="#i-plus"/></svg></summary><p>基本的な質問はゲストでも利用できます。画像添付、3.2 mini、コード実行、オートタスクなど一部機能にはFoamia Accountへのログインが必要です。</p></details>
+    <details><summary>Web検索は自分でオンにする必要がありますか？<svg><use href="#i-plus"/></svg></summary><p>いいえ。検索は常に利用可能な状態で、AIが質問に応じて必要性を判断します。検索ボタンは表示用で、検索の有効・無効を切り替えるものではありません。</p></details>
+    <details><summary>オートタスクはページを閉じても動きますか？<svg><use href="#i-plus"/></svg></summary><p>ログインしていれば、登録したタスクは自動で実行されます。ブラウザーを開いたままにする必要はありません。指定した時刻から数分ほど遅れることがあります。</p></details>
+    <details><summary>オートタスクの結果はどこに保存されますか？<svg><use href="#i-plus"/></svg></summary><p>タスクと実行結果はアカウントに紐づけてD1に保存されます。タスクの削除またはアカウント削除に伴い、関連データも削除されます。</p></details>
+    <details><summary>画像を添付できますか？<svg><use href="#i-plus"/></svg></summary><p>Foamia Accountにログインし、Autoモデルを選んでいる場合にPNGまたはJPEG画像を1枚添付できます。画像データは会話履歴には保存されず、回答生成のためAI提供事業者へ送信されます。</p></details>
+    <details><summary>回答は常に正しいですか？<svg><use href="#i-plus"/></svg></summary><p>いいえ。AIは誤った情報や古い情報を回答することがあります。健康・法律・お金・安全など重要な判断に使う場合は、必ず信頼できる情報源で確認してください。</p></details>
+  </div></div></section>
+  <section class="final fm-home-final" id="start"><p class="cta-eyebrow">START WITH FOAMSPARK</p><h2>まずは、ひとつ聞いてみよう。</h2><p>FoamSparkを開いて、あなたの疑問やアイデアを入力してください。</p><div class="fm-final-actions"><a class="btn btn-primary" href="/ai">FoamSparkを使ってみる <svg><use href="#i-arrow"/></svg></a><a class="btn btn-glass" href="/">Foamiaトップへ</a></div><p class="cta-note">AI機能はベータ版です。一部機能にはFoamia Accountが必要です。</p></section>
+</main>
+<footer class="site-foot"><div class="sf-in">
+  <div class="sf-about"><a class="brand" href="/"><svg viewBox="0 0 48 48" fill="none" aria-hidden="true"><defs><linearGradient id="fmlg-spark-foot" x1="0" y1="0" x2="48" y2="48" gradientUnits="userSpaceOnUse"><stop stop-color="#15B8A6"/><stop offset="1" stop-color="#0E7A6E"/></linearGradient></defs><rect x="3" y="3" width="42" height="42" rx="12" fill="url(#fmlg-spark-foot)"/><rect x="12" y="15" width="24" height="16" rx="6" fill="#fff"/><path d="M19 31v6.4c0 .8.9 1.3 1.6.9L26 34.6V31z" fill="#fff"/><circle cx="19.5" cy="23" r="2.3" fill="#0E7A6E"/><circle cx="28.5" cy="23" r="2.3" fill="#0E7A6E"/></svg>Foamia</a><p>FoamSparkはFoamiaが提供するAIアシスタントです。AI機能はベータ版で、一部機能にはFoamia Accountが必要です。</p><p class="sf-meta">運営：Foamia Chat 運営（個人）<br>お問い合わせ：<a href="/contact">お問い合わせページ</a></p></div>
+  <nav aria-label="サービス"><span class="label">サービス</span><a href="/">Foamia トップ</a><a href="/products/chat">Foamia Chat</a><a href="/products/blocks">Foamia Blocks</a><a href="/products/canvas">Foamia Canvas</a><a href="/foamspark">FoamSpark</a><a href="/ai">AIチャットを開く</a></nav>
+  <nav aria-label="ヘルプ"><span class="label">ヘルプ</span><a href="/faq">よくある質問</a><a href="/contact">お問い合わせ</a><a href="/changelog">更新情報</a><a href="/sitemap">サイトマップ</a></nav>
+  <nav aria-label="規約"><span class="label">規約</span><a href="/terms">利用規約</a><a href="/privacy">プライバシーポリシー</a><a href="/rules">利用ルール</a></nav>
+  <div class="sf-bottom"><span>© Foamia · FoamSpark</span><span>AI機能はベータ版です</span></div>
+</div></footer>
+<script>
+(function(){
+  var root=document.documentElement,themeButton=document.getElementById('themeToggle');
+  var media=window.matchMedia('(prefers-color-scheme: dark)');
+  var saved='system';
+  try{saved=localStorage.getItem('f-theme')||'system'}catch(e){}
+  function normalise(value){return value==='midnight'?'dark':(['dark','light'].includes(value)?value:'system')}
+  function syncTheme(){
+    saved=normalise(saved);root.setAttribute('data-theme',saved);
+    var effective=saved==='system'?(media.matches?'dark':'light'):saved;
+    root.setAttribute('data-effective-theme',effective);
+    var meta=document.querySelector('meta[name="theme-color"]');if(meta)meta.setAttribute('content',effective==='dark'?'#0a1211':'#0F9D91');
+    if(themeButton){themeButton.textContent=effective==='dark'?'☾':'☼';themeButton.setAttribute('aria-label','テーマ：'+(saved==='system'?'システム':saved==='dark'?'ダーク':'ライト')+'。クリックして切り替え');themeButton.title='テーマ：'+(saved==='system'?'システム':saved==='dark'?'ダーク':'ライト')}
+  }
+  syncTheme();
+  if(themeButton)themeButton.addEventListener('click',function(){saved=saved==='system'?'dark':saved==='dark'?'light':'system';try{localStorage.setItem('f-theme',saved)}catch(e){}syncTheme()});
+  function syncSystem(){if(saved==='system')syncTheme()}
+  if(media.addEventListener)media.addEventListener('change',syncSystem);else if(media.addListener)media.addListener(syncSystem);
+  var menu=document.getElementById('fmSparkMenu');
+  if(menu){var summary=menu.querySelector('summary');summary.addEventListener('click',function(){summary.setAttribute('aria-expanded',menu.open?'false':'true')});menu.addEventListener('click',function(ev){if(ev.target.closest('a')){menu.open=false;summary.setAttribute('aria-expanded','false')}});document.addEventListener('keydown',function(ev){if(ev.key==='Escape'&&menu.open){menu.open=false;summary.focus();summary.setAttribute('aria-expanded','false')}})}
+  document.querySelectorAll('a[href^="#"]').forEach(function(link){link.addEventListener('click',function(){var target=document.querySelector(link.getAttribute('href'));if(target){target.setAttribute('tabindex','-1');setTimeout(function(){target.removeAttribute('tabindex')},800)}})});
+})();
+</script>
+</body>
+</html>

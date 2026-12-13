@@ -1,0 +1,2138 @@
+<!doctype html>
+<html lang="ja">
+<head><script>/* アセット読込失敗フォールバック(9.1.9.5): /assets を proxy しないオリジン(Nexora等)やfoamia.pages.dev障害時でも、foamia.web.app / foamia.pages.dev から再取得する。link/img は属性差し替え、script はノード差し替えで再実行する。 */window.__fmAssetFb=function(el,prop,step){try{step=step||1;if(!el||el.dataset&&el.dataset.fbe&&Number(el.dataset.fbe)>=step)return;if(el.dataset)el.dataset.fbe=String(step);var BASES=["__REL__","https://foamia.web.app","https://foamia.pages.dev"];var base=BASES[step-1];if(!base)return;var attrName=prop==="href"?"href":"src";var raw=el.getAttribute(attrName)||"";var path=raw;try{path=new URL(raw,location.href).pathname}catch(e){}if(!path||path.charAt(0)!=="/")return;var url=base==="__REL__"?path:base+path;var next=function(){window.__fmAssetFb(el,prop,step+1)};if(prop==="src"&&el.tagName==="SCRIPT"){var n=document.createElement("script");var attrs=el.attributes;for(var i=0;i<attrs.length;i++){var a=attrs[i];if(a.name==="src"||a.name==="onerror"||a.name==="data-fbe")continue;n.setAttribute(a.name,a.value)}if(!n.hasAttribute("async")&&!n.hasAttribute("defer"))n.async=false;n.dataset.fbe=String(step);n.onerror=next;n.src=url;if(el.parentNode)el.parentNode.replaceChild(n,el);}else{el.onerror=next;el.setAttribute(attrName,url);}}catch(e){}};</script>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#12b4a4">
+  <meta name="referrer" content="no-referrer">
+  <meta name="description" content="Foamia Account — ID、パスワード、Discord、パスキーで利用できるFoamiaのアカウントサービスです。">
+  <link rel="canonical" href="https://foamia.web.app/accounts/">
+  <title>Foamia Account</title>
+  <style>
+    :root{color-scheme:light;--teal:#12b5a5;--teal-dark:#0b8f83;--ink:#17211f;--muted:#74807d;--field:#f2f4f3;--line:#dce5e2;--paper:#fff;--danger:#bd3e36;--shadow:0 15px 44px rgba(28,55,51,.18)}
+    *{box-sizing:border-box}html,body{margin:0;min-height:100%;font-family:Inter,"Noto Sans JP",system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--ink);-webkit-font-smoothing:antialiased}body{min-height:100dvh;background:#fff}button,input{font:inherit}button{cursor:pointer}button:disabled{opacity:.55;cursor:not-allowed}[hidden]{display:none!important}
+    .device-shell{width:100%;min-height:100dvh;display:block}
+    .phone-frame{width:100%;min-height:100dvh}
+    .phone-viewport{width:100%;min-height:100dvh;overflow-y:auto;overscroll-behavior:contain;background:#fff;position:relative;scrollbar-width:thin}
+    .auth-screen{position:relative;isolation:isolate;min-height:100dvh;overflow:hidden;background:#fff;padding:42px 0 max(28px,env(safe-area-inset-bottom))}
+    .teal-wave{position:absolute;z-index:-1;left:0;top:32%;width:100%;height:245px;pointer-events:none}
+    .brand{display:flex;flex-direction:column;align-items:center;gap:10px;position:relative;z-index:1}
+    .brand-mark{display:block;width:108px;height:108px;filter:drop-shadow(0 6px 8px rgba(0,88,79,.10))}
+    .brand-name{font-size:14px;font-weight:800;letter-spacing:.025em;color:#178f83}
+    .auth-card{position:relative;z-index:2;width:calc(100% - 64px);max-width:390px;min-height:404px;margin:42px auto 0;padding:20px 25px 26px;border:1px solid rgba(20,50,45,.06);border-radius:34px;background:rgba(255,255,255,.98);box-shadow:var(--shadow)}
+    .tabs{display:flex;gap:8px;margin:0 0 19px}
+    .tab{flex:1;height:45px;border:0;border-bottom:2px solid #d5dcda;background:transparent;color:#141b19;font-size:15px;font-weight:800}
+    .tab[aria-selected=true]{border-bottom-color:var(--teal);color:var(--teal)}
+    .form-label{display:block;margin:0 0 7px 8px;font-size:12px;font-weight:650;color:#27312f}
+    .auth-input{width:100%;height:39px;border:1px solid transparent;border-radius:11px;background:var(--field);padding:0 12px;color:#17211f;font-size:14px;outline:none;transition:border-color .15s,box-shadow .15s}
+    .auth-input:focus{border-color:#65cfc4;box-shadow:0 0 0 3px rgba(18,181,165,.12);background:#fff}
+    .auth-input::placeholder{color:#a0aaa7}
+    .field{margin:0 0 17px}
+    .terms{display:flex;align-items:flex-start;gap:8px;margin:2px 0 0 1px;color:#505b58;font-size:10px;line-height:1.6}
+    .terms input{appearance:none;flex:0 0 16px;width:16px;height:16px;margin:1px 0 0;border:1px solid #b9cbc6;border-radius:5px;background:#fff;cursor:pointer}
+    .terms input:checked{background:var(--teal);border-color:var(--teal)}
+    .terms input:checked::after{content:"";display:block;width:4px;height:8px;margin:2px 5px;border:solid white;border-width:0 2px 2px 0;transform:rotate(45deg)}
+    .primary-btn{display:block;width:min(90%,250px);height:54px;margin:30px auto 0;border:0;border-radius:999px;background:var(--teal);color:#fff;font-size:13px;font-weight:850;letter-spacing:.02em;box-shadow:0 5px 12px rgba(18,181,165,.14);transition:transform .15s,background .15s}
+    .primary-btn:hover{background:#0eaa9a;transform:translateY(-1px)}
+    .secondary-area{margin:18px 0 0;text-align:center}
+    .secondary-label{margin:0 0 10px;color:#87918e;font-size:10px}
+    .provider-btn{position:relative;display:flex;align-items:center;justify-content:center;gap:11px;width:100%;min-height:44px;margin:8px 0 0;padding:0 16px;border:1px solid #dce5e2;border-radius:11px;background:#fff;color:#25312e;font-size:12px;font-weight:750;letter-spacing:.005em;transition:background .15s,border-color .15s,transform .15s,box-shadow .15s}
+    .provider-btn:hover{background:#f8fbfa;border-color:#bcded8}
+    .provider-btn:focus-visible{outline:3px solid rgba(18,181,165,.24);outline-offset:2px}
+    .provider-btn:active{transform:translateY(1px)}
+    .provider-btn svg{width:22px;height:22px;flex:0 0 22px;display:block}
+    /* Discord Blurple template: approved brand color and unmodified white Discord mark. */
+    .provider-btn.discord-template{min-height:46px;background:#5865f2;border-color:#5865f2;color:#fff;border-radius:8px;gap:12px}
+    .provider-btn.discord-template:hover{background:#4752c4;border-color:#4752c4}
+    .provider-btn.discord-template:focus-visible{outline-color:rgba(88,101,242,.32)}
+    .provider-btn.discord-template svg{width:23px;height:23px;flex-basis:23px}
+    .provider-btn.passkey-template{min-height:46px;border-color:#d4e4df;background:#fff;color:#1d625a;gap:10px}
+    .provider-btn.passkey-template:hover{background:#f3fbf9;border-color:#8fcfc4}
+    .provider-btn.passkey-template svg{width:25px;height:25px;flex-basis:25px}
+    .auth-links{display:flex;justify-content:center;flex-wrap:wrap;gap:15px;margin:18px 0 0;color:#68736f;font-size:11px}
+    .link-btn{padding:0;border:0;background:transparent;color:#0b9f91;font-size:inherit;font-weight:750;text-decoration:none}
+    .link-btn:hover{text-decoration:underline}
+    .status{margin:0 0 14px;padding:10px 12px;border-radius:11px;background:#eef9f7;color:#16796f;font-size:11px;line-height:1.65;overflow-wrap:anywhere}
+    .status.error{background:#fff1f0;color:var(--danger)}.status.success{background:#eef9f1;color:#287344}
+    .account-screen{min-height:100dvh;background:#f5faf8;padding:26px 17px max(28px,env(safe-area-inset-bottom))}
+    .account-head{display:flex;align-items:center;justify-content:center;gap:9px;margin:0 0 20px;color:#158f83;font-size:17px;font-weight:850}
+    .mini-mark{width:29px;height:29px;display:block}
+    .account-card{width:min(100%,450px);margin:0 auto;padding:22px;border:1px solid #e2eeeb;border-radius:24px;background:#fff;box-shadow:0 10px 32px rgba(29,74,66,.08)}
+    .account-title{margin:0;font-size:19px;font-weight:850}.account-sub{margin:7px 0 17px;color:var(--muted);font-size:12px;line-height:1.7}
+    .id-box{display:flex;gap:9px;align-items:center;padding:11px 12px;border:1px dashed #addbd4;border-radius:12px;background:#f5fbf9}.id-box code{flex:1;min-width:0;overflow-wrap:anywhere;font-size:14px;font-weight:850;color:#087f74}
+    .small-btn{min-height:35px;padding:7px 12px;border:1px solid #dbe8e4;border-radius:999px;background:#fff;color:#40504b;font-size:11px;font-weight:750}
+    .small-btn.primary{background:var(--teal);border-color:var(--teal);color:#fff}
+    .section-line{height:1px;margin:20px 0;background:#edf1ef}
+    .account-section-title{margin:0 0 9px;font-size:14px;font-weight:850}
+    .account-field{width:100%;height:42px;margin:0 0 11px;padding:0 11px;border:1px solid #dfe8e4;border-radius:10px;outline:none;font-size:13px}
+    .account-field:focus{border-color:#6acfc5;box-shadow:0 0 0 3px rgba(18,181,165,.1)}
+    .account-actions{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 0}
+    .recovery-box{margin:14px 0 0;padding:14px;border:1px solid #f0d8a8;border-radius:14px;background:#fff9ed}
+    .recovery-code{display:block;margin:10px 0;padding:12px 9px;border:1px solid #f2e5c9;border-radius:9px;background:white;color:#553e19;text-align:center;font:800 17px/1.5 ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.09em;overflow-wrap:anywhere;user-select:all}
+    .recovery-note{margin:0;color:#755c31;font-size:11px;line-height:1.7}
+    .confirm-row{display:flex;gap:8px;align-items:flex-start;margin:12px 0;color:#544a37;font-size:11px;line-height:1.6}
+    .confirm-row input{margin:2px 0 0;accent-color:var(--teal)}
+    .foot{margin:18px 0 0;text-align:center;color:#92a09b;font-size:10px}
+    .account-status{margin-bottom:14px}
+    .recovery-screen{width:min(100%,390px);margin:0 auto;padding:14px 0 30px}
+    .recovery-screen .account-card{box-shadow:0 10px 32px rgba(29,74,66,.07)}
+    .muted{color:var(--muted)}
+    .brand-desc{display:none}
+    .terms a{color:#0b9f91;font-weight:700}
+    .foot a{color:inherit}
+    .profile-row{display:flex;gap:14px;align-items:flex-start}
+    .profile-avatar{width:64px;height:64px;flex:0 0 64px;border-radius:50%;object-fit:cover;border:1px solid #dbe8e4;background:#eef4f2}
+    .profile-avatar-empty{width:64px;height:64px;flex:0 0 64px;border-radius:50%;border:1px dashed #b9d4ce;background:#f2f8f6;display:flex;align-items:center;justify-content:center;color:#7d8f8a;font-size:10px}
+    .profile-fields{flex:1;min-width:0}
+    .passkey-row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 0;border-top:1px dashed #e3ece9;font-size:12px;color:#40504b}
+    .danger-zone{margin-top:2px;border:1px solid #f0d4d0;background:#fff8f7;border-radius:16px;padding:16px 18px}
+    .danger-title{color:var(--danger)}
+    .danger-btn{background:var(--danger);border-color:var(--danger);color:#fff}
+    .danger-btn:disabled{opacity:.5}
+    @media(min-width:700px){
+      .phone-frame{width:100%;height:auto;min-height:100dvh;padding:0;border:0;border-radius:0;background:transparent;box-shadow:none;overflow:visible}
+      .phone-frame::before,.phone-frame::after{display:none}
+      .phone-viewport{height:auto;min-height:100dvh;border-radius:0;overflow:visible}
+      .phone-viewport>main{width:100%;height:auto;min-height:0;transform:none}
+      .auth-screen{min-height:100dvh;padding:64px 40px 72px;display:grid;grid-template-columns:minmax(280px,420px) minmax(360px,440px);column-gap:64px;align-items:center;justify-content:center}
+      .teal-wave{top:auto;bottom:0;height:36%}
+      .brand{align-items:flex-start;gap:14px}
+      .brand-mark{width:132px;height:132px}
+      .brand-name{font-size:22px}
+      .brand-desc{display:block;margin:6px 0 0;color:#3d4a47;font-size:13.5px;line-height:1.9;max-width:40ch}
+      .auth-card{width:100%;max-width:440px;margin:0;padding:26px 30px 30px}
+      .account-screen{padding:44px 32px 56px}
+      .account-card{width:min(100%,1060px);padding:30px 34px}
+      .account-grid{display:grid;grid-template-columns:1fr 1fr;gap:4px 36px;align-items:start}
+      .account-grid .section-line{display:none}
+    }
+    @media(min-width:700px) and (max-height:620px){
+      .auth-screen{padding-top:36px;padding-bottom:36px}
+      .brand-mark{width:104px;height:104px}
+    }
+    @media(max-width:390px){.auth-screen{padding-top:40px}.brand-mark{width:106px;height:106px}.auth-card{width:calc(100% - 64px);margin-top:41px;padding:19px 24px 25px}.tab{height:44px}.field{margin-bottom:15px}.primary-btn{margin-top:27px}}
+    @media(max-height:720px) and (max-width:699px){.auth-screen{padding-top:22px}.brand-mark{width:82px;height:82px}.auth-card{margin-top:22px;min-height:0}.teal-wave{top:31%;height:210px}}
+    @media(prefers-reduced-motion:reduce){*,*::before,*::after{transition-duration:.01ms!important;scroll-behavior:auto!important}}
+
+    /* Foamia Account — Google アカウント風 UI */
+    .account-dashboard-screen{padding:0;background:#f0f4f3;min-height:100dvh}
+    .ga-app{--ga-bg:#f0f4f3;--ga-card:#fff;--ga-line:#dde5e2;--ga-ink:#1f2b29;--ga-sub:#5d6d69;--ga-acc:#0b8f83;--ga-acc-soft:#d5f0eb;--ga-hover:#e6eeec;--ga-top:64px;color:var(--ga-ink);font-size:14px}
+    .ga-app .gi{width:24px;height:24px;fill:currentColor;flex:0 0 24px}
+    .ga-top{position:sticky;top:0;z-index:30;display:flex;align-items:center;gap:8px;height:var(--ga-top);padding:0 16px 0 12px;background:#fff;border-bottom:1px solid var(--ga-line)}
+    .ga-brand{display:flex;align-items:center;gap:10px;min-width:232px;padding:0 8px;color:#3c4a47;font-size:20px;letter-spacing:-.01em;text-decoration:none;white-space:nowrap}
+    .ga-brand b{color:var(--ga-acc);font-weight:800}
+    .ga-brand .mini-mark{width:32px;height:32px}
+    .ga-icon-btn{display:grid;place-items:center;width:40px;height:40px;padding:0;border:0;border-radius:50%;background:transparent;color:#4a5a56}
+    .ga-icon-btn:hover{background:var(--ga-hover)}
+    .ga-icon-btn:focus-visible,.ga-avatar:focus-visible,.ga-nav a:focus-visible,.ga-card:focus-visible,.ga-pop-link:focus-visible,.ga-row:focus-visible{outline:2px solid var(--ga-acc);outline-offset:2px}
+    .ga-menu-btn{display:none}
+    .ga-search{position:relative;flex:1 1 auto;max-width:720px;display:flex;align-items:center;gap:10px;height:46px;margin:0 auto 0 8px;padding:0 16px;border-radius:24px;background:#eaf1ef;color:#5d6d69;transition:background .15s,box-shadow .15s}
+    .ga-search:focus-within{background:#fff;box-shadow:0 1px 3px rgba(20,60,52,.25)}
+    .ga-search input{flex:1;min-width:0;height:100%;border:0;outline:0;background:transparent;color:var(--ga-ink);font-size:15px}
+    .ga-search input::-webkit-search-cancel-button{display:none}
+    .ga-search-results{position:absolute;left:0;right:0;top:calc(100% + 6px);z-index:40;padding:6px 0;border-radius:16px;background:#fff;box-shadow:0 6px 24px rgba(20,60,52,.22);max-height:60vh;overflow:auto}
+    .ga-search-results button{display:flex;flex-direction:column;align-items:flex-start;gap:1px;width:100%;padding:10px 18px;border:0;background:transparent;color:var(--ga-ink);text-align:left;font-size:14px}
+    .ga-search-results button small{color:var(--ga-sub);font-size:12px}
+    .ga-search-results button:hover,.ga-search-results button[aria-selected="true"]{background:var(--ga-hover)}
+    .ga-search-results p{margin:0;padding:12px 18px;color:var(--ga-sub);font-size:13px}
+    .ga-top-right{display:flex;align-items:center;gap:6px;margin-left:auto}
+    .ga-top-right .account-state-pill{display:inline-flex;align-items:center;gap:6px;padding:6px 10px;border:1px solid var(--ga-line);border-radius:999px;background:#f7fbfa;color:#3c796e;font-size:11px;font-weight:700}
+    .ga-avatar-wrap{position:relative}
+    .ga-avatar{display:grid;place-items:center;width:40px;height:40px;padding:0;border:2px solid transparent;border-radius:50%;background:var(--ga-acc);color:#fff;font-weight:700;font-size:17px;overflow:hidden}
+    .ga-avatar:hover{box-shadow:0 0 0 4px var(--ga-hover)}
+    .ga-av-img{width:100%;height:100%;object-fit:cover;display:block}
+    .ga-av-img[hidden],.ga-av-init[hidden]{display:none}
+    .ga-pop{position:absolute;right:0;top:calc(100% + 8px);z-index:50;width:min(320px,calc(100vw - 24px));padding:14px 0 8px;border-radius:24px;background:#eef5f3;box-shadow:0 8px 30px rgba(20,60,52,.26)}
+    .ga-pop-head{display:flex;flex-direction:column;align-items:center;gap:4px;padding:6px 20px 16px}
+    .ga-pop-head b{font-size:16px}
+    .ga-pop-head small{color:var(--ga-sub);font-size:12px}
+    .ga-pop-link{display:block;width:calc(100% - 16px);margin:2px 8px;padding:12px 16px;border:0;border-radius:12px;background:#fff;color:var(--ga-ink);font:inherit;font-size:14px;text-align:left;text-decoration:none}
+    .ga-pop-link:hover{background:#f6faf9}
+    .ga-pop-foot{display:flex;justify-content:center;gap:6px;padding:12px 8px 6px;font-size:11px;color:var(--ga-sub)}
+    .ga-pop-foot a{color:var(--ga-sub);text-decoration:none}.ga-pop-foot a:hover{text-decoration:underline}
+    .ga-hero-avatar{display:grid;place-items:center;width:96px;height:96px;border-radius:50%;background:var(--ga-acc);color:#fff;font-size:40px;font-weight:700;overflow:hidden}
+    .ga-hero-avatar.sm{width:72px;height:72px;font-size:30px}.ga-hero-avatar.xs{width:44px;height:44px;font-size:19px;flex:0 0 44px}
+    .ga-body{display:flex;align-items:flex-start;min-height:calc(100dvh - var(--ga-top))}
+    .ga-nav{position:sticky;top:var(--ga-top);flex:0 0 256px;width:256px;height:calc(100dvh - var(--ga-top));padding:12px 12px 16px 0;overflow:auto;display:flex;flex-direction:column}
+    .ga-nav a[data-nav]{display:flex;align-items:center;gap:18px;height:48px;padding:0 24px;border-radius:0 24px 24px 0;color:#3c4a47;font-size:14px;font-weight:500;text-decoration:none}
+    .ga-nav a[data-nav]:hover{background:var(--ga-hover)}
+    .ga-nav a[aria-current="page"]{background:var(--ga-acc-soft);color:#075f56;font-weight:700}
+    .ga-nav-foot{display:flex;flex-wrap:wrap;gap:4px 14px;margin-top:auto;padding:20px 24px 4px;border-top:1px solid var(--ga-line)}
+    .ga-nav-foot a{color:var(--ga-sub);font-size:12px;text-decoration:none}.ga-nav-foot a:hover{text-decoration:underline}
+    .ga-scrim{position:fixed;inset:var(--ga-top) 0 0 0;z-index:24;background:rgba(15,35,31,.4)}
+    .ga-main{flex:1 1 auto;min-width:0;max-width:920px;margin:0 auto;padding:16px 24px 28px;outline:0}
+    .ga-main .account-status{position:sticky;top:calc(var(--ga-top) + 8px);z-index:20;margin:0 0 14px;box-shadow:0 2px 10px rgba(20,60,52,.12)}
+    .ga-hero{display:flex;flex-direction:column;align-items:center;gap:10px;padding:28px 0 26px;text-align:center}
+    .ga-hero h1{margin:6px 0 0;font-size:clamp(24px,3.4vw,32px);font-weight:500;letter-spacing:-.01em;line-height:1.3}
+    .ga-hero p{margin:0;color:var(--ga-sub);font-size:15px;max-width:520px}
+    .ga-title{padding:22px 4px 20px}
+    .ga-title h1,.ga-title h2{margin:0 0 6px;font-size:clamp(24px,3.2vw,30px);font-weight:500;letter-spacing:-.01em}
+    .ga-title p{margin:0;color:var(--ga-sub);font-size:14px;line-height:1.7}
+    .ga-cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-bottom:16px}
+    .ga-card{display:flex;flex-direction:column;gap:10px;padding:22px 24px 18px;border:1px solid var(--ga-line);border-radius:24px;background:var(--ga-card);color:inherit;text-decoration:none;transition:box-shadow .15s,border-color .15s}
+    .ga-card:hover{border-color:#c4d4cf;box-shadow:0 2px 10px rgba(20,60,52,.1)}
+    .ga-card h2{margin:0;font-size:17px;font-weight:600}
+    .ga-card p{margin:0;color:var(--ga-sub);font-size:13px;line-height:1.7}
+    .ga-card-who{display:flex;align-items:center;gap:12px;margin-top:2px}
+    .ga-card-who div:last-child{display:flex;flex-direction:column;min-width:0}
+    .ga-card-who b{font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+    .ga-card-who small{color:var(--ga-sub);font-size:12px}
+    .ga-card-go{display:inline-flex;align-items:center;gap:2px;margin-top:auto;padding-top:8px;color:var(--ga-acc);font-size:14px;font-weight:600}
+    .ga-card-go .gi{width:20px;height:20px;flex-basis:20px}
+    .ga-state{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:12px;background:#eef6f4;color:#2b6a60;font-size:13px;font-weight:600}
+    .ga-state.ok{background:#e6f6ec;color:#1c6b3c}.ga-state.warn{background:#fff4dd;color:#85600c}.ga-state.bad{background:#fdeceb;color:#9a3a34}
+    .ga-panel{margin:0 0 16px;border:1px solid var(--ga-line);border-radius:24px;background:var(--ga-card);overflow:hidden}
+    .ga-panel-head{padding:22px 28px 10px}
+    .ga-panel-head h2{margin:0;font-size:18px;font-weight:600}
+    .ga-panel-head p{margin:4px 0 0;color:var(--ga-sub);font-size:13px;line-height:1.6}
+    .ga-pad{padding:8px 28px 24px}
+    .ga-row{display:flex;align-items:center;gap:16px;padding:16px 28px;border-top:1px solid #edf1f0;color:inherit;text-decoration:none}
+    .ga-row-ic{color:#5d6d69}
+    .ga-row-main{display:flex;flex-direction:column;gap:3px;min-width:0;flex:1}
+    .ga-row-main strong{font-size:14px;font-weight:600;color:var(--ga-ink)}
+    .ga-row-main span{color:var(--ga-sub);font-size:13px;line-height:1.55;overflow-wrap:anywhere}
+    .ga-link-row:hover,.ga-details>summary:hover{background:#f6faf9}
+    .ga-chev{color:#8a9a96;transition:transform .15s}
+    .ga-details>summary{list-style:none;cursor:pointer}.ga-details>summary::-webkit-details-marker{display:none}
+    .ga-details[open]>summary .ga-chev{transform:rotate(90deg)}
+    .ga-details>form{border-top:1px solid #edf1f0;background:#fbfdfc;padding-top:20px}
+    .ga-checks{list-style:none;margin:0;padding:0}
+    .ga-checks li{display:flex;align-items:center;gap:14px;padding:14px 28px;border-top:1px solid #edf1f0;font-size:14px}
+    .ga-checks .gi{width:22px;height:22px;flex-basis:22px}
+    .ga-checks li.ok .gi{color:#1f8a4c}.ga-checks li.warn .gi{color:#c98a0a}
+    .ga-checks li span{flex:1;min-width:0}.ga-checks li small{display:block;color:var(--ga-sub);font-size:12px;margin-top:2px}
+    .ga-checks a{color:var(--ga-acc);font-weight:600;text-decoration:none;font-size:13px;white-space:nowrap}.ga-checks a:hover{text-decoration:underline}
+    /* セキュリティスコア (9.1.2.0) */
+    .ga-score{margin:2px 0 4px}
+    .ga-score-head{display:flex;align-items:baseline;gap:10px;margin-bottom:8px}
+    .ga-score-num{font-variant-numeric:tabular-nums;font-weight:800;font-size:15px;color:var(--ga-ink)}
+    .ga-score-num b{font-size:2em;line-height:1;color:var(--ga-acc)}
+    .ga-score-label{font-size:13px;color:var(--ga-sub)}
+    .ga-score-bar{height:12px;border-radius:999px;background:#e8eeec;overflow:hidden}
+    .ga-score-bar>span{display:block;height:100%;width:0;border-radius:999px;background:var(--ga-acc);transition:width .4s ease}
+    .ga-score-bar.mid>span{background:#c98a0a}
+    .ga-score-bar.low>span{background:#bd3e36}
+    .ga-score-note{margin:8px 0 0;font-size:12.5px;color:var(--ga-sub)}
+    .ga-checks-link{color:var(--ga-acc);font-weight:600;text-decoration:none;font-size:13px;white-space:nowrap}.ga-checks-link:hover{text-decoration:underline}
+    .ga-ids{display:grid;gap:22px}
+    .account-id-label{display:block;margin:0 0 8px;color:var(--ga-sub);font-size:12px;font-weight:700}
+    .account-id-note{display:block;margin-top:8px;color:#7a8a86;font-size:12px;line-height:1.6}
+    .account-profile-row{display:flex;align-items:center;gap:20px}
+    .account-profile-row .profile-avatar,.account-profile-row .profile-avatar-empty{width:88px;height:88px;flex:0 0 88px;border-radius:50%}
+    .profile-fields{flex:1;min-width:0}
+    .account-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
+    .compact-actions{margin:0;flex:0 0 auto}
+    .small-btn{min-height:38px;padding:8px 16px;border:1px solid #c5d5d0;border-radius:999px;background:#fff;color:#0a6f65;font-size:13px;font-weight:600}
+    .small-btn:hover:not(:disabled){background:#eef6f4}
+    .small-btn.primary{background:var(--ga-acc);border-color:var(--ga-acc);color:#fff}.small-btn.primary:hover:not(:disabled){background:#087a70}
+    .danger-btn{border-color:#d9a19c;color:#a2362f}.danger-btn:hover:not(:disabled){background:#fdeceb}
+    .account-field,.verification-form select,.verification-form textarea{height:44px;border:1px solid #c5d5d0;border-radius:12px;background:#fff;font-size:14px;padding:0 12px}
+    .account-field:focus,.verification-form select:focus,.verification-form textarea:focus{border-color:var(--ga-acc);box-shadow:0 0 0 3px rgba(11,143,131,.16);outline:0}
+    .verification-form{display:grid;gap:14px;margin-top:14px}.verification-form select,.verification-form textarea{width:100%;color:var(--ga-ink);font:inherit;font-size:14px}.verification-form select{padding:0 10px}.verification-form textarea{height:auto;min-height:120px;padding:12px;resize:vertical;line-height:1.65}
+    .verification-state{padding:12px 14px;border-radius:12px;background:#eef6f4;color:#2b6a60;font-size:14px;line-height:1.7}.verification-state.pending{background:#fff4dd;color:#85600c}.verification-state.approved{background:#e6f6ec;color:#1c6b3c}.verification-state.rejected{background:#fdeceb;color:#9a3a34}
+    .form-label{display:block;margin:0 0 6px 2px;color:var(--ga-sub);font-size:12px;font-weight:700}
+    .account-help{margin:12px 0 0;color:#7a8a86;font-size:12px;line-height:1.7}
+    .account-form-grid{display:grid;grid-template-columns:1fr 1fr;gap:0 16px;align-items:start}
+    .account-form-grid .form-action{grid-column:1/-1;justify-self:start}
+    .field-hint{display:block;margin:-4px 0 10px;color:#7a8a86;font-size:12px;line-height:1.5}
+    .passkey-list{padding:0 28px}.passkey-list:empty{display:none}
+    .passkey-list .account-sub{margin:0;padding:12px 0;color:var(--ga-sub);font-size:13px;border-top:1px solid #edf1f0}
+    .passkey-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 0 12px 40px;border-top:1px solid #edf1f0;font-size:13px}
+    .current-session-label{display:inline-flex;align-items:center;gap:8px;color:#1c6b3c;font-size:12px;font-weight:700;white-space:nowrap}
+    .session-current-dot{width:8px;height:8px;border-radius:50%;background:#20a77f;box-shadow:0 0 0 3px rgba(32,167,127,.15)}
+    .recovery-explain{margin:0 0 14px;color:var(--ga-sub);font-size:13px;line-height:1.75}
+    .recovery-box{margin-top:16px;padding:16px;border-radius:14px}
+    .recovery-actions{display:flex;gap:8px;margin:10px 0 0}
+    .danger-zone{border-color:#efd6d3}.danger-zone .ga-panel-head h2{color:#9a3a34}
+    .danger-zone .account-sub{margin:0 0 14px;color:var(--ga-sub);font-size:13px;line-height:1.7}
+    .confirm-row{display:flex;align-items:center;gap:10px;margin:4px 0 14px;font-size:13px}
+    .ga-footer{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;padding:24px 8px 0;color:#7a8a86;font-size:12px}
+    .ga-footer nav{display:flex;gap:16px;flex-wrap:wrap}.ga-footer a{color:#6b7b77;text-decoration:none}.ga-footer a:hover{text-decoration:underline}
+    .ga-view[hidden]{display:none}
+    @media(max-width:1000px){
+      .ga-menu-btn{display:grid}
+      .ga-brand{min-width:0}
+      .ga-nav{position:fixed;left:0;top:var(--ga-top);bottom:0;z-index:26;height:auto;width:min(300px,84vw);padding:12px 12px 16px 0;background:#fff;box-shadow:4px 0 24px rgba(15,35,31,.18);transform:translateX(-105%);transition:transform .2s ease}
+      .ga-app.nav-open .ga-nav{transform:none}
+      .ga-main{padding:12px 16px 24px}
+    }
+    @media(max-width:720px){
+      .ga-top{padding:0 8px;gap:2px}
+      .ga-brand span{display:none}.ga-brand{padding:0 4px}
+      .ga-search{height:42px;margin-left:4px;padding:0 12px}
+      .ga-search{flex:1 1 0;min-width:0;width:auto;margin-right:4px}.ga-top-right{flex:0 0 auto;gap:2px}
+      .ga-search input::placeholder{text-overflow:ellipsis}
+      .ga-top-right .conn-pill{display:none}
+      .ga-cards{grid-template-columns:1fr}
+      .ga-panel-head,.ga-row,.ga-checks li{padding-left:18px;padding-right:18px}.ga-pad{padding:8px 18px 20px}.passkey-list{padding:0 18px}
+      .account-form-grid{grid-template-columns:1fr}.account-form-grid .form-action{grid-column:auto}
+      .account-profile-row{align-items:flex-start;flex-direction:column;gap:14px}
+      .ga-row{flex-wrap:wrap}.ga-row .account-actions,.ga-row>.small-btn{margin-left:40px}
+      .ga-panel,.ga-card{border-radius:20px}
+    }
+    @media(prefers-reduced-motion:reduce){.ga-nav,.ga-chev,.ga-search{transition:none}}
+    .reauth-dialog{width:min(100% - 30px,420px);max-width:420px;padding:0;border:1px solid #dbe9e4;border-radius:22px;background:#fff;box-shadow:0 25px 90px rgba(16,47,41,.25);color:#1b2925}
+    .reauth-dialog::backdrop{background:rgba(17,37,33,.42);backdrop-filter:blur(4px)}
+    .reauth-card{padding:26px}
+    .reauth-mark{color:#129d8f;font-size:10px;font-weight:900;letter-spacing:.12em}
+    .reauth-card h2{margin:8px 0 7px;font-size:19px}
+    .reauth-card p{margin:0 0 19px;color:#788781;font-size:11px;line-height:1.7}
+    .reauth-card .form-label{margin-left:0}
+    .reauth-card .account-field{margin-bottom:15px}
+    .reauth-actions{display:flex;justify-content:flex-end;gap:8px}
+
+  
+    /* --- 8.3.23 セキュリティ信頼UI --- */
+    .pw-wrap{position:relative}
+    .pw-wrap .auth-input,.pw-wrap .account-field{padding-right:64px}
+    .pw-toggle{position:absolute;right:5px;top:50%;transform:translateY(-50%);height:29px;padding:0 10px;border:0;border-radius:8px;background:transparent;color:#0b9f91;font-size:11px;font-weight:750;cursor:pointer}
+    .pw-toggle:hover{background:rgba(18,181,165,.1)}
+    .pw-toggle:focus-visible,.mask-btn:focus-visible{outline:2px solid #65cfc4;outline-offset:1px}
+    .caps-hint{margin:6px 0 0 8px;font-size:10.5px;line-height:1.5;color:#a15c00}
+    .pw-count{margin:6px 0 0 8px;font-size:10.5px;line-height:1.5;color:#788781}.pw-count.ok{color:#287344}
+    .conn-badge{display:flex;align-items:center;gap:7px;margin:0 0 14px;padding:8px 11px;border-radius:11px;background:#f3f8f7;color:#3d5953;font-size:10.5px;line-height:1.5;overflow-wrap:anywhere}
+    .conn-badge svg{flex:0 0 14px;width:14px;height:14px}
+    .conn-badge strong{font-weight:750;color:#1f4a43}
+    .conn-badge.bad{background:#fff1f0;color:var(--danger)}
+    .conn-badge.bad strong{color:var(--danger)}
+    .safety-note{margin:16px 0 0;padding:10px 12px;border-radius:11px;background:#fafcfb;border:1px solid #e3eeeb;color:#66766f;font-size:10px;line-height:1.7}
+    .id-mask{filter:blur(6px);user-select:none;-webkit-user-select:none;transition:filter .15s}
+    .id-mask.shown{filter:none;user-select:text;-webkit-user-select:text}
+    .mask-btn{flex:0 0 auto;padding:5px 9px;border:1px solid #d3e4df;border-radius:999px;background:#fff;color:#0b9f91;font-size:10.5px;font-weight:750;cursor:pointer}
+    .account-state-pill.conn-pill svg{width:12px;height:12px;flex:0 0 12px}
+    .account-state-pill.conn-pill.bad{border-color:#f0c9c4;background:#fff5f4;color:var(--danger)}
+    .recovery-actions{display:flex;gap:8px;margin:10px 0 0}
+    @media(prefers-reduced-motion:reduce){.id-mask{transition:none}}
+
+    /* --- 2026-12-09 セキュリティ強化UI (MFA/TOTP・ログイン履歴・信頼する端末) --- */
+    .form-optional{font-weight:400;color:#87918e}
+    .mfa-head{margin:2px 0 12px}
+    .mfa-title{margin:0 0 6px;font-size:19px;font-weight:850;color:#17211f}
+    .mfa-desc{margin:0;color:#74807d;font-size:11.5px;line-height:1.7}
+    .mfa-code-input{font:800 20px/1 ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.18em;text-align:center;height:52px}
+    .totp-qr-wrap{display:flex;justify-content:center;margin:10px 0 14px}
+    .totp-qr-wrap img{width:176px;height:176px;border:1px solid #dce5e2;border-radius:14px;background:#fff;padding:8px}
+    .totp-secret{letter-spacing:.14em}
+    .totp-verify-row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+    .totp-verify-row .account-field{margin:0;max-width:240px}
+    .totp-verify-row .small-btn{flex:0 0 auto}
+    .totp-cancel-row{margin:12px 0 0}
+    .backup-codes-code{display:block;margin:10px 0;padding:12px 9px;border:1px solid #f2e5c9;border-radius:9px;background:white;color:#553e19;text-align:center;font:800 15px/1.7 ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.08em;overflow-wrap:anywhere;white-space:pre;user-select:all}
+    .security-alert{margin:0 0 14px;padding:12px 16px;border:1px solid #f0dfb6;border-radius:14px;background:#fff4dd;color:#85600c;font-size:13px;line-height:1.7}
+    .history-controls{display:flex;flex-wrap:wrap;gap:8px 16px;padding:14px 28px 12px;align-items:center;border-top:1px solid #edf1f0}
+    .history-filter,.history-period{display:flex;gap:6px;flex-wrap:wrap}
+    .filter-chip{min-height:32px;padding:5px 12px;border:1px solid #c5d5d0;border-radius:999px;background:#fff;color:#40504b;font-size:12px;font-weight:700}
+    .filter-chip[aria-pressed="true"]{background:var(--ga-acc);border-color:var(--ga-acc);color:#fff}
+    .history-list{list-style:none;margin:0;padding:0}
+    .history-list li{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;padding:12px 28px;border-top:1px solid #edf1f0;font-size:13px}
+    .history-time{color:var(--ga-sub);font-variant-numeric:tabular-nums;flex:0 0 auto}
+    .history-badge{flex:0 0 auto;padding:3px 9px;border-radius:999px;background:#eef6f4;color:#2b6a60;font-size:11px;font-weight:700}
+    .history-badge.warn{background:#fff4dd;color:#85600c}
+    .history-badge.bad{background:#fdeceb;color:#9a3a34}
+    .history-main{flex:1 1 auto;min-width:150px;color:var(--ga-sub);overflow-wrap:anywhere}
+    .history-reported{color:#1c6b3c;font-size:11px;font-weight:700;white-space:nowrap}
+    .history-empty{color:var(--ga-sub);font-size:13px}
+    .history-foot{padding-top:2px}
+    .device-list{list-style:none;margin:0;padding:0}
+    .device-list li{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;padding:13px 28px;border-top:1px solid #edf1f0;font-size:13px}
+    .device-name{font-weight:700;color:var(--ga-ink)}
+    .device-meta{flex:1 1 auto;min-width:140px;color:var(--ga-sub);font-size:12px;line-height:1.6;overflow-wrap:anywhere}
+    .device-current{display:inline-flex;align-items:center;gap:7px;color:#1c6b3c;font-size:11px;font-weight:800;white-space:nowrap}
+    .device-current::before{content:"";width:8px;height:8px;border-radius:50%;background:#20a77f;box-shadow:0 0 0 3px rgba(32,167,127,.15)}
+    @media(max-width:720px){
+      .history-controls{padding-left:18px;padding-right:18px}
+      .history-list li,.device-list li{padding-left:18px;padding-right:18px}
+      .ga-totp-actions-wrap{margin-left:0}
+    }
+  </style>
+<style>
+#fmLoad{position:fixed;inset:0;z-index:20000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;background:#eef8f6;color:#12403b}
+#fmLoad svg{width:52px;height:52px;fill:none;stroke:#0f9d92;stroke-width:5;stroke-linecap:round;stroke-dasharray:90 40;animation:fmspin 1s linear infinite}
+@keyframes fmspin{to{transform:rotate(360deg)}}
+#fmLoadActions{display:flex;gap:8px}#fmLoadActions[hidden]{display:none}
+#fmLoadActions button{min-height:44px;padding:0 18px;border:0;border-radius:22px;background:#0f766e;color:#fff}
+@media (prefers-color-scheme:dark){#fmLoad{background:#0c1615;color:#e8f4f2}}
+@media (max-width:640px){
+html,body{max-width:100%;overflow-x:hidden}
+input,select,textarea{font-size:16px!important;max-width:100%}
+input:not([type=checkbox]):not([type=radio]):not([type=file]),select,#accountPanel button,.auth-card button{min-height:44px}
+.auth-screen{padding-left:12px!important;padding-right:12px!important;padding-bottom:calc(24px + env(safe-area-inset-bottom,0px))!important}
+#accountPanel{padding-bottom:env(safe-area-inset-bottom,0px)}
+#accountPanel *{min-width:0;overflow-wrap:anywhere}
+}
+</style>
+</head>
+<body>
+  <div id="fmLoad" role="status" aria-live="polite"><svg viewBox="0 0 50 50" aria-hidden="true"><circle cx="25" cy="25" r="20"/></svg><p id="fmLoadText">読み込み中…</p><div id="fmLoadActions" hidden><button type="button" onclick="location.reload()">再読み込み</button><button type="button" onclick="fmLoaded()">このまま表示</button></div></div>
+  <script>window.fmLoaded=function(){var e=document.getElementById('fmLoad');if(e)e.remove();};setTimeout(function(){var a=document.getElementById('fmLoadActions');if(a){a.hidden=false;document.getElementById('fmLoadText').textContent='読み込みに時間がかかっています';}},15000);</script>
+  <div class="device-shell">
+    <div class="phone-frame">
+      <div class="phone-viewport" id="viewport">
+        <main>
+          <section class="auth-screen" id="signedOutPanel" aria-label="Foamia Account ログイン">
+            <svg class="teal-wave" viewBox="0 0 400 245" preserveAspectRatio="none" aria-hidden="true"><path d="M0 36 C76 76 113 90 181 73 C263 52 303 4 400 40 L400 245 L0 245Z" fill="#12b5a5"/></svg>
+            <div class="brand">
+              <svg class="brand-mark" viewBox="0 0 120 120" role="img" aria-label="Foamia Account">
+                <rect x="0" y="0" width="120" height="120" rx="34" fill="#12a99b"/>
+                <circle cx="96" cy="22" r="8" fill="#a2e3dc" opacity=".85"/><circle cx="109" cy="35" r="4" fill="#a2e3dc" opacity=".7"/>
+                <path d="M24 47c0-12 9-21 21-21h31c12 0 21 9 21 21v15c0 12-9 21-21 21H65l-20 17c-3 2-6 1-6-3V84c-9-3-15-11-15-22Z" fill="#fff"/>
+                <circle cx="47" cy="54" r="7" fill="#108e83"/><circle cx="73" cy="54" r="7" fill="#108e83"/>
+              </svg>
+              <div class="brand-name">Foamia Account</div>
+              <p class="brand-desc">Foamia Accountは、Foamia Chatのためのアカウントです。IDとパスワード、Discord、パスキーでログインできます。名前とプロフィール画像を設定すると、チャットの表示にも引き継がれます。</p>
+            </div>
+            <section class="auth-card" aria-label="アカウントフォーム">
+              <div class="conn-badge" id="connBadge" role="note"></div>
+              <div id="authStatus" class="status" role="status" aria-live="polite" hidden></div>
+              <div class="tabs" role="tablist" aria-label="ログイン・登録・復元">
+                <button class="tab" id="loginTab" type="button" role="tab" aria-selected="true">ログイン</button>
+                <button class="tab" id="registerTab" type="button" role="tab" aria-selected="false">新規登録</button>
+                <button class="tab" id="recoveryTab" type="button" role="tab" aria-selected="false">復元</button>
+              </div>
+              <form id="authForm" novalidate>
+                <div class="field">
+                  <label class="form-label" for="accountIdInput">Foamia Account ID または公開ID</label>
+                  <input class="auth-input" id="accountIdInput" name="accountId" type="text" minlength="3" maxlength="24" autocomplete="username" autocapitalize="off" spellcheck="false" placeholder="アカウントIDまたは公開ID" required>
+                </div>
+                <div class="field" id="publicIdField">
+                  <label class="form-label" for="publicIdInput">チャット公開ID（12桁）</label>
+                  <input class="auth-input" id="publicIdInput" name="publicId" type="text" inputmode="numeric" pattern="[0-9]{12}" minlength="12" maxlength="12" autocomplete="off" placeholder="例: 123456789012" required>
+                  <small class="field-hint">Foamia Chatで他の利用者に表示される番号です。登録後は変更できません。</small>
+                </div>
+                <div class="field">
+                  <label class="form-label" for="passwordInput">パスワード</label>
+                  <div class="pw-wrap"><input class="auth-input" id="passwordInput" name="password" type="password" minlength="10" maxlength="128" autocomplete="current-password" placeholder="10文字以上" required aria-describedby="pwCount capsHint"><button type="button" class="pw-toggle" data-pw-toggle="passwordInput" aria-controls="passwordInput" aria-pressed="false">表示</button></div>
+                  <div class="caps-hint" id="capsHint" role="status" aria-live="polite" hidden>Caps Lock がオンになっています。</div>
+                  <div class="pw-count" id="pwCount" aria-live="polite" hidden></div>
+                </div>
+                <label class="terms" id="termsRow"><input id="termsCheck" type="checkbox" required><span><a href="/terms" target="_blank" rel="noopener">利用規約</a>・<a href="/privacy" target="_blank" rel="noopener">プライバシーポリシー</a>に同意する。</span></label>
+                <button class="primary-btn" id="submitAuth" type="submit">ログイン</button>
+              </form>
+              <form id="recoveryForm" hidden novalidate>
+                <div id="recoveryStatus" class="status" role="status" aria-live="polite" hidden></div>
+                <div class="field">
+                  <label class="form-label" for="recoveryAccountId">Foamia Account ID または12桁の公開ID</label>
+                  <input class="auth-input" id="recoveryAccountId" type="text" minlength="3" maxlength="24" autocapitalize="off" spellcheck="false" placeholder="Account ID または公開ID（12桁）" required>
+                </div>
+                <div class="field">
+                  <label class="form-label" for="recoveryPhraseInput">32桁の復元フレーズ</label>
+                  <div class="pw-wrap"><input class="auth-input" id="recoveryPhraseInput" type="password" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{32}" maxlength="32" placeholder="数字32桁" required aria-describedby="recoveryPhraseHint"><button type="button" class="pw-toggle" data-pw-toggle="recoveryPhraseInput" aria-controls="recoveryPhraseInput" aria-pressed="false">表示</button></div>
+                  <small class="field-hint" id="recoveryPhraseHint">入力中のフレーズは周囲から見えないように隠れています。「表示」で確認できます。</small>
+                </div>
+                <div class="field">
+                  <label class="form-label" for="recoveryTotpCode">二段階認証コード<span class="form-optional">（二段階認証を有効にしている場合のみ）</span></label>
+                  <input class="auth-input" id="recoveryTotpCode" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="14" autocapitalize="off" spellcheck="false" placeholder="123456 またはバックアップコード">
+                </div>
+                <div class="field">
+                  <label class="form-label" for="recoveryNewPassword">新しいパスワード</label>
+                  <div class="pw-wrap"><input class="auth-input" id="recoveryNewPassword" type="password" minlength="10" maxlength="128" autocomplete="new-password" placeholder="10文字以上" required><button type="button" class="pw-toggle" data-pw-toggle="recoveryNewPassword" aria-controls="recoveryNewPassword" aria-pressed="false">表示</button></div>
+                </div>
+                <button class="primary-btn" type="submit">アカウントを復元</button>
+              </form>
+              <div id="mfaStep" hidden>
+                <div class="mfa-head">
+                  <h2 class="mfa-title">二段階認証</h2>
+                  <p class="mfa-desc">パスワードが確認できました。認証アプリの6桁のコード、またはバックアップコードを入力してください。</p>
+                </div>
+                <div id="mfaStatus" class="status" role="status" aria-live="polite" hidden></div>
+                <form id="mfaForm" novalidate>
+                  <div class="field">
+                    <label class="form-label" for="mfaCodeInput">認証コード</label>
+                    <input class="auth-input mfa-code-input" id="mfaCodeInput" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="14" autocapitalize="off" spellcheck="false" placeholder="123456 またはバックアップコード" required>
+                  </div>
+                  <button class="primary-btn" id="mfaSubmit" type="submit">確認する</button>
+                </form>
+                <div class="auth-links"><button class="link-btn" id="mfaCancelButton" type="button">ログイン画面に戻る</button></div>
+              </div>
+              <div class="secondary-area" id="secondaryArea">
+                <p class="secondary-label" id="providerLabel">ほかの方法でログイン</p>
+                <button class="provider-btn discord-template" id="discordButton" type="button" aria-label="Discordアカウントで続ける">
+                  <svg viewBox="0 0 24 24" role="img" aria-label="Discord" xmlns="http://www.w3.org/2000/svg"><path fill="#FFFFFF" d="M20.317 4.3698a19.7913 19.7913 0 0 0-4.8851-1.5152.0741.0741 0 0 0-.0785.0371c-.211.3753-.4447.8648-.6083 1.2495-1.8447-.2762-3.68-.2762-5.4868 0-.1636-.3933-.4058-.8742-.6177-1.2495a.077.077 0 0 0-.0785-.037 19.7363 19.7363 0 0 0-4.8852 1.515.0699.0699 0 0 0-.0321.0277C.5334 9.0458-.319 13.5799.0992 18.0578a.0824.0824 0 0 0 .0312.0561c2.0528 1.5076 4.0413 2.4228 5.9929 3.0294a.0777.0777 0 0 0 .0842-.0276c.4616-.6304.8731-1.2952 1.226-1.9942a.076.076 0 0 0-.0416-.1057c-.6528-.2476-1.2743-.5495-1.8722-.8923a.077.077 0 0 1-.0076-.1277c.1258-.0943.2517-.1923.3718-.2914a.0743.0743 0 0 1 .0776-.0105c3.9278 1.7933 8.18 1.7933 12.0614 0a.0739.0739 0 0 1 .0785.0095c.1202.099.246.1981.3728.2924a.077.077 0 0 1-.0066.1276 12.2986 12.2986 0 0 1-1.873.8914.0766.0766 0 0 0-.0407.1067c.36.698.7719 1.3628 1.225 1.9932a.076.076 0 0 0 .0842.0286c1.961-.6067 3.9495-1.5219 6.0023-3.0294a.077.077 0 0 0 .0313-.0552c.5004-5.177-.8382-9.6739-3.5485-13.6604a.061.061 0 0 0-.0312-.0286ZM8.02 15.3312c-1.1825 0-2.1569-1.0857-2.1569-2.419 0-1.333.9555-2.4189 2.157-2.4189 1.2108 0 2.1757 1.0956 2.1568 2.419 0 1.333-.9555 2.4189-2.1569 2.4189Zm7.9748 0c-1.1825 0-2.1569-1.0857-2.1569-2.419 0-1.333.9554-2.4189 2.1569-2.4189 1.2108 0 2.1757 1.0956 2.1569 2.419 0 1.333-.946 2.4189-2.1569 2.4189Z"/></svg>
+                  <span>Discordで続ける</span>
+                </button>
+                <button class="provider-btn passkey-template" id="passkeyLoginButton" type="button" aria-label="パスキーでログイン">
+                  <svg viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="パスキー">
+                    <defs><linearGradient id="passkeyGradient" x1="4" y1="28" x2="27" y2="4" gradientUnits="userSpaceOnUse"><stop stop-color="#0B8F83"/><stop offset="1" stop-color="#18BBAA"/></linearGradient></defs>
+                    <circle cx="11.1" cy="19.1" r="8.1" stroke="url(#passkeyGradient)" stroke-width="2.1"/>
+                    <path d="M16.8 13.4 27 3.2m-5.3 0H27v5.3m-8.6 3.3 3.4 3.4" stroke="url(#passkeyGradient)" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/>
+                    <path d="M7.8 18.9c0-1.8 1.4-3.2 3.2-3.2 1.8 0 3.2 1.4 3.2 3.2M9 21.8c.5.8 1.2 1.2 2 1.2 1.4 0 2.4-1.1 2.4-2.4" stroke="#0B8F83" stroke-width="1.45" stroke-linecap="round"/>
+                  </svg>
+                  <span>パスキーでログイン</span>
+                </button>
+                <div class="auth-links">
+                  <button class="link-btn" id="switchTabLink" type="button">新規登録はこちら</button>
+                </div>
+              </div>
+              <p class="safety-note">パスワードや復元フレーズは、運営を名乗る相手を含め、誰にも教えないでください。入力前に、上に表示されている接続先が foamia.web.app であることを確認してください。</p>
+            </section>
+          </section>
+
+          <section class="account-screen account-dashboard-screen" id="accountPanel" hidden>
+            <div class="ga-app" id="gaApp">
+              <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs>
+                <symbol id="gi-home" viewBox="0 0 24 24"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></symbol>
+                <symbol id="gi-person" viewBox="0 0 24 24"><path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/></symbol>
+                <symbol id="gi-shield" viewBox="0 0 24 24"><path d="M12 1 3 5v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V5l-9-4zm-2 16-4-4 1.41-1.41L10 14.17l6.59-6.59L18 9l-8 8z"/></symbol>
+                <symbol id="gi-verified" viewBox="0 0 24 24"><path d="M23 12l-2.44-2.78.34-3.68-3.61-.82-1.89-3.18L12 3 8.6 1.54 6.71 4.72l-3.61.81.34 3.68L1 12l2.44 2.78-.34 3.69 3.61.82 1.89 3.18L12 21l3.4 1.46 1.89-3.18 3.61-.82-.34-3.68L23 12zm-12.91 4.72-3.8-3.81 1.48-1.48 2.32 2.33 5.85-5.87 1.48 1.48-7.33 7.35z"/></symbol>
+                <symbol id="gi-lock" viewBox="0 0 24 24"><path d="M18 8h-1V6c0-2.76-2.24-5-5-5S7 3.24 7 6v2H6c-1.1 0-2 .9-2 2v10c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V10c0-1.1-.9-2-2-2zm-6 9c-1.1 0-2-.9-2-2s.9-2 2-2 2 .9 2 2-.9 2-2 2zM9 8V6c0-1.66 1.34-3 3-3s3 1.34 3 3v2H9z"/></symbol>
+                <symbol id="gi-search" viewBox="0 0 24 24"><path d="M15.5 14h-.79l-.28-.27A6.471 6.471 0 0 0 16 9.5 6.5 6.5 0 1 0 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/></symbol>
+                <symbol id="gi-menu" viewBox="0 0 24 24"><path d="M3 18h18v-2H3v2zm0-5h18v-2H3v2zm0-7v2h18V6H3z"/></symbol>
+                <symbol id="gi-refresh" viewBox="0 0 24 24"><path d="M17.65 6.35A7.958 7.958 0 0 0 12 4c-4.42 0-7.99 3.58-7.99 8s3.57 8 7.99 8c3.73 0 6.84-2.55 7.73-6h-2.08A5.99 5.99 0 0 1 12 18c-3.31 0-6-2.69-6-6s2.69-6 6-6c1.66 0 3.14.69 4.22 1.78L13 11h7V4l-2.35 2.35z"/></symbol>
+                <symbol id="gi-key" viewBox="0 0 24 24"><path d="M12.65 10C11.83 7.67 9.61 6 7 6c-3.31 0-6 2.69-6 6s2.69 6 6 6c2.61 0 4.83-1.67 5.65-4H17v4h4v-4h2v-4H12.65zM7 14c-1.1 0-2-.9-2-2s.9-2 2-2 2 .9 2 2-.9 2-2 2z"/></symbol>
+                <symbol id="gi-link" viewBox="0 0 24 24"><path d="M3.9 12c0-1.71 1.39-3.1 3.1-3.1h4V7H7c-2.76 0-5 2.24-5 5s2.24 5 5 5h4v-1.9H7c-1.71 0-3.1-1.39-3.1-3.1zM8 13h8v-2H8v2zm9-6h-4v1.9h4c1.71 0 3.1 1.39 3.1 3.1s-1.39 3.1-3.1 3.1h-4V17h4c2.76 0 5-2.24 5-5s-2.24-5-5-5z"/></symbol>
+                <symbol id="gi-device" viewBox="0 0 24 24"><path d="M4 6h18V4H4c-1.1 0-2 .9-2 2v11H0v3h14v-3H4V6zm19 2h-6c-.55 0-1 .45-1 1v10c0 .55.45 1 1 1h6c.55 0 1-.45 1-1V9c0-.55-.45-1-1-1zm-1 9h-4v-7h4v7z"/></symbol>
+                <symbol id="gi-trash" viewBox="0 0 24 24"><path d="M6 19c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V7H6v12zM19 4h-3.5l-1-1h-5l-1 1H5v2h14V4z"/></symbol>
+                <symbol id="gi-check" viewBox="0 0 24 24"><path d="M9 16.17 4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></symbol>
+                <symbol id="gi-warn" viewBox="0 0 24 24"><path d="M1 21h22L12 2 1 21zm12-3h-2v-2h2v2zm0-4h-2v-4h2v4z"/></symbol>
+                <symbol id="gi-chev" viewBox="0 0 24 24"><path d="M10 6 8.59 7.41 13.17 12l-4.58 4.59L10 18l6-6z"/></symbol>
+                <symbol id="gi-doc" viewBox="0 0 24 24"><path d="M14 2H6c-1.1 0-1.99.9-1.99 2L4 20c0 1.1.89 2 1.99 2H18c1.1 0 2-.9 2-2V8l-6-6zm2 16H8v-2h8v2zm0-4H8v-2h8v2zm-3-5V3.5L18.5 9H13z"/></symbol>
+              </defs></svg>
+
+              <header class="ga-top">
+                <button class="ga-icon-btn ga-menu-btn" id="gaMenuBtn" type="button" aria-label="メニューを開く" aria-controls="gaNav" aria-expanded="false"><svg class="gi"><use href="#gi-menu"/></svg></button>
+                <a class="ga-brand" href="#home" aria-label="Foamia アカウント ホーム">
+                  <svg class="mini-mark" viewBox="0 0 120 120" aria-hidden="true"><rect width="120" height="120" rx="34" fill="#12b5a5"/><path d="M24 47c0-12 9-21 21-21h31c12 0 21 9 21 21v15c0 12-9 21-21 21H65l-20 17c-3 2-6 1-6-3V84c-9-3-15-11-15-22Z" fill="#fff"/><circle cx="47" cy="54" r="7" fill="#108e83"/><circle cx="73" cy="54" r="7" fill="#108e83"/></svg>
+                  <span><b>Foamia</b> アカウント</span>
+                </a>
+                <form class="ga-search" id="gaSearchForm" role="search" autocomplete="off">
+                  <svg class="gi" aria-hidden="true"><use href="#gi-search"/></svg>
+                  <input id="gaSearch" type="search" placeholder="Foamia アカウントを検索" aria-label="Foamia アカウントを検索" aria-controls="gaSearchResults" aria-expanded="false" autocomplete="off" spellcheck="false">
+                  <div class="ga-search-results" id="gaSearchResults" role="listbox" aria-label="検索結果" hidden></div>
+                </form>
+                <div class="ga-top-right">
+                  <span class="account-state-pill conn-pill" id="connPill"></span>
+                  <button class="ga-icon-btn" id="refreshAccountButton" type="button" aria-label="再読み込み" title="再読み込み"><svg class="gi"><use href="#gi-refresh"/></svg></button>
+                  <div class="ga-avatar-wrap">
+                    <button class="ga-avatar" id="gaAvatarBtn" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="gaPop" aria-label="アカウントメニュー"><img class="ga-av-img" hidden alt=""><span class="ga-av-init">F</span></button>
+                    <div class="ga-pop" id="gaPop" hidden>
+                      <div class="ga-pop-head">
+                        <div class="ga-hero-avatar sm" aria-hidden="true"><img class="ga-av-img" hidden alt=""><span class="ga-av-init">F</span></div>
+                        <b class="ga-name">ユーザー</b>
+                        <small>公開ID <span class="ga-pid">—</span></small>
+                      </div>
+                      <a class="ga-pop-link" href="#personal">個人情報を管理</a>
+                      <button class="ga-pop-link" id="signOutButton" type="button">ログアウト</button>
+                      <div class="ga-pop-foot"><a href="/privacy">プライバシーポリシー</a><span aria-hidden="true">・</span><a href="/terms">利用規約</a></div>
+                    </div>
+                  </div>
+                </div>
+              </header>
+
+              <div class="ga-body">
+                <div class="ga-scrim" id="gaScrim" hidden></div>
+                <nav class="ga-nav" id="gaNav" aria-label="アカウントのメニュー">
+                  <a href="#home" data-nav="home"><svg class="gi"><use href="#gi-home"/></svg><span>ホーム</span></a>
+                  <a href="#personal" data-nav="personal"><svg class="gi"><use href="#gi-person"/></svg><span>個人情報</span></a>
+                  <a href="#security" data-nav="security"><svg class="gi"><use href="#gi-shield"/></svg><span>セキュリティ</span></a>
+                  <a href="#verification" data-nav="verification"><svg class="gi"><use href="#gi-verified"/></svg><span>認証</span></a>
+                  <a href="#data" data-nav="data"><svg class="gi"><use href="#gi-lock"/></svg><span>データとプライバシー</span></a>
+                  <div class="ga-nav-foot"><a href="/">Foamia Chat について</a><a href="/privacy">プライバシー</a><a href="/terms">規約</a></div>
+                </nav>
+
+                <main class="ga-main" id="gaMain" tabindex="-1">
+                  <div id="accountStatus" class="status account-status" role="status" aria-live="polite" hidden></div>
+
+                  <!-- ホーム -->
+                  <section class="ga-view" data-view="home" aria-labelledby="gaHomeTitle">
+                    <div class="ga-hero">
+                      <div class="ga-hero-avatar" aria-hidden="true"><img class="ga-av-img" hidden alt=""><span class="ga-av-init">F</span></div>
+                      <h1 id="gaHomeTitle">ようこそ、<span class="ga-name">ユーザー</span>さん</h1>
+                      <p>Foamia アカウントの情報、セキュリティ、認証をここで管理できます。</p>
+                    </div>
+                    <div class="ga-cards">
+                      <a class="ga-card" href="#personal">
+                        <h2>個人情報</h2>
+                        <p>Foamia Chat で表示される名前・画像・公開IDを確認・変更します。</p>
+                        <div class="ga-card-who"><div class="ga-hero-avatar xs" aria-hidden="true"><img class="ga-av-img" hidden alt=""><span class="ga-av-init">F</span></div><div><b class="ga-name">ユーザー</b><small>公開ID <span class="ga-pid">—</span></small></div></div>
+                        <span class="ga-card-go">個人情報を管理<svg class="gi"><use href="#gi-chev"/></svg></span>
+                      </a>
+                      <a class="ga-card" href="#security">
+                        <h2>セキュリティ</h2>
+                        <p>ログイン方法と、ほかの端末・復元フレーズの状態を確認します。</p>
+                        <div class="ga-state" id="gaSecSummary"><svg class="gi"><use href="#gi-check"/></svg><span>確認しています…</span></div>
+                        <span class="ga-card-go">セキュリティを管理<svg class="gi"><use href="#gi-chev"/></svg></span>
+                      </a>
+                      <a class="ga-card" href="#verification">
+                        <h2>認証</h2>
+                        <p>認証ユーザー向けの機能や投稿上限を利用するための申請です。</p>
+                        <div class="ga-state" id="gaVerifSummary"><svg class="gi"><use href="#gi-verified"/></svg><span>確認しています…</span></div>
+                        <span class="ga-card-go">認証を確認<svg class="gi"><use href="#gi-chev"/></svg></span>
+                      </a>
+                      <a class="ga-card" href="#data">
+                        <h2>データとプライバシー</h2>
+                        <p>プライバシーポリシーの確認や、アカウントの削除を行えます。</p>
+                        <span class="ga-card-go">データとプライバシーを管理<svg class="gi"><use href="#gi-chev"/></svg></span>
+                      </a>
+                    </div>
+                    <section class="ga-panel" aria-labelledby="gaCheckTitle">
+                      <div class="ga-panel-head"><h2 id="gaCheckTitle">セキュリティ診断</h2><p>アカウントを安全に保つための項目です。</p></div>
+                      <div class="ga-pad ga-score" id="gaScoreBox" hidden>
+                        <div class="ga-score-head"><span class="ga-score-num"><b id="secScoreValue">0</b>/100</span><span class="ga-score-label">セキュリティスコア</span></div>
+                        <div class="ga-score-bar" id="secScoreBar" role="progressbar" aria-label="セキュリティスコア" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span id="secScoreFill"></span></div>
+                        <p class="ga-score-note" id="secScoreNote">設定したログイン方法や更新状況からスコアを計算しています。</p>
+                      </div>
+                      <ul class="ga-checks" id="gaChecks"></ul>
+                    </section>
+                  </section>
+
+                  <!-- 個人情報 -->
+                  <section class="ga-view" data-view="personal" aria-labelledby="gaPersonalTitle" hidden>
+                    <div class="ga-title"><h2 id="gaPersonalTitle">個人情報</h2><p>Foamia のサービスで使われる、あなたの基本情報です。</p></div>
+                    <section class="ga-panel" id="gaProfilePanel">
+                      <div class="ga-panel-head"><h2>プロフィール</h2><p>Foamia Chatで表示する名前と画像を設定します。</p></div>
+                      <div class="ga-pad">
+                        <div class="profile-row account-profile-row">
+                          <img id="profileAvatarPreview" class="profile-avatar" alt="プロフィール画像" hidden>
+                          <div id="profileAvatarEmpty" class="profile-avatar-empty">画像なし</div>
+                          <div class="profile-fields">
+                            <label class="form-label" for="profileName">表示名</label>
+                            <input class="account-field" id="profileName" type="text" maxlength="30" placeholder="チャットで表示する名前" autocomplete="nickname">
+                            <label class="form-label" for="profileBio" style="margin-top:10px">自己紹介・ステータス（160文字まで）</label>
+                            <input class="account-field" id="profileBio" type="text" maxlength="160" placeholder="ひとこと自己紹介（任意）">
+                            <div class="account-actions">
+                              <label class="small-btn" for="profileAvatarInput">画像を選ぶ</label>
+                              <input id="profileAvatarInput" type="file" accept="image/png,image/jpeg,image/webp" hidden>
+                              <button class="small-btn" id="profileAvatarClear" type="button" disabled>画像を削除</button>
+                              <button class="small-btn primary" id="profileSaveButton" type="button" disabled>変更を保存</button>
+                            </div>
+                          </div>
+                        </div>
+                        <p class="account-help">このプロフィールはFoamia Accountに保存され、公開IDにひも付いてチャットへ反映されます。</p>
+                      </div>
+                    </section>
+                    <section class="ga-panel" id="gaIdPanel">
+                      <div class="ga-panel-head"><h2>ID</h2><p>チャットで使われる公開IDと、ログイン用の非公開IDです。</p></div>
+                      <div class="ga-pad ga-ids">
+                        <div>
+                          <span class="account-id-label">Foamia Chat 公開ID</span>
+                          <div class="id-box"><code id="publicIdDisplay">—</code><button class="small-btn primary" id="copyPublicId" type="button" disabled>コピー</button></div>
+                          <span class="account-id-note">この12桁がチャットで表示される公開IDです。アカウントに固定され、端末が変わっても同じ番号を使います。</span>
+                        </div>
+                        <div>
+                          <span class="account-id-label">非公開 Foamia Account ID</span>
+                          <div class="id-box"><code id="accountIdDisplay" class="id-mask">—</code><button class="mask-btn" id="maskAccountId" type="button" data-mask-target="accountIdDisplay" aria-pressed="false" aria-controls="accountIdDisplay">表示</button><button class="small-btn primary" id="copyAccountId" type="button" disabled>コピー</button></div>
+                          <span class="account-id-note" id="idVerificationNote">こちらはログイン・アカウント管理用の非公開IDです。第三者に見えないよう、ふだんはぼかして表示します。</span>
+                        </div>
+                      </div>
+                      <details class="ga-details" id="gaPublicIdDetails">
+                        <summary class="ga-row"><svg class="gi ga-row-ic"><use href="#gi-person"/></svg><div class="ga-row-main"><strong>公開IDを変更</strong><span>チャットで使う12桁の公開IDを別の番号に変更します。</span></div><svg class="gi ga-chev"><use href="#gi-chev"/></svg></summary>
+                        <form id="publicIdChangeForm" class="account-form-grid ga-pad">
+                          <div><label class="form-label" for="newPublicIdInput">新しい公開ID（数字12桁）</label><div class="id-box"><input class="account-field" id="newPublicIdInput" type="text" inputmode="numeric" pattern="[0-9]{12}" minlength="12" maxlength="12" placeholder="例: 123456789012" required><button class="small-btn" id="randomPublicIdBtn" type="button">ランダム生成</button></div><span class="field-hint">変更には本人確認（パスワード入力）が必要です。非公開Account IDとは異なる12桁を指定してください。</span></div>
+                          <button class="small-btn primary form-action" type="submit">公開IDを変更</button>
+                        </form>
+                      </details>
+                    </section>
+                    <section class="ga-panel" id="gaAccountInfoPanel">
+                      <div class="ga-panel-head"><h2>アカウント情報</h2><p>登録日、パスワードの更新時期、利用規約への同意状況を確認できます。</p></div>
+                      <div class="ga-row"><svg class="gi ga-row-ic"><use href="#gi-doc"/></svg><div class="ga-row-main"><strong>アカウント作成日</strong><span id="accountCreatedAt">確認しています…</span></div></div>
+                      <div class="ga-row"><svg class="gi ga-row-ic"><use href="#gi-lock"/></svg><div class="ga-row-main"><strong>パスワードの最終変更</strong><span id="passwordChangedInfo">確認しています…</span></div><a class="ga-checks-link" href="#security">変更する</a></div>
+                      <div class="ga-row"><svg class="gi ga-row-ic"><use href="#gi-check"/></svg><div class="ga-row-main"><strong>利用規約への同意</strong><span id="accountTermsInfo">確認しています…</span></div><a class="ga-checks-link" href="/terms">利用規約</a></div>
+                    </section>
+                  </section>
+
+                  <!-- セキュリティ -->
+                  <section class="ga-view" data-view="security" aria-labelledby="gaSecTitle" hidden>
+                    <div class="ga-title"><h2 id="gaSecTitle">セキュリティ</h2><p>Foamia へのログイン方法と、アカウントを守るための設定です。</p></div>
+                    <section class="ga-panel" id="gaScorePanel">
+                      <div class="ga-panel-head"><h2>セキュリティスコア</h2><p>ログイン方法の設定状況とパスワードの更新時期から、アカウントの安全度を100点満点で計算します。</p></div>
+                      <div class="ga-pad">
+                        <div class="ga-score">
+                          <div class="ga-score-head"><span class="ga-score-num"><b id="secScoreValueSec">0</b>/100</span><span class="ga-score-label" id="secScoreLabelSec">確認しています…</span></div>
+                          <div class="ga-score-bar" id="secScoreBarSec" role="progressbar" aria-label="セキュリティスコア" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span id="secScoreFillSec"></span></div>
+                          <p class="ga-score-note" id="secScoreNoteSec"></p>
+                        </div>
+                        <ul class="ga-checks" id="secScoreChecks"><li class="loading">スコアの内訳を確認しています…</li></ul>
+                        <p class="account-help" id="passwordChangedNote">パスワードの最終変更: 確認しています…</p>
+                      </div>
+                    </section>
+                    <section class="ga-panel" id="gaLoginPanel">
+                      <div class="ga-panel-head"><h2>Foamia へのログイン方法</h2><p>利用できるログイン方法を確認・追加できます。</p></div>
+                      <div class="ga-row">
+                        <svg class="gi ga-row-ic"><use href="#gi-link"/></svg>
+                        <div class="ga-row-main"><strong>Discord</strong><span id="discordStatus">連携状態を確認しています…</span></div>
+                        <div class="account-actions compact-actions">
+                          <button class="small-btn" id="linkDiscordButton" type="button">連携する</button>
+                          <button class="small-btn" id="unlinkDiscordButton" type="button" hidden>連携を解除</button>
+                        </div>
+                      </div>
+                      <div class="ga-row">
+                        <svg class="gi ga-row-ic"><use href="#gi-key"/></svg>
+                        <div class="ga-row-main"><strong>パスキー</strong><span>端末のPIN・生体認証などを使ってログインします。</span></div>
+                        <button class="small-btn" id="registerPasskeyButton" type="button">パスキーを追加</button>
+                      </div>
+                      <div id="passkeyList" class="passkey-list"></div>
+                      <details class="ga-details" id="gaPwDetails">
+                        <summary class="ga-row"><svg class="gi ga-row-ic"><use href="#gi-lock"/></svg><div class="ga-row-main"><strong>パスワード</strong><span>パスワードを変更します。</span></div><svg class="gi ga-chev"><use href="#gi-chev"/></svg></summary>
+                        <form id="passwordChangeForm" class="account-form-grid ga-pad">
+                          <div><label class="form-label" for="currentPassword">現在のパスワード</label><div class="pw-wrap"><input class="account-field" id="currentPassword" type="password" autocomplete="current-password" required><button type="button" class="pw-toggle" data-pw-toggle="currentPassword" aria-controls="currentPassword" aria-pressed="false">表示</button></div></div>
+                          <div><label class="form-label" for="newPassword">新しいパスワード</label><div class="pw-wrap"><input class="account-field" id="newPassword" type="password" autocomplete="new-password" minlength="10" maxlength="128" required aria-describedby="newPasswordHint"><button type="button" class="pw-toggle" data-pw-toggle="newPassword" aria-controls="newPassword" aria-pressed="false">表示</button></div><span class="field-hint" id="newPasswordHint">10〜128文字。現在のものとは異なるパスワードを設定してください。英字・数字・記号を組み合わせるとより安全です。</span></div>
+                          <button class="small-btn primary form-action" type="submit">パスワードを更新</button>
+                        </form>
+                      </details>
+                    </section>
+
+                    <div class="security-alert" id="securityAlertBox" role="alert" hidden></div>
+
+                    <section class="ga-panel" id="gaTotpPanel">
+                      <div class="ga-panel-head"><h2>二段階認証（TOTP）</h2><p>パスワードの次に認証アプリの6桁コードを要求します。Google Authenticator・Aegis・1Passwordなどの認証アプリが使えます。</p></div>
+                      <div class="ga-row">
+                        <svg class="gi ga-row-ic"><use href="#gi-shield"/></svg>
+                        <div class="ga-row-main"><strong>認証アプリ</strong><span id="totpStatus">状態を確認しています…</span></div>
+                        <div class="account-actions compact-actions">
+                          <button class="small-btn primary" id="totpSetupButton" type="button">設定する</button>
+                          <button class="small-btn" id="totpDisableButton" type="button" hidden>無効にする</button>
+                          <button class="small-btn" id="totpRegenCodesButton" type="button" hidden>バックアップコード再発行</button>
+                        </div>
+                      </div>
+                      <div class="ga-pad" id="totpSetupBox" hidden>
+                        <h3 class="account-section-title">1. 認証アプリにアカウントを追加</h3>
+                        <div class="totp-qr-wrap"><img id="totpQrImage" alt="認証アプリで読み取るQRコード" hidden></div>
+                        <div class="id-box"><code id="totpSecretCode" class="totp-secret id-mask"></code><button class="mask-btn" id="maskTotpSecret" type="button" data-mask-target="totpSecretCode" aria-pressed="false" aria-controls="totpSecretCode">表示</button><button class="small-btn" id="copyTotpSecret" type="button">コピー</button></div>
+                        <p class="account-help">QRコードを読み取れない場合は、上の秘密鍵（英大文字と数字）を手入力で追加してください。アルゴリズムSHA-1・6桁・30秒間隔の標準設定です。</p>
+                        <h3 class="account-section-title">2. アプリに表示された6桁のコードを入力</h3>
+                        <form id="totpEnableForm" class="totp-verify-row"><input class="account-field totp-code-input" id="totpEnableCode" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]{6}" placeholder="123456" required><button class="small-btn primary" type="submit">有効にする</button></form>
+                        <div class="totp-cancel-row"><button class="link-btn" id="totpSetupCancel" type="button">設定をキャンセル</button></div>
+                      </div>
+                      <div class="ga-pad" id="totpCodeBox" hidden>
+                        <h3 class="account-section-title" id="totpCodeTitle">二段階認証を無効にする</h3>
+                        <p class="account-help">本人確認のため、認証アプリの6桁コード（またはバックアップコード）を入力してください。</p>
+                        <form id="totpActionForm" class="totp-verify-row"><input class="account-field totp-code-input" id="totpActionCode" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="14" placeholder="123456 またはバックアップコード" required><button class="small-btn primary" type="submit">確認する</button></form>
+                        <div class="totp-cancel-row"><button class="link-btn" id="totpActionCancel" type="button">キャンセル</button></div>
+                      </div>
+                      <div class="ga-pad" id="backupCodesBox" hidden>
+                        <h3 class="account-section-title">バックアップコード（この画面でしか表示されません）</h3>
+                        <p class="recovery-note">認証アプリを使えないときの代わりのコードです。各コードは1回だけ使えます。テキストファイルに保存するか、印刷して安全な場所に保管してください。</p>
+                        <code class="backup-codes-code id-mask" id="backupCodesCode"></code>
+                        <div class="recovery-actions">
+                          <button class="mask-btn" id="maskBackupCodes" type="button" data-mask-target="backupCodesCode" aria-pressed="false" aria-controls="backupCodesCode">表示</button>
+                          <button class="small-btn" id="copyBackupCodes" type="button">コピー</button>
+                          <button class="small-btn" id="downloadBackupCodes" type="button">テキストで保存</button>
+                        </div>
+                        <label class="confirm-row"><input type="checkbox" id="savedBackupCheck"><span>安全な場所に保存しました。</span></label>
+                        <button class="small-btn primary" id="finishBackupSave" type="button" disabled>保存を確認</button>
+                      </div>
+                    </section>
+
+                    <section class="ga-panel" id="gaHistoryPanel">
+                      <div class="ga-panel-head"><h2>ログイン履歴</h2><p>最近のログインとセキュリティ上の記録です。新しい端末や国、失敗したログインは警告表示されます。心当たりのない記録はワンタップで報告できます。</p></div>
+                      <div class="history-controls">
+                        <div class="history-filter" role="group" aria-label="履歴の絞り込み">
+                          <button class="filter-chip" id="historyFilterAll" type="button" aria-pressed="true">すべて</button>
+                          <button class="filter-chip" id="historyFilterLogin" type="button" aria-pressed="false">ログイン</button>
+                          <button class="filter-chip" id="historyFilterAlerts" type="button" aria-pressed="false">警告のみ</button>
+                        </div>
+                        <div class="history-period" role="group" aria-label="期間">
+                          <button class="filter-chip" data-history-days="7" type="button" aria-pressed="false">7日</button>
+                          <button class="filter-chip" data-history-days="30" type="button" aria-pressed="true">30日</button>
+                          <button class="filter-chip" data-history-days="90" type="button" aria-pressed="false">90日</button>
+                        </div>
+                      </div>
+                      <ul class="history-list" id="historyList"><li class="history-empty">履歴を読み込んでいます…</li></ul>
+                      <div class="ga-pad history-foot" style="display:flex;gap:8px;flex-wrap:wrap"><button class="small-btn" id="historyReloadButton" type="button">履歴を更新</button><button class="small-btn" id="historyExportCsvBtn" type="button">履歴をCSV保存</button><button class="small-btn" id="historyClearButton" type="button">履歴を消去</button></div>
+                      <p class="account-help" style="padding:0 28px 20px">履歴を消去すると、このアカウントのログイン履歴とセキュリティ記録がすべて削除されます（本人確認が必要です）。心当たりのない記録があるときは、消す前に「不審なログインを報告」してください。</p>
+                    </section>
+
+                    <section class="ga-panel session-card" id="gaDevicesPanel">
+                      <div class="ga-panel-head"><h2>信頼する端末</h2><p>このアカウントでログインしている端末の一覧です。使わない端末を削除すると、その端末は次回の利用時に自動でログアウトされます。30日間操作がない端末も自動でログアウトします。</p></div>
+                      <ul class="device-list" id="deviceList"><li class="history-empty">端末の一覧を読み込んでいます…</li></ul>
+                      <div class="ga-pad">
+                        <button class="small-btn" id="revokeSessionsButton" type="button">ほかの端末からすべてログアウト</button>
+                        <p class="account-help">端末は1台ずつ削除できます。「ほかの端末からすべてログアウト」は、現在の端末以外のセッションをまとめて無効化します。</p>
+                      </div>
+                    </section>
+
+                    <section class="ga-panel recovery-card" id="gaRecoveryPanel">
+                      <div class="ga-panel-head"><h2>アカウントの復元</h2><p>ログインできなくなった場合に備えます。</p></div>
+                      <div class="ga-pad">
+                        <p class="recovery-explain">復元フレーズは、パスワードを忘れたときに本人確認に使う32桁の秘密情報です。連絡用メールを登録していない場合、このフレーズがアカウントを復元できる唯一の方法です。テキストファイルとしてダウンロードするか、紙に書いて安全な場所に保管してください。</p>
+                        <form id="recoveryRegenForm"><button class="small-btn" type="submit">復元フレーズを再発行</button></form>
+                        <p class="account-help">再発行すると古いフレーズはすぐに無効になります。再発行後、新しいフレーズは一度だけ表示されます。</p>
+                        <div id="recoveryReveal" class="recovery-box" hidden>
+                          <h3 class="account-section-title">新しい復元フレーズ</h3>
+                          <p class="recovery-note">フレーズは周囲の視線から隠れるよう、最初はぼかして表示されます。「表示」で確認してください。この画面を閉じると再表示できません。必ず安全な場所に保存してください。</p>
+                          <code class="recovery-code id-mask" id="recoveryCode"></code>
+                          <div class="recovery-actions"><button class="mask-btn" id="maskRecoveryCode" type="button" data-mask-target="recoveryCode" aria-pressed="false" aria-controls="recoveryCode">表示</button><button class="small-btn" id="copyRecovery" type="button">コピー</button><button class="small-btn" id="downloadRecovery" type="button">テキストで保存</button></div>
+                          <label class="confirm-row"><input type="checkbox" id="savedRecoveryCheck"><span>安全な場所に保存しました。</span></label>
+                          <button class="small-btn primary" id="finishRecoverySave" type="button" disabled>保存を確認</button>
+                        </div>
+                      </div>
+                    </section>
+                  </section>
+
+                  <!-- 認証 -->
+                  <section class="ga-view" data-view="verification" aria-labelledby="gaVerTitle" hidden>
+                    <div class="ga-title"><h2 id="gaVerTitle">認証</h2><p>Foamia Accountに登録した一般利用者なら、誰でも申請できます。特別な役職やDiscordサーバーへの所属は不要です。</p></div>
+                    <section class="ga-panel verification-card" id="gaVerPanel">
+                      <div class="ga-panel-head"><h2>認証申請</h2><p>認証ユーザー向けの機能と投稿上限を利用できます。</p></div>
+                      <div class="ga-pad">
+                        <div id="verificationState" class="verification-state" aria-live="polite">申請状態を確認しています…</div>
+                        <form id="verificationApplyForm" class="verification-form" hidden>
+                          <div><label class="form-label" for="verificationCategory">活動カテゴリ</label><select id="verificationCategory" required><option value="creator">クリエイター・配信者</option><option value="developer">開発者</option><option value="community">コミュニティ運営</option><option value="other">その他</option></select></div>
+                          <div><label class="form-label" for="verificationStatement">活動内容・認証を希望する理由</label><textarea id="verificationStatement" minlength="30" maxlength="600" required placeholder="どのような活動をしているか、認証を希望する理由を30〜600文字で説明してください。"></textarea><span class="field-hint">活動先のURLなども記載できます。パスワードなどの秘密情報は入力しないでください。</span></div>
+                          <button class="small-btn primary" id="verificationApplyButton" type="submit">認証を申請する</button>
+                        </form>
+                        <p class="account-help">申請しただけでは認証されません。管理者が確認して承認した場合に認証が有効になります。</p>
+                      </div>
+                    </section>
+                  </section>
+
+                  <!-- データとプライバシー -->
+                  <section class="ga-view" data-view="data" aria-labelledby="gaDataTitle" hidden>
+                    <div class="ga-title"><h2 id="gaDataTitle">データとプライバシー</h2><p>Foamia が扱う情報の確認と、アカウントの削除ができます。</p></div>
+                    <section class="ga-panel">
+                      <div class="ga-panel-head"><h2>ポリシーと設定</h2><p>情報の取り扱いについて確認できます。</p></div>
+                      <a class="ga-row ga-link-row" id="gaLinkPrivacy" href="/privacy"><svg class="gi ga-row-ic"><use href="#gi-doc"/></svg><div class="ga-row-main"><strong>プライバシーポリシー</strong><span>収集する情報と利用目的を説明しています。</span></div><svg class="gi ga-chev"><use href="#gi-chev"/></svg></a>
+                      <a class="ga-row ga-link-row" id="gaLinkCookies" href="/cookies"><svg class="gi ga-row-ic"><use href="#gi-lock"/></svg><div class="ga-row-main"><strong>Cookieとアナリティクス</strong><span>保存されているCookieの確認と、計測の停止ができます。</span></div><svg class="gi ga-chev"><use href="#gi-chev"/></svg></a>
+                      <a class="ga-row ga-link-row" href="/terms"><svg class="gi ga-row-ic"><use href="#gi-doc"/></svg><div class="ga-row-main"><strong>利用規約</strong><span>Foamia のサービスを利用するときのルールです。</span></div><svg class="gi ga-chev"><use href="#gi-chev"/></svg></a>
+                    </section>
+                    <section class="ga-panel" id="gaPrefsPanel">
+                      <div class="ga-panel-head"><h2>プライバシー・表示設定</h2><p>フレンド機能やログイン警告、表示の好みを管理します。</p></div>
+                      <form id="preferencesForm" class="account-form-grid ga-pad">
+                        <label class="confirm-row"><input type="checkbox" id="prefAllowFriendRequests" checked><span>フレンド申請を受け入れる</span></label>
+                        <label class="confirm-row"><input type="checkbox" id="prefShowOnlineStatus" checked><span>オンライン状態をフレンドに表示する</span></label>
+                        <label class="confirm-row"><input type="checkbox" id="prefLoginAlerts" checked><span>新しい端末・国からのログイン時に警告バナーを強調表示する</span></label>
+                        <div><label class="form-label" for="prefTheme">テーマ設定</label><select class="account-field" id="prefTheme"><option value="system">端末の設定に合わせる</option><option value="light">ライト</option><option value="dark">ダーク</option></select></div>
+                        <div><label class="form-label" for="prefLanguage">優先言語</label><select class="account-field" id="prefLanguage"><option value="ja">日本語</option><option value="en">English</option></select></div>
+                        <button class="small-btn primary form-action" id="preferencesSaveButton" type="submit">設定を保存</button>
+                      </form>
+                    </section>
+                    <section class="ga-panel" id="gaExportPanel">
+                      <div class="ga-panel-head"><h2>アカウントデータのエクスポート</h2><p>登録情報・プロフィール・端末一覧・最近のセキュリティ履歴をJSON形式でダウンロードできます。</p></div>
+                      <div class="ga-pad">
+                        <button class="small-btn primary" id="exportDataButton" type="button">データをダウンロード（JSON）</button>
+                        <p class="account-help">セキュリティ保護のため、ダウンロード前に本人確認（パスワード入力）を行います。パスワードや秘密鍵などの認証秘密情報は含まれません。</p>
+                      </div>
+                    </section>
+                    <section class="ga-panel danger-zone" id="gaDeletePanel">
+                      <div class="ga-panel-head"><h2>アカウントの削除</h2><p>この操作は取り消せません。</p></div>
+                      <div class="ga-pad">
+                        <p class="account-sub">Foamia AccountのID・認証情報・プロフィールを削除します。チャットの投稿データはアカウントとは別に扱われ、別途定めた保存期間に従います。</p>
+                        <form id="deleteAccountForm">
+                          <label class="form-label" for="deletePassword">現在のパスワード</label><div class="pw-wrap"><input class="account-field" id="deletePassword" type="password" autocomplete="current-password" required><button type="button" class="pw-toggle" data-pw-toggle="deletePassword" aria-controls="deletePassword" aria-pressed="false">表示</button></div>
+                          <label class="confirm-row"><input type="checkbox" id="deleteConfirmCheck"><span>アカウントを削除することを理解しました。</span></label>
+                          <button class="small-btn danger-btn" id="deleteAccountButton" type="submit" disabled>アカウントを削除</button>
+                        </form>
+                      </div>
+                    </section>
+                  </section>
+
+                  <footer class="ga-footer"><span>Foamia Account</span><nav><a href="/">Foamia Chat</a><a href="/terms">利用規約</a><a href="/privacy">プライバシーポリシー</a><a href="/cookies">Cookie</a></nav></footer>
+                </main>
+              </div>
+            </div>
+          </section>
+
+        </main>
+      </div>
+    </div>
+  </div>
+  <dialog class="reauth-dialog" id="reauthDialog" aria-labelledby="reauthTitle">
+    <form id="reauthForm" class="reauth-card">
+      <div class="reauth-mark" aria-hidden="true">Foamia</div>
+      <h2 id="reauthTitle">本人確認が必要です</h2>
+      <p>セキュリティ保護のため、現在のパスワードをもう一度入力してください。確認はこの操作のみに使用されます。</p>
+      <div id="reauthStatus" class="status" role="status" aria-live="polite" hidden></div>
+      <label class="form-label" for="reauthPassword">現在のパスワード</label>
+      <div class="pw-wrap"><input class="account-field" id="reauthPassword" type="password" autocomplete="current-password" required><button type="button" class="pw-toggle" data-pw-toggle="reauthPassword" aria-controls="reauthPassword" aria-pressed="false">表示</button></div>
+      <div class="reauth-actions"><button class="small-btn" id="reauthCancel" type="button">キャンセル</button><button class="small-btn primary" id="reauthSubmit" type="submit">確認する</button></div>
+    </form>
+  </dialog>
+  <script>/* QRCode generator for TOTP setup - qrcode-generator 1.4.4 (MIT, (c) Kazuhiko Arage) minified */
+var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],f={},c=function(t,r){o=function(t){for(var r=new Array(t),e=0;e<t;e+=1){r[e]=new Array(t);for(var n=0;n<t;n+=1)r[e][n]=null}return r}(i=4*e+17),l(0,0),l(i-7,0),l(0,i-7),s(),h(),d(t,r),e>=7&&v(t),null==a&&(a=p(e,n,u)),w(a,r)},l=function(t,r){for(var e=-1;e<=7;e+=1)if(!(t+e<=-1||i<=t+e))for(var n=-1;n<=7;n+=1)r+n<=-1||i<=r+n||(o[t+e][r+n]=0<=e&&e<=6&&(0==n||6==n)||0<=n&&n<=6&&(0==e||6==e)||2<=e&&e<=4&&2<=n&&n<=4)},h=function(){for(var t=8;t<i-8;t+=1)null==o[t][6]&&(o[t][6]=t%2==0);for(var r=8;r<i-8;r+=1)null==o[6][r]&&(o[6][r]=r%2==0)},s=function(){for(var t=B.getPatternPosition(e),r=0;r<t.length;r+=1)for(var n=0;n<t.length;n+=1){var i=t[r],a=t[n];if(null==o[i][a])for(var u=-2;u<=2;u+=1)for(var f=-2;f<=2;f+=1)o[i+u][a+f]=-2==u||2==u||-2==f||2==f||0==u&&0==f}},v=function(t){for(var r=B.getBCHTypeNumber(e),n=0;n<18;n+=1){var a=!t&&1==(r>>n&1);o[Math.floor(n/3)][n%3+i-8-3]=a}for(n=0;n<18;n+=1){a=!t&&1==(r>>n&1);o[n%3+i-8-3][Math.floor(n/3)]=a}},d=function(t,r){for(var e=n<<3|r,a=B.getBCHTypeInfo(e),u=0;u<15;u+=1){var f=!t&&1==(a>>u&1);u<6?o[u][8]=f:u<8?o[u+1][8]=f:o[i-15+u][8]=f}for(u=0;u<15;u+=1){f=!t&&1==(a>>u&1);u<8?o[8][i-u-1]=f:u<9?o[8][15-u-1+1]=f:o[8][15-u-1]=f}o[i-8][8]=!t},w=function(t,r){for(var e=-1,n=i-1,a=7,u=0,f=B.getMaskFunction(r),c=i-1;c>0;c-=2)for(6==c&&(c-=1);;){for(var g=0;g<2;g+=1)if(null==o[n][c-g]){var l=!1;u<t.length&&(l=1==(t[u]>>>a&1)),f(n,c-g)&&(l=!l),o[n][c-g]=l,-1==(a-=1)&&(u+=1,a=7)}if((n+=e)<0||i<=n){n-=e,e=-e;break}}},p=function(t,r,e){for(var n=A.getRSBlocks(t,r),o=b(),i=0;i<e.length;i+=1){var a=e[i];o.put(a.getMode(),4),o.put(a.getLength(),B.getLengthInBits(a.getMode(),t)),a.write(o)}var u=0;for(i=0;i<n.length;i+=1)u+=n[i].dataCount;if(o.getLengthInBits()>8*u)throw"code length overflow. ("+o.getLengthInBits()+">"+8*u+")";for(o.getLengthInBits()+4<=8*u&&o.put(0,4);o.getLengthInBits()%8!=0;)o.putBit(!1);for(;!(o.getLengthInBits()>=8*u||(o.put(236,8),o.getLengthInBits()>=8*u));)o.put(17,8);return function(t,r){for(var e=0,n=0,o=0,i=new Array(r.length),a=new Array(r.length),u=0;u<r.length;u+=1){var f=r[u].dataCount,c=r[u].totalCount-f;n=Math.max(n,f),o=Math.max(o,c),i[u]=new Array(f);for(var g=0;g<i[u].length;g+=1)i[u][g]=255&t.getBuffer()[g+e];e+=f;var l=B.getErrorCorrectPolynomial(c),h=k(i[u],l.getLength()-1).mod(l);for(a[u]=new Array(l.getLength()-1),g=0;g<a[u].length;g+=1){var s=g+h.getLength()-a[u].length;a[u][g]=s>=0?h.getAt(s):0}}var v=0;for(g=0;g<r.length;g+=1)v+=r[g].totalCount;var d=new Array(v),w=0;for(g=0;g<n;g+=1)for(u=0;u<r.length;u+=1)g<i[u].length&&(d[w]=i[u][g],w+=1);for(g=0;g<o;g+=1)for(u=0;u<r.length;u+=1)g<a[u].length&&(d[w]=a[u][g],w+=1);return d}(o,n)};f.addData=function(t,r){var e=null;switch(r=r||"Byte"){case"Numeric":e=M(t);break;case"Alphanumeric":e=x(t);break;case"Byte":e=m(t);break;case"Kanji":e=L(t);break;default:throw"mode:"+r}u.push(e),a=null},f.isDark=function(t,r){if(t<0||i<=t||r<0||i<=r)throw t+","+r;return o[t][r]},f.getModuleCount=function(){return i},f.make=function(){if(e<1){for(var t=1;t<40;t++){for(var r=A.getRSBlocks(t,n),o=b(),i=0;i<u.length;i++){var a=u[i];o.put(a.getMode(),4),o.put(a.getLength(),B.getLengthInBits(a.getMode(),t)),a.write(o)}var g=0;for(i=0;i<r.length;i++)g+=r[i].dataCount;if(o.getLengthInBits()<=8*g)break}e=t}c(!1,function(){for(var t=0,r=0,e=0;e<8;e+=1){c(!0,e);var n=B.getLostPoint(f);(0==e||t>n)&&(t=n,r=e)}return r}())},f.createTableTag=function(t,r){t=t||2;var e="";e+='<table style="',e+=" border-width: 0px; border-style: none;",e+=" border-collapse: collapse;",e+=" padding: 0px; margin: "+(r=void 0===r?4*t:r)+"px;",e+='">',e+="<tbody>";for(var n=0;n<f.getModuleCount();n+=1){e+="<tr>";for(var o=0;o<f.getModuleCount();o+=1)e+='<td style="',e+=" border-width: 0px; border-style: none;",e+=" border-collapse: collapse;",e+=" padding: 0px; margin: 0px;",e+=" width: "+t+"px;",e+=" height: "+t+"px;",e+=" background-color: ",e+=f.isDark(n,o)?"#000000":"#ffffff",e+=";",e+='"/>';e+="</tr>"}return e+="</tbody>",e+="</table>"},f.createSvgTag=function(t,r,e,n){var o={};"object"==typeof arguments[0]&&(t=(o=arguments[0]).cellSize,r=o.margin,e=o.alt,n=o.title),t=t||2,r=void 0===r?4*t:r,(e="string"==typeof e?{text:e}:e||{}).text=e.text||null,e.id=e.text?e.id||"qrcode-description":null,(n="string"==typeof n?{text:n}:n||{}).text=n.text||null,n.id=n.text?n.id||"qrcode-title":null;var i,a,u,c,g=f.getModuleCount()*t+2*r,l="";for(c="l"+t+",0 0,"+t+" -"+t+",0 0,-"+t+"z ",l+='<svg version="1.1" xmlns="http://www.w3.org/2000/svg"',l+=o.scalable?"":' width="'+g+'px" height="'+g+'px"',l+=' viewBox="0 0 '+g+" "+g+'" ',l+=' preserveAspectRatio="xMinYMin meet"',l+=n.text||e.text?' role="img" aria-labelledby="'+y([n.id,e.id].join(" ").trim())+'"':"",l+=">",l+=n.text?'<title id="'+y(n.id)+'">'+y(n.text)+"</title>":"",l+=e.text?'<description id="'+y(e.id)+'">'+y(e.text)+"</description>":"",l+='<rect width="100%" height="100%" fill="white" cx="0" cy="0"/>',l+='<path d="',a=0;a<f.getModuleCount();a+=1)for(u=a*t+r,i=0;i<f.getModuleCount();i+=1)f.isDark(a,i)&&(l+="M"+(i*t+r)+","+u+c);return l+='" stroke="transparent" fill="black"/>',l+="</svg>"},f.createDataURL=function(t,r){t=t||2,r=void 0===r?4*t:r;var e=f.getModuleCount()*t+2*r,n=r,o=e-r;return I(e,e,function(r,e){if(n<=r&&r<o&&n<=e&&e<o){var i=Math.floor((r-n)/t),a=Math.floor((e-n)/t);return f.isDark(a,i)?0:1}return 1})},f.createImgTag=function(t,r,e){t=t||2,r=void 0===r?4*t:r;var n=f.getModuleCount()*t+2*r,o="";return o+="<img",o+=' src="',o+=f.createDataURL(t,r),o+='"',o+=' width="',o+=n,o+='"',o+=' height="',o+=n,o+='"',e&&(o+=' alt="',o+=y(e),o+='"'),o+="/>"};var y=function(t){for(var r="",e=0;e<t.length;e+=1){var n=t.charAt(e);switch(n){case"<":r+="&lt;";break;case">":r+="&gt;";break;case"&":r+="&amp;";break;case'"':r+="&quot;";break;default:r+=n}}return r};return f.createASCII=function(t,r){if((t=t||1)<2)return function(t){t=void 0===t?2:t;var r,e,n,o,i,a=1*f.getModuleCount()+2*t,u=t,c=a-t,g={"██":"█","█ ":"▀"," █":"▄","  ":" "},l={"██":"▀","█ ":"▀"," █":" ","  ":" "},h="";for(r=0;r<a;r+=2){for(n=Math.floor((r-u)/1),o=Math.floor((r+1-u)/1),e=0;e<a;e+=1)i="█",u<=e&&e<c&&u<=r&&r<c&&f.isDark(n,Math.floor((e-u)/1))&&(i=" "),u<=e&&e<c&&u<=r+1&&r+1<c&&f.isDark(o,Math.floor((e-u)/1))?i+=" ":i+="█",h+=t<1&&r+1>=c?l[i]:g[i];h+="\n"}return a%2&&t>0?h.substring(0,h.length-a-1)+Array(a+1).join("▀"):h.substring(0,h.length-1)}(r);t-=1,r=void 0===r?2*t:r;var e,n,o,i,a=f.getModuleCount()*t+2*r,u=r,c=a-r,g=Array(t+1).join("██"),l=Array(t+1).join("  "),h="",s="";for(e=0;e<a;e+=1){for(o=Math.floor((e-u)/t),s="",n=0;n<a;n+=1)i=1,u<=n&&n<c&&u<=e&&e<c&&f.isDark(o,Math.floor((n-u)/t))&&(i=0),s+=i?g:l;for(o=0;o<t;o+=1)h+=s+"\n"}return h.substring(0,h.length-1)},f.renderTo2dContext=function(t,r){r=r||2;for(var e=f.getModuleCount(),n=0;n<e;n++)for(var o=0;o<e;o++)t.fillStyle=f.isDark(n,o)?"black":"white",t.fillRect(n*r,o*r,r,r)},f};t.stringToBytes=(t.stringToBytesFuncs={default:function(t){for(var r=[],e=0;e<t.length;e+=1){var n=t.charCodeAt(e);r.push(255&n)}return r}}).default,t.createStringToBytes=function(t,r){var e=function(){for(var e=S(t),n=function(){var t=e.read();if(-1==t)throw"eof";return t},o=0,i={};;){var a=e.read();if(-1==a)break;var u=n(),f=n()<<8|n();i[String.fromCharCode(a<<8|u)]=f,o+=1}if(o!=r)throw o+" != "+r;return i}(),n="?".charCodeAt(0);return function(t){for(var r=[],o=0;o<t.length;o+=1){var i=t.charCodeAt(o);if(i<128)r.push(i);else{var a=e[t.charAt(o)];"number"==typeof a?(255&a)==a?r.push(a):(r.push(a>>>8),r.push(255&a)):r.push(n)}}return r}};var r,e,n,o,i,a=1,u=2,f=4,c=8,g={L:1,M:0,Q:3,H:2},l=0,h=1,s=2,v=3,d=4,w=5,p=6,y=7,B=(r=[[],[6,18],[6,22],[6,26],[6,30],[6,34],[6,22,38],[6,24,42],[6,26,46],[6,28,50],[6,30,54],[6,32,58],[6,34,62],[6,26,46,66],[6,26,48,70],[6,26,50,74],[6,30,54,78],[6,30,56,82],[6,30,58,86],[6,34,62,90],[6,28,50,72,94],[6,26,50,74,98],[6,30,54,78,102],[6,28,54,80,106],[6,32,58,84,110],[6,30,58,86,114],[6,34,62,90,118],[6,26,50,74,98,122],[6,30,54,78,102,126],[6,26,52,78,104,130],[6,30,56,82,108,134],[6,34,60,86,112,138],[6,30,58,86,114,142],[6,34,62,90,118,146],[6,30,54,78,102,126,150],[6,24,50,76,102,128,154],[6,28,54,80,106,132,158],[6,32,58,84,110,136,162],[6,26,54,82,110,138,166],[6,30,58,86,114,142,170]],e=1335,n=7973,i=function(t){for(var r=0;0!=t;)r+=1,t>>>=1;return r},(o={}).getBCHTypeInfo=function(t){for(var r=t<<10;i(r)-i(e)>=0;)r^=e<<i(r)-i(e);return 21522^(t<<10|r)},o.getBCHTypeNumber=function(t){for(var r=t<<12;i(r)-i(n)>=0;)r^=n<<i(r)-i(n);return t<<12|r},o.getPatternPosition=function(t){return r[t-1]},o.getMaskFunction=function(t){switch(t){case l:return function(t,r){return(t+r)%2==0};case h:return function(t,r){return t%2==0};case s:return function(t,r){return r%3==0};case v:return function(t,r){return(t+r)%3==0};case d:return function(t,r){return(Math.floor(t/2)+Math.floor(r/3))%2==0};case w:return function(t,r){return t*r%2+t*r%3==0};case p:return function(t,r){return(t*r%2+t*r%3)%2==0};case y:return function(t,r){return(t*r%3+(t+r)%2)%2==0};default:throw"bad maskPattern:"+t}},o.getErrorCorrectPolynomial=function(t){for(var r=k([1],0),e=0;e<t;e+=1)r=r.multiply(k([1,C.gexp(e)],0));return r},o.getLengthInBits=function(t,r){if(1<=r&&r<10)switch(t){case a:return 10;case u:return 9;case f:case c:return 8;default:throw"mode:"+t}else if(r<27)switch(t){case a:return 12;case u:return 11;case f:return 16;case c:return 10;default:throw"mode:"+t}else{if(!(r<41))throw"type:"+r;switch(t){case a:return 14;case u:return 13;case f:return 16;case c:return 12;default:throw"mode:"+t}}},o.getLostPoint=function(t){for(var r=t.getModuleCount(),e=0,n=0;n<r;n+=1)for(var o=0;o<r;o+=1){for(var i=0,a=t.isDark(n,o),u=-1;u<=1;u+=1)if(!(n+u<0||r<=n+u))for(var f=-1;f<=1;f+=1)o+f<0||r<=o+f||0==u&&0==f||a==t.isDark(n+u,o+f)&&(i+=1);i>5&&(e+=3+i-5)}for(n=0;n<r-1;n+=1)for(o=0;o<r-1;o+=1){var c=0;t.isDark(n,o)&&(c+=1),t.isDark(n+1,o)&&(c+=1),t.isDark(n,o+1)&&(c+=1),t.isDark(n+1,o+1)&&(c+=1),0!=c&&4!=c||(e+=3)}for(n=0;n<r;n+=1)for(o=0;o<r-6;o+=1)t.isDark(n,o)&&!t.isDark(n,o+1)&&t.isDark(n,o+2)&&t.isDark(n,o+3)&&t.isDark(n,o+4)&&!t.isDark(n,o+5)&&t.isDark(n,o+6)&&(e+=40);for(o=0;o<r;o+=1)for(n=0;n<r-6;n+=1)t.isDark(n,o)&&!t.isDark(n+1,o)&&t.isDark(n+2,o)&&t.isDark(n+3,o)&&t.isDark(n+4,o)&&!t.isDark(n+5,o)&&t.isDark(n+6,o)&&(e+=40);var g=0;for(o=0;o<r;o+=1)for(n=0;n<r;n+=1)t.isDark(n,o)&&(g+=1);return e+=Math.abs(100*g/r/r-50)/5*10},o),C=function(){for(var t=new Array(256),r=new Array(256),e=0;e<8;e+=1)t[e]=1<<e;for(e=8;e<256;e+=1)t[e]=t[e-4]^t[e-5]^t[e-6]^t[e-8];for(e=0;e<255;e+=1)r[t[e]]=e;var n={glog:function(t){if(t<1)throw"glog("+t+")";return r[t]},gexp:function(r){for(;r<0;)r+=255;for(;r>=256;)r-=255;return t[r]}};return n}();function k(t,r){if(void 0===t.length)throw t.length+"/"+r;var e=function(){for(var e=0;e<t.length&&0==t[e];)e+=1;for(var n=new Array(t.length-e+r),o=0;o<t.length-e;o+=1)n[o]=t[o+e];return n}(),n={getAt:function(t){return e[t]},getLength:function(){return e.length},multiply:function(t){for(var r=new Array(n.getLength()+t.getLength()-1),e=0;e<n.getLength();e+=1)for(var o=0;o<t.getLength();o+=1)r[e+o]^=C.gexp(C.glog(n.getAt(e))+C.glog(t.getAt(o)));return k(r,0)},mod:function(t){if(n.getLength()-t.getLength()<0)return n;for(var r=C.glog(n.getAt(0))-C.glog(t.getAt(0)),e=new Array(n.getLength()),o=0;o<n.getLength();o+=1)e[o]=n.getAt(o);for(o=0;o<t.getLength();o+=1)e[o]^=C.gexp(C.glog(t.getAt(o))+r);return k(e,0).mod(t)}};return n}var A=function(){var t=[[1,26,19],[1,26,16],[1,26,13],[1,26,9],[1,44,34],[1,44,28],[1,44,22],[1,44,16],[1,70,55],[1,70,44],[2,35,17],[2,35,13],[1,100,80],[2,50,32],[2,50,24],[4,25,9],[1,134,108],[2,67,43],[2,33,15,2,34,16],[2,33,11,2,34,12],[2,86,68],[4,43,27],[4,43,19],[4,43,15],[2,98,78],[4,49,31],[2,32,14,4,33,15],[4,39,13,1,40,14],[2,121,97],[2,60,38,2,61,39],[4,40,18,2,41,19],[4,40,14,2,41,15],[2,146,116],[3,58,36,2,59,37],[4,36,16,4,37,17],[4,36,12,4,37,13],[2,86,68,2,87,69],[4,69,43,1,70,44],[6,43,19,2,44,20],[6,43,15,2,44,16],[4,101,81],[1,80,50,4,81,51],[4,50,22,4,51,23],[3,36,12,8,37,13],[2,116,92,2,117,93],[6,58,36,2,59,37],[4,46,20,6,47,21],[7,42,14,4,43,15],[4,133,107],[8,59,37,1,60,38],[8,44,20,4,45,21],[12,33,11,4,34,12],[3,145,115,1,146,116],[4,64,40,5,65,41],[11,36,16,5,37,17],[11,36,12,5,37,13],[5,109,87,1,110,88],[5,65,41,5,66,42],[5,54,24,7,55,25],[11,36,12,7,37,13],[5,122,98,1,123,99],[7,73,45,3,74,46],[15,43,19,2,44,20],[3,45,15,13,46,16],[1,135,107,5,136,108],[10,74,46,1,75,47],[1,50,22,15,51,23],[2,42,14,17,43,15],[5,150,120,1,151,121],[9,69,43,4,70,44],[17,50,22,1,51,23],[2,42,14,19,43,15],[3,141,113,4,142,114],[3,70,44,11,71,45],[17,47,21,4,48,22],[9,39,13,16,40,14],[3,135,107,5,136,108],[3,67,41,13,68,42],[15,54,24,5,55,25],[15,43,15,10,44,16],[4,144,116,4,145,117],[17,68,42],[17,50,22,6,51,23],[19,46,16,6,47,17],[2,139,111,7,140,112],[17,74,46],[7,54,24,16,55,25],[34,37,13],[4,151,121,5,152,122],[4,75,47,14,76,48],[11,54,24,14,55,25],[16,45,15,14,46,16],[6,147,117,4,148,118],[6,73,45,14,74,46],[11,54,24,16,55,25],[30,46,16,2,47,17],[8,132,106,4,133,107],[8,75,47,13,76,48],[7,54,24,22,55,25],[22,45,15,13,46,16],[10,142,114,2,143,115],[19,74,46,4,75,47],[28,50,22,6,51,23],[33,46,16,4,47,17],[8,152,122,4,153,123],[22,73,45,3,74,46],[8,53,23,26,54,24],[12,45,15,28,46,16],[3,147,117,10,148,118],[3,73,45,23,74,46],[4,54,24,31,55,25],[11,45,15,31,46,16],[7,146,116,7,147,117],[21,73,45,7,74,46],[1,53,23,37,54,24],[19,45,15,26,46,16],[5,145,115,10,146,116],[19,75,47,10,76,48],[15,54,24,25,55,25],[23,45,15,25,46,16],[13,145,115,3,146,116],[2,74,46,29,75,47],[42,54,24,1,55,25],[23,45,15,28,46,16],[17,145,115],[10,74,46,23,75,47],[10,54,24,35,55,25],[19,45,15,35,46,16],[17,145,115,1,146,116],[14,74,46,21,75,47],[29,54,24,19,55,25],[11,45,15,46,46,16],[13,145,115,6,146,116],[14,74,46,23,75,47],[44,54,24,7,55,25],[59,46,16,1,47,17],[12,151,121,7,152,122],[12,75,47,26,76,48],[39,54,24,14,55,25],[22,45,15,41,46,16],[6,151,121,14,152,122],[6,75,47,34,76,48],[46,54,24,10,55,25],[2,45,15,64,46,16],[17,152,122,4,153,123],[29,74,46,14,75,47],[49,54,24,10,55,25],[24,45,15,46,46,16],[4,152,122,18,153,123],[13,74,46,32,75,47],[48,54,24,14,55,25],[42,45,15,32,46,16],[20,147,117,4,148,118],[40,75,47,7,76,48],[43,54,24,22,55,25],[10,45,15,67,46,16],[19,148,118,6,149,119],[18,75,47,31,76,48],[34,54,24,34,55,25],[20,45,15,61,46,16]],r=function(t,r){var e={};return e.totalCount=t,e.dataCount=r,e},e={};return e.getRSBlocks=function(e,n){var o=function(r,e){switch(e){case g.L:return t[4*(r-1)+0];case g.M:return t[4*(r-1)+1];case g.Q:return t[4*(r-1)+2];case g.H:return t[4*(r-1)+3];default:return}}(e,n);if(void 0===o)throw"bad rs block @ typeNumber:"+e+"/errorCorrectionLevel:"+n;for(var i=o.length/3,a=[],u=0;u<i;u+=1)for(var f=o[3*u+0],c=o[3*u+1],l=o[3*u+2],h=0;h<f;h+=1)a.push(r(c,l));return a},e}(),b=function(){var t=[],r=0,e={getBuffer:function(){return t},getAt:function(r){var e=Math.floor(r/8);return 1==(t[e]>>>7-r%8&1)},put:function(t,r){for(var n=0;n<r;n+=1)e.putBit(1==(t>>>r-n-1&1))},getLengthInBits:function(){return r},putBit:function(e){var n=Math.floor(r/8);t.length<=n&&t.push(0),e&&(t[n]|=128>>>r%8),r+=1}};return e},M=function(t){var r=a,e=t,n={getMode:function(){return r},getLength:function(t){return e.length},write:function(t){for(var r=e,n=0;n+2<r.length;)t.put(o(r.substring(n,n+3)),10),n+=3;n<r.length&&(r.length-n==1?t.put(o(r.substring(n,n+1)),4):r.length-n==2&&t.put(o(r.substring(n,n+2)),7))}},o=function(t){for(var r=0,e=0;e<t.length;e+=1)r=10*r+i(t.charAt(e));return r},i=function(t){if("0"<=t&&t<="9")return t.charCodeAt(0)-"0".charCodeAt(0);throw"illegal char :"+t};return n},x=function(t){var r=u,e=t,n={getMode:function(){return r},getLength:function(t){return e.length},write:function(t){for(var r=e,n=0;n+1<r.length;)t.put(45*o(r.charAt(n))+o(r.charAt(n+1)),11),n+=2;n<r.length&&t.put(o(r.charAt(n)),6)}},o=function(t){if("0"<=t&&t<="9")return t.charCodeAt(0)-"0".charCodeAt(0);if("A"<=t&&t<="Z")return t.charCodeAt(0)-"A".charCodeAt(0)+10;switch(t){case" ":return 36;case"$":return 37;case"%":return 38;case"*":return 39;case"+":return 40;case"-":return 41;case".":return 42;case"/":return 43;case":":return 44;default:throw"illegal char :"+t}};return n},m=function(r){var e=f,n=t.stringToBytes(r),o={getMode:function(){return e},getLength:function(t){return n.length},write:function(t){for(var r=0;r<n.length;r+=1)t.put(n[r],8)}};return o},L=function(r){var e=c,n=t.stringToBytesFuncs.SJIS;if(!n)throw"sjis not supported.";!function(){var t=n("友");if(2!=t.length||38726!=(t[0]<<8|t[1]))throw"sjis not supported."}();var o=n(r),i={getMode:function(){return e},getLength:function(t){return~~(o.length/2)},write:function(t){for(var r=o,e=0;e+1<r.length;){var n=(255&r[e])<<8|255&r[e+1];if(33088<=n&&n<=40956)n-=33088;else{if(!(57408<=n&&n<=60351))throw"illegal char at "+(e+1)+"/"+n;n-=49472}n=192*(n>>>8&255)+(255&n),t.put(n,13),e+=2}if(e<r.length)throw"illegal char at "+(e+1)}};return i},D=function(){var t=[],r={writeByte:function(r){t.push(255&r)},writeShort:function(t){r.writeByte(t),r.writeByte(t>>>8)},writeBytes:function(t,e,n){e=e||0,n=n||t.length;for(var o=0;o<n;o+=1)r.writeByte(t[o+e])},writeString:function(t){for(var e=0;e<t.length;e+=1)r.writeByte(t.charCodeAt(e))},toByteArray:function(){return t},toString:function(){var r="";r+="[";for(var e=0;e<t.length;e+=1)e>0&&(r+=","),r+=t[e];return r+="]"}};return r},S=function(t){var r=t,e=0,n=0,o=0,i={read:function(){for(;o<8;){if(e>=r.length){if(0==o)return-1;throw"unexpected end of file./"+o}var t=r.charAt(e);if(e+=1,"="==t)return o=0,-1;t.match(/^\s$/)||(n=n<<6|a(t.charCodeAt(0)),o+=6)}var i=n>>>o-8&255;return o-=8,i}},a=function(t){if(65<=t&&t<=90)return t-65;if(97<=t&&t<=122)return t-97+26;if(48<=t&&t<=57)return t-48+52;if(43==t)return 62;if(47==t)return 63;throw"c:"+t};return i},I=function(t,r,e){for(var n=function(t,r){var e=t,n=r,o=new Array(t*r),i={setPixel:function(t,r,n){o[r*e+t]=n},write:function(t){t.writeString("GIF87a"),t.writeShort(e),t.writeShort(n),t.writeByte(128),t.writeByte(0),t.writeByte(0),t.writeByte(0),t.writeByte(0),t.writeByte(0),t.writeByte(255),t.writeByte(255),t.writeByte(255),t.writeString(","),t.writeShort(0),t.writeShort(0),t.writeShort(e),t.writeShort(n),t.writeByte(0);var r=a(2);t.writeByte(2);for(var o=0;r.length-o>255;)t.writeByte(255),t.writeBytes(r,o,255),o+=255;t.writeByte(r.length-o),t.writeBytes(r,o,r.length-o),t.writeByte(0),t.writeString(";")}},a=function(t){for(var r=1<<t,e=1+(1<<t),n=t+1,i=u(),a=0;a<r;a+=1)i.add(String.fromCharCode(a));i.add(String.fromCharCode(r)),i.add(String.fromCharCode(e));var f,c,g,l=D(),h=(f=l,c=0,g=0,{write:function(t,r){if(t>>>r!=0)throw"length over";for(;c+r>=8;)f.writeByte(255&(t<<c|g)),r-=8-c,t>>>=8-c,g=0,c=0;g|=t<<c,c+=r},flush:function(){c>0&&f.writeByte(g)}});h.write(r,n);var s=0,v=String.fromCharCode(o[s]);for(s+=1;s<o.length;){var d=String.fromCharCode(o[s]);s+=1,i.contains(v+d)?v+=d:(h.write(i.indexOf(v),n),i.size()<4095&&(i.size()==1<<n&&(n+=1),i.add(v+d)),v=d)}return h.write(i.indexOf(v),n),h.write(e,n),h.flush(),l.toByteArray()},u=function(){var t={},r=0,e={add:function(n){if(e.contains(n))throw"dup key:"+n;t[n]=r,r+=1},size:function(){return r},indexOf:function(r){return t[r]},contains:function(r){return void 0!==t[r]}};return e};return i}(t,r),o=0;o<r;o+=1)for(var i=0;i<t;i+=1)n.setPixel(i,o,e(i,o));var a=D();n.write(a);for(var u=function(){var t=0,r=0,e=0,n="",o={},i=function(t){n+=String.fromCharCode(a(63&t))},a=function(t){if(t<0);else{if(t<26)return 65+t;if(t<52)return t-26+97;if(t<62)return t-52+48;if(62==t)return 43;if(63==t)return 47}throw"n:"+t};return o.writeByte=function(n){for(t=t<<8|255&n,r+=8,e+=1;r>=6;)i(t>>>r-6),r-=6},o.flush=function(){if(r>0&&(i(t<<6-r),t=0,r=0),e%3!=0)for(var o=3-e%3,a=0;a<o;a+=1)n+="="},o.toString=function(){return n},o}(),f=a.toByteArray(),c=0;c<f.length;c+=1)u.writeByte(f[c]);return u.flush(),"data:image/gif;base64,"+u};return t}();qrcode.stringToBytesFuncs["UTF-8"]=function(t){return function(t){for(var r=[],e=0;e<t.length;e++){var n=t.charCodeAt(e);n<128?r.push(n):n<2048?r.push(192|n>>6,128|63&n):n<55296||n>=57344?r.push(224|n>>12,128|n>>6&63,128|63&n):(e++,n=65536+((1023&n)<<10|1023&t.charCodeAt(e)),r.push(240|n>>18,128|n>>12&63,128|n>>6&63,128|63&n))}return r}(t)},function(t){"function"==typeof define&&define.amd?define([],t):"object"==typeof exports&&(module.exports=t())}(function(){return qrcode});
+  </script>
+  <script src="/app/accounts-firebase-config.js" onerror="__fmAssetFb(this,'src',2)"></script>
+  <script type="module">
+    import { initializeApp, getApps, getApp } from 'https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js';
+    import { getAuth, setPersistence, browserLocalPersistence, browserSessionPersistence, onAuthStateChanged, signInWithCustomToken, signOut } from 'https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js';
+
+    const $ = (id) => document.getElementById(id);
+    const config = window.FOAMIA_ACCOUNTS_FIREBASE_CONFIG || {};
+    const DEFAULT_API_BASE = 'https://foamia-ai.stpr.workers.dev';
+    const apiBase = (() => { try { const u = new URL(window.FOAMIA_ACCOUNTS_API_BASE || DEFAULT_API_BASE); return u.protocol === 'https:' && u.hostname === 'foamia-ai.stpr.workers.dev' && !u.username && !u.password ? u.origin : DEFAULT_API_BASE; } catch { return DEFAULT_API_BASE; } })();
+    const configured = ['apiKey','authDomain','projectId','appId'].every(k => typeof config[k] === 'string' && config[k].trim());
+    let auth = null, currentUser = null, busy = false, mode = 'login', discordPending = '', discordProof = '';
+    let pendingMfa = null, deviceRegisteredUid = '';
+    let historyState = { filter: 'all', days: 30 };
+    let lastHistoryEvents = [];
+    let authSubmitBlocked = false, profileDirty = false, loadAccountMetaInflight = null;
+    const gasBridgeParams = new URLSearchParams(location.search);
+    const gasBridgeOrigin = (() => { const raw=gasBridgeParams.get('return_origin')||''; try { const u=new URL(raw); const okHost = u.hostname==='script.google.com' || /(^|\.)script\.googleusercontent\.com$/i.test(u.hostname) || ['foamia.web.app','foamia-chat.web.app','nexora.stpr.workers.dev'].includes(u.hostname); return u.origin===raw && okHost ? u.origin : ''; } catch { return ''; } })();
+    let gasBridgeDeviceToken = '', gasBridgeSending = false;
+    let accountMeta = null, profileAvatarData = '', stepupResolver = null, lastAccountUid = '';
+    const reauthDialog = $('reauthDialog');
+
+    function showPanel(name) {
+      $('signedOutPanel').hidden = name !== 'auth';
+      $('accountPanel').hidden = name !== 'account';
+    }
+    function setStatus(id, message, type = '') {
+      const el = $(id); if (!el) return;
+      el.textContent = message || ''; el.hidden = !message;
+      el.className = 'status' + (id === 'accountStatus' ? ' account-status' : '') + (type ? ' ' + type : '');
+    }
+    function setBusy(value) {
+      busy = value;
+      document.querySelectorAll('button').forEach(b => {
+        if (b.id === 'reauthSubmit' || b.id === 'reauthCancel') return;
+        const needsServerVerifiedId = ['copyAccountId','copyPublicId'].includes(b.id) && (!currentUser || !accountMeta || accountMeta.accountId !== currentUser.uid);
+        const needsRecoveryCheck = b.id === 'finishRecoverySave' && !$('savedRecoveryCheck').checked;
+        const needsDeleteCheck = b.id === 'deleteAccountButton' && !$('deleteConfirmCheck').checked;
+        /* サーバー照合前のプロフィール保存は、既存のプロフィール画像を空で上書きしてしまうため無効のまま保つ */
+        const needsProfileVerified = ['profileSaveButton','profileAvatarClear','preferencesSaveButton','exportDataButton'].includes(b.id) && (!currentUser || !accountMeta || accountMeta.accountId !== currentUser.uid);
+        /* Discord登録待ちでproofが無いときの送信防止は、その後のbusy解除で壊さない */
+        const needsAuthBlock = b.id === 'submitAuth' && authSubmitBlocked;
+        b.disabled = value || needsServerVerifiedId || needsRecoveryCheck || needsDeleteCheck || needsProfileVerified || needsAuthBlock;
+      });
+    }
+    async function expireLocalSession(message) {
+      if (stepupResolver) { const pending = stepupResolver; stepupResolver = null; pending.reject(new Error('ログイン状態が無効になりました。')); }
+      try { if (reauthDialog && reauthDialog.open) reauthDialog.close(); } catch {}
+      try { if (auth) await signOut(auth); } catch {}
+      currentUser = null; accountMeta = null; profileAvatarData = ''; lastAccountUid = ''; profileDirty = false;
+      pendingMfa = null; deviceRegisteredUid = '';
+      $('profileSaveButton').disabled = true; $('profileAvatarClear').disabled = true;
+      clearRecoveryDisplay(); clearSecurityUi(); hideTotpBoxes();
+      if ($('profileName')) $('profileName').value = '';
+      if ($('profileAvatarPreview')) $('profileAvatarPreview').removeAttribute('src');
+      showPanel('auth'); switchMode('login');
+      setStatus('authStatus', message || 'セキュリティ更新のため、もう一度ログインしてください。', 'error');
+    }
+    async function api(path, body = {}, token = '') {
+      const request = (idToken) => {
+        const headers = {'Content-Type':'application/json'};
+        const deviceToken = authDeviceToken();
+        if (deviceToken) headers['X-Foamia-Device'] = deviceToken;
+        if (idToken) headers.Authorization = 'Bearer ' + idToken;
+        return fetch(apiBase + '/__account/' + path, {method:'POST',headers,body:JSON.stringify(body),cache:'no-store',credentials:'omit',redirect:'error'});
+      };
+      let activeToken = token, response = await request(activeToken);
+      /* 失効直後のID tokenだけなら更新して一度再試行。権限失効などは再試行後にログイン画面へ戻す。 */
+      if (activeToken && response.status === 401 && currentUser) {
+        try { activeToken = await currentUser.getIdToken(true); response = await request(activeToken); }
+        catch (refreshError) { if (/user-disabled|user-token-expired|id-token-revoked/.test(String(refreshError && refreshError.code || ''))) await expireLocalSession('ログインの有効期限が切れました。もう一度ログインしてください。'); throw refreshError; }
+      }
+      let data = {}; try { data = await response.json(); } catch {}
+      if (!response.ok || !data.ok) {
+        const error = new Error(data.error || '通信に失敗しました。'); error.code = String(data.code || 'account_error');
+        if (token && ['auth_expired','invalid_token','session_revoked','account_missing','account_deleting','session_expired','device_revoked'].includes(error.code)) await expireLocalSession('ログインの有効期限が切れました。もう一度ログインしてください。');
+        throw error;
+      }
+      return data;
+    }
+    async function sendGasBridgeSession() {
+      if (!gasBridgeOrigin || !window.opener || window.opener.closed || !currentUser || !gasBridgeDeviceToken || gasBridgeSending) return;
+      gasBridgeSending = true;
+      try {
+        const session = await api('chat-session', { clientToken: gasBridgeDeviceToken }, await currentIdToken());
+        window.opener.postMessage({ type: 'foamia-gas-account-session', deviceToken: gasBridgeDeviceToken, proof: session.token, expiresAt: session.expiresAt }, gasBridgeOrigin);
+      } catch (e) {
+        setStatus('accountStatus', 'GAS版Foamia Chatとの接続を更新できませんでした。再接続してください。', 'error');
+      } finally { gasBridgeSending = false; }
+    }
+    if (gasBridgeParams.get('gas_connect') === '1' && gasBridgeOrigin) {
+      window.addEventListener('message', event => {
+        if (event.origin !== gasBridgeOrigin || event.source !== window.opener || !event.data || typeof event.data !== 'object') return;
+        const data = event.data;
+        if (data.type === 'foamia-gas-device' && /^tk_[a-f0-9]{48}$/.test(String(data.deviceToken || ''))) {
+          gasBridgeDeviceToken = String(data.deviceToken);
+          sendGasBridgeSession();
+        } else if (data.type === 'foamia-gas-session-refresh') sendGasBridgeSession();
+      });
+      try { window.opener && window.opener.postMessage({ type: 'foamia-account-bridge-ready' }, gasBridgeOrigin); } catch {}
+    }
+    async function currentIdToken() {
+      if (!currentUser) throw new Error('ログインしてください。');
+      return currentUser.getIdToken();
+    }
+    /* 端末トークン: localStorage に保存する端末ごとの乱数 (64桁16進)。サーバーはハッシュだけを保存する。 */
+    function authDeviceToken() {
+      try {
+        let t = localStorage.getItem('foamia-account-device');
+        if (!/^[a-f0-9]{64}$/.test(t || '')) {
+          const bytes = crypto.getRandomValues(new Uint8Array(32));
+          t = Array.from(bytes, v => v.toString(16).padStart(2, '0')).join('');
+          localStorage.setItem('foamia-account-device', t);
+        }
+        return t;
+      } catch { return ''; }
+    }
+    function authDeviceName() {
+      try {
+        const ua = navigator.userAgent || '';
+        const os = /iPhone|iPad|iPod/.test(ua) ? 'iOS' : /Android/.test(ua) ? 'Android' : /Mac/.test(ua) ? 'macOS' : /Win/.test(ua) ? 'Windows' : /Linux/.test(ua) ? 'Linux' : 'その他のOS';
+        const br = /Edg\//.test(ua) ? 'Edge' : /OPR\//.test(ua) ? 'Opera' : /Firefox\//.test(ua) ? 'Firefox' : /Chrome\//.test(ua) ? 'Chrome' : /Safari\//.test(ua) ? 'Safari' : 'ブラウザー';
+        return os + ' / ' + br;
+      } catch { return ''; }
+    }
+    async function registerDevice() {
+      if (!currentUser || deviceRegisteredUid === currentUser.uid) return;
+      deviceRegisteredUid = currentUser.uid;
+      try {
+        await api('devices/register', { deviceToken: authDeviceToken(), deviceName: authDeviceName() }, await currentIdToken());
+      } catch (e) { if (String(e && e.code || '') !== 'device_revoked') deviceRegisteredUid = ''; }
+    }
+    function clearRecoveryDisplay() {
+      if ($('recoveryCode')) $('recoveryCode').textContent = '';
+      if ($('recoveryReveal')) $('recoveryReveal').hidden = true;
+      if ($('savedRecoveryCheck')) $('savedRecoveryCheck').checked = false;
+    }
+    function clearSecurityUi() {
+      if ($('backupCodesBox')) $('backupCodesBox').hidden = true;
+      if ($('backupCodesCode')) $('backupCodesCode').textContent = '';
+      if ($('savedBackupCheck')) $('savedBackupCheck').checked = false;
+      if ($('finishBackupSave')) $('finishBackupSave').disabled = true;
+    }
+    function hideTotpBoxes() {
+      if ($('totpSetupBox')) $('totpSetupBox').hidden = true;
+      if ($('totpCodeBox')) $('totpCodeBox').hidden = true;
+    }
+    function downloadTextFile(name, text) {
+      try {
+        const blob = new Blob([text], { type: 'text/plain' });
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob); a.download = name;
+        document.body.appendChild(a); a.click(); a.remove();
+        setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+      } catch {}
+    }
+    function goToChatAfterLogin() {
+      try {
+        const next = new URLSearchParams(location.search).get('next');
+        /* 深掘り監査 2026-12-11: '/\\evil.com' のようなバックスラッシュ迂回を URL 正規化で排除
+         * (WHATWG URL は \\ を / に正規化するため文字比較だけでは不十分)。 */
+        let dest = (sessionStorage.getItem('foamia-login-next') || '/c/');
+        try { if (next && next.charAt(0) === '/') { const u = new URL(next, location.origin); if (u.origin === location.origin) dest = next; } } catch (e) {}
+        try { sessionStorage.removeItem('foamia-login-next'); } catch (e) {}
+        location.replace(dest);
+      } catch (e) { location.replace('/c/'); }
+    }
+    async function applyLogin(data, opts = {}) {
+      if (!auth || !data.customToken) throw new Error('認証トークンを受け取れませんでした。');
+      const result = await signInWithCustomToken(auth, data.customToken);
+      currentUser = result.user;
+      renderAccount(result.user);
+      clearRecoveryDisplay();
+      if (data.recoveryPhrase) revealRecovery(data.recoveryPhrase);
+      if (opts.redirectToChat && !data.recoveryPhrase) goToChatAfterLogin();
+      return result.user;
+    }
+    function revealRecovery(value) {
+      $('recoveryCode').textContent = value;
+      $('savedRecoveryCheck').checked = false;
+      $('finishRecoverySave').disabled = true;
+      try { if (window.foamiaResetSecrets) window.foamiaResetSecrets(); } catch {}
+      $('recoveryReveal').hidden = false;
+      setStatus('accountStatus','復元フレーズを発行しました。「表示」で確認できるのは今だけです。必ず保存してください。','success');
+      $('recoveryReveal').scrollIntoView({behavior:'smooth',block:'nearest'});
+    }
+    function renderAccount(user) {
+      if (!user) {
+        currentUser = null; accountMeta = null; profileAvatarData = ''; lastAccountUid = ''; profileDirty = false;
+        $('profileSaveButton').disabled = true; $('profileAvatarClear').disabled = true;
+        if (gasBridgeOrigin && window.opener) { try { window.opener.postMessage({ type: 'foamia-gas-account-logged-out' }, gasBridgeOrigin); } catch {} }
+        $('accountIdDisplay').textContent = '—'; $('copyAccountId').disabled = true;
+        $('publicIdDisplay').textContent = '—'; $('copyPublicId').disabled = true;
+        $('idVerificationNote').textContent = 'こちらはログイン・アカウント管理用の非公開IDです。';
+        clearRecoveryDisplay(); showPanel('auth'); window.fmLoaded && fmLoaded(); return;
+      }
+      const changed = lastAccountUid && lastAccountUid !== user.uid;
+      currentUser = user;
+      if (gasBridgeDeviceToken) sendGasBridgeSession();
+      if (changed) { $('profileName').value = ''; if ($('profileBio')) $('profileBio').value = ''; profileAvatarData = ''; updateProfilePreview(); accountMeta = null; profileDirty = false; }
+      profileDirty = false;
+      /* サーバー照合が済むまでプロフィールの保存・削除はできない（既存画像の消失防止） */
+      $('profileSaveButton').disabled = true; $('profileAvatarClear').disabled = true;
+      lastAccountUid = user.uid;
+      $('accountIdDisplay').textContent = user.uid;
+      $('copyAccountId').disabled = true;
+      $('idVerificationNote').textContent = 'サーバー上のFoamia Account IDと照合しています…';
+      showPanel('account');
+      loadAccountMeta();
+      registerDevice();
+    }
+    function syncChatProfile(profile) {
+      if (!profile) return;
+      try {
+        if (profile.name) localStorage.setItem('foamia-chat-nickname', profile.name); else localStorage.removeItem('foamia-chat-nickname');
+        if (profile.avatar) localStorage.setItem('foamia-avatar', profile.avatar); else localStorage.removeItem('foamia-avatar');
+      } catch {}
+    }
+    function fmtDate(ts) { try { return new Date(ts).toLocaleDateString('ja-JP'); } catch { return ''; } }
+    function updateProfilePreview() {
+      const has = !!profileAvatarData;
+      $('profileAvatarPreview').hidden = !has;
+      $('profileAvatarEmpty').hidden = has;
+      if (has) $('profileAvatarPreview').src = profileAvatarData; if (window.gaSync) window.gaSync();
+    }
+    function renderPasskeyList(list) {
+      const box = $('passkeyList'); box.replaceChildren();
+      if (!list || !list.length) {
+        const p = document.createElement('p'); p.className = 'account-sub'; p.textContent = '登録済みのパスキーはありません。';
+        box.appendChild(p); return;
+      }
+      list.forEach(pk => {
+        const row = document.createElement('div'); row.className = 'passkey-row';
+        const label = document.createElement('span');
+        const title = pk.label ? pk.label : 'パスキー';
+        label.textContent = title + '（登録: ' + fmtDate(pk.createdAt) + (pk.lastUsedAt ? ' / 最終利用: ' + fmtDate(pk.lastUsedAt) : '') + '）';
+        const actions = document.createElement('div'); actions.className = 'account-actions compact-actions';
+        const renBtn = document.createElement('button'); renBtn.type = 'button'; renBtn.className = 'small-btn'; renBtn.textContent = '名前を変更';
+        renBtn.setAttribute('data-passkey-rename', pk.credentialId);
+        renBtn.setAttribute('data-passkey-label', pk.label || '');
+        const btn = document.createElement('button'); btn.type = 'button'; btn.className = 'small-btn'; btn.textContent = '削除';
+        btn.setAttribute('data-passkey-del', pk.credentialId);
+        actions.append(renBtn, btn);
+        row.append(label, actions); box.appendChild(row);
+      });
+    }
+    function renderVerification(verification) {
+      const state = $('verificationState'), form = $('verificationApplyForm');
+      if (!state || !form) return;
+      const v = verification || {status:'none'};
+      state.className = 'verification-state';
+      if (v.status === 'approved') { state.classList.add('approved'); state.textContent = '認証済みです。認証ユーザー向けの機能と投稿上限が利用できます。'; form.hidden = true; }
+      else if (v.status === 'pending') { state.classList.add('pending'); state.textContent = '認証申請は審査中です。管理者による確認をお待ちください。'; form.hidden = true; }
+      else if (v.status === 'rejected') { state.classList.add('rejected'); state.textContent = '前回の申請は承認されませんでした。' + (v.reviewNote ? ' 運営からのメモ: ' + v.reviewNote : ' 内容を見直して再申請できます。'); form.hidden = false; if (v.category) $('verificationCategory').value = v.category; $('verificationStatement').value = v.statement || ''; }
+      else { state.textContent = '認証申請はまだありません。'; form.hidden = false; }
+    }
+    function loadAccountMeta() {
+      if (!currentUser) return Promise.resolve();
+      /* applyLoginとonAuthStateChangedで二重に走るのを1本にまとめる */
+      if (loadAccountMetaInflight) return loadAccountMetaInflight;
+      const expectedUid = currentUser.uid;
+      loadAccountMetaInflight = (async () => {
+        try { await loadAccountMetaInner(expectedUid); }
+        finally { loadAccountMetaInflight = null; window.fmLoaded && fmLoaded(); }
+      })();
+      return loadAccountMetaInflight;
+    }
+    async function loadAccountMetaInner(expectedUid) {
+      try {
+        const meta = await api('me', {}, await currentIdToken());
+        if (!currentUser || currentUser.uid !== expectedUid) return;
+        if (!meta.accountId || meta.accountId !== expectedUid) {
+          await expireLocalSession('アカウントIDを安全に確認できなかったため、ログアウトしました。再度ログインしてください。'); return;
+        }
+        accountMeta = meta;
+        $('accountIdDisplay').textContent = meta.accountId;
+        $('copyAccountId').disabled = false;
+        $('publicIdDisplay').textContent = meta.publicId || '—';
+        $('copyPublicId').disabled = !/^\d{12}$/.test(String(meta.publicId || ''));
+        $('idVerificationNote').textContent = '非公開IDはログイン・アカウント管理用です。チャットでは上に表示した12桁の公開IDが使われます。';
+        /* アカウント情報 (9.1.2.0): 作成日・パスワード最終変更・規約同意を個人情報に表示する */
+        const createdEl = $('accountCreatedAt');
+        if (createdEl) createdEl.textContent = meta.createdAt ? fmtDate(meta.createdAt) + ' (' + new Date(meta.createdAt).toLocaleDateString('ja-JP', {era:'short'}) + ')' : '不明';
+        const termsEl = $('accountTermsInfo');
+        if (termsEl) termsEl.textContent = meta.termsAcceptance && meta.termsAcceptance.termsVersion
+          ? '同意済み（バージョン ' + meta.termsAcceptance.termsVersion + ' / ' + fmtDate(meta.termsAcceptance.acceptedAt) + '）'
+          : '確認できませんでした';
+        $('discordStatus').textContent = meta.discordLinked ? 'Foamia Accountに連携済みです' : 'まだ連携していません';
+        $('linkDiscordButton').hidden = !!meta.discordLinked;
+        $('unlinkDiscordButton').hidden = !meta.discordLinked;
+        renderPasskeyList(meta.passkeys || []);
+        renderVerification(meta.verification || {status:'none'});
+        $('profileSaveButton').disabled = busy; $('profileAvatarClear').disabled = busy;
+        if (meta.profile) {
+          /* 照合待ちの間にユーザーが編集・画像選択していたら、後着のサーバー値で上書きしない */
+          if (!profileDirty) {
+            $('profileName').value = meta.profile.name || '';
+            if ($('profileBio') && meta.preferences) $('profileBio').value = meta.preferences.bio || '';
+            profileAvatarData = meta.profile.avatar || '';
+            updateProfilePreview();
+          }
+          syncChatProfile(meta.profile);
+        }
+        if (meta.preferences) {
+          if ($('prefAllowFriendRequests')) $('prefAllowFriendRequests').checked = meta.preferences.allowFriendRequests !== false;
+          if ($('prefShowOnlineStatus')) $('prefShowOnlineStatus').checked = meta.preferences.showOnlineStatus !== false;
+          if ($('prefLoginAlerts')) $('prefLoginAlerts').checked = meta.preferences.loginAlerts !== false;
+          if ($('prefTheme')) $('prefTheme').value = meta.preferences.theme || 'system';
+          if ($('prefLanguage')) $('prefLanguage').value = meta.preferences.language || 'ja';
+        }
+        if ($('preferencesSaveButton')) $('preferencesSaveButton').disabled = busy;
+        if ($('exportDataButton')) $('exportDataButton').disabled = busy;
+        if (location.hash === '#security') await loadSecurityPanels(); else loadSecurityOverview();
+        /* 「パスワードを変更しました」等の成功メッセージは消さず、エラーだけ解除する */
+        const statusEl = $('accountStatus');
+        if (statusEl && !statusEl.hidden && statusEl.classList.contains('error')) setStatus('accountStatus','');
+      } catch (e) {
+        if (e.code === 'session_revoked' || e.code === 'account_deleting') return;
+        $('accountIdDisplay').textContent = expectedUid;
+        $('copyAccountId').disabled = true;
+        $('publicIdDisplay').textContent = '—'; $('copyPublicId').disabled = true;
+        $('idVerificationNote').textContent = 'IDはこの端末のログイン情報から表示しています。サーバー照合に成功するまでコピーや重要操作はできません。';
+        if (/アカウントが見つかりません/.test(e.message || '')) setStatus('accountStatus', 'このログインにはFoamia Accountの登録情報がありません。ログアウトして、新規登録すると利用できます。', 'error');
+        else setStatus('accountStatus', 'アカウント情報を取得できませんでした。保存済みの設定は変更していません。「再読み込み」から再試行できます。', 'error');
+      }
+    }
+    function renderMode() {
+      const registering = mode === 'register', recovering = mode === 'recovery';
+      $('loginTab').setAttribute('aria-selected',String(mode === 'login'));
+      $('registerTab').setAttribute('aria-selected',String(registering));
+      $('recoveryTab').setAttribute('aria-selected',String(recovering));
+      $('authForm').hidden = recovering;
+      $('recoveryForm').hidden = !recovering;
+      $('secondaryArea').hidden = recovering;
+      $('termsRow').hidden = !registering;
+      $('termsCheck').required = registering;
+      $('publicIdField').hidden = !registering;
+      $('publicIdInput').required = registering;
+      $('submitAuth').textContent = registering ? '登録' : 'ログイン';
+      $('providerLabel').textContent = registering ? 'ほかの方法で登録' : 'ほかの方法でログイン';
+      $('passwordInput').autocomplete = registering ? 'new-password' : 'current-password';
+      $('switchTabLink').textContent = registering ? 'ログインはこちら' : '新規登録はこちら';
+      $('accountIdInput').placeholder = registering ? '自分で決めたID' : (recovering ? 'Account ID または公開ID（12桁）' : 'アカウントIDまたは公開ID');
+    }
+    function switchMode(next) {
+      mode = next;
+      /* MFAステップはどのタブに切り替わっても解除する (チャレンジはサーバー側で失効する) */
+      pendingMfa = null;
+      if ($('mfaStep')) $('mfaStep').hidden = true;
+      if ($('mfaForm')) $('mfaForm').reset();
+      setStatus('mfaStatus','');
+      setStatus('authStatus','');
+      renderMode();
+    }
+    function enterMfaStep(token) {
+      pendingMfa = token;
+      $('authForm').hidden = true;
+      $('secondaryArea').hidden = true;
+      $('mfaStep').hidden = false;
+      setStatus('mfaStatus','');
+      try { $('mfaCodeInput').focus({ preventScroll: true }); } catch {}
+    }
+    function friendlyError(e) {
+      const name = String((e && e.name) || '');
+      const m = String((e && e.message) || '').trim();
+      /* パスキーの途中キャンセルは日常動作なので、穏やかな案内に置き換える */
+      if (name === 'NotAllowedError' || name === 'AbortError' || /NotAllowedError|AbortError/.test(m)) return '操作をキャンセルしました。もう一度お試しください。';
+      if (name === 'InvalidStateError') return 'この端末のパスキーは登録済みか、状態が変わっています。画面を再読み込みしてから再度お試しください。';
+      if (name === 'SecurityError') return '接続元を確認できなかったため処理を中止しました。ページを再読み込みしてください。';
+      if (!m || m === 'undefined' || m === 'null') return '処理に失敗しました。時間をおいて、もう一度お試しください。';
+      if (/firebase|auth\/|failed to fetch|networkerror|load failed|typeerror|failed to execute|invalidcharacter|^\[object/i.test(m)) return '通信または認証サービスでエラーが発生しました。通信環境を確認して、もう一度お試しください。';
+      return m;
+    }
+    async function withBusy(action, statusId = 'authStatus') {
+      if (busy) return;
+      setBusy(true);
+      try { await action(); }
+      catch(e) { setStatus(statusId,friendlyError(e),'error'); }
+      finally { setBusy(false); }
+    }
+    function encodeBuffer(buf) { return btoa(String.fromCharCode(...new Uint8Array(buf))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/g,''); }
+    function decodeBuffer(value) { const s=String(value).replace(/-/g,'+').replace(/_/g,'/'); const b=atob(s+'='.repeat((4-s.length%4)%4)); return Uint8Array.from(b,c=>c.charCodeAt(0)); }
+    function publicKeyCreation(options) {
+      return {...options,challenge:decodeBuffer(options.challenge),user:{...options.user,id:decodeBuffer(options.user.id)},excludeCredentials:(options.excludeCredentials||[]).map(x=>({...x,id:decodeBuffer(x.id)}))};
+    }
+    function publicKeyRequest(options) {
+      return {...options,challenge:decodeBuffer(options.challenge),allowCredentials:(options.allowCredentials||[]).map(x=>({...x,id:decodeBuffer(x.id)}))};
+    }
+    function credentialToJSON(cred) {
+      const base={id:cred.id,rawId:encodeBuffer(cred.rawId),type:cred.type};
+      if (cred.response.attestationObject) return {...base,clientDataJSON:encodeBuffer(cred.response.clientDataJSON),attestationObject:encodeBuffer(cred.response.attestationObject),transports:cred.response.getTransports?cred.response.getTransports():[]};
+      return {...base,clientDataJSON:encodeBuffer(cred.response.clientDataJSON),authenticatorData:encodeBuffer(cred.response.authenticatorData),signature:encodeBuffer(cred.response.signature),userHandle:cred.response.userHandle?encodeBuffer(cred.response.userHandle):null};
+    }
+    function requestStepUpToken() {
+      return new Promise((resolve, reject) => {
+        if (!currentUser || !reauthDialog || typeof reauthDialog.showModal !== 'function') { reject(new Error('このブラウザーでは本人確認画面を開けません。')); return; }
+        if (stepupResolver) { reject(new Error('本人確認を処理中です。')); return; }
+        stepupResolver = { resolve, reject };
+        $('reauthForm').reset(); setStatus('reauthStatus',''); reauthDialog.showModal();
+        setTimeout(() => $('reauthPassword').focus(), 0);
+      });
+    }
+    $('reauthForm').addEventListener('submit', async event => {
+      event.preventDefault();
+      if (!stepupResolver) return;
+      $('reauthSubmit').disabled = true;
+      try {
+        const data = await api('reauth', {currentPassword:$('reauthPassword').value}, await currentIdToken());
+        const resolver = stepupResolver; stepupResolver = null;
+        /* 送信中にキャンセルされた場合は何もしない（resolverは既に後片付け済み） */
+        if (!resolver) return;
+        $('reauthForm').reset(); reauthDialog.close(); resolver.resolve(data.stepUpToken);
+      } catch (e) { setStatus('reauthStatus', e.message || '本人確認に失敗しました。', 'error'); }
+      finally { $('reauthSubmit').disabled = false; }
+    });
+    function cancelStepUp() {
+      if (!stepupResolver) return;
+      const resolver = stepupResolver; stepupResolver = null;
+      resolver.reject(new Error('操作をキャンセルしました。'));
+    }
+    $('reauthCancel').addEventListener('click', () => { cancelStepUp(); reauthDialog.close(); });
+    reauthDialog.addEventListener('cancel', cancelStepUp);
+
+    function makeDiscordBrowserProof() {
+      const bytes = crypto.getRandomValues(new Uint8Array(32));
+      return Array.from(bytes, value => value.toString(16).padStart(2, '0')).join('');
+    }
+    async function startDiscord(flow) {
+      if (busy) return;
+      setBusy(true);
+      try {
+        // Browser proof stays in this tab's sessionStorage; it is never put in the redirect URL.
+        const proof = makeDiscordBrowserProof();
+        sessionStorage.setItem('foamia-discord-browser-proof', proof);
+        // Top-level POST makes the OAuth state cookie first-party on the Worker domain.
+        const form=document.createElement('form'); form.method='POST'; form.action=apiBase+'/__account/discord/start';
+        const add=(name,value)=>{const input=document.createElement('input');input.type='hidden';input.name=name;input.value=value;form.appendChild(input);};
+        add('mode',flow); add('browserNonce',proof);
+        if (flow==='link') { add('idToken',await currentIdToken()); add('stepUpToken',await requestStepUpToken()); }
+        document.body.appendChild(form); form.submit();
+      } catch(e) { setBusy(false); setStatus(flow==='link'?'accountStatus':'authStatus',e.message,'error'); }
+    }
+    $('registerTab').addEventListener('click',()=>switchMode('register'));
+    $('loginTab').addEventListener('click',()=>switchMode('login'));
+    $('switchTabLink').addEventListener('click',()=>switchMode(mode==='register'?'login':'register'));
+    $('authForm').addEventListener('submit',event=>{
+      event.preventDefault();
+      withBusy(async()=>{
+        const id=$('accountIdInput').value.trim(), password=$('passwordInput').value;
+        if (mode==='register') {
+          if (!$('termsCheck').checked) throw new Error('利用規約・プライバシーポリシーへの同意が必要です。');
+          const publicId=$('publicIdInput').value.trim();
+          if (!/^\d{12}$/.test(publicId)) throw new Error('チャット公開IDは12桁の数字で入力してください。');
+          const data=await api('register',{accountId:id,publicId,password,discordPending,discordProof,termsAccepted:true,deviceToken:authDeviceToken(),deviceName:authDeviceName()});
+          await applyLogin(data, { redirectToChat: true });
+          discordPending=''; discordProof=''; try{sessionStorage.removeItem('foamia-discord-browser-proof');}catch{} history.replaceState(null,'',location.pathname);
+          $('authForm').reset();
+        } else {
+          const data=await api('login',{accountId:id,password,deviceToken:authDeviceToken(),deviceName:authDeviceName()});
+          if (data && data.mfaRequired && data.mfaToken) { enterMfaStep(data.mfaToken); return; }
+          await applyLogin(data, { redirectToChat: true }); $('authForm').reset();
+          setStatus('accountStatus','ログインしました。','success');
+        }
+      });
+    });
+    $('mfaCancelButton').addEventListener('click',()=>switchMode('login'));
+    $('mfaForm').addEventListener('submit',event=>{
+      event.preventDefault();
+      withBusy(async()=>{
+        const token = pendingMfa;
+        if (!token) throw new Error('認証リクエストがありません。もう一度ログインしてください。');
+        const data=await api('login/mfa',{mfaToken:token,code:$('mfaCodeInput').value.trim(),deviceToken:authDeviceToken(),deviceName:authDeviceName()});
+        pendingMfa = null; $('mfaStep').hidden = true; $('mfaForm').reset(); setStatus('mfaStatus','');
+        await applyLogin(data, { redirectToChat: true }); $('authForm').reset();
+        setStatus('accountStatus','ログインしました。','success');
+      },'mfaStatus');
+    });
+    $('discordButton').addEventListener('click',()=>startDiscord('login'));
+    $('linkDiscordButton').addEventListener('click',()=>startDiscord('link'));
+    $('passkeyLoginButton').addEventListener('click',()=>withBusy(async()=>{
+      if (!window.PublicKeyCredential || !navigator.credentials) throw new Error('このブラウザーはパスキーに対応していません。');
+      const id=$('accountIdInput').value.trim(); if(!id) throw new Error('先にIDを入力してください。');
+      const opts=await api('passkey/login/options',{accountId:id});
+      const assertion=await navigator.credentials.get({publicKey:publicKeyRequest(opts.publicKey)});
+      const data=await api('passkey/login/verify',{challengeId:opts.challengeId,credentialId:assertion.id,clientDataJSON:credentialToJSON(assertion).clientDataJSON,authenticatorData:credentialToJSON(assertion).authenticatorData,signature:credentialToJSON(assertion).signature,origin:location.origin,deviceToken:authDeviceToken(),deviceName:authDeviceName()});
+      await applyLogin(data, { redirectToChat: true }); setStatus('accountStatus','パスキーでログインしました。','success');
+    }));
+    $('recoveryTab').addEventListener('click',()=>switchMode('recovery'));
+    $('recoveryForm').addEventListener('submit',event=>{
+      event.preventDefault();
+      withBusy(async()=>{
+        const data=await api('recover',{accountId:$('recoveryAccountId').value.trim(),recoveryPhrase:$('recoveryPhraseInput').value,newPassword:$('recoveryNewPassword').value,totpCode:$('recoveryTotpCode').value.trim(),deviceToken:authDeviceToken(),deviceName:authDeviceName()});
+        await applyLogin(data, { redirectToChat: true }); $('recoveryForm').reset();
+      },'recoveryStatus');
+    });
+    $('copyPublicId').addEventListener('click',async()=>{try{if(!currentUser||!accountMeta||!/^\d{12}$/.test(String(accountMeta.publicId||'')))throw new Error('サーバー照合が完了していません。');await navigator.clipboard.writeText(accountMeta.publicId);setStatus('accountStatus','チャット公開IDをコピーしました。','success');}catch(e){setStatus('accountStatus',e.message||'コピーできませんでした。','error');}});
+    $('copyAccountId').addEventListener('click',async()=>{try{if(!currentUser||!accountMeta||accountMeta.accountId!==currentUser.uid)throw new Error('サーバー照合が完了していません。');await navigator.clipboard.writeText(accountMeta.accountId);setStatus('accountStatus','Foamia Account IDをコピーしました。','success');}catch(e){setStatus('accountStatus',e.message||'コピーできませんでした。','error');}});
+    $('passwordChangeForm').addEventListener('submit',event=>{
+      event.preventDefault();
+      withBusy(async()=>{
+        const data = await api('password/change',{currentPassword:$('currentPassword').value,newPassword:$('newPassword').value,deviceToken:authDeviceToken(),deviceName:authDeviceName()},await currentIdToken());
+        $('passwordChangeForm').reset(); await applyLogin(data); setStatus('accountStatus','パスワードを変更しました。ほかの端末のログイン状態は無効になりました。','success');
+      },'accountStatus');
+    });
+    $('registerPasskeyButton').addEventListener('click',()=>withBusy(async()=>{
+      if (!window.PublicKeyCredential || !navigator.credentials) throw new Error('このブラウザーはパスキーに対応していません。');
+      const stepUpToken = await requestStepUpToken();
+      const opts=await api('passkey/register/options',{stepUpToken},await currentIdToken());
+      const cred=await navigator.credentials.create({publicKey:publicKeyCreation(opts.publicKey)});
+      const labelInput = prompt('このパスキーの名前（任意、例: MacBook / iPhone）', authDeviceName()) || '';
+      const data=await api('passkey/register/verify',{challengeId:opts.challengeId,...credentialToJSON(cred),origin:location.origin,label:labelInput.trim(),deviceToken:authDeviceToken(),deviceName:authDeviceName()},await currentIdToken());
+      await applyLogin(data); await loadAccountMeta();
+      setStatus('accountStatus','この端末のパスキーを登録しました。ほかの端末のログイン状態は無効になりました。','success');
+    },'accountStatus'));
+    $('copyRecovery').addEventListener('click',async()=>{try{await navigator.clipboard.writeText($('recoveryCode').textContent);setStatus('accountStatus','復元フレーズをコピーしました。','success');}catch{setStatus('accountStatus','コピーできませんでした。手動で保存してください。','error');}});
+    $('downloadRecovery').addEventListener('click',()=>{
+      const phrase = $('recoveryCode').textContent;
+      if (!phrase) return;
+      const text = 'Foamia Account 復元フレーズ\n発行日時: ' + new Date().toLocaleString('ja-JP') + '\n\nこの32桁の数字は、パスワードを忘れたときにアカウントを復元するための唯一の方法です（連絡用メールはありません）。\n紙に書くか安全なパスワード管理ツールに保存し、運営を名乗る相手を含め誰にも教えないでください。\n\n' + phrase + '\n';
+      downloadTextFile('foamia-recovery-phrase.txt', text);
+      setStatus('accountStatus','復元フレーズをテキストファイルで保存しました。安全な場所で保管してください。','success');
+    });
+    $('savedRecoveryCheck').addEventListener('change',()=>{$('finishRecoverySave').disabled=!$('savedRecoveryCheck').checked||busy;});
+    $('finishRecoverySave').addEventListener('click',()=>{if(!$('savedRecoveryCheck').checked)return;$('recoveryCode').textContent='';$('recoveryReveal').hidden=true;setStatus('accountStatus','復元フレーズを保存済みとして確認しました。','success');});
+    $('unlinkDiscordButton').addEventListener('click', () => withBusy(async () => {
+      if (!confirm('Discord連携を解除しますか？')) return;
+      const stepUpToken = await requestStepUpToken();
+      const data = await api('discord/unlink', {stepUpToken,deviceToken:authDeviceToken(),deviceName:authDeviceName()}, await currentIdToken());
+      await applyLogin(data);
+      await loadAccountMeta();
+      setStatus('accountStatus', 'Discord連携を解除しました。ほかの端末のログイン状態も無効になりました。', 'success');
+    }, 'accountStatus'));
+    $('passkeyList').addEventListener('click', event => {
+      const ren = event.target.closest('[data-passkey-rename]');
+      if (ren) {
+        withBusy(async () => {
+          const cur = ren.getAttribute('data-passkey-label') || '';
+          const next = prompt('パスキーの新しい名前を入力してください（40文字以内）', cur);
+          if (next === null) return;
+          const clean = next.trim();
+          if (!clean) throw new Error('パスキー名を入力してください。');
+          await api('passkey/rename', { credentialId: ren.getAttribute('data-passkey-rename'), label: clean }, await currentIdToken());
+          await loadAccountMeta();
+          setStatus('accountStatus', 'パスキーの名前を変更しました。', 'success');
+        }, 'accountStatus');
+        return;
+      }
+      const btn = event.target.closest('[data-passkey-del]');
+      if (!btn) return;
+      withBusy(async () => {
+        if (!confirm('このパスキーを削除しますか？')) return;
+        const stepUpToken = await requestStepUpToken();
+        const data = await api('passkey/delete', { credentialId: btn.getAttribute('data-passkey-del'), stepUpToken, deviceToken:authDeviceToken(), deviceName:authDeviceName() }, await currentIdToken());
+        await applyLogin(data);
+        await loadAccountMeta();
+        setStatus('accountStatus', 'パスキーを削除しました。ほかの端末のログイン状態も無効になりました。', 'success');
+      }, 'accountStatus');
+    });
+    $('profileAvatarInput').addEventListener('change', async event => {
+      const file = event.target.files && event.target.files[0];
+      event.target.value = '';
+      if (!file) return;
+      if (file.size > 4 * 1024 * 1024) { setStatus('accountStatus','画像ファイルは4MB以下にしてください。','error'); return; }
+      let objectUrl = '';
+      try {
+        objectUrl = URL.createObjectURL(file);
+        const img = new Image();
+        await new Promise((res, rej) => { img.onload = res; img.onerror = rej; img.src = objectUrl; });
+        if (!img.naturalWidth || !img.naturalHeight || img.naturalWidth > 6000 || img.naturalHeight > 6000 || img.naturalWidth * img.naturalHeight > 20000000) throw new Error('画像の解像度が大きすぎます。6,000px以下・2,000万画素以下の画像を選んでください。');
+        const size = 96, canvas = document.createElement('canvas'); canvas.width = size; canvas.height = size;
+        const ctx = canvas.getContext('2d');
+        if (!ctx) throw new Error('画像を処理できませんでした。');
+        const scale = Math.max(size / img.naturalWidth, size / img.naturalHeight);
+        const w = img.naturalWidth * scale, h = img.naturalHeight * scale;
+        ctx.drawImage(img, (size - w) / 2, (size - h) / 2, w, h);
+        let data = '';
+        try { data = canvas.toDataURL('image/webp', 0.85); } catch {}
+        if (!data || !data.startsWith('data:image/webp') || data.length > 24000) data = canvas.toDataURL('image/jpeg', 0.82);
+        if (data.length > 24000) throw new Error('画像が大きすぎます。別の画像を選んでください。');
+        profileAvatarData = data;
+        profileDirty = true;
+        updateProfilePreview();
+        setStatus('accountStatus', '画像を読み込みました。「プロフィールを保存」で反映されます。', 'success');
+      } catch (e) { setStatus('accountStatus', e.message || '画像を読み込めませんでした。', 'error'); }
+      finally { if (objectUrl) URL.revokeObjectURL(objectUrl); }
+    });
+    $('profileName').addEventListener('input', () => { profileDirty = true; });
+    if ($('profileBio')) $('profileBio').addEventListener('input', () => { profileDirty = true; });
+    $('profileAvatarClear').addEventListener('click', () => { profileAvatarData = ''; profileDirty = true; updateProfilePreview(); });
+    $('profileSaveButton').addEventListener('click', () => withBusy(async () => {
+      const token = await currentIdToken();
+      const data = await api('profile', { name: $('profileName').value, avatar: profileAvatarData }, token);
+      if ($('profileBio')) {
+        const pref = await api('preferences', { bio: $('profileBio').value }, token);
+        /* 保存結果をアカウント情報へ反映する（再読み込みなしで表示とメタが一致する） */
+        if (accountMeta && pref && pref.preferences) accountMeta.preferences = { ...(accountMeta.preferences || {}), ...pref.preferences };
+      }
+      syncChatProfile(data.profile);
+      profileDirty = false;
+      setStatus('accountStatus', 'プロフィールを保存しました。チャットにも引き継がれます。', 'success');
+    }, 'accountStatus'));
+    $('recoveryRegenForm').addEventListener('submit', event => {
+      event.preventDefault();
+      withBusy(async () => {
+        if (!confirm('古い復元フレーズは直ちに無効になります。続けますか？')) return;
+        const stepUpToken = await requestStepUpToken();
+        const data = await api('recovery/regenerate', { stepUpToken, deviceToken:authDeviceToken(), deviceName:authDeviceName() }, await currentIdToken());
+        await applyLogin(data); /* applyLogin内でrecoveryPhraseの表示まで行う */
+      }, 'accountStatus');
+    });
+    $('deleteConfirmCheck').addEventListener('change', () => { $('deleteAccountButton').disabled = !$('deleteConfirmCheck').checked || busy; });
+    $('deleteAccountForm').addEventListener('submit', event => {
+      event.preventDefault();
+      withBusy(async () => {
+        if (!$('deleteConfirmCheck').checked) throw new Error('削除への同意が必要です。');
+        if (!confirm('本当にアカウントを削除しますか？この操作は取り消せません。')) return;
+        await api('delete', { password: $('deletePassword').value }, await currentIdToken());
+        try { await signOut(auth); } catch {}
+        currentUser = null; accountMeta = null;
+        $('deleteAccountForm').reset(); $('deleteConfirmCheck').checked = false; $('deleteAccountButton').disabled = true;
+        clearRecoveryDisplay(); showPanel('auth'); switchMode('login');
+        setStatus('authStatus', 'アカウントと認証情報を削除しました。', 'success');
+      }, 'accountStatus');
+    });
+    $('verificationApplyForm').addEventListener('submit', (event) => { event.preventDefault(); withBusy(async () => { const category=$('verificationCategory').value, statement=$('verificationStatement').value.trim(); await api('verification/apply',{category,statement},await currentIdToken()); await loadAccountMeta(); setStatus('accountStatus','認証申請を受け付けました。','success'); },'accountStatus'); });
+
+    /* ===== 二段階認証 (TOTP) ===== */
+    let totpSetupSecret = '', totpActionMode = '';
+    function renderTotpQr(uri) {
+      const img = $('totpQrImage');
+      if (!img) return;
+      try {
+        if (typeof qrcode === 'function' && uri) {
+          const qr = qrcode(0, 'M'); qr.addData(uri); qr.make();
+          img.src = qr.createDataURL(4, 2); img.hidden = false;
+        } else { img.hidden = true; img.removeAttribute('src'); }
+      } catch { img.hidden = true; img.removeAttribute('src'); }
+    }
+    $('totpSetupButton').addEventListener('click',()=>withBusy(async()=>{
+      const stepUpToken = await requestStepUpToken();
+      const data = await api('totp/setup',{stepUpToken},await currentIdToken());
+      totpSetupSecret = String(data.secret || '');
+      $('totpSecretCode').textContent = totpSetupSecret;
+      renderTotpQr(data.otpauth || '');
+      $('totpEnableCode').value = '';
+      hideTotpBoxes();
+      $('backupCodesBox').hidden = true;
+      $('totpSetupBox').hidden = false;
+      $('totpSetupBox').scrollIntoView({behavior:'smooth',block:'nearest'});
+      setStatus('accountStatus','認証アプリにアカウントを追加して、表示された6桁のコードを入力してください。','success');
+    },'accountStatus'));
+    $('copyTotpSecret').addEventListener('click',async()=>{try{await navigator.clipboard.writeText($('totpSecretCode').textContent);setStatus('accountStatus','秘密鍵をコピーしました。','success');}catch{setStatus('accountStatus','コピーできませんでした。手動で入力してください。','error');}});
+    $('totpSetupCancel').addEventListener('click',()=>{hideTotpBoxes();totpSetupSecret='';$('totpSecretCode').textContent='';setStatus('accountStatus','二段階認証の設定をキャンセルしました。','success');});
+    $('totpEnableForm').addEventListener('submit',event=>{event.preventDefault();withBusy(async()=>{
+      const data = await api('totp/enable',{code:$('totpEnableCode').value.trim(),deviceToken:authDeviceToken(),deviceName:authDeviceName()},await currentIdToken());
+      hideTotpBoxes(); totpSetupSecret = ''; $('totpSecretCode').textContent = '';
+      showBackupCodes(data.backupCodes || []);
+      await loadAccountMeta();
+    },'accountStatus');});
+    function showBackupCodes(codes) {
+      if (!codes || !codes.length) return;
+      $('backupCodesCode').textContent = codes.join('\n');
+      $('savedBackupCheck').checked = false; $('finishBackupSave').disabled = true;
+      $('backupCodesBox').hidden = false;
+      try { if (window.foamiaResetSecrets) window.foamiaResetSecrets(); } catch {}
+      $('backupCodesBox').scrollIntoView({behavior:'smooth',block:'nearest'});
+      setStatus('accountStatus','バックアップコードを発行しました。認証アプリが使えないときのために、必ず保存してください。','success');
+    }
+    $('savedBackupCheck').addEventListener('change',()=>{$('finishBackupSave').disabled = !$('savedBackupCheck').checked || busy;});
+    $('finishBackupSave').addEventListener('click',()=>{if(!$('savedBackupCheck').checked)return;$('backupCodesCode').textContent='';$('backupCodesBox').hidden=true;setStatus('accountStatus','バックアップコードを保存済みとして確認しました。','success');});
+    $('copyBackupCodes').addEventListener('click',async()=>{try{await navigator.clipboard.writeText($('backupCodesCode').textContent);setStatus('accountStatus','バックアップコードをコピーしました。','success');}catch{setStatus('accountStatus','コピーできませんでした。手動で保存してください。','error');}});
+    $('downloadBackupCodes').addEventListener('click',()=>{
+      const codes = $('backupCodesCode').textContent;
+      if (!codes) return;
+      const text = 'Foamia Account バックアップコード\n発行日時: ' + new Date().toLocaleString('ja-JP') + '\n\n各コードは1回だけ使用できます。認証アプリを使えないときのかわりに入力してください。\n運営を名乗る相手を含め、誰にも教えないでください。\n\n' + codes + '\n';
+      downloadTextFile('foamia-backup-codes.txt', text);
+      setStatus('accountStatus','バックアップコードをテキストファイルで保存しました。','success');
+    });
+    function openTotpCodeBox(actionMode, title) {
+      totpActionMode = actionMode;
+      $('totpCodeTitle').textContent = title;
+      $('totpActionCode').value = '';
+      hideTotpBoxes();
+      $('totpCodeBox').hidden = false;
+      try { $('totpActionCode').focus({ preventScroll: true }); } catch {}
+      $('totpCodeBox').scrollIntoView({behavior:'smooth',block:'nearest'});
+    }
+    $('totpDisableButton').addEventListener('click',()=>openTotpCodeBox('disable','二段階認証を無効にする'));
+    $('totpRegenCodesButton').addEventListener('click',()=>openTotpCodeBox('regen','バックアップコードを再発行'));
+    $('totpActionCancel').addEventListener('click',()=>{totpActionMode='';$('totpCodeBox').hidden=true;});
+    $('totpActionForm').addEventListener('submit',event=>{event.preventDefault();withBusy(async()=>{
+      const mode2 = totpActionMode;
+      if (!mode2) throw new Error('操作を選択してください。');
+      const stepUpToken = await requestStepUpToken();
+      const code = $('totpActionCode').value.trim();
+      if (mode2 === 'disable') {
+        const data = await api('totp/disable',{stepUpToken,code,deviceToken:authDeviceToken(),deviceName:authDeviceName()},await currentIdToken());
+        await applyLogin(data); await loadAccountMeta();
+        setStatus('accountStatus','二段階認証を無効にしました。バックアップコードも削除されました。','success');
+      } else {
+        const data = await api('totp/backup/regenerate',{stepUpToken,code},await currentIdToken());
+        showBackupCodes(data.backupCodes || []);
+        await loadSecurityOverview();
+      }
+      totpActionMode = ''; $('totpCodeBox').hidden = true;
+    },'accountStatus');});
+
+    /* ===== セキュリティ概要と警告バナー ===== */
+    async function loadSecurityOverview() {
+      try {
+        const o = await api('security/overview', {}, await currentIdToken());
+        renderSecurityOverview(o);
+      } catch {}
+    }
+    function renderSecurityOverview(o) {
+      o = o || {};
+      const enabled = !!o.totpEnabled;
+      const st = $('totpStatus');
+      if (st) st.textContent = enabled
+        ? ('有効です。未使用のバックアップコードが' + Number(o.backupCodesLeft || 0) + '枚あります。')
+        : '無効です。認証アプリの6桁コードを追加すると、パスワードが漏えた場合でも不正ログインを防げます。';
+      if ($('totpSetupButton')) $('totpSetupButton').hidden = enabled;
+      if ($('totpDisableButton')) $('totpDisableButton').hidden = !enabled;
+      if ($('totpRegenCodesButton')) $('totpRegenCodesButton').hidden = !enabled;
+      const box = $('securityAlertBox');
+      if (box) {
+        const alerts = [];
+        if (Number(o.failedLogins7d || 0) > 0) alerts.push('過去7日間に' + o.failedLogins7d + '回のログイン失敗が記録されています。');
+        if (Number(o.newDevices7d || 0) > 0) alerts.push('過去7日間に新しい端末・国からのログインが' + o.newDevices7d + '件ありました。');
+        if (alerts.length) { box.textContent = alerts.join(' ') + ' 心当たりがない場合は、ログイン履歴を確認して不審なログインを報告してください。'; box.hidden = false; }
+        else box.hidden = true;
+      }
+      /* セキュリティスコア (9.1.2.0): ホームの診断とセキュリティビューの両方に反映する */
+      const score = Math.max(0, Math.min(100, Number(o.securityScore || 0)));
+      const scoreLabel = score >= 80 ? 'とても安全です' : score >= 50 ? 'あと少しで万全です' : '安全性を高めましょう';
+      const scoreLevel = score >= 80 ? '' : score >= 50 ? ' mid' : ' low';
+      [['gaScoreBox','secScoreValue','secScoreBar','secScoreFill','secScoreNote'],
+       [null,'secScoreValueSec','secScoreBarSec','secScoreFillSec','secScoreNoteSec']].forEach(([boxId,valId,barId,fillId,noteId]) => {
+        if (boxId && $(boxId)) $(boxId).hidden = false;
+        if ($(valId)) $(valId).textContent = String(score);
+        const bar = $(barId);
+        if (bar) { bar.className = 'ga-score-bar' + scoreLevel; bar.setAttribute('aria-valuenow', String(score)); }
+        if ($(fillId)) $(fillId).style.width = score + '%';
+        if ($(noteId)) $(noteId).textContent = scoreLabel + '。未達成の項目を設定するとスコアが上がります。';
+      });
+      const labelSec = $('secScoreLabelSec');
+      if (labelSec) labelSec.textContent = scoreLabel;
+      const checksBox = $('secScoreChecks');
+      if (checksBox) {
+        checksBox.replaceChildren();
+        const checks = Array.isArray(o.securityChecks) ? o.securityChecks : [];
+        if (!checks.length) { const li = document.createElement('li'); li.textContent = 'スコアの内訳を取得できませんでした。'; checksBox.appendChild(li); }
+        else checks.forEach(c => {
+          const li = document.createElement('li'); li.className = c.ok ? 'ok' : 'warn';
+          const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); svg.setAttribute('class', 'gi');
+          const use = document.createElementNS('http://www.w3.org/2000/svg', 'use'); use.setAttribute('href', c.ok ? '#gi-check' : '#gi-warn'); svg.appendChild(use);
+          const sp = document.createElement('span'); sp.textContent = c.label || c.id || '';
+          li.append(svg, sp); checksBox.appendChild(li);
+        });
+      }
+      /* パスワードの最終変更日 (記録なしの旧アカウントは更新を促す) */
+      const pwAt = Number(o.passwordChangedAt || 0);
+      const pwText = pwAt > 0
+        ? fmtDate(pwAt) + (Date.now() - pwAt < 365 * 86400000 ? '（1年以内に更新済み）' : '（1年以上前です。更新をおすすめします）')
+        : '記録なし（次回のパスワード変更から記録されます）';
+      const pwNote = $('passwordChangedNote');
+      if (pwNote) pwNote.textContent = 'パスワードの最終変更: ' + pwText;
+      const pwInfo = $('passwordChangedInfo');
+      if (pwInfo) pwInfo.textContent = pwText;
+    }
+
+    /* ===== ログイン履歴 (フィルター・期間・ワンタップ報告) ===== */
+    const HISTORY_WARN_KINDS = new Set(['login_new_device','login_new_country','login_failed','mfa_failed']);
+    function fmtDateTime(ts) { try { return new Date(ts).toLocaleString('ja-JP',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'}); } catch { return ''; } }
+    async function loadLoginHistory() {
+      const list = $('historyList');
+      if (!list) return;
+      try {
+        const data = await api('events/list',{filter:historyState.filter,days:historyState.days},await currentIdToken());
+        renderHistory(data.events || []);
+      } catch {
+        list.replaceChildren();
+        const li = document.createElement('li'); li.className = 'history-empty';
+        li.textContent = '履歴を取得できませんでした。「履歴を更新」で再試行できます。';
+        list.appendChild(li);
+      }
+    }
+    function renderHistory(events) {
+      lastHistoryEvents = events || [];
+      const list = $('historyList'); list.replaceChildren();
+      if (!events.length) { const li = document.createElement('li'); li.className = 'history-empty'; li.textContent = 'この期間の記録はありません。'; list.appendChild(li); return; }
+      events.forEach(ev => {
+        const li = document.createElement('li');
+        const time = document.createElement('span'); time.className = 'history-time'; time.textContent = fmtDateTime(ev.createdAt);
+        const badge = document.createElement('span');
+        badge.className = 'history-badge' + (WARN_KINDS_SET(ev.kind) ? (ev.kind === 'login_failed' || ev.kind === 'mfa_failed' ? ' bad' : ' warn') : '');
+        badge.textContent = ev.label;
+        const main = document.createElement('span'); main.className = 'history-main';
+        const bits = [ev.name, ev.country ? '国: ' + ev.country : ''].filter(Boolean);
+        main.textContent = bits.join(' ・ ') || '—';
+        li.append(time, badge, main);
+        if (ev.reported) { const r = document.createElement('span'); r.className = 'history-reported'; r.textContent = '報告済み'; li.appendChild(r); }
+        else if (WARN_KINDS_SET(ev.kind)) {
+          const btn = document.createElement('button'); btn.type = 'button'; btn.className = 'small-btn'; btn.textContent = '不審なログインを報告';
+          btn.addEventListener('click',()=>withBusy(async()=>{
+            const data = await api('events/report',{eventId:ev.id},await currentIdToken());
+            setStatus('accountStatus', data.message || '不審なログインとして報告しました。','success');
+            await loadLoginHistory();
+          },'accountStatus'));
+          li.appendChild(btn);
+        }
+        list.appendChild(li);
+      });
+    }
+    function WARN_KINDS_SET(kind) { return HISTORY_WARN_KINDS.has(kind); }
+    function syncHistoryChips() {
+      document.querySelectorAll('#gaHistoryPanel .filter-chip').forEach(chip => {
+        if (chip.id.indexOf('historyFilter') === 0) {
+          const want = historyState.filter === 'all' ? 'historyFilterAll' : historyState.filter === 'login' ? 'historyFilterLogin' : 'historyFilterAlerts';
+          chip.setAttribute('aria-pressed', String(chip.id === want));
+        } else {
+          chip.setAttribute('aria-pressed', String(Number(chip.getAttribute('data-history-days')) === historyState.days));
+        }
+      });
+    }
+    $('historyFilterAll').addEventListener('click',()=>{historyState.filter='all';syncHistoryChips();loadLoginHistory();});
+    $('historyFilterLogin').addEventListener('click',()=>{historyState.filter='login';syncHistoryChips();loadLoginHistory();});
+    $('historyFilterAlerts').addEventListener('click',()=>{historyState.filter='alerts';syncHistoryChips();loadLoginHistory();});
+    document.querySelectorAll('[data-history-days]').forEach(chip=>chip.addEventListener('click',()=>{historyState.days=Number(chip.getAttribute('data-history-days'))||30;syncHistoryChips();loadLoginHistory();}));
+    $('historyReloadButton').addEventListener('click',()=>withBusy(async()=>{await loadLoginHistory();},'accountStatus'));
+    if ($('historyExportCsvBtn')) $('historyExportCsvBtn').addEventListener('click', () => {
+      if (!lastHistoryEvents.length) { setStatus('accountStatus', '保存できる履歴がありません。', 'error'); return; }
+      const esc = (v) => '"' + String(v == null ? '' : v).replace(/"/g, '""') + '"';
+      const lines = ['日時,種別,端末,国,報告済み'];
+      lastHistoryEvents.forEach(ev => lines.push([new Date(ev.createdAt).toISOString(), ev.label, ev.name || '', ev.country || '', ev.reported ? 'はい' : 'いいえ'].map(esc).join(',')));
+      downloadTextFile('foamia-login-history.csv', '\uFEFF' + lines.join('\n') + '\n');
+      setStatus('accountStatus', 'ログイン履歴をCSVファイルで保存しました。', 'success');
+    });
+    /* セキュリティ履歴の消去 (9.1.2.0): 本人確認のうえ、このアカウントの履歴をまとめて削除する */
+    if ($('historyClearButton')) $('historyClearButton').addEventListener('click', () => withBusy(async () => {
+      if (!confirm('このアカウントのログイン履歴とセキュリティ記録をすべて消去しますか？この操作は取り消せません。')) return;
+      const stepUpToken = await requestStepUpToken();
+      const data = await api('events/clear', { stepUpToken }, await currentIdToken());
+      await loadLoginHistory();
+      await loadSecurityOverview();
+      setStatus('accountStatus', 'セキュリティ履歴を消去しました（' + Number(data.deleted || 0) + '件）。以降の記録は新しい履歴として表示されます。', 'success');
+    }, 'accountStatus'));
+
+    /* ===== 信頼する端末 ===== */
+    function fmtRelative(ts) {
+      if (!ts) return '—';
+      const diff = Date.now() - ts;
+      if (diff < 5 * 60000) return 'たった今';
+      if (diff < 60 * 60000) return Math.floor(diff / 60000) + '分前';
+      const d = new Date(ts);
+      if (diff < 24 * 3600000 && d.getDate() === new Date().getDate()) return d.toLocaleTimeString('ja-JP',{hour:'2-digit',minute:'2-digit'});
+      return d.toLocaleDateString('ja-JP') + ' ' + d.toLocaleTimeString('ja-JP',{hour:'2-digit',minute:'2-digit'});
+    }
+    async function loadDevices() {
+      const list = $('deviceList');
+      if (!list) return;
+      try {
+        const data = await api('devices/list',{deviceToken:authDeviceToken()},await currentIdToken());
+        renderDevices(data.devices || []);
+      } catch {
+        list.replaceChildren();
+        const li = document.createElement('li'); li.className = 'history-empty';
+        li.textContent = '端末の一覧を取得できませんでした。「再読み込み」で再試行できます。';
+        list.appendChild(li);
+      }
+    }
+    function renderDevices(devices) {
+      const list = $('deviceList'); list.replaceChildren();
+      if (!devices.length) { const li = document.createElement('li'); li.className = 'history-empty'; li.textContent = '登録された端末はありません。'; list.appendChild(li); return; }
+      devices.forEach(d => {
+        const li = document.createElement('li');
+        const name = document.createElement('span'); name.className = 'device-name'; name.textContent = d.name || '端末';
+        const meta = document.createElement('span'); meta.className = 'device-meta';
+        meta.textContent = (d.country ? '国: ' + d.country + ' ・ ' : '') + '最終利用: ' + fmtRelative(d.lastSeenAt) + (d.createdAt ? ' ・ 追加: ' + fmtDate(d.createdAt) : '');
+        li.append(name, meta);
+        if (d.current) { const cur = document.createElement('span'); cur.className = 'device-current'; cur.textContent = 'この端末'; li.appendChild(cur); }
+        const renBtn = document.createElement('button'); renBtn.type = 'button'; renBtn.className = 'small-btn'; renBtn.textContent = '名前を変更';
+        renBtn.addEventListener('click', () => withBusy(async () => {
+          const next = prompt('端末の新しい名前を入力してください（40文字以内）', d.name || '端末');
+          if (next === null) return;
+          const clean = next.trim();
+          if (!clean) throw new Error('端末名を入力してください。');
+          await api('devices/rename', { deviceId: d.id, name: clean }, await currentIdToken());
+          setStatus('accountStatus', '端末名を変更しました。', 'success');
+          await loadDevices();
+        }, 'accountStatus'));
+        li.appendChild(renBtn);
+        const btn = document.createElement('button'); btn.type = 'button'; btn.className = 'small-btn';
+        btn.textContent = d.current ? 'この端末をログアウト' : '削除';
+        btn.addEventListener('click',()=>withBusy(async()=>{
+          if (d.current) {
+            if (!confirm('この端末を信頼する端末から削除し、ログアウトしますか？')) return;
+            await api('devices/revoke',{deviceId:d.id,deviceToken:authDeviceToken()},await currentIdToken());
+            try { await signOut(auth); } catch {}
+            currentUser = null; accountMeta = null;
+            clearRecoveryDisplay(); clearSecurityUi(); hideTotpBoxes();
+            showPanel('auth'); switchMode('login');
+            setStatus('authStatus','この端末をログアウトしました。','success');
+            return;
+          }
+          if (!confirm((d.name || 'この端末') + ' を信頼する端末から削除しますか？その端末は次回の利用時に自動でログアウトされます。')) return;
+          const stepUpToken = await requestStepUpToken();
+          await api('devices/revoke',{deviceId:d.id,deviceToken:authDeviceToken(),stepUpToken},await currentIdToken());
+          setStatus('accountStatus','端末を削除しました。その端末は次回の利用時に自動でログアウトされます。','success');
+          await loadDevices(); await loadSecurityOverview();
+        },'accountStatus'));
+        li.appendChild(btn);
+        list.appendChild(li);
+      });
+    }
+    async function loadSecurityPanels() {
+      await loadSecurityOverview();
+      await Promise.all([loadLoginHistory(), loadDevices()]);
+    }
+    window.addEventListener('hashchange',()=>{ if (location.hash === '#security' && currentUser && !$('accountPanel').hidden) loadSecurityPanels(); });
+    $('signOutButton').addEventListener('click',()=>withBusy(async()=>{await signOut(auth);currentUser=null;clearRecoveryDisplay();showPanel('auth');switchMode('login');setStatus('authStatus','ログアウトしました。','success');},'accountStatus'));
+    $('revokeSessionsButton').addEventListener('click', () => withBusy(async () => {
+      if (!confirm('ほかの端末のログイン状態を無効にしますか？')) return;
+      const stepUpToken = await requestStepUpToken();
+      const data = await api('sessions/revoke', {stepUpToken, deviceToken:authDeviceToken(), deviceName:authDeviceName()}, await currentIdToken());
+      await applyLogin(data);
+      setStatus('accountStatus','ほかの端末のログイン状態を無効にしました。この端末は引き続き利用できます。','success');
+      await loadDevices();
+    }, 'accountStatus'));
+    $('refreshAccountButton').addEventListener('click', () => withBusy(async () => { await loadAccountMeta(); }, 'accountStatus'));
+
+    if ($('randomPublicIdBtn')) $('randomPublicIdBtn').addEventListener('click', () => {
+      /* accountRandomDigits と同じ棄却サンプリングで12桁を生成する (剰余の偏りを避ける) */
+      let digits = '';
+      while (digits.length < 12) {
+        const bytes = crypto.getRandomValues(new Uint8Array(16));
+        for (const b of bytes) { if (b < 250) digits += String(b % 10); if (digits.length === 12) break; }
+      }
+      $('newPublicIdInput').value = digits;
+    });
+    if ($('publicIdChangeForm')) $('publicIdChangeForm').addEventListener('submit', event => {
+      event.preventDefault();
+      withBusy(async () => {
+        const nextId = $('newPublicIdInput').value.trim();
+        if (!/^\d{12}$/.test(nextId)) throw new Error('公開IDは12桁の数字で入力してください。');
+        const stepUpToken = await requestStepUpToken();
+        const data = await api('public-id/change', { publicId: nextId, stepUpToken }, await currentIdToken());
+        if (accountMeta) accountMeta.publicId = data.publicId;
+        $('publicIdDisplay').textContent = data.publicId;
+        $('copyPublicId').disabled = false;
+        $('publicIdChangeForm').reset();
+        if ($('gaPublicIdDetails')) $('gaPublicIdDetails').open = false;
+        setStatus('accountStatus', '公開IDを ' + data.publicId + ' に変更しました。', 'success');
+      }, 'accountStatus');
+    });
+    if ($('preferencesForm')) $('preferencesForm').addEventListener('submit', event => {
+      event.preventDefault();
+      withBusy(async () => {
+        const payload = {
+          allowFriendRequests: $('prefAllowFriendRequests').checked,
+          showOnlineStatus: $('prefShowOnlineStatus').checked,
+          loginAlerts: $('prefLoginAlerts').checked,
+          theme: $('prefTheme').value,
+          language: $('prefLanguage').value
+        };
+        const data = await api('preferences', payload, await currentIdToken());
+        if (accountMeta) accountMeta.preferences = data.preferences;
+        setStatus('accountStatus', 'プライバシー・表示設定を保存しました。', 'success');
+      }, 'accountStatus');
+    });
+    if ($('exportDataButton')) $('exportDataButton').addEventListener('click', () => withBusy(async () => {
+      const stepUpToken = await requestStepUpToken();
+      const data = await api('data/export', { stepUpToken }, await currentIdToken());
+      const id = (accountMeta && accountMeta.accountId) || 'account';
+      downloadTextFile('foamia-account-data-' + id + '.json', JSON.stringify(data.exportData || {}, null, 2) + '\n');
+      setStatus('accountStatus', 'アカウントデータをJSONファイルでダウンロードしました。', 'success');
+    }, 'accountStatus'));
+
+
+    if (!configured) {
+      showPanel('auth');
+      setStatus('authStatus','FirebaseのWebアプリ設定がまだありません。/app/accounts-firebase-config.js を設定してください。','error');
+      document.querySelectorAll('button').forEach(b=>b.disabled=true);
+    } else {
+      try {
+        /* 認証状態の購読を先に登録し、保存方式の初期化に失敗してもログイン操作を止めない（v8.3.34）。 */
+        const app=getApps().length?getApp():initializeApp(config); auth=getAuth(app);
+        onAuthStateChanged(auth,user=>renderAccount(user));
+        try {
+          await setPersistence(auth,browserLocalPersistence);
+        } catch (persistError) {
+          /* IndexedDBが無効なブラウザーではセッション保存へ切り替え、それも失敗した場合は
+             このページを開いている間だけログインを保持する。 */
+          try { await setPersistence(auth,browserSessionPersistence); console.warn('[Foamia Account] 端末への保存が使えないため、このタブを開いている間だけログインを保持します。'); }
+          catch (_) { console.warn('[Foamia Account] ログイン状態の保存に失敗しました。このページを開いている間はログインが有効です。'); }
+        }
+        const params=new URLSearchParams(location.search);
+        if (params.get('session_expired') === '1') {
+          try { await signOut(auth); } catch {}
+          showPanel('auth'); switchMode('login');
+          setStatus('authStatus','ログインの有効期限が切れました。もう一度ログインしてください。','error');
+        }
+        discordPending=params.get('discord_pending')||'';
+        const linked=params.get('discord_linked');
+        const discordError=params.get('discord_error');
+        if (discordPending) {
+          try { discordProof = sessionStorage.getItem('foamia-discord-browser-proof') || ''; } catch { discordProof = ''; }
+          if (!/^[a-f0-9]{64}$/.test(discordProof)) {
+            discordPending = '';
+            setStatus('authStatus','Discord認証を開始したブラウザーと異なるため、登録を続けられません。最初からDiscordで続けてください。','error');
+          }
+        }
+        if (params.has('discord_pending') || linked || discordError) history.replaceState(null,'',location.pathname+location.hash);
+        if (discordPending) { showPanel('auth'); switchMode('register'); setStatus('authStatus','Discord認証が完了しました。Foamia Accountで使用するIDとパスワードを設定してください。','success'); }
+        if (linked) { try{sessionStorage.removeItem('foamia-discord-browser-proof');}catch{} setStatus('accountStatus','Discordアカウントを連携しました。','success'); }
+        if (discordError) { try{sessionStorage.removeItem('foamia-discord-browser-proof');}catch{} setStatus('authStatus',discordError,'error'); setStatus('accountStatus',discordError,'error'); }
+        const hash=new URLSearchParams(location.hash.replace(/^#/,''));
+        const token=hash.get('foamia_token');
+        /* 深掘り監査 2026-12-11: ログインCSRF緩和 — 既にログイン済みの端末では URL 断片の
+         * カスタムトークンによる無音のアカウント切替を行わない (トークンは消費して捨てる)。 */
+        if (token) {
+          try{sessionStorage.removeItem('foamia-discord-browser-proof');}catch{}
+          history.replaceState(null,'',location.pathname);
+          if (!currentUser && !linked) { await signInWithCustomToken(auth,token); goToChatAfterLogin(); }
+        }
+        if (!discordPending) renderMode();
+        if (params.get('discord_pending') && !discordProof) { authSubmitBlocked = true; $('submitAuth').disabled = true; }
+        if (!window.PublicKeyCredential) $('passkeyLoginButton').title='このブラウザーではパスキーを利用できません。';
+      } catch(e) { setStatus('authStatus',friendlyError(e)); }
+    }
+
+    /* セッションの有効期限の短縮: 30分間操作がない端末は自動でログアウトする。 */
+    const ACCOUNT_IDLE_TIMEOUT_MS = 30 * 60 * 1000;
+    let lastActivityAt = Date.now();
+    ['pointerdown','pointermove','keydown','touchstart','scroll'].forEach(evt => document.addEventListener(evt, () => { lastActivityAt = Date.now(); }, { passive: true }));
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) lastActivityAt = Date.now(); });
+    setInterval(() => { if (currentUser && Date.now() - lastActivityAt > ACCOUNT_IDLE_TIMEOUT_MS) expireLocalSession('30分間操作がなかったため、自動でログアウトしました。'); }, 60000);
+  </script>
+  <script>
+  /* 8.3.23 セキュリティ信頼UIヘルパー（表示切替・接続先表示・ぼかし管理） */
+  (function(){
+    'use strict';
+    var $ = function(id){ return document.getElementById(id); };
+    var LOCK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2.5"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>';
+    var SHIELD = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7 3v5c0 4.6-3 8.6-7 10-4-1.4-7-5.4-7-10V6z"/><path d="M9.2 12l2 2 3.8-3.8"/></svg>';
+    var WARN = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4L2.8 19.6h18.4z"/><path d="M12 10.2v3.6"/><path d="M12 16.6v.2"/></svg>';
+    /* 接続先の表示（ログイン画面のバッジとアカウント画面のピル） */
+    try {
+      var secure = location.protocol === 'https:';
+      var badge = $('connBadge');
+      if (badge) {
+        badge.innerHTML = LOCK;
+        var t = document.createElement('span');
+        if (secure) {
+          t.appendChild(document.createTextNode('暗号化された接続: '));
+          var st = document.createElement('strong'); st.textContent = location.host; t.appendChild(st);
+        } else {
+          badge.className += ' bad';
+          t.textContent = 'この接続は暗号化されていません。ここにはパスワードを入力しないでください。';
+        }
+        badge.appendChild(t);
+      }
+      var pill = $('connPill');
+      if (pill) {
+        pill.innerHTML = secure ? SHIELD : WARN;
+        var ps = document.createElement('span');
+        ps.textContent = secure ? '暗号化された接続' : '暗号化されていません';
+        pill.appendChild(ps);
+        if (!secure) pill.className += ' bad';
+      }
+    } catch (e) {}
+    /* パスワード欄の表示切替 */
+    var toggles = [].slice.call(document.querySelectorAll('[data-pw-toggle]'));
+    function syncToggle(btn, show) { btn.textContent = show ? '隠す' : '表示'; btn.setAttribute('aria-pressed', String(show)); }
+    toggles.forEach(function(btn){
+      var input = document.getElementById(btn.getAttribute('data-pw-toggle'));
+      if (!input) return;
+      btn.addEventListener('click', function(){
+        var show = input.type === 'password';
+        input.type = show ? 'text' : 'password';
+        syncToggle(btn, show);
+        try { input.focus({ preventScroll: true }); } catch (e) { input.focus(); }
+      });
+    });
+    function hideAllPasswords() {
+      toggles.forEach(function(btn){
+        var input = document.getElementById(btn.getAttribute('data-pw-toggle'));
+        if (input && input.type !== 'password') { input.type = 'password'; syncToggle(btn, false); }
+      });
+    }
+    /* フォームのreset後も表示状態が残らないようにする（resetイベントはバブルしないのでcaptureで受ける） */
+    document.addEventListener('reset', function(){ setTimeout(hideAllPasswords, 0); }, true);
+    /* Caps Lock 警告（ログイン画面のパスワード欄） */
+    var pw = $('passwordInput'), caps = $('capsHint');
+    function capsCheck(e) { try { if (caps && e && e.getModifierState) caps.hidden = !e.getModifierState('CapsLock'); } catch (x) {} }
+    if (pw) {
+      pw.addEventListener('keydown', capsCheck);
+      pw.addEventListener('keyup', capsCheck);
+      pw.addEventListener('blur', function(){ if (caps) caps.hidden = true; });
+    }
+    /* 登録時の文字数ガイド（サーバー側の検証が正） */
+    var cnt = $('pwCount'), rt = $('registerTab');
+    function registering() { return rt && rt.getAttribute('aria-selected') === 'true'; }
+    function updCount() {
+      if (!cnt || !pw) return;
+      if (!registering()) { cnt.hidden = true; return; }
+      var n = pw.value.length; cnt.hidden = false;
+      if (n >= 10) { cnt.textContent = '10文字以上を満たしています（' + n + '文字）'; cnt.className = 'pw-count ok'; }
+      else { cnt.textContent = n ? ('あと' + (10 - n) + '文字で10文字以上になります') : '10文字以上で入力してください'; cnt.className = 'pw-count'; }
+    }
+    if (pw) pw.addEventListener('input', updCount);
+    if (rt && window.MutationObserver) new MutationObserver(function(){ updCount(); if (!registering()) hideAllPasswords(); }).observe(rt, { attributes: true, attributeFilter: ['aria-selected'] });
+    updCount();
+    /* 秘密情報（非公開ID・復元フレーズ）は既定でぼかす */
+    var masks = [].slice.call(document.querySelectorAll('[data-mask-target]'));
+    function syncMask(btn, shown) { btn.textContent = shown ? '隠す' : '表示'; btn.setAttribute('aria-pressed', String(shown)); }
+    masks.forEach(function(btn){
+      var target = document.getElementById(btn.getAttribute('data-mask-target'));
+      if (!target) return;
+      btn.addEventListener('click', function(){
+        var shown = target.classList.toggle('shown');
+        syncMask(btn, shown);
+      });
+    });
+    /* 画面を離れる・見えなくなる時に必ず隠す */
+    function concealAll() {
+      hideAllPasswords();
+      masks.forEach(function(btn){
+        var target = document.getElementById(btn.getAttribute('data-mask-target'));
+        if (target) target.classList.remove('shown');
+        syncMask(btn, false);
+      });
+      if (caps) caps.hidden = true;
+    }
+    window.addEventListener('pagehide', concealAll);
+    document.addEventListener('visibilitychange', function(){ if (document.hidden) concealAll(); });
+    /* 復元フレーズ再発行など、モジュール側から初期状態へ戻せるようにする */
+    window.foamiaResetSecrets = concealAll;
+  })();
+  </script>
+<script>
+(function () {
+  'use strict';
+  var $ = function (id) { return document.getElementById(id); };
+  var app = $('gaApp'); if (!app) return;
+  var VIEWS = ['home', 'personal', 'security', 'verification', 'data'];
+  var TITLES = { home: 'ホーム', personal: '個人情報', security: 'セキュリティ', verification: '認証', data: 'データとプライバシー' };
+  var views = app.querySelectorAll('.ga-view'), navLinks = app.querySelectorAll('.ga-nav a[data-nav]');
+  var pendingTarget = null;
+
+  function show(name) {
+    if (VIEWS.indexOf(name) < 0) name = 'home';
+    views.forEach(function (v) { v.hidden = v.getAttribute('data-view') !== name; });
+    navLinks.forEach(function (a) { if (a.getAttribute('data-nav') === name) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
+    document.title = (name === 'home' ? '' : TITLES[name] + ' – ') + 'Foamia アカウント';
+    closeNav(); closePop();
+    if (pendingTarget) {
+      var t = $(pendingTarget); pendingTarget = null;
+      if (t) {
+        var d = t.closest ? t.closest('details') : null; if (d) d.open = true;
+        t.scrollIntoView({ block: 'center', behavior: 'smooth' });
+        try { t.focus({ preventScroll: true }); } catch (e) {}
+        return;
+      }
+    }
+    window.scrollTo(0, 0);
+  }
+  function route() { if (!$('accountPanel') || $('accountPanel').hidden) return; show((location.hash || '').replace(/^#/, '')); }
+  window.addEventListener('hashchange', route);
+
+  /* ナビ(モバイルのドロワー) */
+  var menuBtn = $('gaMenuBtn'), scrim = $('gaScrim');
+  function closeNav() { app.classList.remove('nav-open'); if (scrim) scrim.hidden = true; if (menuBtn) menuBtn.setAttribute('aria-expanded', 'false'); }
+  function openNav() { app.classList.add('nav-open'); scrim.hidden = false; menuBtn.setAttribute('aria-expanded', 'true'); }
+  menuBtn.addEventListener('click', function () { app.classList.contains('nav-open') ? closeNav() : openNav(); });
+  scrim.addEventListener('click', closeNav);
+
+  /* アバターメニュー */
+  var avBtn = $('gaAvatarBtn'), pop = $('gaPop');
+  function closePop() { pop.hidden = true; avBtn.setAttribute('aria-expanded', 'false'); }
+  avBtn.addEventListener('click', function (e) { e.stopPropagation(); var open = pop.hidden; pop.hidden = !open; avBtn.setAttribute('aria-expanded', String(open)); });
+  document.addEventListener('click', function (e) { if (!pop.hidden && !pop.contains(e.target)) closePop(); });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') { closePop(); closeNav(); closeResults(); } });
+
+  /* 検索 */
+  var INDEX = [
+    ['個人情報', 'プロフィール 表示名 名前 画像 アイコン ニックネーム', 'personal', 'profileName'],
+    ['公開ID', '公開id 12桁 チャット 番号', 'personal', 'publicIdDisplay'],
+    ['Foamia Account ID', '非公開 アカウントid ログイン', 'personal', 'accountIdDisplay'],
+    ['Discord 連携', 'discord ディスコード 連携 解除 ログイン方法', 'security', 'linkDiscordButton'],
+    ['パスキー', 'passkey パスキー 生体認証 指紋 顔 pin ログイン方法', 'security', 'registerPasskeyButton'],
+    ['パスワードの変更', 'パスワード 変更 更新 password', 'security', 'currentPassword'],
+    ['二段階認証', '二段階認証 にじかいにんしょう totp 認証アプリ アプリ qr コード 多要素 mfa ワンタイム', 'security', 'totpSetupButton'],
+    ['バックアップコード', 'バックアップ コード 再発行 二段階認証 予備', 'security', 'totpRegenCodesButton'],
+    ['ログイン履歴', 'ログイン履歴 れきし 履歴 不審 報告 新しい端末 国 警告 失敗', 'security', 'gaHistoryPanel'],
+    ['信頼する端末', '端末 デバイス しんらい 信頼 ログアウト 削除 30日 リモート', 'security', 'gaDevicesPanel'],
+    ['ほかの端末からログアウト', 'セッション 端末 ログアウト 無効', 'security', 'revokeSessionsButton'],
+    ['アカウントの復元', '復元フレーズ 再発行 リカバリー 忘れた', 'security', 'recoveryRegenForm'],
+    ['認証申請', '認証 バッジ 申請 クリエイター 開発者', 'verification', 'verificationState'],
+    ['プライバシーポリシー', 'プライバシー ポリシー 個人情報の取り扱い', 'data', 'gaLinkPrivacy'],
+    ['Cookieとアナリティクス', 'cookie クッキー アナリティクス 計測', 'data', 'gaLinkCookies'],
+    ['公開IDの変更', '公開id 変更 12桁', 'personal', 'newPublicIdInput'],
+    ['自己紹介・ステータス', '自己紹介 bio ステータス プロフィール', 'personal', 'profileBio'],
+    ['アカウント情報', '作成日 登録日 とうき 規約 同意 パスワード 最終変更 じょうほう 情報', 'personal', 'accountCreatedAt'],
+    ['セキュリティスコア', 'スコア 診断 安全 点数 強度 すこあ', 'security', 'secScoreValueSec'],
+    ['セキュリティ履歴の消去', '履歴 消去 クリア 削除 プライバシー しょうきょ', 'security', 'historyClearButton'],
+    ['プライバシー・表示設定', 'プライバシー フレンド オンライン テーマ 言語', 'data', 'gaPrefsPanel'],
+    ['アカウントデータのエクスポート', 'エクスポート ダウンロード json データ', 'data', 'exportDataButton'],
+    ['アカウントの削除', '削除 退会 アカウント削除', 'data', 'deleteAccountForm']
+  ];
+  var form = $('gaSearchForm'), input = $('gaSearch'), list = $('gaSearchResults'), sel = -1, shown = [];
+  function norm(s) { return String(s).toLowerCase().replace(/[\u3041-\u3096]/g, function (c) { return String.fromCharCode(c.charCodeAt(0) + 96); }); }
+  function closeResults() { list.hidden = true; input.setAttribute('aria-expanded', 'false'); sel = -1; }
+  function pick(item) {
+    closeResults(); input.value = ''; input.blur();
+    pendingTarget = item[3];
+    if (location.hash === '#' + item[2]) { show(item[2]); } else { location.hash = '#' + item[2]; }
+  }
+  function render() {
+    var q = norm(input.value.trim()); list.textContent = ''; sel = -1;
+    if (!q) { closeResults(); return; }
+    var keys = q.split(/\s+/);
+    shown = INDEX.filter(function (it) { var hay = norm(it[0] + ' ' + it[1] + ' ' + TITLES[it[2]]); return keys.every(function (k) { return hay.indexOf(k) >= 0; }); }).slice(0, 7);
+    if (!shown.length) { var p = document.createElement('p'); p.textContent = '「' + input.value.trim() + '」に一致する項目はありません。'; list.appendChild(p); }
+    shown.forEach(function (it, i) {
+      var b = document.createElement('button'); b.type = 'button'; b.setAttribute('role', 'option'); b.setAttribute('aria-selected', 'false');
+      var t = document.createElement('span'); t.textContent = it[0]; var s = document.createElement('small'); s.textContent = TITLES[it[2]];
+      b.append(t, s); b.addEventListener('click', function () { pick(it); }); list.appendChild(b);
+    });
+    list.hidden = false; input.setAttribute('aria-expanded', 'true');
+  }
+  function move(d) {
+    var items = list.querySelectorAll('button'); if (!items.length) return;
+    sel = (sel + d + items.length) % items.length;
+    items.forEach(function (b, i) { b.setAttribute('aria-selected', String(i === sel)); });
+  }
+  input.addEventListener('input', render);
+  input.addEventListener('keydown', function (e) { if (e.key === 'ArrowDown') { e.preventDefault(); move(1); } else if (e.key === 'ArrowUp') { e.preventDefault(); move(-1); } });
+  form.addEventListener('submit', function (e) { e.preventDefault(); var it = shown[sel >= 0 ? sel : 0]; if (it) pick(it); });
+  document.addEventListener('click', function (e) { if (!form.contains(e.target)) closeResults(); });
+
+  /* 表示内容の同期 (既存のアカウント処理が更新する要素を監視して、ホーム・アバター等へ反映) */
+  function text(id) { var e = $(id); return e ? (e.textContent || '').trim() : ''; }
+  function setState(id, cls, icon, msg) {
+    var e = $(id); if (!e) return; e.className = 'ga-state ' + cls;
+    e.querySelector('use').setAttribute('href', '#gi-' + icon); e.querySelector('span').textContent = msg;
+  }
+  function sync() {
+    var nameEl = $('profileName'), name = (nameEl && nameEl.value.trim()) || 'ユーザー';
+    var pid = text('publicIdDisplay'); if (!/\d/.test(pid)) pid = '—';
+    app.querySelectorAll('.ga-name').forEach(function (e) { e.textContent = name; });
+    app.querySelectorAll('.ga-pid').forEach(function (e) { e.textContent = pid; });
+    var prev = $('profileAvatarPreview'), has = prev && !prev.hidden && prev.getAttribute('src');
+    var init = Array.from(name)[0] || 'F';
+    app.querySelectorAll('.ga-av-img').forEach(function (img) { if (has) { img.src = prev.getAttribute('src'); img.hidden = false; } else { img.hidden = true; img.removeAttribute('src'); } });
+    app.querySelectorAll('.ga-av-init').forEach(function (e) { e.hidden = !!has; e.textContent = init.toUpperCase(); });
+    var discord = text('discordStatus'), linked = /連携済|連携中|リンク済|ひも付/.test(discord) && !/未連携|連携していません/.test(discord);
+    var pk = app.querySelectorAll('#passkeyList .passkey-row').length;
+    var ver = $('verificationState'), vcls = ver ? ver.className : '';
+    var vok = /approved/.test(vcls), vpend = /pending/.test(vcls);
+    var pkLoaded = !!$('passkeyList') && ($('passkeyList').children.length > 0);
+    if (pk > 0 || linked) setState('gaSecSummary', 'ok', 'check', 'ログイン方法: パスワード' + (linked ? ' / Discord' : '') + (pk ? ' / パスキー ' + pk + '件' : ''));
+    else if (pkLoaded) setState('gaSecSummary', 'warn', 'warn', 'パスキーを追加すると、より安全にログインできます');
+    setState('gaVerifSummary', vok ? 'ok' : vpend ? 'warn' : '', vok ? 'check' : 'verified', ver ? (vok ? '認証済みです' : vpend ? '審査中です' : (/rejected/.test(vcls) ? '再申請できます' : /確認しています/.test(ver.textContent) ? '確認しています…' : '未申請です')) : '確認しています…');
+    var checks = $('gaChecks'); if (!checks) return;
+    var totpText = text('totpStatus'), totpOk = totpText.indexOf('有効') === 0, totpLoaded = totpText.length > 0 && totpText.indexOf('確認しています') < 0;
+    var rows = [
+      ['ok', 'パスワード', '設定済みです。', 'パスワードを変更', 'security', 'currentPassword'],
+      (function () { var pn = text('passwordChangedNote'); var ok = /1年以内に更新済み/.test(pn); var loaded = /記録|更新済み|1年以上/.test(pn); return [ok ? 'ok' : (loaded ? 'warn' : ''), 'パスワードの更新', ok ? '1年以内に更新されています。' : (loaded ? '1年以上更新されていません。定期的な変更をおすすめします。' : '更新時期を確認しています…'), '変更する', 'security', 'currentPassword']; })(),
+      [totpOk ? 'ok' : (totpLoaded ? 'warn' : ''), '二段階認証', totpOk ? '認証アプリのコードを要求しています。' : '認証アプリの6桁コードを追加すると、パスワード漏えい時でも不正ログインを防げます。', totpOk ? '管理' : '設定する', 'security', 'totpSetupButton'],
+      [linked ? 'ok' : 'warn', 'Discord 連携', linked ? '連携されています。' : 'Discord でもログインできるようにできます。', linked ? '管理' : '連携する', 'security', 'linkDiscordButton'],
+      [pk ? 'ok' : 'warn', 'パスキー', pk ? pk + '件が登録されています。' : '端末の生体認証などで、パスワードなしでログインできます。', pk ? '管理' : '追加する', 'security', 'registerPasskeyButton'],
+      ['ok', 'ログイン履歴', '新しい端末や不審なログインを確認して、ワンタップで報告できます。', '確認する', 'security', 'gaHistoryPanel'],
+      ['ok', '復元フレーズ', '連絡用メールはありません。テキスト保存して安全な場所に保管してください。', '再発行', 'security', 'recoveryRegenForm']
+    ];
+    checks.textContent = '';
+    rows.forEach(function (r) {
+      var li = document.createElement('li'); li.className = r[0];
+      var svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); svg.setAttribute('class', 'gi');
+      var use = document.createElementNS('http://www.w3.org/2000/svg', 'use'); use.setAttribute('href', r[0] === 'ok' ? '#gi-check' : '#gi-warn'); svg.appendChild(use);
+      var sp = document.createElement('span'); sp.textContent = r[1]; var sm = document.createElement('small'); sm.textContent = r[2]; sp.appendChild(sm);
+      var a = document.createElement('a'); a.href = '#' + r[4]; a.textContent = r[3];
+      a.addEventListener('click', function () { pendingTarget = r[5]; });
+      li.append(svg, sp, a); checks.appendChild(li);
+    });
+  }
+  window.gaSync = sync;
+  var mo = new MutationObserver(sync);
+  ['discordStatus', 'passkeyList', 'verificationState', 'publicIdDisplay', 'totpStatus', 'deviceList', 'passwordChangedNote', 'accountCreatedAt'].forEach(function (id) { var e = $(id); if (e) mo.observe(e, { childList: true, characterData: true, subtree: true, attributes: true, attributeFilter: ['class'] }); });
+  var prevImg = $('profileAvatarPreview'); if (prevImg) mo.observe(prevImg, { attributes: true, attributeFilter: ['src', 'hidden'] });
+  var panelEl = $('accountPanel');
+  new MutationObserver(function () { if (!panelEl.hidden) { sync(); route(); } else { closeNav(); closePop(); } }).observe(panelEl, { attributes: true, attributeFilter: ['hidden'] });
+  sync(); if (!panelEl.hidden) route();
+})();
+</script>
+</body>
+</html>

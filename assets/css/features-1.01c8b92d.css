@@ -1,0 +1,8 @@
+
+@media (prefers-color-scheme:dark){
+:root{--on-surface:#E8F4F1;--muted:#9DB8B3;--outline:#2E4A46;--surface:#0D1514;--sand:#0A100F;--glass:rgba(13,21,20,.55);--glass-strong:rgba(13,21,20,.8);--glass-border:rgba(255,255,255,.14);--shadow:0 8px 32px rgba(0,0,0,.5);--lime:#173832;--lime-ink:#A8E6DC;color-scheme:dark}
+.hero::before{background:linear-gradient(180deg,rgba(15,157,145,.20),rgba(102,207,194,.10) 55%,var(--surface))}
+.support-range .range-card{background:#16211F;border-color:#2E4A46}
+.seg .on{background:#2A3B38}
+.support-warning{background:#2A1D16}
+}

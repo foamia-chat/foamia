@@ -1,0 +1,16 @@
+@media screen and (prefers-color-scheme:dark){
+:root{color-scheme:dark}
+.m-panel,.m-panel a{background:#12211f!important;color:#e8f4f2!important}
+.skip-link{background:#12211f!important;color:#e8f4f2!important}
+input,select,textarea{background:#12211f!important;color:#e8f4f2!important;border-color:#2b4743!important}
+::placeholder{color:#8fa8a4!important}
+.mock,.mock .input,.chip,.bub{background-color:#142422!important;color:#e8f4f2!important;border-color:#2b4743!important}
+.support-range{background:#0c1615!important;color:#e8f4f2!important}
+.support-range :is(h2,h3,p,li){color:#e8f4f2!important}
+.support-range :is(div,li,article){background-color:transparent!important}
+.cl-ver{color:#7fe0d3!important}
+.page-sec a:not([class]),.faq a:not([class]),main p a:not([class]),main li a:not([class]){color:#7fe0d3!important}
+.pill.ok{background:#123d34!important;color:#9af0d6!important}
+.pill.warn{background:#43320f!important;color:#ffd98a!important}
+::selection{background:#0f766e;color:#fff}
+}

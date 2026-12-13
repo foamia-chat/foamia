@@ -1,0 +1,9 @@
+{
+  "appJsSha256": "54aa53bd89ed3915a8c6c042fba7fe5d856e6863ab615ea435f56956fa42171e",
+  "appJsUrl": "/app/9.1.2.0/app.js",
+  "appVersion": "9.1.2.0",
+  "generatedAt": "2026-12-13T07:40:00.000Z",
+  "hosting": "firebase-static",
+  "modalsUrl": "/app/9.1.2.0/modals",
+  "source": "Foamia Chat 9.1.2.0 — 400msスクロールバータイマー廃止、MutationObserver監視範囲限定・差分適用・デバウンス化（2026-12-13）"
+}

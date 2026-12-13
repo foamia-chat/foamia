@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="ja">
+<head><script>/* アセット読込失敗フォールバック(9.1.9.5): /assets を proxy しないオリジン(Nexora等)やfoamia.pages.dev障害時でも、foamia.web.app / foamia.pages.dev から再取得する。link/img は属性差し替え、script はノード差し替えで再実行する。 */window.__fmAssetFb=function(el,prop,step){try{step=step||1;if(!el||el.dataset&&el.dataset.fbe&&Number(el.dataset.fbe)>=step)return;if(el.dataset)el.dataset.fbe=String(step);var BASES=["__REL__","https://foamia.web.app","https://foamia.pages.dev"];var base=BASES[step-1];if(!base)return;var attrName=prop==="href"?"href":"src";var raw=el.getAttribute(attrName)||"";var path=raw;try{path=new URL(raw,location.href).pathname}catch(e){}if(!path||path.charAt(0)!=="/")return;var url=base==="__REL__"?path:base+path;var next=function(){window.__fmAssetFb(el,prop,step+1)};if(prop==="src"&&el.tagName==="SCRIPT"){var n=document.createElement("script");var attrs=el.attributes;for(var i=0;i<attrs.length;i++){var a=attrs[i];if(a.name==="src"||a.name==="onerror"||a.name==="data-fbe")continue;n.setAttribute(a.name,a.value)}if(!n.hasAttribute("async")&&!n.hasAttribute("defer"))n.async=false;n.dataset.fbe=String(step);n.onerror=next;n.src=url;if(el.parentNode)el.parentNode.replaceChild(n,el);}else{el.onerror=next;el.setAttribute(attrName,url);}}catch(e){}};</script>
+<meta charset="utf-8">
+<meta name="google-site-verification" content="9zYdEHJqRKNwYRGl9w4p4BKclTz-jobQefkbRPF9ds4" />
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Foamia Chat 接続診断</title>
+<meta name="description" content="Foamia Chat の接続診断ページ。サーバーへの接続状態、WebSocket、ブラウザの対応状況などをその場で確認できます。">
+<style>
+  body{font:15px/1.6 system-ui,sans-serif;max-width:720px;margin:24px auto;padding:0 16px;color:#0f172a}
+  h1{font-size:20px} code{background:#f1f5f9;padding:1px 5px;border-radius:4px;word-break:break-all}
+  .row{display:flex;gap:10px;padding:8px 0;border-bottom:1px solid #e2e8f0}
+  .ic{width:1.4em;flex:none;text-align:center}.ok{color:#047857}.ng{color:#b91c1c}.wa{color:#b45309}.ru{color:#64748b}
+  .v{margin-top:16px;padding:12px 14px;border-radius:10px;background:#f1f5f9}
+  button{padding:8px 18px;border-radius:999px;border:1px solid #0d9488;background:#0d9488;color:#fff;font-size:14px;cursor:pointer}
+  small{color:#64748b}
+</style>
+</head>
+<body>
+<h1>Foamia Chat 接続診断</h1>
+<p>チャットが サーバーとつながっているかを確認します。<br>
+<small>リアルタイム接続が使えないときは、定期的に読み込む方式に自動で切り替わります。</small></p>
+<button id="run" type="button">診断を実行</button>
+<div id="out"></div>
+<div id="verdict" class="v" hidden></div>
+<h2 style="font-size:16px;margin-top:28px">機能の稼働状況</h2>
+<div id="caps"></div>
+<script src="/app/config.js" onerror="__fmAssetFb(this,'src',2)"></script>
+<script src="/app/report-review.js" onerror="__fmAssetFb(this,'src',2)"></script>
+<script src="/app/foamia-backend.js" onerror="__fmAssetFb(this,'src',2)"></script>
+<script>
+(function () {
+  var out = document.getElementById('out'), vd = document.getElementById('verdict'), btn = document.getElementById('run');
+  function row(kind, text) {
+    var d = document.createElement('div'); d.className = 'row';
+    var i = document.createElement('span'); i.className = 'ic ' + kind; i.textContent = kind === 'ok' ? '✔' : kind === 'ng' ? '✖' : kind === 'wa' ? '▲' : '…';
+    var t = document.createElement('div'); t.textContent = text;
+    d.appendChild(i); d.appendChild(t); out.appendChild(d); return d;
+  }
+  function hex(n) { var a = new Uint8Array(n / 2); crypto.getRandomValues(a); return Array.prototype.map.call(a, function (b) { return b.toString(16).padStart(2, '0'); }).join(''); }
+  function withTimeout(url, opts, ms) {
+    var c = new AbortController(), t = setTimeout(function () { c.abort(); }, ms);
+    opts = opts || {}; opts.signal = c.signal;
+    return fetch(url, opts).finally(function () { clearTimeout(t); });
+  }
+
+  function run() {
+    out.textContent = ''; vd.hidden = true; btn.disabled = true;
+    var base = String(window.FOAMIA_CHAT_WORKER_BASE || '').replace(/\/+$/, '');
+    var r = { cfg: false, http: false, wsRoute: null, ws: false, wsInit: false };
+    var token = 'tk_' + hex(48);
+
+    row('ru', 'このサイトのオリジン: ' + location.origin + '  (Worker の許可リストに必要)');
+    if (!/^https:\/\//.test(base)) {
+      row('ng', 'config.js の FOAMIA_CHAT_WORKER_BASE が https:// から始まっていません: "' + base + '"');
+      return finish(r);
+    }
+    r.cfg = true; row('ok', 'Worker URL: ' + base);
+
+    // 1) HTTP (D1) 同期
+    var p = withTimeout(base + '/__chat/sync', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ roomId: 'default', since: 0, clientToken: token, presence: { token: token, name: '', status: 'online', stealth: true, typing: false } })
+    }, 10000).then(function (res) {
+      return res.json().catch(function () { return null; }).then(function (d) {
+        if (res.ok && d && d.ok !== false) {
+          r.http = true;
+          row('ok', 'HTTP 同期 OK (メッセージ ' + ((d.messages || []).length) + ' 件, 経路: ' + (d.via || '不明') + ')');
+        } else row('ng', 'HTTP 同期が失敗: HTTP ' + res.status + (d && d.error ? ' / ' + d.error : ''));
+      });
+    }, function (e) {
+      row('ng', 'HTTP 同期に接続できません (' + (e && e.name === 'AbortError' ? '10秒でタイムアウト' : 'CORS で拒否、または URL/ネットワーク不良') + ')');
+    });
+
+    // 1.5) 制御API (/__ctl: ルーム・通報・NGワード)
+    p = p.then(function () {
+      var ctl = String(window.FOAMIA_CTL_BASE || base).replace(/\/+$/, '');
+      return withTimeout(ctl + '/__ctl/health', {}, 10000).then(function (res) {
+        var isCtl = res.headers.get('X-Foamia-Ctl') === '1';
+        return res.json().catch(function () { return null; }).then(function (d) {
+          if (res.ok && isCtl && d && d.db) row('ok', '制御API OK (D1 に接続: ルーム・通報・NGワードが利用できます)');
+          else if (!isCtl) row('ng', '制御API (/__ctl) が見つかりません。worker/ をデプロイした Worker か、config.js の FOAMIA_CTL_BASE を確認してください');
+          else row('ng', '制御API は応答しましたが D1 に接続できません: ' + ((d && d.error) || 'HTTP ' + res.status));
+        });
+      }, function () { row('ng', '制御API に接続できません (CORS: Worker の ALLOWED_ORIGINS に ' + location.origin + ' を追加してください)'); });
+    });
+
+    // 2) WebSocket ルートの存在確認 (通常の GET に 426 Upgrade Required が返れば経路あり)
+    var wsUrl = base.replace(/^https:/, 'wss:') + '/__chat/ws?room=default&token=' + encodeURIComponent(token) + '&since=0';
+    p = p.then(function () {
+      return withTimeout(base + '/__chat/ws?room=default&token=' + encodeURIComponent(token) + '&since=0', {}, 8000).then(function (res) {
+        r.wsRoute = res.status;
+        if (res.status === 426) row('ok', 'WebSocket ルートあり (HTTP 426 Upgrade Required)');
+        else if (res.status === 404) row('ng', 'WebSocket ルートがありません (404)。Worker が古い版か、/__chat/ws が未実装です');
+        else row('wa', 'WebSocket ルートの応答: HTTP ' + res.status);
+      }, function () { row('wa', 'WebSocket ルートの事前確認は CORS のため判定できません (次の接続試験で判定)'); });
+    });
+
+    // 3) WebSocket ハンドシェイク
+    p = p.then(function () {
+      return new Promise(function (resolve) {
+        var done = false, opened = false, row0 = row('ru', 'WebSocket 接続を試験中…');
+        var sock;
+        function end(kind, text) { if (done) return; done = true; try { sock.close(); } catch (e) {} row0.parentNode && row0.parentNode.removeChild(row0); row(kind, text); resolve(); }
+        var timer = setTimeout(function () { end('ng', 'WebSocket が 10 秒以内に開通しませんでした'); }, 10000);
+        try { sock = new WebSocket(wsUrl); } catch (e) { clearTimeout(timer); return end('ng', 'WebSocket を作成できません: ' + e.message); }
+        sock.onopen = function () { opened = true; r.ws = true; };
+        sock.onmessage = function (ev) {
+          var d = null; try { d = JSON.parse(ev.data); } catch (e) {}
+          if (d && d.type === 'init') { r.wsInit = true; clearTimeout(timer); end('ok', 'WebSocket 開通 OK (init 受信: メッセージ ' + ((d.messages || []).length) + ' 件)'); }
+        };
+        sock.onclose = function (ev) {
+          clearTimeout(timer);
+          if (opened) end(r.wsInit ? 'ok' : 'wa', 'WebSocket は開通しましたが init を受信する前に閉じました (code ' + ev.code + ')');
+          else end('ng', 'WebSocket ハンドシェイクが拒否されました (code ' + ev.code + ')');
+        };
+      });
+    });
+    p.then(function () { finish(r); });
+  }
+
+  function finish(r) {
+    var m;
+    if (!r.cfg) m = 'config.js の FOAMIA_CHAT_WORKER_BASE を Worker の https:// URL にしてください。';
+    else if (!r.http) m = 'Worker に届いていません。URL が正しいか、Worker の CORS 許可に ' + location.origin + ' が含まれているかを確認してください。この状態ではチャットは送受信できません。';
+    else if (r.ws && r.wsInit) m = 'WebSocket と HTTP の両方が正常です。チャットは WebSocket (リアルタイム) で動作します。';
+    else if (r.http && !r.ws) m = 'HTTP は動きますが WebSocket が開通しません。チャットは数秒おきのポーリングで動いている状態です(スプレッドシートではなく Worker の HTTP を使用)。' +
+      'Worker 側で次を確認してください: (1) /__chat/ws が Durable Object (FoamiaRoom) へ転送されていること、(2) wrangler.toml の Durable Object バインディングと migrations がデプロイ済みであること、(3) Origin の許可に ' + location.origin + ' が含まれていること。';
+    else m = 'WebSocket は開通しましたが初期データを受信できませんでした。Worker の Durable Object 側のログを確認してください。';
+    vd.textContent = m; vd.hidden = false; btn.disabled = false;
+  }
+
+  /* 機能の稼働状況 (backend の rpcTable が宣言した条件を表示) */
+  (function () {
+    var box = document.getElementById('caps');
+    if (!window.FoamiaBackend) { box.textContent = 'foamia-backend.js を読み込めませんでした'; return; }
+    window.FoamiaBackend.capabilities().forEach(function (c) {
+      var d = document.createElement('div'); d.className = 'row';
+      var i = document.createElement('span'); i.className = 'ic ' + (c.status === 'ok' ? 'ok' : c.status === 'limited' ? 'wa' : 'ng');
+      i.textContent = c.status === 'ok' ? '✔' : c.status === 'limited' ? '▲' : '✖';
+      var t = document.createElement('div'); t.textContent = c.label + (c.note ? ' — ' + c.note : '');
+      d.appendChild(i); d.appendChild(t); box.appendChild(d);
+    });
+  })();
+  btn.addEventListener('click', run);
+  run();
+})();
+</script>
+</body>
+</html>

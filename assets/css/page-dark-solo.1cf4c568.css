@@ -1,0 +1,7 @@
+@media screen and (prefers-color-scheme:dark){
+:root{color-scheme:dark}
+html,body,body :is(div,main,section,header,nav,footer){background:#0c1615!important;color:#e8f4f2!important;border-color:#2b4743!important}
+body :is(h1,h2,h3,p,li,span,em,strong,small){color:#e8f4f2!important;-webkit-text-fill-color:currentColor!important}
+body a{color:#7fe0d3!important}
+body :is(a[class*=btn],button){background:#0f766e!important;color:#fff!important}
+}

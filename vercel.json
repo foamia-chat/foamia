@@ -1,0 +1,737 @@
+{
+  "cleanUrls": true,
+  "trailingSlash": false,
+  "redirects": [
+    {
+      "source": "/ai-info",
+      "destination": "/foamspark",
+      "permanent": true
+    },
+    {
+      "source": "/ai-info.html",
+      "destination": "/foamspark",
+      "permanent": true
+    },
+    {
+      "source": "/about",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/about.html",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/blocks/community",
+      "destination": "/blocks",
+      "permanent": true
+    },
+    {
+      "source": "/community",
+      "destination": "/blocks",
+      "permanent": true
+    },
+    {
+      "source": "/community/",
+      "destination": "/blocks",
+      "permanent": true
+    },
+    {
+      "source": "/product/chat/guide",
+      "destination": "/guide",
+      "permanent": true
+    },
+    {
+      "source": "/product/chat/faq",
+      "destination": "/faq",
+      "permanent": true
+    },
+    {
+      "source": "/product/chat/terms",
+      "destination": "/terms",
+      "permanent": true
+    },
+    {
+      "source": "/product/chat/privacy",
+      "destination": "/privacy",
+      "permanent": true
+    },
+    {
+      "source": "/product/chat/rules",
+      "destination": "/rules",
+      "permanent": true
+    },
+    {
+      "source": "/product/chat/rooms",
+      "destination": "/rooms",
+      "permanent": true
+    },
+    {
+      "source": "/product/chat/features",
+      "destination": "/features",
+      "permanent": true
+    },
+    {
+      "source": "/product/chat/safety",
+      "destination": "/safety",
+      "permanent": true
+    },
+    {
+      "source": "/product/chat/schools",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/product/chat/status",
+      "destination": "/status",
+      "permanent": true
+    },
+    {
+      "source": "/product/chat/changelog",
+      "destination": "/changelog",
+      "permanent": true
+    },
+    {
+      "source": "/product/chat/ai",
+      "destination": "/ai",
+      "permanent": true
+    },
+    {
+      "source": "/product/chat/glossary",
+      "destination": "/glossary",
+      "permanent": true
+    },
+    {
+      "source": "/product/chat/tips",
+      "destination": "/tips",
+      "permanent": true
+    },
+    {
+      "source": "/product/chat/accessibility",
+      "destination": "/accessibility",
+      "permanent": true
+    },
+    {
+      "source": "/product/chat/news",
+      "destination": "/news",
+      "permanent": true
+    },
+    {
+      "source": "/product/chat/contact",
+      "destination": "/contact",
+      "permanent": true
+    },
+    {
+      "source": "/product/chat/roadmap",
+      "destination": "/roadmap",
+      "permanent": true
+    },
+    {
+      "source": "/product/chat/credits",
+      "destination": "/credits",
+      "permanent": true
+    },
+    {
+      "source": "/product/chat/sitemap",
+      "destination": "/sitemap",
+      "permanent": true
+    },
+    {
+      "source": "/product/chat/brand",
+      "destination": "/brand",
+      "permanent": true
+    },
+    {
+      "source": "/product/chat/tech",
+      "destination": "/tech",
+      "permanent": true
+    },
+    {
+      "source": "/product/news",
+      "destination": "/news",
+      "permanent": true
+    },
+    {
+      "source": "/product/contact",
+      "destination": "/contact",
+      "permanent": true
+    },
+    {
+      "source": "/product/roadmap",
+      "destination": "/roadmap",
+      "permanent": true
+    },
+    {
+      "source": "/product/credits",
+      "destination": "/credits",
+      "permanent": true
+    },
+    {
+      "source": "/product/sitemap",
+      "destination": "/sitemap",
+      "permanent": true
+    },
+    {
+      "source": "/product/guide",
+      "destination": "/guide",
+      "permanent": true
+    },
+    {
+      "source": "/product/faq",
+      "destination": "/faq",
+      "permanent": true
+    },
+    {
+      "source": "/product/terms",
+      "destination": "/terms",
+      "permanent": true
+    },
+    {
+      "source": "/product/privacy",
+      "destination": "/privacy",
+      "permanent": true
+    },
+    {
+      "source": "/product/rules",
+      "destination": "/rules",
+      "permanent": true
+    },
+    {
+      "source": "/product/rooms",
+      "destination": "/rooms",
+      "permanent": true
+    },
+    {
+      "source": "/product/features",
+      "destination": "/features",
+      "permanent": true
+    },
+    {
+      "source": "/product/safety",
+      "destination": "/safety",
+      "permanent": true
+    },
+    {
+      "source": "/product/status",
+      "destination": "/status",
+      "permanent": true
+    },
+    {
+      "source": "/product/changelog",
+      "destination": "/changelog",
+      "permanent": true
+    },
+    {
+      "source": "/product/ai",
+      "destination": "/ai",
+      "permanent": true
+    },
+    {
+      "source": "/product/glossary",
+      "destination": "/glossary",
+      "permanent": true
+    },
+    {
+      "source": "/product/tips",
+      "destination": "/tips",
+      "permanent": true
+    },
+    {
+      "source": "/product/accessibility",
+      "destination": "/accessibility",
+      "permanent": true
+    },
+    {
+      "source": "/product/brand",
+      "destination": "/brand",
+      "permanent": true
+    },
+    {
+      "source": "/product/tech",
+      "destination": "/tech",
+      "permanent": true
+    },
+    {
+      "source": "/product/schools",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/fqa",
+      "destination": "/faq",
+      "permanent": true
+    },
+    {
+      "source": "/schools",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/product/chat",
+      "destination": "/products/chat",
+      "permanent": true
+    },
+    {
+      "source": "/product/blocks",
+      "destination": "/products/blocks",
+      "permanent": true
+    },
+    {
+      "source": "/product/canvas",
+      "destination": "/products/canvas",
+      "permanent": true
+    },
+    {
+      "source": "/product",
+      "destination": "/#products",
+      "permanent": true
+    },
+    {
+      "source": "/products",
+      "destination": "/#products",
+      "permanent": true
+    },
+    {
+      "source": "/products/",
+      "destination": "/#products",
+      "permanent": true
+    },
+    {
+      "source": "/product/chat/:page*",
+      "destination": "/products/chat",
+      "permanent": true
+    },
+    {
+      "source": "/product/:page*",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/chat",
+      "destination": "/products/chat",
+      "permanent": true
+    }
+  ],
+  "rewrites": [
+    {
+      "source": "/ai/:path*",
+      "destination": "/ai.html"
+    }
+  ],
+  "headers": [
+    {
+      "source": "/(.*)",
+      "headers": [
+        {
+          "key": "X-Content-Type-Options",
+          "value": "nosniff"
+        },
+        {
+          "key": "X-Frame-Options",
+          "value": "SAMEORIGIN"
+        },
+        {
+          "key": "Referrer-Policy",
+          "value": "strict-origin-when-cross-origin"
+        },
+        {
+          "key": "Strict-Transport-Security",
+          "value": "max-age=31536000; includeSubDomains"
+        },
+        {
+          "key": "Cross-Origin-Opener-Policy",
+          "value": "same-origin-allow-popups"
+        },
+        {
+          "key": "Permissions-Policy",
+          "value": "camera=(self), microphone=(self), geolocation=(), payment=(), usb=(), interest-cohort=()"
+        },
+        {
+          "key": "Content-Security-Policy",
+          "value": "frame-ancestors 'self'; object-src 'none'; base-uri 'self'"
+        }
+      ]
+    },
+    {
+      "source": "/accounts",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "no-store, max-age=0"
+        },
+        {
+          "key": "X-Content-Type-Options",
+          "value": "nosniff"
+        },
+        {
+          "key": "Permissions-Policy",
+          "value": "camera=(), microphone=(), geolocation=()"
+        },
+        {
+          "key": "X-Frame-Options",
+          "value": "DENY"
+        },
+        {
+          "key": "Content-Security-Policy",
+          "value": "frame-ancestors 'none'"
+        },
+        {
+          "key": "Referrer-Policy",
+          "value": "no-referrer"
+        }
+      ]
+    },
+    {
+      "source": "/accounts/:path*",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "no-store, max-age=0"
+        },
+        {
+          "key": "X-Content-Type-Options",
+          "value": "nosniff"
+        },
+        {
+          "key": "Permissions-Policy",
+          "value": "camera=(), microphone=(), geolocation=()"
+        },
+        {
+          "key": "X-Frame-Options",
+          "value": "DENY"
+        },
+        {
+          "key": "Content-Security-Policy",
+          "value": "frame-ancestors 'none'"
+        },
+        {
+          "key": "Referrer-Policy",
+          "value": "no-referrer"
+        }
+      ]
+    },
+    {
+      "source": "/app/(.*)/app.js",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public,max-age=31536000,immutable"
+        },
+        {
+          "key": "X-Content-Type-Options",
+          "value": "nosniff"
+        }
+      ]
+    },
+    {
+      "source": "/app/(.*)/modals",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public,max-age=31536000,immutable"
+        }
+      ]
+    },
+    {
+      "source": "/index.html",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "no-cache"
+        }
+      ]
+    },
+    {
+      "source": "/app/manifest.json",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "no-cache"
+        }
+      ]
+    },
+    {
+      "source": "/app/config.js",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "no-cache"
+        }
+      ]
+    },
+    {
+      "source": "/app/foamia-backend.js",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "no-cache"
+        }
+      ]
+    },
+    {
+      "source": "/admin",
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex"
+        },
+        {
+          "key": "Cache-Control",
+          "value": "no-store, max-age=0"
+        }
+      ]
+    },
+    {
+      "source": "/admin/:path*",
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex"
+        },
+        {
+          "key": "Cache-Control",
+          "value": "no-store, max-age=0"
+        }
+      ]
+    },
+    {
+      "source": "/(.*)",
+      "headers": [
+        {
+          "key": "X-Content-Type-Options",
+          "value": "nosniff"
+        },
+        {
+          "key": "Referrer-Policy",
+          "value": "strict-origin-when-cross-origin"
+        },
+        {
+          "key": "Strict-Transport-Security",
+          "value": "max-age=31536000"
+        },
+        {
+          "key": "X-Permitted-Cross-Domain-Policies",
+          "value": "none"
+        },
+        {
+          "key": "Permissions-Policy",
+          "value": "camera=(self), microphone=(self), geolocation=(self)"
+        },
+        {
+          "key": "Content-Security-Policy",
+          "value": "object-src 'none'; base-uri 'self'; frame-ancestors 'self'"
+        },
+        {
+          "key": "X-Frame-Options",
+          "value": "SAMEORIGIN"
+        }
+      ]
+    },
+    {
+      "source": "/support-gate.js",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "no-cache"
+        }
+      ]
+    },
+    {
+      "source": "/ai",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "no-cache"
+        },
+        {
+          "key": "Content-Security-Policy",
+          "value": "script-src 'self' 'unsafe-inline' https://www.gstatic.com https://foamia.web.app https://apis.google.com; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'"
+        },
+        {
+          "key": "X-Content-Type-Options",
+          "value": "nosniff"
+        },
+        {
+          "key": "Referrer-Policy",
+          "value": "strict-origin-when-cross-origin"
+        }
+      ]
+    },
+    {
+      "source": "/changelog",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "no-cache"
+        }
+      ]
+    },
+    {
+      "source": "/contact",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "no-cache"
+        }
+      ]
+    },
+    {
+      "source": "/foamspark",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "no-cache"
+        },
+        {
+          "key": "X-Content-Type-Options",
+          "value": "nosniff"
+        }
+      ]
+    },
+    {
+      "source": "/app/(.*)/themes.css",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public,max-age=31536000,immutable"
+        }
+      ]
+    },
+    {
+      "source": "/app/(.*)/liquid-glass.js",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public,max-age=31536000,immutable"
+        }
+      ]
+    },
+    {
+      "source": "/app/(.*)/liquid-glass.css",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public,max-age=31536000,immutable"
+        }
+      ]
+    },
+    {
+      "source": "/app/(.*)/chat-widgets.js",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public,max-age=31536000,immutable"
+        }
+      ]
+    },
+    {
+      "source": "/ai-info",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "no-cache"
+        }
+      ]
+    },
+    {
+      "source": "/assets/css/:path*",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public,max-age=31536000,immutable"
+        }
+      ]
+    },
+    {
+      "source": "/blocks/js/:path*",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "no-cache"
+        },
+        {
+          "key": "X-Content-Type-Options",
+          "value": "nosniff"
+        },
+        {
+          "key": "Referrer-Policy",
+          "value": "strict-origin-when-cross-origin"
+        },
+        {
+          "key": "Permissions-Policy",
+          "value": "camera=(), microphone=(), geolocation=()"
+        }
+      ]
+    },
+    {
+      "source": "/blocks/static/:path*",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "no-cache"
+        },
+        {
+          "key": "X-Content-Type-Options",
+          "value": "nosniff"
+        },
+        {
+          "key": "Referrer-Policy",
+          "value": "strict-origin-when-cross-origin"
+        },
+        {
+          "key": "Permissions-Policy",
+          "value": "camera=(), microphone=(), geolocation=()"
+        }
+      ]
+    },
+    {
+      "source": "/c",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "no-cache"
+        }
+      ]
+    },
+    {
+      "source": "/c/",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "no-cache"
+        }
+      ]
+    },
+    {
+      "source": "/c/index.html",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "no-cache"
+        }
+      ]
+    },
+    {
+      "source": "/ai/:path*",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "no-cache"
+        },
+        {
+          "key": "Content-Security-Policy",
+          "value": "script-src 'self' 'unsafe-inline' https://www.gstatic.com https://foamia.web.app https://apis.google.com; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'"
+        },
+        {
+          "key": "X-Content-Type-Options",
+          "value": "nosniff"
+        },
+        {
+          "key": "Referrer-Policy",
+          "value": "strict-origin-when-cross-origin"
+        }
+      ]
+    }
+  ]
+}

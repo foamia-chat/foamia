@@ -1,0 +1,16 @@
+User-agent: *
+Allow: /
+Allow: /logo.svg
+Allow: /logo-512.png
+Allow: /og.png
+Disallow: /inmu-chat
+Disallow: /inmu-chat.html
+Disallow: /admin
+Disallow: /admin-console-bridge
+Disallow: /diag
+Disallow: /legacy
+Disallow: /offline
+Disallow: /blocks/addons
+Disallow: /blocks/preview
+
+Sitemap: https://foamia.web.app/sitemap.xml

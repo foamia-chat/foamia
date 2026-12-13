@@ -1,0 +1,12 @@
+
+#foamiaLegalEntryDialog{width:min(92vw,520px);border:1px solid rgba(15,157,145,.24);border-radius:24px;padding:0;margin:auto;color:#102321;background:rgba(255,255,255,.97);box-shadow:0 24px 80px rgba(8,52,48,.22)}
+#foamiaLegalEntryDialog::backdrop{background:rgba(4,24,23,.48);backdrop-filter:blur(5px)}
+#foamiaLegalEntryDialog .entry-inner{padding:clamp(22px,5vw,32px)}
+#foamiaLegalEntryDialog h2{font-size:clamp(21px,4vw,26px);line-height:1.4;margin:0 0 12px}
+#foamiaLegalEntryDialog p{color:#526765;margin:0 0 16px}
+#foamiaLegalEntryDialog .entry-links{display:flex;flex-wrap:wrap;gap:10px;margin:0 0 22px}
+#foamiaLegalEntryDialog .entry-links a{color:#087f76;text-decoration:underline;text-underline-offset:3px;font-weight:700}
+#foamiaLegalEntryDialog .entry-actions{display:flex;justify-content:flex-end;flex-wrap:wrap;gap:10px}
+#foamiaLegalEntryDialog button{min-height:44px;border-radius:999px;padding:10px 20px;font:700 14px var(--font);cursor:pointer;border:1px solid rgba(15,157,145,.28);background:#fff;color:#24504b}
+#foamiaLegalEntryDialog button.primary{background:#0f9d91;color:#fff;border-color:#0f9d91}
+@media(prefers-reduced-motion:no-preference){#foamiaLegalEntryDialog[open]{animation:entry-pop .16s ease-out}@keyframes entry-pop{from{opacity:.65;transform:translateY(8px) scale(.985)}to{opacity:1;transform:none}}}

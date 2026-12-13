@@ -1,0 +1,749 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta name="google-site-verification" content="9zYdEHJqRKNwYRGl9w4p4BKclTz-jobQefkbRPF9ds4" />
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>INMU CHAT — Foamia Chat</title>
+<style id="inmuChatStyles">
+/* INMU CHAT — hidden search discovery + single-room theme */
+.inmu-search-suggestion{display:none;flex:0 0 100%;width:100%;order:30;margin-top:2px;}
+.inmu-search-suggestion.visible{display:block;animation:popIn .16s ease-out;}
+.inmu-search-open{display:flex;align-items:center;gap:11px;width:100%;min-height:54px;padding:7px 10px;border:1px solid #4c9d68;border-radius:12px;background:linear-gradient(110deg,#101d16,#1b3223 58%,#291a2c);color:#ecffe9;text-align:left;cursor:pointer;box-shadow:0 4px 16px rgba(14,42,24,.16);}
+.inmu-search-logo{display:grid;place-items:center;flex:0 0 39px;height:39px;border-radius:11px;background:linear-gradient(145deg,#223e26,#111c16);border:1px solid #8ae66c;color:#d6ff83;font-size:17px;font-weight:1000;letter-spacing:-1px;text-shadow:0 0 10px rgba(174,255,96,.6);}
+.inmu-search-copy{display:flex;flex:1;min-width:0;flex-direction:column;gap:2px;}.inmu-search-copy strong{font-size:13px;letter-spacing:.1em;color:#d2ff91;}.inmu-search-copy small{font-size:11px;color:#b7cbb8;}.inmu-search-action{font-size:11px;font-weight:900;color:#d5ff91;white-space:nowrap;}
+.inmu-room-banner{display:none;position:absolute;z-index:2;top:8px;left:12px;right:12px;min-height:112px;box-sizing:border-box;grid-template-columns:66px minmax(170px,1fr) auto;grid-template-rows:auto auto;align-items:center;gap:8px 12px;padding:10px 12px;border:1px solid rgba(160,255,124,.34);border-radius:16px;background:radial-gradient(ellipse at 8% 5%,rgba(105,224,111,.18),transparent 38%),linear-gradient(115deg,rgba(7,18,12,.97),rgba(18,34,24,.97) 58%,rgba(37,19,43,.97));color:#efffe9;box-shadow:0 10px 28px rgba(0,0,0,.22);overflow:hidden;}
+.inmu-room-banner::after{content:"810　114514　野獣　淫夢　810　114514";position:absolute;right:-20px;top:4px;white-space:nowrap;font-size:29px;font-weight:1000;letter-spacing:.12em;color:rgba(185,255,154,.045);pointer-events:none;transform:rotate(-7deg);}
+.inmu-room-banner.visible{display:grid;animation:popIn .2s ease-out;}
+.inmu-logo-tile{position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;}.inmu-logo-tile svg{display:block;width:66px;height:66px;filter:drop-shadow(0 0 9px rgba(120,255,132,.24));}.inmu-logo-tile span{margin-top:-3px;font-size:7px;letter-spacing:.19em;color:#a4d39f;font-weight:900;}
+.inmu-banner-copy{position:relative;z-index:1;display:flex;min-width:0;flex-direction:column;gap:3px;}.inmu-eyebrow{font-size:8px;letter-spacing:.16em;color:#8fca8c;font-weight:900;}.inmu-banner-copy>strong{font-size:18px;line-height:1.1;letter-spacing:.12em;color:#d4ff9a;text-shadow:0 0 15px rgba(172,255,102,.22);}.inmu-banner-copy>span{font-size:10px;color:#d1dfcb;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}.inmu-sticker-row{display:flex;flex-wrap:wrap;gap:4px;margin-top:3px;}.inmu-sticker-row span{border:1px solid rgba(167,255,135,.2);background:rgba(122,211,102,.09);padding:2px 6px;border-radius:999px;font-size:9px;font-weight:800;color:#c9efa9;}
+.inmu-art-grid{position:relative;z-index:1;display:flex;gap:5px;}.inmu-art-tile{display:flex;flex-direction:column;align-items:center;justify-content:center;width:58px;height:55px;border-radius:9px;border:1px solid rgba(213,255,176,.24);background:linear-gradient(145deg,#1b3923,#111c17);color:#d5ff86;font-size:17px;font-weight:1000;letter-spacing:-.05em;text-shadow:0 0 9px rgba(164,255,105,.5);transform:rotate(-2deg);}.inmu-art-tile small{font-size:6px;letter-spacing:.12em;color:#a8c39b;text-shadow:none;}.inmu-art-114{background:linear-gradient(145deg,#462323,#24171d);color:#ffc17e;text-shadow:0 0 9px rgba(255,169,93,.42);transform:rotate(2deg);}.inmu-art-yj{background:linear-gradient(145deg,#302044,#171526);color:#e2b9ff;text-shadow:0 0 9px rgba(190,137,255,.45);}
+.inmu-soundboard{position:relative;z-index:1;grid-column:1/-1;display:flex;align-items:center;gap:5px;flex-wrap:wrap;padding-top:6px;border-top:1px solid rgba(183,255,151,.13);}.inmu-sound-label{font-size:9px;font-weight:900;color:#a3d59b;letter-spacing:.08em;margin-right:2px;}.inmu-soundboard button{border:1px solid rgba(178,255,148,.28);border-radius:999px;background:rgba(104,194,91,.11);color:#e4ffda;padding:4px 9px;min-height:27px;font-size:9px;font-weight:800;cursor:pointer;}.inmu-soundboard button:active{transform:scale(.97);}.inmu-soundboard button.inmu-stop{min-width:26px;padding-inline:7px;color:#ffc6c6;border-color:rgba(255,150,150,.35);}.inmu-soundboard small{font-size:8px;color:#92ad91;margin-left:auto;}
+.inmu-room-active .bubble{background:linear-gradient(135deg,#142a1b,#1b2b22) !important;color:#edffe8;border:1px solid rgba(153,235,127,.18);}.inmu-room-active .mine .bubble{background:linear-gradient(135deg,#30203c,#211a2d) !important;color:#f4e9ff;border-color:rgba(199,153,239,.22);}.inmu-room-active .message-meta{color:#d4e6ce;}.inmu-room-active .room-header{background:linear-gradient(100deg,#101b14,#152319 58%,#24192a);border-bottom-color:rgba(151,235,126,.3);}.inmu-room-active .room-title-text{color:#d7ff9e;text-shadow:0 0 11px rgba(170,255,116,.24);letter-spacing:.08em;}.inmu-room-active .room-topic{color:#a7c89d;}.inmu-room-active .room-online-count{background:#203b27;color:#c8f8b6;}.inmu-room-active .chat-stage{background:radial-gradient(ellipse at 14% 5%,rgba(105,207,113,.14),transparent 32%),radial-gradient(ellipse at 92% 88%,rgba(167,79,198,.11),transparent 35%),linear-gradient(145deg,#07130c,#101b14 53%,#17101d);}.inmu-room-active .messages{top:132px;}.inmu-room-active #emptyState{top:calc(40% + 56px);color:#d9e9d5;}.inmu-room-active .composer-wrap{filter:drop-shadow(0 3px 12px rgba(0,0,0,.2));}.inmu-room-active .composer-wrap .message-input,.inmu-room-active .composer-wrap textarea{border-color:rgba(139,221,115,.35);}
+@media(max-width:650px){.inmu-room-banner{left:7px;right:7px;top:6px;min-height:142px;grid-template-columns:48px minmax(0,1fr);gap:5px 8px;padding:8px 9px;border-radius:13px;}.inmu-logo-tile svg{width:48px;height:48px;}.inmu-logo-tile span{font-size:6px;}.inmu-banner-copy>strong{font-size:16px;}.inmu-banner-copy>span{font-size:9px;}.inmu-eyebrow{font-size:7px;}.inmu-art-grid{display:none;}.inmu-soundboard{gap:4px;padding-top:5px;}.inmu-soundboard button{padding:4px 7px;font-size:8.5px;min-height:28px;}.inmu-soundboard small{margin-left:0;width:100%;}.inmu-room-active .messages{top:172px;}.inmu-room-active #emptyState{top:calc(40% + 76px);}}
+@media(prefers-reduced-motion:reduce){.inmu-search-suggestion.visible,.inmu-room-banner.visible{animation:none;}}
+
+/* INMU CHAT 7.14.2 — louder, still original meme-inspired artwork */
+.inmu-room-banner{grid-template-rows:auto auto auto auto;border-color:rgba(184,255,125,.58);background:radial-gradient(ellipse at 7% 2%,rgba(144,255,84,.22),transparent 34%),radial-gradient(ellipse at 95% 90%,rgba(198,85,255,.2),transparent 38%),linear-gradient(112deg,rgba(4,16,9,.985),rgba(16,37,20,.985) 48%,rgba(36,14,40,.985));}
+.inmu-room-banner::before{content:"野獣先輩　114514　810　1919　あくしろよ　野獣先輩　114514";position:absolute;left:-28px;bottom:28px;white-space:nowrap;font-size:17px;font-weight:1000;letter-spacing:.18em;color:rgba(204,255,160,.045);pointer-events:none;transform:rotate(4deg);}
+.inmu-room-banner::after{content:"野獣先輩!?　淫夢語録　114514　810　野獣先輩!?";color:rgba(220,176,255,.07);font-size:24px;}
+.inmu-logo-tile svg{animation:inmuBadgePulse 3.2s ease-in-out infinite;}
+@keyframes inmuBadgePulse{0%,100%{filter:drop-shadow(0 0 6px rgba(120,255,132,.2))}50%{filter:drop-shadow(0 0 16px rgba(190,255,105,.62))}}
+.inmu-banner-copy>strong{font-size:20px;letter-spacing:.16em;text-shadow:0 0 6px rgba(172,255,102,.45),0 0 18px rgba(172,255,102,.32);}
+.inmu-art-tile{box-shadow:inset 0 0 18px rgba(178,255,145,.07),0 4px 12px rgba(0,0,0,.2);}
+.inmu-art-tile:nth-child(2){animation:inmuTilt 4s ease-in-out infinite;}.inmu-art-tile.inmu-art-1919{background:linear-gradient(145deg,#453115,#241b10);color:#ffe29b;text-shadow:0 0 9px rgba(255,203,103,.45);transform:rotate(-2deg);}.inmu-art-tile.inmu-art-kbtit{background:linear-gradient(145deg,#252b4d,#17162b);color:#d0d5ff;text-shadow:0 0 9px rgba(149,160,255,.45);font-size:13px;transform:rotate(2deg);}
+@keyframes inmuTilt{0%,100%{transform:rotate(2deg) translateY(0)}50%{transform:rotate(-2deg) translateY(-3px)}}
+.inmu-soundboard{gap:5px 6px;}
+.inmu-soundboard button{border-color:rgba(190,255,130,.42);background:linear-gradient(135deg,rgba(77,169,59,.22),rgba(111,56,132,.2));box-shadow:inset 0 1px rgba(255,255,255,.04);}
+.inmu-soundboard button:hover,.inmu-quote-actions button:hover,.inmu-meme-strip button:hover{background:rgba(133,221,90,.24);border-color:#b7ff7e;transform:translateY(-1px);}
+.inmu-legend-deck{position:relative;z-index:1;grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center;padding:7px 8px;border:1px solid rgba(195,255,139,.28);border-radius:11px;background:linear-gradient(100deg,rgba(6,17,10,.82),rgba(34,17,42,.76));}
+.inmu-quote-panel{min-width:0;display:flex;flex-direction:column;gap:3px;}
+.inmu-quote-top{display:flex;gap:8px;align-items:center;justify-content:space-between;color:#a8d59a;font-size:8px;font-weight:900;letter-spacing:.1em;}
+.inmu-quote-top b{color:#e1c5ff;font-size:8px;white-space:nowrap;}
+.inmu-quote-panel>strong{color:#efffd7;font-size:16px;line-height:1.25;letter-spacing:.03em;text-shadow:0 0 10px rgba(170,255,120,.17);overflow-wrap:anywhere;}
+.inmu-quote-panel>strong.roll{animation:inmuQuotePop .24s ease-out;}
+@keyframes inmuQuotePop{from{opacity:.25;transform:translateY(5px) scale(.97)}to{opacity:1;transform:translateY(0) scale(1)}}
+.inmu-quote-tags{display:flex;gap:4px;flex-wrap:wrap;}
+.inmu-quote-tags span{font-size:7px;color:#c6e6b9;border:1px solid rgba(172,240,132,.2);border-radius:999px;padding:1px 5px;background:rgba(111,184,75,.08);}
+.inmu-quote-actions{display:flex;gap:5px;align-items:center;}
+.inmu-quote-actions button{min-height:31px;padding:5px 9px;border-radius:8px;border:1px solid rgba(195,255,139,.38);background:rgba(93,160,72,.16);color:#edffe3;font-size:9px;font-weight:900;white-space:nowrap;cursor:pointer;}
+.inmu-quote-actions button:last-child{background:linear-gradient(120deg,#385b2a,#543568);color:#f6eaff;border-color:rgba(222,177,255,.38);}
+.inmu-meme-strip{position:relative;z-index:1;grid-column:1/-1;display:flex;align-items:center;flex-wrap:wrap;gap:4px;padding:1px 0 2px;}
+.inmu-meme-strip>span{font-size:8px;color:#9bc38e;font-weight:900;margin-right:3px;letter-spacing:.07em;}
+.inmu-meme-strip button{border:1px solid rgba(196,255,148,.24);border-radius:999px;background:rgba(123,189,88,.1);color:#e4f6d8;font-size:8px;font-weight:800;padding:4px 7px;min-height:24px;cursor:pointer;}
+.inmu-room-active .messages{top:var(--inmu-banner-offset,224px);}
+.inmu-room-active #emptyState{top:calc(40% + 100px);}
+@media(max-width:650px){
+ .inmu-room-banner{grid-template-columns:48px minmax(0,1fr);grid-template-rows:auto auto auto auto;min-height:0;gap:5px 8px;padding:8px 9px 7px;}
+ .inmu-room-banner::before{font-size:13px;bottom:26px;}
+ .inmu-room-banner::after{font-size:19px;}
+ .inmu-soundboard{gap:4px;padding-top:5px;}
+ .inmu-soundboard button{padding:4px 7px;font-size:8px;min-height:27px;}
+ .inmu-legend-deck{grid-template-columns:minmax(0,1fr) auto;gap:6px;padding:6px;}
+ .inmu-quote-panel>strong{font-size:14px;}
+ .inmu-quote-actions button{flex:1;}
+ .inmu-meme-strip{gap:3px;flex-wrap:nowrap;overflow-x:auto;white-space:nowrap;scrollbar-width:none;padding-bottom:3px;}
+ .inmu-meme-strip::-webkit-scrollbar{display:none;}
+ .inmu-meme-strip>span{width:auto;flex:0 0 auto;}
+ .inmu-meme-strip button{font-size:7.5px;padding:4px 6px;min-height:25px;flex:0 0 auto;}
+ .inmu-quote-tags span:nth-child(n+4){display:none;}
+ .inmu-room-active .messages{top:var(--inmu-banner-offset,286px);}
+ .inmu-room-active #emptyState{top:calc(40% + 150px);}
+}
+@media(prefers-reduced-motion:reduce){.inmu-logo-tile svg,.inmu-art-tile:nth-child(2){animation:none!important}}
+
+/* INMU CHAT 7.14.2 — arcade, ticker and local mini-games */
+.inmu-ticker{position:relative;z-index:1;grid-column:1/-1;display:flex;align-items:center;gap:8px;min-width:0;overflow:hidden;padding:5px 8px;border:1px solid rgba(201,255,139,.22);border-radius:8px;background:linear-gradient(90deg,rgba(91,165,62,.15),rgba(125,63,151,.17));}
+.inmu-ticker-label{flex:0 0 auto;font-size:8px;font-weight:1000;letter-spacing:.13em;color:#d8ff8f;}
+.inmu-ticker-window{min-width:0;overflow:hidden;mask-image:linear-gradient(90deg,transparent,#000 4%,#000 96%,transparent);}
+.inmu-ticker-track{display:flex;align-items:center;gap:18px;width:max-content;animation:inmuTicker 32s linear infinite;color:#dceecf;font-size:9px;font-weight:800;white-space:nowrap;}
+.inmu-ticker-track i{font-style:normal;color:#b7ff7c;font-size:8px;}
+@keyframes inmuTicker{to{transform:translateX(-50%)}}
+.inmu-arcade{position:relative;z-index:1;grid-column:1/-1;border:1px solid rgba(206,255,148,.34);border-radius:12px;background:linear-gradient(115deg,rgba(12,28,17,.93),rgba(35,19,44,.94));overflow:hidden;}
+.inmu-arcade>summary{display:flex;align-items:center;gap:9px;min-height:46px;padding:6px 9px;cursor:pointer;list-style:none;color:#e7ffd6;}
+.inmu-arcade>summary::-webkit-details-marker{display:none;}
+.inmu-arcade>summary:focus-visible{outline:2px solid #c6ff70;outline-offset:-3px;border-radius:10px;}
+.inmu-arcade-mark{display:grid;place-items:center;flex:0 0 34px;width:34px;height:34px;border-radius:9px;background:linear-gradient(145deg,#caff73,#39a56e);color:#102016;font-size:12px;font-weight:1000;box-shadow:0 0 13px rgba(157,255,100,.25);}
+.inmu-arcade>summary>span:nth-child(2){display:flex;flex:1;min-width:0;flex-direction:column;gap:2px;}
+.inmu-arcade>summary b{font-size:11px;letter-spacing:.14em;color:#dcff9e;}
+.inmu-arcade>summary small{font-size:9px;color:#b7c9b1;}
+.inmu-arcade-open{font-size:8px;font-weight:1000;letter-spacing:.12em;color:#c4a0e7;white-space:nowrap;}
+.inmu-arcade[open] .inmu-arcade-open{color:#d9ff8e;}
+.inmu-arcade-body{display:flex;flex-direction:column;gap:8px;padding:0 9px 9px;animation:inmuArcadeOpen .18s ease-out;}
+@keyframes inmuArcadeOpen{from{opacity:.2;transform:translateY(-4px)}to{opacity:1;transform:translateY(0)}}
+.inmu-arcade-hero{display:flex;align-items:center;gap:10px;padding:9px;border:1px solid rgba(189,255,134,.2);border-radius:10px;background:radial-gradient(ellipse at 9% 50%,rgba(147,255,91,.17),transparent 40%),linear-gradient(115deg,rgba(13,30,18,.94),rgba(38,19,48,.9));}
+.inmu-beast-art{flex:0 0 84px;display:flex;flex-direction:column;align-items:center;gap:1px;}
+.inmu-beast-art svg{width:82px;height:68px;filter:drop-shadow(0 0 8px rgba(150,255,108,.23));}
+.inmu-beast-art span{font-size:6px;letter-spacing:.13em;color:#9fc59a;font-weight:900;}
+.inmu-arcade-hero-copy{display:flex;min-width:0;flex-direction:column;gap:3px;}
+.inmu-arcade-hero-copy b{font-size:10px;color:#c9efa9;}
+.inmu-arcade-hero-copy strong{font-size:17px;line-height:1.1;letter-spacing:.1em;color:#e5ff9a;text-shadow:0 0 12px rgba(175,255,112,.25);}
+.inmu-arcade-hero-copy small{font-size:9px;line-height:1.45;color:#c2d2bb;}
+.inmu-arcade-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;}
+.inmu-arcade-card{min-width:0;display:flex;flex-direction:column;gap:6px;padding:8px;border:1px solid rgba(188,255,140,.2);border-radius:10px;background:linear-gradient(145deg,rgba(20,43,26,.94),rgba(26,20,37,.95));}
+.inmu-card-heading{display:flex;align-items:center;justify-content:space-between;gap:6px;}
+.inmu-card-heading b{font-size:10px;color:#e2ffd0;}
+.inmu-card-heading span{font-size:7px;letter-spacing:.1em;color:#a9cb9d;font-weight:900;white-space:nowrap;}
+.inmu-slot-reels{display:flex;justify-content:center;gap:7px;padding:6px 0 2px;}
+.inmu-slot-reels span{display:grid;place-items:center;width:42px;height:43px;border:1px solid rgba(222,255,165,.68);border-radius:8px;background:linear-gradient(180deg,#f2ffd9,#b4db7f);box-shadow:inset 0 0 0 3px rgba(34,66,30,.12),0 3px 8px rgba(0,0,0,.2);color:#1a311d;font-size:24px;font-weight:1000;text-shadow:0 1px #fff;}
+.inmu-slot-reels.spinning span{animation:inmuReel .11s linear infinite;}
+@keyframes inmuReel{50%{transform:translateY(2px);filter:blur(.5px)}}
+.inmu-game-result{min-height:15px;text-align:center;color:#e7caFF;font-size:9px;overflow-wrap:anywhere;}
+.inmu-card-actions{display:flex;gap:5px;}
+.inmu-card-actions button,.inmu-synth-buttons button,.inmu-phrase-buttons button{min-height:29px;padding:5px 8px;border:1px solid rgba(190,255,140,.32);border-radius:7px;background:linear-gradient(120deg,rgba(79,153,62,.22),rgba(116,63,147,.2));color:#edffe5;font-size:9px;font-weight:900;cursor:pointer;}
+.inmu-card-actions button{flex:1;}
+.inmu-card-actions button:active,.inmu-synth-buttons button:active,.inmu-phrase-buttons button:active{transform:scale(.97);}
+.inmu-meter-value{text-align:center;color:#dcff91;font-size:23px;font-weight:1000;line-height:1.1;text-shadow:0 0 12px rgba(171,255,103,.24);font-variant-numeric:tabular-nums;}
+.inmu-meter-value span{font-size:11px;margin-left:2px;color:#c8a6e8;}
+.inmu-meter-track{height:8px;border-radius:99px;overflow:hidden;background:rgba(226,255,211,.12);}
+.inmu-meter-track span{display:block;height:100%;border-radius:inherit;background:linear-gradient(90deg,#6ecf7d,#d3ff6f,#c18af3);transition:width .3s ease;}
+.inmu-meter-card>strong{min-height:15px;text-align:center;color:#d8c4ef;font-size:9px;}
+.inmu-fortune-result{min-height:34px;display:grid;place-items:center;text-align:center;padding:4px;border:1px dashed rgba(223,194,255,.32);border-radius:7px;color:#f1ddff;font-size:12px;font-weight:1000;}
+.inmu-fortune-card>small,.inmu-synth-card p{margin:0;color:#a9c0a3;font-size:8px;line-height:1.4;}
+.inmu-synth-buttons{display:flex;flex-wrap:wrap;gap:4px;}
+.inmu-synth-buttons button{flex:1 1 30%;font-size:8px;}
+.inmu-synth-buttons button:last-child{flex-basis:100%;background:linear-gradient(100deg,#42662c,#56346d);color:#e8ffd5;}
+.inmu-phrase-bank{padding:8px;border:1px solid rgba(188,255,140,.2);border-radius:10px;background:rgba(4,13,8,.35);}
+.inmu-phrase-buttons{display:flex;flex-wrap:wrap;gap:4px;margin-top:7px;}
+.inmu-phrase-buttons button{min-height:26px;padding:4px 7px;font-size:8px;}
+.inmu-arcade-footer{display:flex;justify-content:space-between;gap:6px;flex-wrap:wrap;color:#79977c;font-size:6px;letter-spacing:.1em;font-weight:800;}
+.inmu-arcade button:hover{border-color:#c7ff87;background-color:rgba(146,226,97,.22);}
+.inmu-arcade button:focus-visible,.inmu-soundboard button:focus-visible,.inmu-meme-strip button:focus-visible{outline:2px solid #d2ff8e;outline-offset:2px;}
+@media(max-width:650px){.inmu-arcade>summary{min-height:44px;padding:5px 7px;}.inmu-arcade-body{padding:0 6px 7px;gap:6px;}.inmu-arcade-grid{gap:5px;}.inmu-arcade-card{padding:7px;gap:5px;}.inmu-slot-reels span{width:36px;height:38px;font-size:22px;}.inmu-card-actions button{font-size:8px;padding:5px 4px;}.inmu-arcade-hero{gap:6px;padding:7px;}.inmu-beast-art{flex-basis:68px;}.inmu-beast-art svg{width:68px;height:58px;}.inmu-arcade-hero-copy strong{font-size:14px;}.inmu-arcade-hero-copy small{font-size:8px;}.inmu-phrase-bank{padding:7px;}.inmu-arcade-footer{font-size:5.5px;}}
+@media(max-width:360px){.inmu-arcade-grid{grid-template-columns:minmax(0,1fr);}.inmu-arcade-hero-copy strong{font-size:13px;}}
+@media(prefers-reduced-motion:reduce){.inmu-ticker-track,.inmu-arcade-body,.inmu-slot-reels.spinning span{animation:none!important;}.inmu-meter-track span{transition:none;}}
+
+/* INMU SUPER FESTIVAL 7.14.4 */
+.inmu-mega-zone{margin:11px 0 5px;padding:11px;border:1px solid rgba(220,169,255,.34);border-radius:14px;background:radial-gradient(ellipse at 5% 0,rgba(191,105,255,.14),transparent 36%),radial-gradient(ellipse at 95% 95%,rgba(138,255,118,.10),transparent 35%),linear-gradient(140deg,rgba(21,10,31,.93),rgba(7,24,15,.94));color:#f3eaff}
+.inmu-mega-head{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:3px 2px 10px}.inmu-mega-head>div{display:flex;flex-direction:column;gap:3px;min-width:0}.inmu-mega-head span{font-size:8px;letter-spacing:.2em;color:#dbadff;font-weight:1000}.inmu-mega-head b{font-size:14px;color:#f0d9ff}.inmu-mega-head small{font-size:8px;color:#bbaac8;line-height:1.4}.inmu-mega-head>strong{width:48px;height:48px;flex:0 0 48px;display:grid;place-content:center;text-align:center;border:2px solid #cbff8c;border-radius:13px;background:linear-gradient(135deg,#31542b,#4f286b);color:#e6ffad;font-size:18px;line-height:.83;transform:rotate(5deg);box-shadow:0 0 16px rgba(194,255,130,.13)}.inmu-mega-head>strong small{font-size:6px;color:#e7d1ff;letter-spacing:.14em;margin-top:4px}.inmu-mega-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;align-items:start}.inmu-mega-grid .inmu-festival-card{background:linear-gradient(145deg,rgba(28,17,42,.96),rgba(10,28,17,.96));border-color:rgba(220,168,255,.22)}.inmu-mega-zone .inmu-festival-card>summary b{color:#f3e5ff}.inmu-mega-zone .inmu-festival-card>summary small{color:#b9a8c7}.inmu-mega-zone .inmu-fest-input{border-color:rgba(211,168,255,.25);background:#140f1e;color:#f7eeff}.inmu-mega-zone .inmu-fest-input:focus{border-color:#d4a8ff;box-shadow:0 0 0 2px rgba(207,151,255,.13)}.inmu-rps-choices,.inmu-soundpad-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}.inmu-rps-choices button,.inmu-soundpad-grid button{min-width:0;min-height:42px;border:1px solid rgba(212,172,255,.25);border-radius:9px;background:linear-gradient(140deg,rgba(105,67,139,.23),rgba(95,150,65,.15));color:#f4eaff;font-size:12px;font-weight:950}.inmu-soundpad-grid button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:16px}.inmu-soundpad-grid small{font-size:8px;color:#c8b4d8}.inmu-memory-head{display:flex;justify-content:space-between;align-items:center;color:#e8d7f7;font-size:9px}.inmu-memory-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}.inmu-memory-cell{aspect-ratio:1;min-width:0;border:1px solid rgba(219,176,255,.35);border-radius:8px;background:linear-gradient(140deg,#34214b,#17351f);color:#fff;font-size:clamp(15px,2.4vw,23px);font-weight:1000;display:grid;place-items:center}.inmu-memory-cell.open,.inmu-memory-cell.matched{background:linear-gradient(140deg,#d4ff91,#9e6bd0);color:#1d1630;border-color:#edffca}.inmu-memory-cell:disabled{opacity:1}.inmu-terminal-output{min-height:104px;max-height:170px;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;padding:9px;border:1px solid rgba(102,255,147,.23);border-radius:8px;background:#020904;color:#aaffb8;font:10px/1.55 ui-monospace,monospace}.inmu-terminal-row{display:flex;align-items:center;gap:5px}.inmu-terminal-row .inmu-fest-input{flex:1}.inmu-terminal-row button{min-height:38px;padding:6px 11px;border:1px solid #a9ef85;border-radius:8px;background:#31552e;color:#efffe2;font-size:10px;font-weight:900}#inmuMegaPoemResult{white-space:pre-line}.inmu-mega-zone canvas{display:block;width:100%;height:auto;aspect-ratio:25/14;border:1px solid rgba(209,174,255,.28);border-radius:9px;background:#0b0912}.inmu-mega-footer{margin-top:10px;padding-top:8px;border-top:1px solid rgba(217,176,255,.2);text-align:center;color:#9b87aa;font-size:7px;font-weight:900;letter-spacing:.13em}.inmu-mega-zone button{cursor:pointer;touch-action:manipulation}.inmu-mega-zone button:focus-visible{outline:2px solid #e4c0ff;outline-offset:2px}
+@media(max-width:650px){.inmu-mega-zone{padding:8px;margin:8px 0 4px}.inmu-mega-head b{font-size:12px}.inmu-mega-grid{grid-template-columns:minmax(0,1fr);gap:6px}.inmu-mega-zone .inmu-festival-card>summary{min-height:48px}.inmu-mega-zone .inmu-fest-actions button{min-height:40px;font-size:10px}.inmu-rps-choices button,.inmu-soundpad-grid button{min-height:46px}.inmu-memory-cell{font-size:clamp(18px,6vw,26px)}.inmu-terminal-output{font-size:11px}}
+@media(prefers-reduced-motion:reduce){.inmu-mega-zone *{scroll-behavior:auto!important;animation:none!important;transition:none!important}}
+
+/* INMU FESTIVAL 7.14.4 — large, responsive, local-only meme toolbox */
+.inmu-festival{position:relative;z-index:1;margin:10px 0 4px;padding:12px;border:1px solid rgba(184,255,125,.3);border-radius:15px;background:radial-gradient(ellipse at 8% 0,rgba(128,226,86,.12),transparent 36%),radial-gradient(ellipse at 92% 100%,rgba(188,93,238,.13),transparent 36%),linear-gradient(135deg,rgba(5,16,9,.82),rgba(19,26,23,.92) 55%,rgba(30,17,38,.9));color:#efffe9;overflow:hidden}
+.inmu-festival:before{content:"114514　810　淫夢　野獣先輩　114514　810";position:absolute;right:-28px;top:105px;white-space:nowrap;pointer-events:none;transform:rotate(-7deg);font-size:29px;font-weight:1000;letter-spacing:.16em;color:rgba(206,255,164,.035)}
+.inmu-festival-head{position:relative;display:flex;justify-content:space-between;align-items:center;gap:10px;padding:5px 2px 9px}.inmu-festival-kicker{font-size:8px;font-weight:1000;letter-spacing:.24em;color:#a7df8f}.inmu-festival-head h3{margin:3px 0;font-size:21px;letter-spacing:.1em;color:#dcff9f;text-shadow:0 0 15px rgba(186,255,125,.22)}.inmu-festival-head h3 em{font-size:11px;font-style:normal;color:#e4b9ff}.inmu-festival-head p{margin:0;color:#bdd0b8;font-size:10px;line-height:1.45}.inmu-festival-stamp{display:flex;flex:0 0 66px;width:66px;height:66px;align-items:center;justify-content:center;flex-direction:column;border:2px dashed rgba(220,255,164,.62);border-radius:50%;background:radial-gradient(circle,#29472b,#101e14 70%);box-shadow:0 0 18px rgba(146,230,93,.12);transform:rotate(8deg)}.inmu-festival-stamp b{font-size:23px;line-height:1;color:#d8ff8b;text-shadow:0 0 10px #7ab84c}.inmu-festival-stamp small{margin-top:3px;font-size:6px;letter-spacing:.12em;color:#c6d9bd}.inmu-festival-stats{display:flex;gap:5px;flex-wrap:wrap;margin:0 0 9px}.inmu-festival-stats span{padding:4px 8px;border:1px solid rgba(190,255,144,.2);border-radius:999px;background:rgba(129,193,89,.08);font-size:8px;color:#bfd7b5}.inmu-festival-stats b{color:#e1ff9f;margin-left:3px}.inmu-festival-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;align-items:start}.inmu-festival-card{min-width:0;border:1px solid rgba(188,255,143,.2);border-radius:11px;background:linear-gradient(145deg,rgba(14,31,18,.94),rgba(30,21,38,.92));overflow:hidden}.inmu-festival-card>summary{display:flex;align-items:center;gap:8px;min-height:54px;padding:8px 9px;cursor:pointer;list-style:none}.inmu-festival-card>summary::-webkit-details-marker{display:none}.inmu-fest-icon{display:grid;place-items:center;flex:0 0 32px;height:32px;border:1px solid rgba(210,255,169,.2);border-radius:9px;background:rgba(135,207,85,.11);font-size:17px}.inmu-festival-card>summary>span:nth-child(2){display:flex;min-width:0;flex:1;flex-direction:column;gap:2px}.inmu-festival-card>summary b{font-size:11px;color:#e5ffd4;letter-spacing:.025em}.inmu-festival-card>summary small{font-size:8px;color:#9fbd9b;line-height:1.35}.inmu-fest-open{font-size:8px;font-weight:900;color:#b9ed9c;white-space:nowrap}.inmu-festival-card[open]>summary{border-bottom:1px solid rgba(186,255,141,.13);background:rgba(127,191,87,.07)}.inmu-fest-body{display:flex;flex-direction:column;gap:8px;padding:9px}.inmu-fest-input{box-sizing:border-box;width:100%;min-width:0;min-height:34px;padding:7px 9px;border:1px solid rgba(184,255,140,.24);border-radius:8px;background:#101c15;color:#efffe8;font-size:11px;outline:none}.inmu-fest-input:focus{border-color:#b9f77e;box-shadow:0 0 0 2px rgba(174,239,116,.12)}.inmu-fest-field{display:flex;flex-direction:column;gap:4px;font-size:9px;font-weight:800;color:#b8d9ad}.inmu-dict-cats,.inmu-reaction-tabs{display:flex;flex-wrap:wrap;gap:4px}.inmu-dict-cats button,.inmu-reaction-tabs button{padding:5px 8px;border:1px solid rgba(185,255,136,.2);border-radius:999px;background:rgba(112,171,79,.08);color:#c9e7bc;font-size:8px;font-weight:900}.inmu-dict-cats button.active,.inmu-reaction-tabs button.active{background:linear-gradient(100deg,#426d36,#503264);border-color:#b9ef91;color:#fff}.inmu-dict-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;max-height:245px;overflow:auto;overscroll-behavior:contain}.inmu-dict-item{display:flex;min-width:0;align-items:center;gap:5px;padding:6px;border:1px solid rgba(177,240,135,.13);border-radius:7px;background:rgba(4,14,8,.4)}.inmu-dict-item>span{display:flex;min-width:0;flex:1;flex-direction:column;gap:2px}.inmu-dict-item b{font-size:9px;color:#eaffd9;overflow-wrap:anywhere}.inmu-dict-item small{font-size:7px;line-height:1.3;color:#a8c3a0}.inmu-dict-item button{flex:0 0 auto;padding:5px 6px;border:1px solid rgba(189,255,135,.23);border-radius:6px;background:rgba(109,174,77,.12);color:#e7ffce;font-size:8px;font-weight:900}.inmu-fest-note{font-size:8px;line-height:1.45;color:#8ca98a}.inmu-mixer-slots{display:grid;grid-template-columns:1fr 1fr;gap:6px}.inmu-mixer-slots label{display:flex;flex-direction:column;gap:4px;font-size:8px;color:#b3d3a7;font-weight:900}.inmu-mixer-result{display:grid;place-items:center;min-height:48px;padding:8px;border:1px dashed rgba(202,255,151,.3);border-radius:9px;background:linear-gradient(100deg,rgba(101,173,75,.1),rgba(164,91,191,.1));color:#e7ffce;text-align:center;font-size:14px;font-weight:1000;overflow-wrap:anywhere}.inmu-fest-actions{display:flex;gap:5px;flex-wrap:wrap}.inmu-fest-actions button,.inmu-combo-buttons button,.inmu-mission-box button{flex:1;min-height:32px;padding:6px 8px;border:1px solid rgba(187,255,138,.27);border-radius:7px;background:linear-gradient(120deg,rgba(79,153,62,.25),rgba(116,63,147,.2));color:#edffe5;font-size:9px;font-weight:900;cursor:pointer}.inmu-fest-actions button.primary{background:linear-gradient(110deg,#548a3d,#69428b);border-color:#c0f58c}.inmu-fest-actions button.danger{color:#ffd1d1;border-color:rgba(255,150,150,.35);background:rgba(150,45,56,.17)}.inmu-combo-buttons{display:flex;gap:4px;flex-wrap:wrap}.inmu-combo-buttons button{flex:0 1 auto;min-height:27px;font-size:8px}.inmu-bingo-head{display:flex;justify-content:space-between;gap:6px;align-items:center;color:#d8f5cb;font-size:9px}.inmu-bingo-head span{padding:3px 6px;border-radius:999px;background:rgba(179,112,222,.15);color:#e3c8ff;font-weight:900}.inmu-bingo-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px}.inmu-bingo-cell{min-width:0;aspect-ratio:1;display:grid;place-items:center;padding:0;border:1px solid rgba(192,255,145,.28);border-radius:7px;background:linear-gradient(145deg,#193122,#111e17);color:#e5ffd4;font-size:clamp(10px,2vw,15px);font-weight:1000;font-variant-numeric:tabular-nums}.inmu-bingo-cell.marked{background:linear-gradient(145deg,#b9ee79,#7eae4e);color:#172719;border-color:#ecffb6;box-shadow:0 0 9px rgba(190,255,120,.28)}.inmu-bingo-cell.free{font-size:8px;color:#e2c7ff;border-color:#b27ae0;background:linear-gradient(145deg,#45305b,#261b38)}.inmu-bingo-history{max-height:34px;overflow:auto;color:#a9c59f;font-size:8px;line-height:1.4}.inmu-quiz-progress{display:flex;justify-content:space-between;color:#b3d4a6;font-size:8px;font-weight:1000;letter-spacing:.08em}.inmu-quiz-progress b{color:#e2c0ff}.inmu-quiz-question{font-size:12px;line-height:1.5;color:#edffe4}.inmu-quiz-options{display:grid;grid-template-columns:1fr 1fr;gap:5px}.inmu-quiz-options button{min-height:34px;padding:6px;border:1px solid rgba(188,255,142,.24);border-radius:7px;background:rgba(92,154,65,.11);color:#eaffdf;font-size:9px;font-weight:850}.inmu-quiz-options button.correct{border-color:#b8ff77;background:rgba(116,203,72,.25)}.inmu-quiz-options button.wrong{border-color:#ff9797;background:rgba(181,69,69,.2)}.inmu-quiz-options button:disabled{opacity:.86}.inmu-quiz-feedback{min-height:26px;color:#c9dfbc;font-size:9px;line-height:1.4}.inmu-poster-card{grid-column:1/-1}.inmu-poster-card canvas{display:block;width:100%;height:auto;aspect-ratio:1200/630;border:1px solid rgba(195,255,147,.24);border-radius:8px;background:#07140b}.inmu-award-display{padding:10px;border:1px solid rgba(207,255,151,.28);border-radius:8px;background:linear-gradient(100deg,rgba(125,183,76,.15),rgba(175,97,212,.16));color:#e7ffd6;text-align:center;font-size:14px;font-weight:1000}.inmu-mission-box{display:flex;flex-direction:column;gap:5px;padding:8px;border:1px dashed rgba(198,255,150,.25);border-radius:8px;background:rgba(6,16,9,.4)}.inmu-mission-box b{color:#d9ff9d;font-size:9px}.inmu-mission-box span{color:#e9f9e2;font-size:11px}.inmu-mission-box button{flex:0 0 auto;min-height:28px}.inmu-reaction-grid{display:flex;flex-wrap:wrap;gap:5px;max-height:220px;overflow:auto}.inmu-reaction-grid button{min-height:30px;padding:5px 8px;border:1px solid rgba(187,255,138,.22);border-radius:7px;background:rgba(111,175,76,.1);color:#e8ffdf;font-size:9px;font-weight:850}.inmu-festival-bottom{display:flex;flex-direction:column;gap:3px;margin-top:10px;padding:9px;border-top:1px solid rgba(199,255,145,.17);text-align:center}.inmu-festival-bottom b{font-size:10px;letter-spacing:.13em;color:#dbff9c}.inmu-festival-bottom span{font-size:8px;color:#d3b6ee;letter-spacing:.09em}.inmu-festival-bottom small{font-size:7px;color:#8ea98a;line-height:1.4}
+@media(max-width:650px){.inmu-festival{margin:7px 0 3px;padding:9px;border-radius:12px}.inmu-festival-head h3{font-size:18px}.inmu-festival-stamp{flex-basis:54px;width:54px;height:54px}.inmu-festival-stamp b{font-size:20px}.inmu-festival-grid{grid-template-columns:minmax(0,1fr);gap:7px}.inmu-poster-card{grid-column:auto}.inmu-festival-card>summary{min-height:50px}.inmu-fest-body{padding:8px}.inmu-dict-list{grid-template-columns:1fr;max-height:210px}.inmu-fest-actions button{min-height:40px;font-size:10px}.inmu-quiz-options button{min-height:40px;font-size:10px}.inmu-bingo-cell{font-size:clamp(10px,4vw,16px)}.inmu-reaction-grid button{min-height:36px;font-size:10px}}
+@media(prefers-reduced-motion:reduce){.inmu-festival *{scroll-behavior:auto!important;animation:none!important;transition:none!important}}
+
+.inmu-world2{margin:12px 0 16px;padding:10px;border:1px solid rgba(177,255,120,.35);border-radius:15px;background:linear-gradient(150deg,#090f0b,#191020 58%,#091a16);color:#efffe4;box-shadow:0 12px 34px rgba(0,0,0,.24)}
+.inmu-world2-head{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px;border-radius:11px;background:radial-gradient(ellipse at 10% 50%,rgba(182,255,91,.18),transparent 50%),linear-gradient(110deg,#142819,#281536);border:1px solid rgba(199,255,137,.25)}
+.inmu-world2-head>div{display:flex;min-width:0;flex-direction:column;gap:4px}.inmu-world2-kicker{font-size:8px;letter-spacing:.18em;font-weight:1000;color:#c9ff91}.inmu-world2-head b{font-size:15px;color:#f0ffd9;line-height:1.3}.inmu-world2-head small{font-size:9px;color:#b7c8b3}.inmu-world2-head>strong{flex:0 0 48px;text-align:center;font-size:33px;line-height:1;color:#d8ff82;text-shadow:0 0 15px #8dda5b}.inmu-world2-head>strong small{display:block;font-size:7px;letter-spacing:.16em;color:#d2b2ed}
+.inmu-world2-status{display:flex;gap:6px;flex-wrap:wrap;padding:8px 2px}.inmu-world2-status span{flex:1;min-width:90px;padding:6px 8px;border-radius:8px;background:rgba(215,255,170,.07);border:1px solid rgba(215,255,170,.12);font-size:8px;color:#a9bda4;letter-spacing:.08em}.inmu-world2-status b{display:block;margin-top:3px;color:#e2ffad;font-size:12px;font-variant-numeric:tabular-nums}
+.inmu-world2-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}.inmu-world2-card{min-width:0;border:1px solid rgba(193,255,149,.2);border-radius:10px;background:linear-gradient(145deg,rgba(22,42,27,.95),rgba(29,19,39,.96));overflow:hidden}.inmu-world2-card>summary{display:flex;align-items:center;gap:8px;min-height:52px;padding:7px 9px;cursor:pointer;list-style:none}.inmu-world2-card>summary::-webkit-details-marker{display:none}.inmu-world2-card>summary>i{display:grid;place-items:center;flex:0 0 31px;width:31px;height:31px;border-radius:8px;background:rgba(191,255,127,.12);font-style:normal;font-size:17px}.inmu-world2-card>summary>span{display:flex;flex:1;min-width:0;flex-direction:column;gap:2px}.inmu-world2-card>summary b{font-size:10px;color:#e3ffcb}.inmu-world2-card>summary small{font-size:8px;line-height:1.35;color:#a5b89f}.inmu-world2-card>summary em{font-size:7px;font-style:normal;font-weight:1000;letter-spacing:.08em;color:#c79be8;white-space:nowrap}.inmu-world2-card[open]>summary{border-bottom:1px solid rgba(193,255,149,.13);background:rgba(175,255,112,.045)}.inmu-world2-body{display:flex;flex-direction:column;gap:8px;padding:9px}.inmu-w2-actions{display:flex;flex-wrap:wrap;gap:5px}.inmu-world2 button{min-height:34px;padding:6px 10px;border:1px solid rgba(201,255,151,.26);border-radius:8px;background:rgba(207,255,167,.08);color:#efffe5;font-size:10px;font-weight:800;cursor:pointer}.inmu-world2 button.primary{background:linear-gradient(110deg,#caff75,#72d994);border-color:#caff75;color:#122016}.inmu-world2 button:disabled{opacity:.4;cursor:not-allowed}.inmu-world2 button:focus-visible,.inmu-world2 input:focus-visible,.inmu-world2 textarea:focus-visible,.inmu-world2 select:focus-visible{outline:2px solid #d4ff8e;outline-offset:2px}.inmu-w2-note{font-size:8px;line-height:1.5;color:#a9b9a4}.inmu-w2-label{display:flex;flex-direction:column;gap:4px;font-size:9px;font-weight:800;color:#cbe6bd}.inmu-w2-label input,.inmu-w2-label select,.inmu-w2-textarea{box-sizing:border-box;width:100%;min-width:0;min-height:35px;padding:7px 9px;border:1px solid rgba(196,255,150,.24);border-radius:7px;background:#0d1511;color:#f1ffe8;font:inherit;font-size:11px}.inmu-w2-textarea{resize:vertical;line-height:1.5}.inmu-w2-progress{display:flex;flex-direction:column;gap:5px;font-size:8px;font-weight:900;color:#c9f0ad}.inmu-w2-progress>div{height:7px;border-radius:20px;background:#08110b;overflow:hidden}.inmu-w2-progress i{display:block;width:0;height:100%;border-radius:20px;background:linear-gradient(90deg,#96e65e,#e1ff7d);transition:width .2s}.inmu-w2-missions{display:flex;flex-direction:column;gap:5px}.inmu-w2-mission{display:flex;align-items:center;gap:7px;padding:6px 7px;border-radius:7px;background:rgba(255,255,255,.035);font-size:9px;color:#dcebd5}.inmu-w2-mission input{accent-color:#baff69}.inmu-w2-mission.done span{text-decoration:line-through;color:#8aa18b}.inmu-w2-capsule{display:grid;place-items:center;min-height:82px;padding:10px;border:1px dashed rgba(213,255,159,.35);border-radius:10px;background:radial-gradient(circle,#33452b,#111a13 70%);text-align:center;font-size:22px;font-weight:1000;color:#e3ff9e}.inmu-w2-capsule small{display:block;margin-top:5px;font-size:9px;color:#d0c0e1}.inmu-w2-collection{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;max-height:140px;overflow:auto}.inmu-w2-collect-item{padding:5px 3px;border:1px solid rgba(206,255,154,.15);border-radius:6px;text-align:center;font-size:8px;color:#b9d7ad}.inmu-w2-step-grid{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:3px}.inmu-w2-step-grid button{min-width:0;min-height:27px;padding:2px;border-radius:5px;font-size:8px}.inmu-w2-step-grid button.active{background:#caff75;color:#102016;border-color:#caff75}.inmu-w2-step-grid button.playing{box-shadow:0 0 0 2px #e4acff,0 0 12px #d8a4ff}.inmu-w2-poster{display:block;width:100%;height:auto;border:1px solid rgba(214,255,172,.2);border-radius:7px;background:#090c0a}.inmu-world2 canvas{display:block;max-width:100%;height:auto;border-radius:7px}.inmu-w2-verdict,.inmu-w2-news,.inmu-w2-blend{padding:10px;border-radius:9px;background:rgba(0,0,0,.25);border:1px solid rgba(194,255,149,.15);font-size:11px;line-height:1.6;color:#eaffdc;white-space:pre-wrap;overflow-wrap:anywhere}.inmu-w2-tap-stat{display:flex;align-items:baseline;justify-content:center;gap:7px}.inmu-w2-tap-stat b{font-size:35px;color:#d9ff85;font-variant-numeric:tabular-nums}.inmu-w2-tap-stat span{font-size:9px;color:#a9c49f}.inmu-w2-tap-stat small{font-size:9px;color:#d6b3ef}.inmu-w2-big-button{width:100%;min-height:66px !important;font-size:15px !important;background:linear-gradient(120deg,#315d36,#49255f) !important;border-color:#bfff7e !important}.inmu-w2-bingo{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}.inmu-w2-bingo button{min-height:48px;display:grid;place-items:center;font-size:10px;overflow-wrap:anywhere}.inmu-w2-bingo button.hit{background:#caff75;color:#112016;border-color:#e0ff9e}.inmu-w2-drawn{text-align:center;font-size:13px;font-weight:1000;letter-spacing:.12em;color:#e5ff9d}.inmu-w2-radio-title{text-align:center;font-size:13px;font-weight:1000;letter-spacing:.1em;color:#d8ff90}.inmu-w2-radio-text{min-height:46px;display:grid;place-items:center;padding:9px;border-radius:8px;background:#0b120e;border:1px solid rgba(195,255,145,.18);text-align:center;font-size:11px;color:#e8ffd7}.inmu-w2-match{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:5px}.inmu-w2-match button{min-height:56px;line-height:1.4}.inmu-w2-match>b{font-size:9px;color:#bca2d6}.inmu-world2-footer{display:flex;justify-content:space-between;gap:6px;flex-wrap:wrap;padding:9px 2px 1px;color:#a6bb9b;font-size:7px;letter-spacing:.08em}.inmu-world2-footer b{color:#d9ff9d}
+@media(max-width:650px){.inmu-world2{padding:7px;margin:8px 0 12px;border-radius:11px}.inmu-world2-head{padding:8px}.inmu-world2-head b{font-size:12px}.inmu-world2-grid{grid-template-columns:minmax(0,1fr);gap:6px}.inmu-world2-card>summary{min-height:48px}.inmu-world2-body{padding:7px;gap:7px}.inmu-w2-step-grid{gap:2px}.inmu-w2-step-grid button{min-height:30px;padding:1px;font-size:7px}.inmu-world2-status span{min-width:70px}.inmu-w2-match button{font-size:9px}}
+@media(prefers-reduced-motion:reduce){.inmu-w2-progress i{transition:none}}
+.inmu-world3{margin:12px 0 18px;padding:10px;border:1px solid rgba(200,255,122,.38);border-radius:16px;background:radial-gradient(ellipse at 5% 0%,rgba(168,255,99,.13),transparent 40%),radial-gradient(ellipse at 100% 100%,rgba(177,105,255,.15),transparent 45%),linear-gradient(145deg,#080d0a,#171020 58%,#071611);color:#f1ffe8;box-shadow:0 12px 34px rgba(0,0,0,.25)}
+.inmu-world3-head{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px;border:1px solid rgba(202,255,143,.28);border-radius:12px;background:linear-gradient(110deg,rgba(37,73,39,.8),rgba(58,29,79,.8))}
+.inmu-world3-head>div{display:flex;min-width:0;flex-direction:column;gap:4px}.inmu-world3-kicker{font-size:9px;letter-spacing:.2em;color:#d0ff94;font-weight:1000}.inmu-world3-head b{font-size:15px;color:#f2ffdc}.inmu-world3-head small{font-size:10px;line-height:1.5;color:#c8c1d2}.inmu-world3-head strong{font-size:28px;color:#d9ff83;text-shadow:0 0 15px #a1ff74;white-space:nowrap}
+.inmu-world3-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:8px 0}.inmu-world3-stats span{padding:7px;border:1px solid rgba(206,255,154,.13);border-radius:8px;background:rgba(255,255,255,.035);font-size:9px;color:#aabea3}.inmu-world3-stats b{display:block;margin-top:3px;font-size:13px;color:#e5ffb5;font-variant-numeric:tabular-nums}
+.inmu-world3-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}.inmu-world3-group{min-width:0;border:1px solid rgba(196,255,143,.2);border-radius:11px;background:linear-gradient(145deg,rgba(22,42,27,.96),rgba(29,18,39,.96));overflow:hidden}.inmu-world3-group>summary{display:flex;align-items:center;gap:8px;min-height:54px;padding:8px;list-style:none;cursor:pointer}.inmu-world3-group>summary::-webkit-details-marker{display:none}.inmu-world3-group>summary i{display:grid;place-items:center;flex:0 0 32px;width:32px;height:32px;border-radius:9px;background:rgba(201,255,140,.12);font-style:normal;font-size:18px}.inmu-world3-group>summary span{display:flex;flex:1;min-width:0;flex-direction:column;gap:2px}.inmu-world3-group>summary b{font-size:11px;color:#e5ffca}.inmu-world3-group>summary small{font-size:9px;color:#a9b99f;line-height:1.4}.inmu-world3-group>summary em{font-size:8px;color:#d6a7f4;font-style:normal;font-weight:1000;letter-spacing:.08em}.inmu-world3-group[open]>summary{border-bottom:1px solid rgba(198,255,143,.13);background:rgba(180,255,117,.045)}
+.inmu-world3-body{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;padding:8px}.inmu-world3-tool{display:flex;min-width:0;flex-direction:column;gap:6px;padding:8px;border:1px solid rgba(210,255,175,.12);border-radius:8px;background:rgba(0,0,0,.18)}.inmu-world3-tool h4{margin:0;font-size:10px;color:#e6ffc9;line-height:1.45}.inmu-world3-tool p{margin:0;font-size:9px;color:#a9b8a2;line-height:1.45}.inmu-world3-tool input,.inmu-world3-tool textarea,.inmu-world3-tool select{box-sizing:border-box;width:100%;min-width:0;min-height:33px;padding:7px 8px;border:1px solid rgba(199,255,149,.23);border-radius:7px;background:#0b1310;color:#f2ffe8;font:inherit;font-size:11px}.inmu-world3-tool textarea{resize:vertical;min-height:54px;line-height:1.5}.inmu-world3-tool button{min-height:32px;padding:6px 8px;border:1px solid rgba(203,255,147,.24);border-radius:7px;background:rgba(205,255,162,.09);color:#efffe7;font-size:9px;font-weight:850;cursor:pointer}.inmu-world3-tool button.primary{background:linear-gradient(110deg,#d1ff7b,#74dfa0);color:#152016;border-color:#d1ff7b}.inmu-world3-tool button:disabled{opacity:.45;cursor:not-allowed}.inmu-world3-actions{display:flex;flex-wrap:wrap;gap:5px}.inmu-world3-result{min-height:27px;padding:7px;border:1px solid rgba(200,255,145,.13);border-radius:7px;background:#09100c;color:#e8ffd7;font-size:10px;line-height:1.55;white-space:pre-wrap;overflow-wrap:anywhere}.inmu-world3-result:empty:before{content:'結果はここに表示';color:#758974}.inmu-world3-note{font-size:8px;color:#92a58e;line-height:1.5}.inmu-world3-pads{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}.inmu-world3-pads button{min-height:40px;background:linear-gradient(145deg,#213628,#322044)}.inmu-world3 canvas{display:block;width:100%;height:auto;max-width:100%;border-radius:7px;background:#080d0a;border:1px solid rgba(202,255,143,.18)}
+@media(max-width:650px){.inmu-world3{padding:7px;margin:8px 0 12px;border-radius:11px}.inmu-world3-head{padding:9px}.inmu-world3-head b{font-size:12px}.inmu-world3-grid{grid-template-columns:minmax(0,1fr);gap:6px}.inmu-world3-body{grid-template-columns:minmax(0,1fr);padding:7px}.inmu-world3-group>summary{min-height:48px}.inmu-world3-tool{padding:8px}.inmu-world3-stats span{min-width:0}}
+@media(prefers-reduced-motion:reduce){.inmu-world3 *{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
+#inmuRoomBanner .inmu-control-deck{grid-column:1/-1;position:relative;z-index:2;min-width:0;margin:5px 0 9px;padding:clamp(10px,1.5vw,16px);border:1px solid rgba(188,255,135,.28);border-radius:16px;background:linear-gradient(145deg,rgba(8,18,12,.97),rgba(19,17,31,.97));box-shadow:0 12px 30px rgba(0,0,0,.22),inset 0 1px rgba(255,255,255,.035);color:#efffe7}
+#inmuRoomBanner .inmu-deck-topline{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px}
+#inmuRoomBanner .inmu-deck-brand{display:flex;align-items:center;gap:10px;min-width:0}
+#inmuRoomBanner .inmu-deck-glyph{display:grid;place-items:center;flex:0 0 42px;width:42px;height:42px;border:1px solid rgba(200,255,134,.5);border-radius:13px;background:linear-gradient(145deg,#29472a,#3c2455);color:#e2ff9b;font-size:22px;font-weight:1000;text-shadow:0 0 12px rgba(203,255,125,.45);box-shadow:inset 0 1px rgba(255,255,255,.09)}
+#inmuRoomBanner .inmu-deck-brand>div{display:flex;flex-direction:column;gap:3px;min-width:0}
+#inmuRoomBanner .inmu-deck-brand b{color:#e0ffad;font-size:12px;letter-spacing:.14em}
+#inmuRoomBanner .inmu-deck-brand small{color:#aebda9;font-size:10px;line-height:1.45}
+#inmuRoomBanner .inmu-deck-live{display:flex;align-items:center;gap:6px;flex-wrap:wrap;justify-content:flex-end;color:#9caf9a;font-size:8px;font-weight:900;letter-spacing:.08em}
+#inmuRoomBanner .inmu-deck-live i{width:7px;height:7px;border-radius:50%;background:#9df76f;box-shadow:0 0 10px #9df76f}
+#inmuRoomBanner .inmu-deck-live b{padding:4px 7px;border:1px solid rgba(191,255,133,.22);border-radius:999px;background:rgba(134,210,82,.09);color:#d9ff9a;font-variant-numeric:tabular-nums}
+#inmuRoomBanner .inmu-deck-search-row{display:flex;gap:7px;min-width:0}
+#inmuRoomBanner .inmu-deck-search{display:flex;align-items:center;gap:8px;flex:1;min-width:0;min-height:44px;padding:0 9px;border:1px solid rgba(202,255,151,.28);border-radius:11px;background:#090f0c;color:#d9ff9b}
+#inmuRoomBanner .inmu-deck-search>span{font-size:22px;line-height:1;color:#c4ff8b}
+#inmuRoomBanner .inmu-deck-search input{flex:1;min-width:0;width:100%;border:0;outline:0;background:transparent;color:#f3ffe9;font:inherit;font-size:13px}
+#inmuRoomBanner .inmu-deck-search input::placeholder{color:#7d927b}
+#inmuRoomBanner .inmu-deck-search button{flex:0 0 28px;width:28px;height:28px;border:0;border-radius:8px;background:rgba(255,255,255,.07);color:#d9ffb1;font-size:18px;cursor:pointer}
+#inmuRoomBanner .inmu-deck-icon-action{flex:0 0 44px;min-width:44px;min-height:44px;border:1px solid rgba(208,171,255,.32);border-radius:11px;background:linear-gradient(145deg,#422d5b,#1d3625);color:#f0ddff;font-size:19px;cursor:pointer}
+#inmuRoomBanner .inmu-deck-filters,#inmuRoomBanner .inmu-deck-tabs{display:flex;gap:5px;align-items:center;min-width:0;overflow-x:auto;padding:8px 0 3px;scrollbar-width:none;overscroll-behavior-x:contain}
+#inmuRoomBanner .inmu-deck-filters::-webkit-scrollbar,#inmuRoomBanner .inmu-deck-tabs::-webkit-scrollbar{display:none}
+#inmuRoomBanner .inmu-deck-filters button{flex:0 0 auto;min-height:32px;padding:5px 10px;border:1px solid rgba(186,255,139,.19);border-radius:999px;background:rgba(115,174,80,.08);color:#b9d1af;font-size:10px;font-weight:850;white-space:nowrap;cursor:pointer}
+#inmuRoomBanner .inmu-deck-filters button.active{border-color:#caff87;background:linear-gradient(100deg,#49733c,#58366d);color:#fff}
+#inmuRoomBanner .inmu-deck-tabs{padding:9px 0 7px;border-bottom:1px solid rgba(198,255,150,.14)}
+#inmuRoomBanner .inmu-deck-tabs button{flex:1 0 auto;min-height:40px;padding:7px 11px;border:1px solid rgba(208,176,255,.2);border-radius:9px;background:linear-gradient(145deg,rgba(43,31,57,.78),rgba(17,42,26,.78));color:#c9bbd8;font-size:10px;font-weight:950;letter-spacing:.05em;white-space:nowrap;cursor:pointer}
+#inmuRoomBanner .inmu-deck-tabs button.active{border-color:#c7ff8b;background:linear-gradient(110deg,#416c36,#4b3568);color:#fff;text-shadow:0 1px 4px rgba(0,0,0,.35);box-shadow:0 0 14px rgba(172,245,117,.12)}
+#inmuRoomBanner .inmu-deck-quick-actions{display:flex;gap:6px;flex-wrap:wrap;padding:9px 0 3px}
+#inmuRoomBanner .inmu-deck-quick-actions button,#inmuRoomBanner .inmu-deck-bottom-actions button{min-height:34px;padding:6px 9px;border:1px solid rgba(194,255,143,.22);border-radius:8px;background:rgba(112,170,75,.1);color:#e6f6dc;font-size:9px;font-weight:850;cursor:pointer}
+#inmuRoomBanner .inmu-deck-quick-actions button:first-child{background:linear-gradient(105deg,#416d36,#624078);border-color:rgba(210,255,163,.48);color:#fff}
+#inmuRoomBanner .inmu-deck-shortlists{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:7px}
+#inmuRoomBanner .inmu-deck-list{min-width:0;padding:8px;border:1px solid rgba(198,255,145,.14);border-radius:10px;background:rgba(255,255,255,.025)}
+#inmuRoomBanner .inmu-deck-list>div:first-child{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:6px}
+#inmuRoomBanner .inmu-deck-list>div:first-child b{color:#e0ffb3;font-size:10px}
+#inmuRoomBanner .inmu-deck-list>div:first-child small{color:#96a991;font-size:8px}
+#inmuRoomBanner .inmu-deck-shortcut-list{display:flex;gap:5px;flex-wrap:wrap;min-height:25px}
+#inmuRoomBanner .inmu-deck-shortcut-list>span{align-self:center;color:#859b83;font-size:9px}
+#inmuRoomBanner .inmu-deck-shortcut-list button{max-width:100%;min-height:29px;padding:5px 8px;border:1px solid rgba(211,178,255,.22);border-radius:7px;background:rgba(104,73,128,.14);color:#e9d9fa;font-size:9px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;cursor:pointer}
+#inmuRoomBanner .inmu-deck-results{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;margin-top:8px}
+#inmuRoomBanner .inmu-deck-results[hidden]{display:none!important}
+#inmuRoomBanner .inmu-deck-results button{min-width:0;padding:8px;border:1px solid rgba(193,255,144,.22);border-radius:8px;background:rgba(95,146,70,.1);color:#eaf7e0;text-align:left;cursor:pointer}
+#inmuRoomBanner .inmu-deck-results button b{display:block;font-size:10px;overflow-wrap:anywhere}
+#inmuRoomBanner .inmu-deck-results button small{display:block;margin-top:3px;color:#9fb29a;font-size:8px;line-height:1.35}
+#inmuRoomBanner .inmu-deck-bottom-actions{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:8px;padding-top:8px;border-top:1px solid rgba(192,255,143,.12)}
+#inmuRoomBanner .inmu-deck-bottom-actions>span{min-width:0;color:#8ca38a;font-size:8px;line-height:1.4}
+#inmuRoomBanner .inmu-deck-bottom-actions>div{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:4px}
+#inmuRoomBanner .inmu-deck-bottom-actions button{min-height:30px;padding:5px 7px;font-size:8px}
+#inmuRoomBanner .inmu-tool-star{position:absolute;z-index:5;top:8px;right:8px;display:grid;place-items:center;width:29px;height:29px;min-height:29px;padding:0;border:1px solid rgba(255,226,138,.3);border-radius:8px;background:rgba(7,12,10,.78);color:#aab89f;font-size:17px;line-height:1;cursor:pointer;backdrop-filter:blur(6px)}
+#inmuRoomBanner .inmu-tool-star[aria-pressed="true"]{border-color:#ffe38a;background:rgba(110,81,24,.5);color:#ffe58c;text-shadow:0 0 9px rgba(255,220,120,.6)}
+#inmuRoomBanner .inmu-festival-card,#inmuRoomBanner .inmu-world2-card,#inmuRoomBanner .inmu-world3-tool,#inmuRoomBanner .inmu-arcade-card{position:relative}
+#inmuRoomBanner .inmu-festival-card>summary,#inmuRoomBanner .inmu-world2-card>summary{padding-right:42px}
+#inmuRoomBanner .inmu-world3-tool{padding-top:35px}
+#inmuRoomBanner .inmu-arcade-card .inmu-tool-star{top:6px;right:6px}
+#inmuRoomBanner .inmu-tool-filter-hidden{display:none!important}
+#inmuRoomBanner [data-inmu-panel][hidden]{display:none!important}
+#inmuRoomBanner #inmuFestival.inmu-panel-wrapper-hidden{display:none!important}
+#inmuRoomBanner.inmu-deck-compact .inmu-control-deck{padding:8px;margin:3px 0 6px}
+#inmuRoomBanner.inmu-deck-compact .inmu-deck-shortlists{display:none}
+#inmuRoomBanner.inmu-deck-compact .inmu-deck-brand small{display:none}
+#inmuRoomBanner.inmu-deck-compact .inmu-festival-card>summary,#inmuRoomBanner.inmu-deck-compact .inmu-world2-card>summary{min-height:42px}
+#inmuRoomBanner.inmu-deck-compact .inmu-fest-body,#inmuRoomBanner.inmu-deck-compact .inmu-world2-body{gap:6px;padding:7px}
+#inmuRoomBanner.inmu-deck-compact .inmu-world3-tool{padding:30px 8px 8px}
+#inmuRoomBanner .inmu-festival-bottom{margin-top:8px}
+@media(max-width:650px){
+ #inmuRoomBanner .inmu-control-deck{padding:9px;margin:4px 0 7px;border-radius:13px}
+ #inmuRoomBanner .inmu-deck-glyph{flex-basis:36px;width:36px;height:36px;font-size:19px}
+ #inmuRoomBanner .inmu-deck-brand b{font-size:10px}
+ #inmuRoomBanner .inmu-deck-brand small{font-size:8px}
+ #inmuRoomBanner .inmu-deck-live{font-size:7px;gap:4px}
+ #inmuRoomBanner .inmu-deck-search{min-height:44px}
+ #inmuRoomBanner .inmu-deck-filters{gap:4px;padding-top:7px}
+ #inmuRoomBanner .inmu-deck-filters button{min-height:35px;padding:5px 9px;font-size:9px}
+ #inmuRoomBanner .inmu-deck-tabs button{min-height:42px;padding:6px 9px;font-size:9px}
+ #inmuRoomBanner .inmu-deck-quick-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}
+ #inmuRoomBanner .inmu-deck-quick-actions button{min-height:39px;font-size:9px}
+ #inmuRoomBanner .inmu-deck-shortlists{grid-template-columns:minmax(0,1fr);gap:6px}
+ #inmuRoomBanner .inmu-deck-list{padding:7px}
+ #inmuRoomBanner .inmu-deck-results{grid-template-columns:minmax(0,1fr)}
+ #inmuRoomBanner .inmu-deck-bottom-actions{align-items:flex-start;flex-direction:column}
+ #inmuRoomBanner .inmu-deck-bottom-actions>div{justify-content:flex-start}
+ #inmuRoomBanner .inmu-deck-bottom-actions button{min-height:36px;font-size:8px}
+ #inmuRoomBanner .inmu-tool-star{top:6px;right:6px;width:32px;height:32px}
+ #inmuRoomBanner .inmu-festival-card>summary,#inmuRoomBanner .inmu-world2-card>summary{padding-right:42px}
+}
+@media(prefers-reduced-motion:reduce){#inmuRoomBanner .inmu-control-deck *,#inmuRoomBanner .inmu-tool-star{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+/* 7.14.9: compact room header, clear hierarchy, touch-safe and scroll-contained panels */
+#inmuRoomBanner{grid-template-rows:auto auto auto auto;align-content:start;gap:7px 10px;padding:9px 11px;max-height:calc(100dvh - 18px);overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:rgba(195,255,137,.42) transparent}
+#inmuRoomBanner .inmu-logo-tile{width:58px;height:58px;align-self:center}
+#inmuRoomBanner .inmu-banner-copy{min-width:0;align-self:center}
+#inmuRoomBanner .inmu-banner-copy>strong{font-size:clamp(16px,2.2vw,21px);letter-spacing:.08em}
+#inmuRoomBanner .inmu-banner-copy>span{font-size:10px;line-height:1.4}
+#inmuRoomBanner .inmu-sticker-row{gap:4px;flex-wrap:wrap}
+#inmuRoomBanner .inmu-sticker-row span{padding:3px 6px;font-size:8px}
+#inmuRoomBanner .inmu-art-grid{grid-template-columns:repeat(3,minmax(42px,1fr));gap:4px;max-width:190px}
+#inmuRoomBanner .inmu-art-tile{min-height:32px;padding:3px 5px;font-size:10px}
+#inmuRoomBanner .inmu-lounge-details,#inmuRoomBanner #inmuArcade{grid-column:1/-1;min-width:0;border:1px solid rgba(190,255,132,.24);border-radius:12px;background:linear-gradient(115deg,rgba(10,24,14,.96),rgba(29,19,38,.96));overflow:hidden}
+#inmuRoomBanner .inmu-lounge-details>summary,#inmuRoomBanner #inmuArcade>summary{position:sticky;top:0;z-index:8;display:flex;align-items:center;gap:9px;min-height:42px;padding:6px 10px;background:linear-gradient(100deg,rgba(28,53,29,.98),rgba(42,29,56,.98));cursor:pointer;list-style:none}
+#inmuRoomBanner .inmu-lounge-details>summary::-webkit-details-marker,#inmuRoomBanner #inmuArcade>summary::-webkit-details-marker{display:none}
+#inmuRoomBanner .inmu-lounge-icon{display:grid;place-items:center;width:28px;height:28px;flex:none;border-radius:8px;background:linear-gradient(135deg,#a7ed65,#a76be0);color:#16231a;font-weight:1000}
+#inmuRoomBanner .inmu-lounge-title{display:flex;flex:1;min-width:0;flex-direction:column;gap:2px}
+#inmuRoomBanner .inmu-lounge-title b{font-size:11px;color:#ecffd8}
+#inmuRoomBanner .inmu-lounge-title small{font-size:9px;color:#b2c9a9}
+#inmuRoomBanner .inmu-lounge-badge{font-size:9px;font-weight:900;color:#d9ff98;white-space:nowrap}
+#inmuRoomBanner .inmu-lounge-body{display:flex;flex-direction:column;gap:7px;max-height:min(24dvh,230px);overflow:auto;overscroll-behavior:contain;padding:8px;scrollbar-width:thin}
+#inmuRoomBanner .inmu-lounge-body>.inmu-soundboard,#inmuRoomBanner .inmu-lounge-body>.inmu-legend-deck,#inmuRoomBanner .inmu-lounge-body>.inmu-meme-strip,#inmuRoomBanner .inmu-lounge-body>.inmu-ticker{grid-column:auto;width:100%;min-width:0;margin:0}
+#inmuRoomBanner .inmu-lounge-body .inmu-soundboard{padding:6px 0 2px;border-top:0}
+#inmuRoomBanner .inmu-lounge-body .inmu-ticker{min-height:26px}
+#inmuRoomBanner #inmuArcade[open]{max-height:min(54dvh,570px);overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:rgba(195,255,137,.42) transparent}
+#inmuRoomBanner #inmuArcade>.inmu-arcade-body{min-width:0}#inmuRoomBanner #inmuArcade:not([open])>.inmu-arcade-body,#inmuRoomBanner #inmuLoungeExtras:not([open])>.inmu-lounge-body{display:none}
+#inmuRoomBanner .inmu-arcade-hero{border-radius:10px}
+#inmuRoomBanner .inmu-control-deck{margin:4px 0 7px;padding:10px;border-radius:13px;background:linear-gradient(145deg,rgba(7,18,12,.985),rgba(20,17,31,.985));}
+#inmuRoomBanner .inmu-deck-topline{margin-bottom:8px}
+#inmuRoomBanner .inmu-deck-search{min-height:42px}
+#inmuRoomBanner .inmu-deck-filters{padding:5px 0 2px}
+#inmuRoomBanner .inmu-deck-tabs{padding:6px 0}
+#inmuRoomBanner .inmu-deck-quick-actions{padding:6px 0 2px}
+#inmuRoomBanner .inmu-deck-quick-actions button{min-height:34px}
+#inmuRoomBanner .inmu-deck-shortlists{margin-top:6px}
+#inmuRoomBanner .inmu-deck-list>div:first-child{margin-bottom:4px}
+#inmuRoomBanner .inmu-deck-mini-action{border:0;background:transparent;color:#d7f5c1;font-size:9px;font-weight:800;cursor:pointer}
+#inmuRoomBanner .inmu-profile-hud{display:flex;flex-direction:column;gap:6px;margin:7px 0;padding:9px;border:1px solid rgba(202,255,142,.22);border-radius:12px;background:linear-gradient(115deg,rgba(34,58,34,.62),rgba(51,34,68,.6));}
+#inmuRoomBanner .inmu-profile-head{display:flex;align-items:center;gap:8px;min-width:0}
+#inmuRoomBanner .inmu-profile-avatar{display:grid;place-items:center;flex:none;width:36px;height:36px;border:1px solid rgba(221,255,163,.4);border-radius:11px;background:linear-gradient(145deg,#315a35,#523b69);font-size:20px}
+#inmuRoomBanner .inmu-profile-identity{display:flex;flex:1;min-width:0;flex-direction:column;gap:2px}
+#inmuRoomBanner .inmu-profile-identity small{font-size:7px;color:#b4d49f;letter-spacing:.1em;font-weight:900}
+#inmuRoomBanner .inmu-profile-identity b{font-size:11px;color:#f1ffe8;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#inmuRoomBanner .inmu-profile-identity span{font-size:8px;color:#d2b6ed}
+#inmuRoomBanner .inmu-profile-score{display:flex;flex-direction:column;text-align:right;gap:2px}
+#inmuRoomBanner .inmu-profile-score b{font-size:12px;color:#e0ff94;font-variant-numeric:tabular-nums}
+#inmuRoomBanner .inmu-profile-score small{font-size:8px;color:#9fb59a}
+#inmuRoomBanner .inmu-profile-xpbar{height:6px;overflow:hidden;border-radius:99px;background:rgba(0,0,0,.34)}
+#inmuRoomBanner .inmu-profile-xpbar span{display:block;width:0;height:100%;border-radius:inherit;background:linear-gradient(90deg,#9fe95d,#d9b4ff);transition:width .2s ease}
+#inmuRoomBanner .inmu-profile-meta{display:flex;gap:8px;flex-wrap:wrap;color:#afc1a7;font-size:8px}
+#inmuRoomBanner .inmu-profile-meta b{color:#efffd8;font-variant-numeric:tabular-nums}
+#inmuRoomBanner .inmu-profile-actions{display:flex;align-items:center;gap:5px;flex-wrap:wrap}
+#inmuRoomBanner .inmu-profile-actions>button,#inmuRoomBanner .inmu-profile-edit>summary,#inmuRoomBanner .inmu-profile-edit-body button{min-height:32px;padding:5px 9px;border:1px solid rgba(192,255,136,.25);border-radius:8px;background:rgba(116,175,74,.15);color:#edffe0;font-size:9px;font-weight:850;cursor:pointer}
+#inmuRoomBanner .inmu-profile-actions>button:first-child{background:linear-gradient(110deg,#416e35,#604278);color:white}
+#inmuRoomBanner .inmu-profile-actions>button:disabled{opacity:.48;cursor:not-allowed}
+#inmuRoomBanner .inmu-profile-edit{position:relative}
+#inmuRoomBanner .inmu-profile-edit>summary{display:flex;align-items:center;list-style:none}
+#inmuRoomBanner .inmu-profile-edit>summary::-webkit-details-marker{display:none}
+#inmuRoomBanner .inmu-profile-edit-body{position:absolute;z-index:30;top:calc(100% + 6px);right:0;display:grid;grid-template-columns:minmax(120px,1fr) auto;gap:7px;min-width:min(290px,78vw);padding:10px;border:1px solid rgba(194,255,137,.35);border-radius:10px;background:#142018;box-shadow:0 12px 34px rgba(0,0,0,.38)}
+#inmuRoomBanner .inmu-profile-edit-body label{display:flex;flex-direction:column;gap:4px;color:#c6dcb9;font-size:8px}
+#inmuRoomBanner .inmu-profile-edit-body input,#inmuRoomBanner .inmu-profile-edit-body select{width:100%;min-width:0;min-height:34px;padding:6px 8px;border:1px solid rgba(197,255,145,.24);border-radius:7px;background:#0b120d;color:#f2ffe9;font:inherit;font-size:11px}
+#inmuRoomBanner .inmu-profile-edit-body button{align-self:end}
+#inmuRoomBanner .inmu-profile-status{margin:0;color:#9cb197;font-size:8px;line-height:1.35}
+#inmuRoomBanner .inmu-deck-filters [data-inmu-filter="other"]{margin-left:auto}
+#inmuRoomBanner .inmu-deck-quick-actions #inmuDeckFavoritesToggle[aria-pressed="true"]{border-color:#ffe38a;background:rgba(110,81,24,.5);color:#ffe58c}
+#inmuRoomBanner.inmu-focus-mode .inmu-art-grid,#inmuRoomBanner.inmu-focus-mode .inmu-lounge-details,#inmuRoomBanner.inmu-focus-mode .inmu-arcade-hero,#inmuRoomBanner.inmu-focus-mode .inmu-deck-shortlists{display:none!important}
+#inmuRoomBanner.inmu-focus-mode .inmu-control-deck{margin-top:0}
+#inmuRoomBanner .inmu-tool-filter-hidden{display:none!important}
+/* Large feature grids are rendered on demand when close to the viewport. */
+#inmuRoomBanner .inmu-arcade-card,#inmuRoomBanner .inmu-festival-card,#inmuRoomBanner .inmu-world2-card,#inmuRoomBanner .inmu-world3-tool{content-visibility:auto;contain-intrinsic-size:auto 150px}
+#inmuRoomBanner details[open].inmu-arcade-card,#inmuRoomBanner details[open].inmu-festival-card,#inmuRoomBanner details[open].inmu-world2-card,#inmuRoomBanner details[open].inmu-world3-tool{content-visibility:visible}
+@media(max-width:650px){
+ #inmuRoomBanner{left:6px;right:6px;top:5px;gap:5px 7px;padding:7px 8px;max-height:calc(100dvh - 10px);}
+ #inmuRoomBanner .inmu-logo-tile{width:46px;height:46px}
+ #inmuRoomBanner .inmu-banner-copy>strong{font-size:15px}
+ #inmuRoomBanner .inmu-banner-copy>span{font-size:8px}
+ #inmuRoomBanner .inmu-sticker-row span{font-size:7px;padding:2px 5px}
+ #inmuRoomBanner .inmu-art-grid{display:none}
+ #inmuRoomBanner .inmu-lounge-body{max-height:min(22dvh,180px);padding:6px}
+ #inmuRoomBanner #inmuArcade[open]{max-height:min(52dvh,460px)}
+ #inmuRoomBanner .inmu-profile-hud{padding:7px;gap:5px}
+ #inmuRoomBanner .inmu-profile-meta{gap:6px;font-size:7px}
+ #inmuRoomBanner .inmu-profile-actions>button,#inmuRoomBanner .inmu-profile-edit>summary{min-height:36px}
+ #inmuRoomBanner .inmu-profile-edit{flex:1 0 100%;min-width:0}
+ #inmuRoomBanner .inmu-profile-edit-body{position:static;right:auto;left:auto;display:grid;grid-template-columns:minmax(0,1fr);width:100%;min-width:0;box-sizing:border-box;margin-top:5px}
+ #inmuRoomBanner .inmu-deck-filters [data-inmu-filter="other"]{margin-left:0}
+}
+@media(prefers-reduced-motion:reduce){#inmuRoomBanner .inmu-profile-xpbar span{transition:none!important}}
+#inmuRoomBanner .inmu-profile-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:stretch;gap:6px;min-width:0}
+#inmuRoomBanner .inmu-profile-actions>button{width:100%;min-width:0;white-space:normal;line-height:1.25}
+#inmuRoomBanner .inmu-profile-edit{grid-column:1/-1;min-width:0;width:100%}
+#inmuRoomBanner .inmu-profile-edit>summary{width:100%;min-width:0;justify-content:center;box-sizing:border-box}
+#inmuRoomBanner .inmu-profile-edit-body{position:static;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto;gap:7px;width:100%;min-width:0;box-sizing:border-box;margin-top:6px}
+@media(max-width:650px){
+ #inmuRoomBanner .inmu-profile-edit{flex:initial;min-width:0;width:100%}
+ #inmuRoomBanner .inmu-profile-edit-body{position:static;display:grid;grid-template-columns:minmax(0,1fr);width:100%;min-width:0;box-sizing:border-box;margin-top:5px}
+}
+/* 7.15.0: mini header, display prefs, command palette, WORLD 4 */
+#inmuRoomBanner .inmu-mini-bar{display:none;grid-column:1/-1;align-items:center;gap:8px;min-height:34px}
+#inmuRoomBanner .inmu-mini-bar b{font-size:12px;letter-spacing:.12em;color:#d4ff9a}
+#inmuRoomBanner .inmu-mini-bar span{flex:1;font-size:10px;color:#b9d3b2;font-variant-numeric:tabular-nums}
+#inmuRoomBanner .inmu-mini-bar button{min-height:32px;padding:4px 10px;border:1px solid rgba(190,255,140,.3);border-radius:9px;background:rgba(104,194,91,.13);color:#ecffd8;font-size:11px;font-weight:800;cursor:pointer}
+#inmuRoomBanner.inmu-mini>*:not(.inmu-mini-bar),#inmuRoomBanner.inmu-autohide>*:not(.inmu-mini-bar){display:none!important}
+#inmuRoomBanner.inmu-mini .inmu-mini-bar,#inmuRoomBanner.inmu-autohide .inmu-mini-bar{display:flex}
+#inmuRoomBanner.inmu-mini,#inmuRoomBanner.inmu-autohide{min-height:0;grid-template-columns:1fr;grid-template-rows:auto;padding:6px 10px;overflow:hidden}
+#inmuRoomBanner.inmu-mini::after,#inmuRoomBanner.inmu-autohide::after{display:none}
+#inmuRoomBanner[data-accent="violet"]{filter:hue-rotate(150deg)}
+#inmuRoomBanner[data-accent="amber"]{filter:hue-rotate(-55deg)}
+#inmuRoomBanner[data-accent="cyan"]{filter:hue-rotate(85deg)}
+#inmuRoomBanner>*:not(.inmu-mini-bar){zoom:var(--inmu-zoom,1)}
+#inmuRoomBanner.inmu-less-decor .inmu-art-grid,#inmuRoomBanner.inmu-less-decor .inmu-sticker-row,#inmuRoomBanner.inmu-less-decor .inmu-logo-tile span{display:none!important}
+#inmuRoomBanner.inmu-less-decor::after{display:none}
+html.inmu-no-motion #inmuRoomBanner,html.inmu-no-motion #inmuRoomBanner *,html.inmu-no-motion .inmu-pal-back,html.inmu-no-motion .inmu-pal{animation:none!important;transition:none!important}
+#inmuRoomBanner button:focus-visible,#inmuRoomBanner input:focus-visible,#inmuRoomBanner select:focus-visible,#inmuRoomBanner textarea:focus-visible,#inmuRoomBanner summary:focus-visible{outline:2px solid #e2ffb0;outline-offset:2px}
+#inmuRoomBanner .inmu-ui-prefs{margin:6px 0;border:1px solid rgba(198,255,145,.18);border-radius:10px;background:rgba(255,255,255,.025)}
+#inmuRoomBanner .inmu-ui-prefs>summary{display:flex;align-items:center;gap:8px;min-height:38px;padding:5px 10px;cursor:pointer;list-style:none;font-size:11px;font-weight:800;color:#e0ffb3}
+#inmuRoomBanner .inmu-ui-prefs>summary::-webkit-details-marker{display:none}
+#inmuRoomBanner .inmu-ui-prefs>summary small{font-size:9px;color:#9fb59a;font-weight:500}
+#inmuRoomBanner .inmu-ui-prefs-body{display:flex;flex-direction:column;gap:8px;padding:6px 10px 10px}
+#inmuRoomBanner .inmu-ui-row{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;font-size:10px;color:#cfe3c6}
+#inmuRoomBanner .inmu-ui-row input[type=range]{flex:1;min-width:120px}
+#inmuRoomBanner .inmu-ui-row small{font-size:9px;color:#8ca38a}
+#inmuRoomBanner .inmu-ui-accents{display:flex;gap:5px}
+#inmuRoomBanner .inmu-ui-accents button,#inmuRoomBanner .inmu-ui-row>button{min-height:32px;padding:4px 11px;border:1px solid rgba(190,255,140,.28);border-radius:8px;background:rgba(255,255,255,.05);color:#eaffd6;font-size:10px;font-weight:800;cursor:pointer}
+#inmuRoomBanner .inmu-ui-accents button[aria-pressed=true]{border-color:#caff87;background:linear-gradient(100deg,#49733c,#58366d);color:#fff}
+#inmuRoomBanner .inmu-ui-check{display:flex;align-items:center;gap:8px;min-height:32px;font-size:10px;color:#dbeed2;cursor:pointer}
+#inmuRoomBanner .inmu-ui-check input{width:18px;height:18px;flex:none}
+.inmu-pal-back{position:fixed;inset:0;z-index:99999;display:flex;align-items:flex-start;justify-content:center;padding:max(12vh,env(safe-area-inset-top,0px)) 12px 12px;background:rgba(3,8,5,.62);backdrop-filter:blur(3px)}
+.inmu-pal-back[hidden]{display:none}
+.inmu-pal{width:min(560px,100%);max-height:70dvh;display:flex;flex-direction:column;border:1px solid rgba(190,255,140,.4);border-radius:14px;background:linear-gradient(145deg,#0a1a10,#18142a);color:#efffe6;box-shadow:0 18px 50px rgba(0,0,0,.5);overflow:hidden;animation:popIn .14s ease-out}
+.inmu-pal-input{width:100%;box-sizing:border-box;min-height:48px;padding:0 14px;border:0;border-bottom:1px solid rgba(190,255,140,.22);background:transparent;color:#f3ffe9;font:inherit;font-size:15px;outline:0}
+.inmu-pal-list{flex:1;overflow-y:auto;overscroll-behavior:contain;padding:6px}
+.inmu-pal-item{display:flex;flex-direction:column;gap:2px;width:100%;box-sizing:border-box;padding:8px 10px;border:0;border-radius:9px;background:transparent;color:inherit;text-align:left;cursor:pointer;min-height:44px}
+.inmu-pal-item[aria-selected=true],.inmu-pal-item:hover{background:rgba(120,210,90,.18)}
+.inmu-pal-item b{font-size:13px}.inmu-pal-item small{font-size:10px;color:#a9c0a2;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.inmu-pal-empty{padding:16px;text-align:center;font-size:12px;color:#9fb59a}
+.inmu-pal-foot{padding:6px 12px;border-top:1px solid rgba(190,255,140,.15);font-size:9px;color:#8ca38a}
+#inmuWorld4 .inmu-w4-list{display:flex;flex-direction:column;gap:5px;max-height:190px;overflow-y:auto;overscroll-behavior:contain}
+#inmuWorld4 .inmu-w4-item{display:flex;align-items:center;gap:6px;padding:6px 8px;border:1px solid rgba(210,255,175,.14);border-radius:8px;background:rgba(255,255,255,.03);font-size:10px}
+#inmuWorld4 .inmu-w4-item>div{flex:1;min-width:0}#inmuWorld4 .inmu-w4-item b{display:block;font-size:11px;color:#e4ffbf}
+#inmuWorld4 .inmu-w4-item span{display:block;color:#bcd2b4;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#inmuWorld4 .inmu-w4-item button{min-height:30px;padding:3px 8px;font-size:10px}
+#inmuWorld4 .inmu-w4-chips{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none}
+#inmuWorld4 .inmu-w4-chips button{flex:none;min-height:30px;padding:3px 9px;font-size:10px}
+#inmuWorld4 .inmu-w4-chips button[aria-pressed=true]{border-color:#caff87;background:linear-gradient(100deg,#49733c,#58366d);color:#fff}
+#inmuWorld4 .inmu-w4-emoji{display:grid;grid-template-columns:repeat(auto-fill,minmax(40px,1fr));gap:3px;max-height:150px;overflow-y:auto;overscroll-behavior:contain}
+#inmuWorld4 .inmu-w4-emoji button{min-height:40px;padding:0;font-size:21px;line-height:1}
+#inmuWorld4 .inmu-w4-clock{font-size:30px;font-weight:900;text-align:center;letter-spacing:.06em;font-variant-numeric:tabular-nums;color:#e0ff94}
+#inmuWorld4 .inmu-w4-note{font-size:9px;color:#93aa90}
+#inmuWorld4 .inmu-w4-check ul{margin:0;padding-left:16px}#inmuWorld4 .inmu-w4-check li{margin:2px 0;font-size:10px}
+#inmuWorld4 .inmu-w4-badges{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:5px}
+#inmuWorld4 .inmu-w4-badge{padding:6px 8px;border:1px solid rgba(210,255,175,.14);border-radius:8px;font-size:10px;background:rgba(255,255,255,.03)}
+#inmuWorld4 .inmu-w4-badge.on{border-color:#caff87;background:rgba(110,190,80,.16)}
+#inmuWorld4 .inmu-w4-badge:not(.on){opacity:.55}#inmuWorld4 .inmu-w4-badge b{display:block;font-size:11px}
+#inmuWorld4 .inmu-w4-chart svg{display:block;width:100%;height:auto;max-height:150px}
+@media(max-width:650px){.inmu-pal-back{padding-top:max(6vh,env(safe-area-inset-top,0px))}#inmuWorld4 .inmu-world3-body{grid-template-columns:minmax(0,1fr)}}
+/* 8.3.92: モデル選択がサイズで見えなくなる問題。チップを縮小対象から外し、メニューの上限を実測変数依存から堅牢な値へ */
+#foamiaAiPanel .ai-model-wrap{flex:0 0 auto;min-width:max-content}
+#foamiaAiPanel .ai-model-btn{flex:0 0 auto;white-space:nowrap}
+#foamiaAiPanel #aiModelMenu{max-width:min(320px,calc(100vw - 24px));max-height:min(55vh,430px)}
+/* 8.3.92: オンオフはトグルスイッチに（設定・投票・フレンド申請受付・テーマ設定） */
+#settingsModal input[type="checkbox"],.poll-options input[type="checkbox"],.fm-fr-check input[type="checkbox"],input[type="checkbox"].fm-switch,#inmuPrefMini,#inmuPrefAutoMini,#inmuPrefDecor,#inmuPrefMotion{appearance:none;-webkit-appearance:none;width:40px;height:24px;border-radius:999px;background:#c3cbd6;border:1px solid var(--border,#c3cbd6);position:relative;cursor:pointer;flex:0 0 auto;vertical-align:middle;margin:0;padding:0;transition:background .18s ease}
+#settingsModal input[type="checkbox"]::after,.poll-options input[type="checkbox"]::after,.fm-fr-check input[type="checkbox"]::after,input[type="checkbox"].fm-switch::after,#inmuPrefMini::after,#inmuPrefAutoMini::after,#inmuPrefDecor::after,#inmuPrefMotion::after{content:"";position:absolute;top:2px;left:2px;width:18px;height:18px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.3);transition:transform .18s ease}
+#settingsModal input[type="checkbox"]:checked,.poll-options input[type="checkbox"]:checked,.fm-fr-check input[type="checkbox"]:checked,input[type="checkbox"].fm-switch:checked,#inmuPrefMini:checked,#inmuPrefAutoMini:checked,#inmuPrefDecor:checked,#inmuPrefMotion:checked{background:var(--teal,#0f766e);border-color:var(--teal,#0f766e)}
+#settingsModal input[type="checkbox"]:checked::after,.poll-options input[type="checkbox"]:checked::after,.fm-fr-check input[type="checkbox"]:checked::after,input[type="checkbox"].fm-switch:checked::after,#inmuPrefMini:checked::after,#inmuPrefAutoMini:checked::after,#inmuPrefDecor:checked::after,#inmuPrefMotion:checked::after{transform:translateX(16px)}
+#settingsModal input[type="checkbox"]:focus-visible,.poll-options input[type="checkbox"]:focus-visible,.fm-fr-check input[type="checkbox"]:focus-visible,input[type="checkbox"].fm-switch:focus-visible{outline:2px solid var(--teal,#0f766e);outline-offset:2px}
+/* 8.3.92: 同意チェックはカスタムチェックボックス（ブラウザ規定にしない） */
+#imageReviewModal input[type="checkbox"]{appearance:none;-webkit-appearance:none;width:20px;height:20px;border-radius:6px;border:1.5px solid var(--border,#9aa3af);background:var(--surface,#fff);vertical-align:-4px;cursor:pointer;position:relative;margin:0 6px 0 0;padding:0;flex:0 0 auto}
+#imageReviewModal input[type="checkbox"]:checked{background:var(--teal,#0f766e);border-color:var(--teal,#0f766e)}
+#imageReviewModal input[type="checkbox"]:checked::after{content:"";position:absolute;left:6px;top:2px;width:5px;height:10px;border:solid #fff;border-width:0 2.5px 2.5px 0;transform:rotate(45deg)}
+/* 8.3.92: フレンド系ボタンはFoamia標準のボタン外観に統一 */
+.fm-fr-modal button:not(.tab-btn):not(.fm-fr-main):not(.primary){border:1px solid var(--border,#d4dae2);background:var(--surface-sub,#eef1f5);color:var(--ink,#1c2430);border-radius:10px;padding:8px 14px;font-size:14px;line-height:1.3;cursor:pointer;white-space:nowrap}
+.fm-fr-modal button:not(.tab-btn):not(.fm-fr-main):not(.primary):hover{filter:brightness(1.06)}
+.fm-fr-actions{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+/* 8.3.92: 自己紹介欄 */
+.fm-fr-bio{width:100%;box-sizing:border-box;border:1px solid var(--border,#d4dae2);border-radius:10px;background:var(--surface,#fff);color:var(--ink,#1c2430);padding:8px 10px;font:inherit;font-size:14px;line-height:1.5;resize:vertical}
+.fm-fr-bio-view{margin:4px 0 8px;color:var(--ink,#1c2430);font-size:14px;line-height:1.6;white-space:pre-wrap;word-break:break-word}
+</style>
+<style>
+body.inmu-standalone{margin:0;min-height:100vh;display:grid;place-items:center;padding:24px;background:linear-gradient(145deg,#07130c,#101b14 53%,#17101d);color:#efffe9;font-family:system-ui,-apple-system,"Segoe UI","Noto Sans JP",sans-serif;}
+.inmu-standalone-card{max-width:460px;width:100%;padding:28px 24px;border-radius:18px;border:1px solid rgba(160,255,124,.34);background:rgba(10,24,14,.92);box-shadow:0 16px 40px rgba(0,0,0,.35);text-align:center;}
+.inmu-standalone-card h1{margin:0 0 8px;font-size:24px;letter-spacing:.12em;color:#d4ff9a;}
+.inmu-standalone-card p{margin:0 0 20px;font-size:13.5px;line-height:1.6;color:#c9dfbc;}
+.inmu-standalone-btn{display:inline-flex;align-items:center;justify-content:center;padding:11px 22px;border-radius:999px;background:linear-gradient(110deg,#49733c,#58366d);border:1px solid #caff87;color:#fff;font-weight:800;font-size:14px;text-decoration:none;}
+</style>
+</head>
+<body class="inmu-standalone">
+<main class="inmu-standalone-card">
+  <h1>INMU CHAT</h1>
+  <p>このページは Foamia Chat の特別ルーム「INMU CHAT」専用リソースです。通常のチャットトップページとは分離されています。</p>
+  <a class="inmu-standalone-btn" href="/c/?room=inmu-chat">Foamia Chat で開く →</a>
+</main>
+<template id="inmuSearchTemplate"><div class="inmu-search-suggestion" id="inmuSearchSuggestion" aria-hidden="true"><button type="button" id="openInmuRoomSuggestion" class="inmu-search-open"><span class="inmu-search-logo" aria-hidden="true">810</span><span class="inmu-search-copy"><strong>INMU CHAT</strong><small>特別なチャットルームを発見しました</small></span><span class="inmu-search-action">開く →</span></button></div></template>
+<template id="inmuBannerTemplate"><div class="inmu-room-banner" id="inmuRoomBanner" aria-hidden="true"><div class="inmu-mini-bar" id="inmuMiniBar"><b>INMU CHAT</b><span id="inmuMiniXp">0 XP</span><button type="button" id="inmuMiniPalette" aria-label="機能を検索（Ctrl+K）">🔎 検索</button><button type="button" id="inmuMiniExpand" aria-label="ヘッダーを展開">▾ 展開</button></div><div class="inmu-logo-tile" aria-hidden="true"><svg viewBox="0 0 88 88" role="img" aria-label="810 emblem"><defs><linearGradient id="inmuGlow" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#c6ff57"/><stop offset="1" stop-color="#38d68a"/></linearGradient></defs><path d="M44 3 54 15 70 11 73 27 85 37 77 51 81 67 64 72 54 84 40 77 24 82 18 66 4 57 11 42 7 26 23 20 30 5Z" fill="#11251b" stroke="url(#inmuGlow)" stroke-width="2.2"/><circle cx="44" cy="44" r="29" fill="#07140d" stroke="#75e99b" stroke-width="1.5"/><text x="44" y="52" text-anchor="middle" font-size="25" font-weight="900" fill="#caff79" font-family="Arial,sans-serif">810</text></svg><span>THE LEGEND</span></div><div class="inmu-banner-copy"><div class="inmu-eyebrow">UNOFFICIAL MEME LOUNGE · EST. 114514</div><strong>INMU CHAT</strong><span>やりますねぇ！　いいゾ〜これ！　そうだよ（便乗）</span><div class="inmu-sticker-row"><span>野獣先輩</span><span>淫夢</span><span>114514</span><span>810</span><span>田所浩二</span><span>KBTIT</span><span>MUR</span></div></div><div class="inmu-art-grid" aria-label="INMU CHAT themed illustrations"><div class="inmu-art-tile inmu-art-114">114514<small>FESTIVAL</small></div><div class="inmu-art-tile inmu-art-yj">野獣<small>LEGEND</small></div><div class="inmu-art-tile inmu-art-810">810<small>FOREVER</small></div><div class="inmu-art-tile inmu-art-1919">1919<small>HOUR</small></div><div class="inmu-art-tile inmu-art-kbtit">KBTIT<small>CLASSIC</small></div></div><details class="inmu-lounge-details" id="inmuLoungeExtras"><summary><span class="inmu-lounge-icon">淫</span><span class="inmu-lounge-title"><b>語録・ボイスラウンジ</b><small>ワンタップ語録 / TTS / INMU NEWS</small></span><span class="inmu-lounge-badge">OPEN ▾</span></summary><div class="inmu-lounge-body"><div class="inmu-soundboard"><span class="inmu-sound-label">語録ボイス</span><button type="button" data-inmu-say="やりますねぇ！">やりますねぇ！</button><button type="button" data-inmu-say="いいゾ〜これ">いいゾ〜これ</button><button type="button" data-inmu-say="そうだよ、便乗">そうだよ（便乗）</button><button type="button" data-inmu-say="あくしろよ">あくしろよ</button><button type="button" data-inmu-say="ファッ！？">ファッ！？</button><button type="button" data-inmu-say="こ↑こ↓">こ↑こ↓</button><button type="button" data-inmu-say="ありがとナス！">ありがとナス！</button><button type="button" data-inmu-say="おっ大丈夫か大丈夫か？">大丈夫か？</button><button type="button" data-inmu-say="あっ、そっかぁ">そっかぁ</button><button type="button" data-inmu-say="野獣先輩">野獣先輩</button><button type="button" data-inmu-say="114514">114514</button><button type="button" class="inmu-stop" id="inmuVoiceStop" title="音声を停止" aria-label="音声を停止">■</button><small>端末の日本語音声で再生・自動再生なし</small></div><div class="inmu-legend-deck"><div class="inmu-quote-panel"><div class="inmu-quote-top"><span>本日の淫夢語録</span><b>野獣度 114514%</b></div><strong id="inmuQuoteText" aria-live="polite">やりますねぇ！</strong><div class="inmu-quote-tags"><span>野獣先輩</span><span>田所浩二</span><span>真夏の夜の淫夢</span><span>810</span><span>1919</span><span>KBTIT</span></div></div><div class="inmu-quote-actions"><button type="button" id="inmuQuoteRoll">語録ガチャ</button><button type="button" id="inmuQuoteInsert">チャットに投入</button></div></div><div class="inmu-meme-strip" aria-label="ワンタップ語録"><span>ワンタップ語録</span><button type="button" data-inmu-insert="あくしろよ">あくしろよ</button><button type="button" data-inmu-insert="おっ大丈夫か大丈夫か？">おっ大丈夫か？</button><button type="button" data-inmu-insert="野獣先輩！？">野獣先輩！？</button><button type="button" data-inmu-insert="ンアッー！">ンアッー！</button><button type="button" data-inmu-insert="あっ、そっかぁ">あっ、そっかぁ</button><button type="button" data-inmu-insert="見とけよ見とけよ〜">見とけよ〜</button></div><div class="inmu-ticker" aria-label="INMU CHAT ニュースティッカー"><span class="inmu-ticker-label">INMU NEWS</span><div class="inmu-ticker-window"><div class="inmu-ticker-track"><span>野獣先輩、今日も伝説を更新中</span><i>◆</i><span>810の日は毎日やってくる</span><i>◆</i><span>114514%のテンションでいこう</span><i>◆</i><span>いいゾ〜これ！</span><i>◆</i><span>野獣先輩、今日も伝説を更新中</span><i>◆</i><span>810の日は毎日やってくる</span><i>◆</i></div></div></div></div></details><details class="inmu-arcade" id="inmuArcade"><summary><span class="inmu-arcade-mark">810</span><span><b>INMU ARCADE</b><small>開け！ 淫夢コンテンツが詰まった秘密の遊び場</small></span><span class="inmu-arcade-open">OPEN ▾</span></summary><div class="inmu-arcade-body"><div class="inmu-arcade-hero"><div class="inmu-beast-art" aria-hidden="true"><svg viewBox="0 0 120 100"><defs><linearGradient id="inmuBeastGrad" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#d9ff69"/><stop offset=".55" stop-color="#59db8a"/><stop offset="1" stop-color="#a66be8"/></linearGradient></defs><path d="M14 48 5 28l22 5Q39 13 60 17q23-4 34 16l21-7-8 25q4 25-19 34-29 14-55-1Q11 76 14 48Z" fill="#102719" stroke="url(#inmuBeastGrad)" stroke-width="3"/><path d="M32 47q9-9 18 0m20 0q9-9 18 0" fill="none" stroke="#d8ff9b" stroke-width="5" stroke-linecap="round"/><path d="M43 67q17 12 34 0" fill="none" stroke="#e3c1ff" stroke-width="4" stroke-linecap="round"/><path d="M48 57h24l-4 12H52Z" fill="#d9ff78"/><text x="60" y="64" text-anchor="middle" font-size="11" font-weight="1000" fill="#142619">810</text><circle cx="21" cy="68" r="3" fill="#c8ff80"/><circle cx="101" cy="67" r="3" fill="#d8a8ff"/></svg><span>ORIGINAL 810 CREATURE</span></div><div class="inmu-arcade-hero-copy"><b>迫真のINMUワールドへようこそ</b><strong>810% MEME POWER</strong><small>語録・スロット・おみくじ・サウンド実験室。全部この場で遊べるゾ！</small></div></div>
+<section class="inmu-control-deck" id="inmuControlDeck" aria-label="INMU CHAT コントロールデッキ">
+  <div class="inmu-deck-topline">
+    <div class="inmu-deck-brand"><span class="inmu-deck-glyph">淫</span><div><b>INMU CONTROL DECK</b><small>探す・遊ぶ・保存する。迫真コンテンツをひとまとめ。</small></div></div>
+    <div class="inmu-deck-live"><i></i><span>LOCAL MODE</span><b id="inmuDeckTotal">0 TOOLS</b></div>
+  </div>
+  <div class="inmu-deck-search-row">
+    <label class="inmu-deck-search"><span aria-hidden="true">⌕</span><input id="inmuToolSearch" type="search" maxlength="80" autocomplete="off" placeholder="機能名・説明を検索… 例：ビンゴ、音声、語録" aria-label="INMU CHATの機能を検索"><button type="button" id="inmuToolSearchClear" aria-label="検索をクリア">×</button></label>
+    <button type="button" class="inmu-deck-icon-action" id="inmuDeckRandom" title="機能をランダムに開く" aria-label="機能をランダムに開く">🎲</button>
+    <button type="button" class="inmu-deck-icon-action" id="inmuDeckPalette" title="機能パレット（Ctrl/⌘+K）" aria-label="機能パレットを開く">⌘</button>
+  </div>
+  <details class="inmu-ui-prefs" id="inmuUiPrefs"><summary><span>🎨 表示設定</span><small>配色・文字サイズ・最小化</small></summary>
+    <div class="inmu-ui-prefs-body">
+      <div class="inmu-ui-row"><span>配色</span><div class="inmu-ui-accents" id="inmuAccentRow" role="group" aria-label="配色"><button type="button" data-inmu-accent="green" aria-pressed="true">緑</button><button type="button" data-inmu-accent="violet" aria-pressed="false">紫</button><button type="button" data-inmu-accent="amber" aria-pressed="false">橙</button><button type="button" data-inmu-accent="cyan" aria-pressed="false">青</button></div></div>
+      <div class="inmu-ui-row"><label for="inmuZoom">文字サイズ <b id="inmuZoomOut">100%</b></label><input type="range" id="inmuZoom" min="85" max="130" step="5" value="100"></div>
+      <label class="inmu-ui-check"><input type="checkbox" id="inmuPrefMini"><span>ヘッダーを最小化（メッセージ表示を広く）</span></label>
+      <label class="inmu-ui-check"><input type="checkbox" id="inmuPrefAutoMini" checked><span>スマホで入力中は自動で最小化</span></label>
+      <label class="inmu-ui-check"><input type="checkbox" id="inmuPrefDecor"><span>装飾（ステッカー・図案）を減らす</span></label>
+      <label class="inmu-ui-check"><input type="checkbox" id="inmuPrefMotion"><span>アニメーションを止める</span></label>
+      <div class="inmu-ui-row"><button type="button" id="inmuPrefReset">表示設定を初期化</button><small>Ctrl/⌘+K で機能パレットを開けます。</small></div>
+    </div>
+  </details>
+
+  <section class="inmu-profile-hud" aria-label="INMU CHAT ローカルプロフィール">
+    <div class="inmu-profile-head">
+      <span class="inmu-profile-avatar" id="inmuProfileAvatar" aria-hidden="true">🐗</span>
+      <div class="inmu-profile-identity"><small>LOCAL PLAYER CARD</small><b id="inmuProfileName">名無しの野獣</b><span id="inmuProfileRank">見習い野獣 / Lv.1</span></div>
+      <div class="inmu-profile-score"><b id="inmuProfileXp">0 XP</b><small id="inmuProfileNext">次のランクまで 100 XP</small></div>
+    </div>
+    <div class="inmu-profile-xpbar" role="progressbar" aria-label="次のランクまでの経験値" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span id="inmuProfileXpFill"></span></div>
+    <div class="inmu-profile-meta"><span>今日の探索 <b id="inmuProfileToday">0 / 3</b></span><span>連続ログイン <b id="inmuProfileStreak">0日</b></span><span>発見済み <b id="inmuProfileDiscovered">0件</b></span></div>
+    <div class="inmu-profile-actions"><button type="button" id="inmuDailyCheckin">810ログインを押す</button><button type="button" id="inmuQuestClaim" disabled>探索ミッション報酬</button><details class="inmu-profile-edit"><summary>プロフィール編集</summary><div class="inmu-profile-edit-body"><label>表示名<input id="inmuProfileNameInput" type="text" maxlength="18" autocomplete="off" placeholder="名無しの野獣"></label><label>アイコン<select id="inmuProfileAvatarSelect"><option value="🐗">🐗 810</option><option value="👻">👻 幽霊</option><option value="🎭">🎭 仮面</option><option value="🧪">🧪 研究員</option><option value="🛸">🛸 UFO</option><option value="🍆">🍆 ナス</option></select></label><button type="button" id="inmuProfileSave">保存</button></div></details></div>
+    <p class="inmu-profile-status" id="inmuProfileStatus" role="status" aria-live="polite">プレイ記録はこの端末にだけ保存されます。</p>
+  </section>
+
+  <div class="inmu-deck-filters" role="group" aria-label="機能カテゴリ">
+    <button type="button" class="active" data-inmu-filter="all" aria-pressed="true">全部</button>
+    <button type="button" data-inmu-filter="words" aria-pressed="false">語録・辞典</button>
+    <button type="button" data-inmu-filter="games" aria-pressed="false">ゲーム</button>
+    <button type="button" data-inmu-filter="create" aria-pressed="false">制作</button>
+    <button type="button" data-inmu-filter="community" aria-pressed="false">交流</button>
+    <button type="button" data-inmu-filter="audio" aria-pressed="false">音響</button><button type="button" data-inmu-filter="utility" aria-pressed="false">🛠 便利</button><button type="button" data-inmu-filter="other" aria-pressed="false">その他</button>
+  </div>
+  <nav class="inmu-deck-tabs" aria-label="INMU CHAT エリア" role="tablist">
+    <button type="button" class="active" data-inmu-view="arcade" role="tab" aria-selected="true">🏠 ARCADE</button>
+    <button type="button" data-inmu-view="festival" role="tab" aria-selected="false">📚 FESTIVAL</button>
+    <button type="button" data-inmu-view="mega" role="tab" aria-selected="false">🎪 SUPER</button>
+    <button type="button" data-inmu-view="world2" role="tab" aria-selected="false">🌐 WORLD 2</button>
+    <button type="button" data-inmu-view="world3" role="tab" aria-selected="false">🚀 WORLD 3</button>
+    <button type="button" data-inmu-view="world4" role="tab" aria-selected="false">✨ WORLD 4</button>
+  </nav>
+  <div class="inmu-deck-quick-actions">
+    <button type="button" id="inmuDeckQuote">🎰 語録ガチャ</button>
+    <button type="button" id="inmuDeckQuoteInsert">入力欄へ投入</button>
+    <button type="button" id="inmuDeckQuoteCopy">語録をコピー</button>
+    <button type="button" id="inmuDeckStopAudio">🔇 音声停止</button><button type="button" id="inmuDeckFavoritesToggle" aria-pressed="false">★ お気に入りだけ</button><button type="button" id="inmuDeckFocus">集中表示</button>
+  </div>
+  <div class="inmu-deck-shortlists">
+    <section class="inmu-deck-list"><div><b>★ お気に入り</b><small id="inmuDeckFavCount">0件</small></div><div id="inmuDeckFavorites" class="inmu-deck-shortcut-list"><span>星を押した機能がここに並びます。</span></div></section>
+    <section class="inmu-deck-list"><div><b>↻ 最近使った機能</b><button type="button" id="inmuDeckRecentClear" class="inmu-deck-mini-action">履歴消去</button></div><div id="inmuDeckRecent" class="inmu-deck-shortcut-list"><span>開いた機能がここに並びます。</span></div></section>
+  </div>
+  <div id="inmuDeckSearchResults" class="inmu-deck-results" hidden aria-live="polite"></div>
+  <div class="inmu-deck-bottom-actions">
+    <span id="inmuDeckStatus" role="status" aria-live="polite">Ctrl + Shift + K で機能検索。ESCで解除。</span>
+    <div><button type="button" id="inmuDeckCompact">表示をコンパクト</button><button type="button" id="inmuDeckCloseAll">詳細をすべて閉じる</button><button type="button" id="inmuDeckBackup">端末データをバックアップ</button><button type="button" id="inmuDeckRestore">バックアップを復元</button><input type="file" id="inmuDeckRestoreFile" accept=".json,application/json" hidden></div>
+  </div>
+</section>
+<div class="inmu-arcade-grid" data-inmu-panel="arcade"><section class="inmu-arcade-card inmu-slot-card"><div class="inmu-card-heading"><b>野獣スロット</b><span>INMU SLOT</span></div><div class="inmu-slot-reels" aria-live="polite"><span id="inmuSlotA">8</span><span id="inmuSlotB">1</span><span id="inmuSlotC">0</span></div><strong class="inmu-game-result" id="inmuSlotResult">810 BONUS！ やりますねぇ！</strong><div class="inmu-card-actions"><button type="button" id="inmuSlotRoll">回す！</button><button type="button" id="inmuSlotInsert">結果を投稿</button></div></section><section class="inmu-arcade-card inmu-meter-card"><div class="inmu-card-heading"><b>野獣度チェッカー</b><span>YAJU METER</span></div><div class="inmu-meter-value" id="inmuMeterValue">114514<span>%</span></div><div class="inmu-meter-track"><span id="inmuMeterFill" style="width:100%"></span></div><strong id="inmuMeterLabel">測定不能。これは大先輩。</strong><div class="inmu-card-actions"><button type="button" id="inmuMeterCheck">測定する</button><button type="button" id="inmuMeterInsert">結果を投稿</button></div></section><section class="inmu-arcade-card inmu-fortune-card"><div class="inmu-card-heading"><b>淫夢おみくじ</b><span>INMU FORTUNE</span></div><div class="inmu-fortune-result" id="inmuFortuneResult">大吉：今日はいいゾ〜これ！</div><small id="inmuFortuneHint">運勢を引いてみよう</small><div class="inmu-card-actions"><button type="button" id="inmuFortuneDraw">おみくじを引く</button><button type="button" id="inmuFortuneInsert">結果を投稿</button></div></section><section class="inmu-arcade-card inmu-synth-card"><div class="inmu-card-heading"><b>語録サウンド研究所</b><span>SYNTH LAB</span></div><p>本人録音ではないオリジナル合成音・電子ジングルで遊ぼう。</p><div class="inmu-synth-buttons"><button type="button" data-inmu-preset="high">高音モード</button><button type="button" data-inmu-preset="robot">ロボット</button><button type="button" data-inmu-preset="bass">低音モード</button><button type="button" id="inmuJingle">伝説のジングル ♪</button></div></section></div><div class="inmu-phrase-bank" data-inmu-panel="arcade"><div class="inmu-card-heading"><b>語録・タグ投下ボタン</b><span>ONE TAP PHRASES</span></div><div class="inmu-phrase-buttons"><button type="button" data-inmu-insert="イキスギィ！">イキスギィ！</button><button type="button" data-inmu-insert="まずいですよ！">まずいですよ！</button><button type="button" data-inmu-insert="あのさぁ…">あのさぁ…</button><button type="button" data-inmu-insert="やったぜ。">やったぜ。</button><button type="button" data-inmu-insert="1145141919810">1145141919810</button><button type="button" data-inmu-insert="#迫真">#迫真</button><button type="button" data-inmu-insert="#音MAD">#音MAD</button><button type="button" data-inmu-insert="#810の日">#810の日</button><button type="button" data-inmu-insert="#野獣先輩">#野獣先輩</button><button type="button" data-inmu-insert="#淫夢語録">#淫夢語録</button></div></div><div class="inmu-arcade-footer" data-inmu-panel="arcade"><span>NO REAL VOICE / ORIGINAL ART / ALL LOCAL MINI-GAMES</span><span>114514 • 810 • 1919 • INMU FOREVER</span></div><section class="inmu-festival" id="inmuFestival" aria-label="INMU FESTIVAL">
+  <div class="inmu-festival-head" data-inmu-panel="festival">
+    <div><span class="inmu-festival-kicker">WELCOME TO THE FESTIVAL</span><h3>INMU FESTIVAL <em>114514%</em></h3><p>語録・数字・ゲーム・画像メーカー。ネタを詰め込んだ大型特設エリア。</p></div>
+    <div class="inmu-festival-stamp" aria-hidden="true"><b>810</b><small>MEGA MIX</small></div>
+  </div>
+  <div class="inmu-festival-stats" data-inmu-panel="festival"><span>語録図鑑 <b>50+</b></span><span>ミニゲーム <b>4</b></span><span>ネタツール <b>8</b></span><span>投稿は手動 <b>ON</b></span></div>
+  <div class="inmu-festival-grid" data-inmu-panel="festival">
+    <details class="inmu-festival-card inmu-fest-dict" open>
+      <summary><span class="inmu-fest-icon">📚</span><span><b>淫夢語録・ネタ図鑑</b><small>ことばを探してチャットへ投入</small></span><span class="inmu-fest-open">OPEN ▾</span></summary>
+      <div class="inmu-fest-body">
+        <input id="inmuDictionarySearch" class="inmu-fest-input" type="search" placeholder="語録・数字・タグを検索..." autocomplete="off">
+        <div class="inmu-dict-cats"><button type="button" class="active" data-inmu-dict-cat="all">全部</button><button type="button" data-inmu-dict-cat="phrase">語録</button><button type="button" data-inmu-dict-cat="number">数字</button><button type="button" data-inmu-dict-cat="name">呼び名</button><button type="button" data-inmu-dict-cat="tag">タグ</button></div>
+        <div id="inmuDictionaryList" class="inmu-dict-list" aria-live="polite"></div>
+        <small class="inmu-fest-note">※ネタ用途の簡易メモ。由来・解釈を断定する辞典ではありません。</small>
+      </div>
+    </details>
+    <details class="inmu-festival-card">
+      <summary><span class="inmu-fest-icon">🧪</span><span><b>語録ミキサー</b><small>語録を組み合わせて新しい一言を生成</small></span><span class="inmu-fest-open">OPEN ▾</span></summary>
+      <div class="inmu-fest-body">
+        <div class="inmu-mixer-slots"><label>前半<select id="inmuMixerLead" class="inmu-fest-input"><option>やりますねぇ！</option><option>あっ、そっかぁ</option><option>おっ、大丈夫か？</option><option>これは</option><option>野獣先輩、</option><option>114514回目の</option><option>まずうちさぁ、</option></select></label><label>後半<select id="inmuMixerTail" class="inmu-fest-input"><option>いいゾ〜これ！</option><option>あくしろよ！</option><option>810倍ですねぇ！</option><option>やったぜ。</option><option>こ↑こ↓で決まり！</option><option>伝説を更新中。</option><option>ファッ！？</option></select></label></div>
+        <div id="inmuMixerResult" class="inmu-mixer-result">やりますねぇ！ いいゾ〜これ！</div>
+        <div class="inmu-fest-actions"><button type="button" id="inmuMixerRandom">ランダム合成</button><button type="button" id="inmuMixerInsert" class="primary">入力欄へ投入</button></div>
+        <div class="inmu-combo-buttons"><button type="button" data-inmu-festival-insert="【迫真】114514！810！">迫真コンボ</button><button type="button" data-inmu-festival-insert="そうだよ（便乗）\nいいゾ〜これ！\nやりますねぇ！">三連語録</button><button type="button" data-inmu-festival-insert="【野獣速報】今日も平常運転。">野獣速報</button></div>
+      </div>
+    </details>
+    <details class="inmu-festival-card">
+      <summary><span class="inmu-fest-icon">🎰</span><span><b>810ビンゴ大会</b><small>数字を引いてラインをそろえよう</small></span><span class="inmu-fest-open">OPEN ▾</span></summary>
+      <div class="inmu-fest-body">
+        <div class="inmu-bingo-head"><b id="inmuBingoStatus">開幕前：カードを作ろう！</b><span id="inmuBingoBall">NEXT: 810?</span></div>
+        <div id="inmuBingoGrid" class="inmu-bingo-grid" aria-label="810ビンゴカード"></div>
+        <div class="inmu-fest-actions"><button type="button" id="inmuBingoNew">カードを作る</button><button type="button" id="inmuBingoDraw" class="primary">数字を引く！</button><button type="button" id="inmuBingoReset">リセット</button></div>
+        <div id="inmuBingoHistory" class="inmu-bingo-history">抽選履歴：なし</div>
+        <small class="inmu-fest-note">この端末内だけのミニゲームです。ランキング送信や課金要素はありません。</small>
+      </div>
+    </details>
+    <details class="inmu-festival-card">
+      <summary><span class="inmu-fest-icon">🧠</span><span><b>迫真INMUクイズ</b><small>全6問・結果はローカル集計</small></span><span class="inmu-fest-open">OPEN ▾</span></summary>
+      <div class="inmu-fest-body">
+        <div class="inmu-quiz-progress"><span id="inmuQuizProgress">QUESTION 1 / 6</span><b id="inmuQuizScore">SCORE 0</b></div>
+        <strong id="inmuQuizQuestion" class="inmu-quiz-question">INMU CHATの看板に使われている数字は？</strong>
+        <div id="inmuQuizOptions" class="inmu-quiz-options"></div>
+        <div id="inmuQuizFeedback" class="inmu-quiz-feedback" aria-live="polite">答えを選んでください。</div>
+        <div class="inmu-fest-actions"><button type="button" id="inmuQuizNext" class="primary" disabled>次の問題</button><button type="button" id="inmuQuizRestart">最初から</button></div>
+      </div>
+    </details>
+    <details class="inmu-festival-card inmu-poster-card">
+      <summary><span class="inmu-fest-icon">🖼️</span><span><b>INMU MEME CARD STUDIO</b><small>オリジナル画像カードを作って保存</small></span><span class="inmu-fest-open">OPEN ▾</span></summary>
+      <div class="inmu-fest-body">
+        <label class="inmu-fest-field">上の文字<input id="inmuPosterTop" class="inmu-fest-input" maxlength="48" value="野獣先輩、伝説を更新中"></label>
+        <label class="inmu-fest-field">下の文字<input id="inmuPosterBottom" class="inmu-fest-input" maxlength="48" value="114514% MEME POWER"></label>
+        <label class="inmu-fest-field">デザイン<select id="inmuPosterTheme" class="inmu-fest-input"><option value="green">810 FOREST</option><option value="purple">114514 PURPLE</option><option value="gold">1919 GOLD</option><option value="terminal">迫真 TERMINAL</option></select></label>
+        <canvas id="inmuPosterCanvas" width="1200" height="630" aria-label="作成したミームカードのプレビュー"></canvas>
+        <div class="inmu-fest-actions"><button type="button" id="inmuPosterRender">プレビュー更新</button><button type="button" id="inmuPosterDownload" class="primary">PNGで保存</button></div>
+        <small class="inmu-fest-note">オリジナル図案のみを描画。外部画像・人物写真・録音素材は取得しません。</small>
+      </div>
+    </details>
+    <details class="inmu-festival-card">
+      <summary><span class="inmu-fest-icon">📢</span><span><b>迫真・実況ジェネレーター</b><small>話題を入れるだけで速報・実況文を作成</small></span><span class="inmu-fest-open">OPEN ▾</span></summary>
+      <div class="inmu-fest-body">
+        <input id="inmu実況Topic" class="inmu-fest-input" maxlength="60" placeholder="話題を入力（例：今日の課題）">
+        <div class="inmu-fest-actions"><button type="button" id="inmu実況Generate">実況を生成</button><button type="button" id="inmu実況Insert" class="primary">入力欄へ投入</button></div>
+        <div id="inmu実況Result" class="inmu-mixer-result">【速報】野獣先輩、今日も平常運転。</div>
+        <div class="inmu-combo-buttons"><button type="button" data-inmu-festival-template="速報">速報</button><button type="button" data-inmu-festival-template="実況">実況</button><button type="button" data-inmu-festival-template="会見">記者会見</button><button type="button" data-inmu-festival-template="予告">次回予告</button></div>
+      </div>
+    </details>
+    <details class="inmu-festival-card">
+      <summary><span class="inmu-fest-icon">🏅</span><span><b>称号ガチャ & 今日のミッション</b><small>今日の肩書きとネタ目標を決めよう</small></span><span class="inmu-fest-open">OPEN ▾</span></summary>
+      <div class="inmu-fest-body">
+        <div class="inmu-award-display" id="inmuTitleResult">称号：一般通過114514</div>
+        <div class="inmu-fest-actions"><button type="button" id="inmuTitleRoll">称号を引く</button><button type="button" id="inmuTitleInsert" class="primary">称号を投入</button></div>
+        <div class="inmu-mission-box"><b>本日のミッション</b><span id="inmuMissionText">語録を1つ使ってみよう。</span><button type="button" id="inmuMissionRoll">別のミッション</button></div>
+      </div>
+    </details>
+    <details class="inmu-festival-card">
+      <summary><span class="inmu-fest-icon">💥</span><span><b>語録・リアクション大量投下所</b><small>押すと入力欄へ追加。自動送信なし。</small></span><span class="inmu-fest-open">OPEN ▾</span></summary>
+      <div class="inmu-fest-body">
+        <div class="inmu-reaction-tabs"><button type="button" class="active" data-inmu-reaction-cat="all">全部</button><button type="button" data-inmu-reaction-cat="phrase">語録</button><button type="button" data-inmu-reaction-cat="number">数字</button><button type="button" data-inmu-reaction-cat="tag">タグ</button><button type="button" data-inmu-reaction-cat="emoji">絵文字</button></div>
+        <div id="inmuReactionGrid" class="inmu-reaction-grid"></div>
+        <div class="inmu-fest-actions"><button type="button" id="inmuCombo114514">114514連結セット</button><button type="button" id="inmuClearComposer" class="danger">入力欄をクリア</button></div>
+      </div>
+    </details>
+  </div>
+  <section class="inmu-mega-zone" data-inmu-panel="mega" aria-label="INMU SUPER FESTIVAL">
+    <div class="inmu-mega-head"><div><span>INMU SUPER FESTIVAL / 7.15.2</span><b>まだまだ終わらない、迫真の追加コンテンツ</b><small>全部ローカル動作。遊んだ結果は自分で選んだときだけ入力欄へ。</small></div><strong>810<br><small>MEGA</small></strong></div>
+    <div class="inmu-mega-grid">
+      <details class="inmu-festival-card"><summary><span class="inmu-fest-icon">🗣️</span><span><b>迫真・語録翻訳機</b><small>普通の文章をネタ風メッセージに変換</small></span><span class="inmu-fest-open">OPEN ▾</span></summary><div class="inmu-fest-body">
+        <label class="inmu-fest-field">元の文章<textarea id="inmuMegaTranslateInput" class="inmu-fest-input" rows="2" maxlength="240" placeholder="例：今日は課題を頑張ります"></textarea></label>
+        <label class="inmu-fest-field">変換スタイル<select id="inmuMegaTranslateMode" class="inmu-fest-input"><option value="news">迫真ニュース風</option><option value="join">便乗コメント風</option><option value="chant">語録詠唱風</option><option value="polite">丁寧な野獣風</option><option value="dramatic">大げさ実況風</option></select></label>
+        <div id="inmuMegaTranslateResult" class="inmu-mixer-result" aria-live="polite">ここに変換結果が出るゾ！</div>
+        <div class="inmu-fest-actions"><button type="button" id="inmuMegaTranslateRun" class="primary">変換する</button><button type="button" id="inmuMegaTranslateInsert">入力欄へ投入</button><button type="button" id="inmuMegaTranslateCopy">コピー</button></div>
+      </div></details>
+      <details class="inmu-festival-card"><summary><span class="inmu-fest-icon">🔬</span><span><b>語録検出・野獣度解析ラボ</b><small>文章内の語録・数字ネタをローカル集計</small></span><span class="inmu-fest-open">OPEN ▾</span></summary><div class="inmu-fest-body">
+        <textarea id="inmuMegaAnalyzeInput" class="inmu-fest-input" rows="3" maxlength="1200" placeholder="解析したい文章を貼り付ける（この端末内でのみ処理）"></textarea>
+        <div class="inmu-fest-actions"><button type="button" id="inmuMegaAnalyzeRun" class="primary">迫真解析！</button><button type="button" id="inmuMegaAnalyzeClear">クリア</button></div>
+        <div id="inmuMegaAnalyzeResult" class="inmu-mixer-result" aria-live="polite">解析待ち。文章を入れてくれよな〜頼むよ〜</div><div id="inmuMegaAnalyzeDetail" class="inmu-fest-note">本文を外部送信しないローカル解析です。</div>
+      </div></details>
+      <details class="inmu-festival-card"><summary><span class="inmu-fest-icon">🎲</span><span><b>迫真お題ルーレット</b><small>雑談・実況・創作・音MADのお題を抽選</small></span><span class="inmu-fest-open">OPEN ▾</span></summary><div class="inmu-fest-body">
+        <label class="inmu-fest-field">お題ジャンル<select id="inmuMegaTopicKind" class="inmu-fest-input"><option value="all">全部入り</option><option value="chat">雑談</option><option value="creative">創作</option><option value="music">音MAD・音楽</option><option value="game">ゲーム</option><option value="debate">ゆるい討論</option></select></label>
+        <div id="inmuMegaTopicResult" class="inmu-mixer-result">今日の議題：810について語ろう</div><div class="inmu-fest-actions"><button type="button" id="inmuMegaTopicRoll" class="primary">お題を引く</button><button type="button" id="inmuMegaTopicInsert">入力欄へ投入</button></div>
+      </div></details>
+      <details class="inmu-festival-card"><summary><span class="inmu-fest-icon">✊</span><span><b>迫真じゃんけん大会</b><small>COMと対戦・戦績はこの画面だけで管理</small></span><span class="inmu-fest-open">OPEN ▾</span></summary><div class="inmu-fest-body">
+        <div class="inmu-rps-choices"><button type="button" data-inmu-rps="rock">✊ グー</button><button type="button" data-inmu-rps="scissors">✌️ チョキ</button><button type="button" data-inmu-rps="paper">✋ パー</button></div>
+        <div id="inmuMegaRpsResult" class="inmu-mixer-result">最初はグー！</div><div id="inmuMegaRpsScore" class="inmu-fest-note">勝ち 0 / 負け 0 / あいこ 0</div><div class="inmu-fest-actions"><button type="button" id="inmuMegaRpsReset">戦績リセット</button><button type="button" id="inmuMegaRpsInsert">結果を投入</button></div>
+      </div></details>
+      <details class="inmu-festival-card"><summary><span class="inmu-fest-icon">⏱️</span><span><b>8.10秒ぴったりチャレンジ</b><small>ストップ操作で8.10秒を狙え！</small></span><span class="inmu-fest-open">OPEN ▾</span></summary><div class="inmu-fest-body">
+        <div id="inmuMegaTimerDisplay" class="inmu-award-display">8.10</div><div id="inmuMegaTimerStatus" class="inmu-fest-note">開始を押して、8.10秒だと思った瞬間に停止！</div>
+        <div class="inmu-fest-actions"><button type="button" id="inmuMegaTimerStart" class="primary">START</button><button type="button" id="inmuMegaTimerStop">STOP</button><button type="button" id="inmuMegaTimerInsert">結果を投入</button></div>
+      </div></details>
+      <details class="inmu-festival-card"><summary><span class="inmu-fest-icon">🧠</span><span><b>810メモリー神経衰弱</b><small>8ペアを見つけろ！ movesを記録</small></span><span class="inmu-fest-open">OPEN ▾</span></summary><div class="inmu-fest-body">
+        <div class="inmu-memory-head"><b id="inmuMegaMemoryMoves">MOVES 0</b><span id="inmuMegaMemoryPairs">PAIRS 0 / 8</span></div><div id="inmuMegaMemoryGrid" class="inmu-memory-grid" aria-label="神経衰弱カード"></div>
+        <div id="inmuMegaMemoryStatus" class="inmu-fest-note">カードを2枚めくってペアを探そう。</div><div class="inmu-fest-actions"><button type="button" id="inmuMegaMemoryNew" class="primary">新しいゲーム</button><button type="button" id="inmuMegaMemoryInsert">記録を投入</button></div>
+      </div></details>
+      <details class="inmu-festival-card"><summary><span class="inmu-fest-icon">🎹</span><span><b>INMU電子サウンドパッド</b><small>オリジナル電子音でリズムを刻め（音声素材なし）</small></span><span class="inmu-fest-open">OPEN ▾</span></summary><div class="inmu-fest-body">
+        <div class="inmu-soundpad-grid"><button type="button" data-inmu-pad="810">8️⃣<small>810</small></button><button type="button" data-inmu-pad="114">1️⃣<small>114</small></button><button type="button" data-inmu-pad="514">4️⃣<small>514</small></button><button type="button" data-inmu-pad="1919">🎛️<small>1919</small></button><button type="button" data-inmu-pad="beast">🟩<small>BEAST</small></button><button type="button" data-inmu-pad="bonus">🏆<small>BONUS</small></button></div>
+        <div class="inmu-fest-actions"><button type="button" id="inmuMegaSoundCombo" class="primary">810コンボ再生</button><button type="button" id="inmuMegaSoundStop">停止</button></div><div class="inmu-fest-note">音はボタンを押したときだけ端末内で生成されます。音量に注意。</div>
+      </div></details>
+      <details class="inmu-festival-card"><summary><span class="inmu-fest-icon">⌨️</span><span><b>迫真タイピング道場</b><small>表示された語録を素早く正確に入力</small></span><span class="inmu-fest-open">OPEN ▾</span></summary><div class="inmu-fest-body">
+        <div id="inmuMegaTypingTarget" class="inmu-award-display">114514</div><input id="inmuMegaTypingInput" class="inmu-fest-input" maxlength="64" autocomplete="off" placeholder="ここに入力">
+        <div id="inmuMegaTypingStatus" class="inmu-fest-note">STARTを押して挑戦。</div><div class="inmu-fest-actions"><button type="button" id="inmuMegaTypingStart" class="primary">START</button><button type="button" id="inmuMegaTypingInsert">記録を投入</button></div>
+      </div></details>
+      <details class="inmu-festival-card"><summary><span class="inmu-fest-icon">🖥️</span><span><b>INMU秘密ターミナル</b><small>コマンドを入力すると隠しメッセージが反応</small></span><span class="inmu-fest-open">OPEN ▾</span></summary><div class="inmu-fest-body">
+        <div id="inmuMegaTerminalOutput" class="inmu-terminal-output" aria-live="polite">INMU-OS 8.10.0 起動完了。help と入力してコマンド一覧を表示。</div><div class="inmu-terminal-row"><input id="inmuMegaTerminalInput" class="inmu-fest-input" maxlength="40" autocomplete="off" placeholder="help / 810 / 114514 / quote"><button type="button" id="inmuMegaTerminalRun" class="primary">実行</button></div>
+      </div></details>
+      <details class="inmu-festival-card"><summary><span class="inmu-fest-icon">🪪</span><span><b>野獣度プロフィールカード工房</b><small>架空の称号カードを生成してPNG保存</small></span><span class="inmu-fest-open">OPEN ▾</span></summary><div class="inmu-fest-body">
+        <label class="inmu-fest-field">表示名<input id="inmuMegaProfileName" class="inmu-fest-input" maxlength="20" value="一般通過114514"></label><label class="inmu-fest-field">称号<select id="inmuMegaProfileRank" class="inmu-fest-input"><option>810の目撃者</option><option>語録マスター</option><option>迫真の新人</option><option>114514連合</option><option>音MAD研究員</option><option>伝説の便乗者</option></select></label><label class="inmu-fest-field">テーマ<select id="inmuMegaProfileTheme" class="inmu-fest-input"><option value="green">810 FOREST</option><option value="purple">114514 PURPLE</option><option value="gold">1919 GOLD</option></select></label>
+        <canvas id="inmuMegaProfileCanvas" width="1000" height="560" aria-label="プロフィールカードのプレビュー"></canvas><div class="inmu-fest-actions"><button type="button" id="inmuMegaProfileRender">更新</button><button type="button" id="inmuMegaProfileDownload" class="primary">PNG保存</button></div>
+      </div></details>
+      <details class="inmu-festival-card"><summary><span class="inmu-fest-icon">📜</span><span><b>迫真川柳・標語メーカー</b><small>INMU的な三行ネタをランダム錬成</small></span><span class="inmu-fest-open">OPEN ▾</span></summary><div class="inmu-fest-body">
+        <div id="inmuMegaPoemResult" class="inmu-mixer-result">野獣見て<br>810数えて<br>今日も平和</div><div class="inmu-fest-actions"><button type="button" id="inmuMegaPoemRoll" class="primary">一句詠む</button><button type="button" id="inmuMegaPoemInsert">入力欄へ投入</button></div>
+      </div></details>
+      <details class="inmu-festival-card"><summary><span class="inmu-fest-icon">🏷️</span><span><b>ハッシュタグ錬成機</b><small>話題別のタグセットを一括作成</small></span><span class="inmu-fest-open">OPEN ▾</span></summary><div class="inmu-fest-body">
+        <label class="inmu-fest-field">テーマ<select id="inmuMegaTagKind" class="inmu-fest-input"><option value="all">全部入り</option><option value="classic">定番語録</option><option value="music">音MAD</option><option value="number">数字ネタ</option><option value="daily">日常ネタ</option></select></label><div id="inmuMegaTagResult" class="inmu-mixer-result">#INMU #810 #114514</div>
+        <div class="inmu-fest-actions"><button type="button" id="inmuMegaTagRoll" class="primary">タグを錬成</button><button type="button" id="inmuMegaTagInsert">入力欄へ投入</button></div>
+      </div></details>
+    </div>
+    <div class="inmu-mega-footer">INMU SUPER FESTIVAL / ALL LOCAL / NO REAL-PERSON RECORDINGS / 114514% PARTY</div>
+  </section>
+  <section class="inmu-world2" data-inmu-panel="world2" id="inmuWorld2" aria-label="INMU WORLD 2">
+  <header class="inmu-world2-head"><div><span class="inmu-world2-kicker">INMU CHAT / SECRET AREA 810</span><b>INMU WORLD 2 — まだまだ終わらない迫真の宴</b><small>遊ぶ・集める・作る・競う。ここから先はさらに濃いゾ！</small></div><strong>∞<small>INMU</small></strong></header>
+  <div class="inmu-world2-status"><span>LOCAL SAVE <b id="inmuW2SaveStatus">ON DEVICE</b></span><span>MEME POWER <b id="inmuW2Power">0</b></span><span>COLLECTION <b id="inmuW2CollectionCount">0 / 18</b></span></div>
+  <div class="inmu-world2-grid">
+    <details class="inmu-world2-card" open><summary><i>📋</i><span><b>本日の迫真ミッション</b><small>毎日変わるローカルチャレンジ。達成してポイントを獲得</small></span><em>DAILY QUEST</em></summary><div class="inmu-world2-body"><div id="inmuW2MissionList" class="inmu-w2-missions"></div><div class="inmu-w2-progress"><span id="inmuW2MissionProgress">0 / 4 COMPLETE</span><div><i id="inmuW2MissionBar"></i></div></div><div class="inmu-w2-actions"><button type="button" id="inmuW2MissionReroll">ミッション再抽選</button><button type="button" id="inmuW2MissionClaim" class="primary">報酬を受け取る</button></div><small class="inmu-w2-note">達成状況とポイントはこのブラウザー内に保存されます。</small></div></details>
+    <details class="inmu-world2-card"><summary><i>🎁</i><span><b>語録カプセル・コレクション</b><small>全18種のオリジナル称号・語録カードを集めろ</small></span><em>CAPSULE</em></summary><div class="inmu-world2-body"><div class="inmu-w2-capsule" id="inmuW2CapsuleResult">？？？<small>カプセルを開けてみよう</small></div><div class="inmu-w2-progress"><span id="inmuW2CollectionProgress">0 / 18 FOUND</span><div><i id="inmuW2CollectionBar"></i></div></div><div class="inmu-w2-actions"><button type="button" id="inmuW2CapsuleOpen" class="primary">カプセルを開封！</button><button type="button" id="inmuW2CollectionShow">コレクションを見る</button></div><div id="inmuW2CollectionList" class="inmu-w2-collection"></div></div></details>
+    <details class="inmu-world2-card"><summary><i>🥁</i><span><b>迫真リズム工房</b><small>4レーン×8ステップ。自分だけの810ビートを作成</small></span><em>RHYTHM LAB</em></summary><div class="inmu-world2-body"><label class="inmu-w2-label">BPM <output id="inmuW2BpmValue">114</output><input id="inmuW2Bpm" type="range" min="70" max="190" value="114"></label><div class="inmu-w2-step-grid" id="inmuW2StepGrid" aria-label="リズムシーケンサー"></div><div class="inmu-w2-actions"><button type="button" id="inmuW2RhythmPlay" class="primary">▶ 再生</button><button type="button" id="inmuW2RhythmStop">■ 停止</button><button type="button" id="inmuW2RhythmClear">クリア</button></div><small class="inmu-w2-note">音はボタン操作後に端末内で生成。大きな音量に注意。</small></div></details>
+    <details class="inmu-world2-card"><summary><i>🪧</i><span><b>迫真ポスター工房</b><small>好きな文字を入れてINMU風ポスターをPNG化</small></span><em>MEME POSTER</em></summary><div class="inmu-world2-body"><label class="inmu-w2-label">メイン見出し<input id="inmuW2PosterTitle" maxlength="30" value="野獣速報 114514" /></label><label class="inmu-w2-label">サブ見出し<input id="inmuW2PosterSub" maxlength="50" value="810年に一度の迫真フェスティバル" /></label><label class="inmu-w2-label">デザイン<select id="inmuW2PosterTheme"><option value="green">810 FOREST</option><option value="purple">114514 NEON</option><option value="gold">1919 GOLD</option><option value="red">YJSNPI ALERT</option></select></label><canvas id="inmuW2PosterCanvas" width="1000" height="560" aria-label="ポスターのプレビュー"></canvas><div class="inmu-w2-actions"><button type="button" id="inmuW2PosterRender">再描画</button><button type="button" id="inmuW2PosterDownload" class="primary">PNGを保存</button></div></div></details>
+    <details class="inmu-world2-card"><summary><i>🧰</i><span><b>迫真チャット定型文メーカー</b><small>挨拶・実況・便乗・締めのテンプレを錬成</small></span><em>CHAT MACROS</em></summary><div class="inmu-world2-body"><label class="inmu-w2-label">テンプレート<select id="inmuW2MacroKind"><option value="greeting">入室あいさつ</option><option value="join">便乗セット</option><option value="news">速報セット</option><option value="music">音MAD募集</option><option value="thanks">感謝セット</option><option value="bye">退室あいさつ</option><option value="free">自由編集用</option></select></label><textarea id="inmuW2MacroText" maxlength="500" rows="4" class="inmu-w2-textarea"></textarea><div class="inmu-w2-actions"><button type="button" id="inmuW2MacroRoll">別パターン</button><button type="button" id="inmuW2MacroInsert" class="primary">入力欄へ投入</button><button type="button" id="inmuW2MacroCopy">コピー</button></div></div></details>
+    <details class="inmu-world2-card"><summary><i>⚖️</i><span><b>迫真・語録裁判</b><small>文章に含まれる語録を採点して判決を出す</small></span><em>YJSNPI COURT</em></summary><div class="inmu-world2-body"><textarea id="inmuW2CourtInput" rows="3" maxlength="1000" class="inmu-w2-textarea" placeholder="判定したい文章を入力するゾ"></textarea><div class="inmu-w2-actions"><button type="button" id="inmuW2CourtRun" class="primary">判決を下す！</button><button type="button" id="inmuW2CourtInsert">判決を投入</button></div><div id="inmuW2CourtVerdict" class="inmu-w2-verdict">裁判長の到着を待っています…</div></div></details>
+    <details class="inmu-world2-card"><summary><i>👆</i><span><b>8.10秒・連打測定器</b><small>8.10秒間に何回押せる？最高記録を更新せよ</small></span><em>810 TAP RUSH</em></summary><div class="inmu-world2-body"><div class="inmu-w2-tap-stat"><b id="inmuW2TapCount">0</b><span>HITS</span><small id="inmuW2TapTime">READY</small></div><button type="button" id="inmuW2TapButton" class="inmu-w2-big-button" disabled>STARTして連打！</button><div class="inmu-w2-actions"><button type="button" id="inmuW2TapStart" class="primary">8.10秒チャレンジ開始</button><button type="button" id="inmuW2TapInsert">記録を投入</button></div><small class="inmu-w2-note">最高記録 <b id="inmuW2TapBest">0</b> 回（この端末のみ）</small></div></details>
+    <details class="inmu-world2-card"><summary><i>🎯</i><span><b>810語録ビンゴ・改</b><small>3×3の語録カード。引いたワードを開けてBINGO</small></span><em>YJSNPI BINGO</em></summary><div class="inmu-world2-body"><div id="inmuW2BingoGrid" class="inmu-w2-bingo"></div><div id="inmuW2BingoStatus" class="inmu-w2-note">カードを作成して開始！</div><div class="inmu-w2-actions"><button type="button" id="inmuW2BingoNew">新しいカード</button><button type="button" id="inmuW2BingoDraw" class="primary">次の語録を引く</button><button type="button" id="inmuW2BingoInsert">結果を投入</button></div><div id="inmuW2BingoDrawn" class="inmu-w2-drawn">NEXT: 810</div></div></details>
+    <details class="inmu-world2-card"><summary><i>📰</i><span><b>野獣速報・号外メーカー</b><small>架空のネタニュースを自動生成。実在の事件・人物とは無関係</small></span><em>BREAKING NEWS</em></summary><div class="inmu-world2-body"><label class="inmu-w2-label">ニュースの舞台<select id="inmuW2NewsKind"><option value="all">おまかせ</option><option value="chat">チャットルーム</option><option value="music">音MAD研究所</option><option value="game">ゲーム大会</option><option value="snack">購買部</option></select></label><div id="inmuW2NewsResult" class="inmu-w2-news">【速報】810、ついに伝説へ</div><div class="inmu-w2-actions"><button type="button" id="inmuW2NewsRoll" class="primary">号外を発行！</button><button type="button" id="inmuW2NewsInsert">入力欄へ投入</button></div></div></details>
+    <details class="inmu-world2-card"><summary><i>📻</i><span><b>迫真ラジオ・語録DJ</b><small>語録を順番に読み上げるローカルTTSラジオ</small></span><em>INMU RADIO</em></summary><div class="inmu-world2-body"><div id="inmuW2RadioTitle" class="inmu-w2-radio-title">INMU RADIO 810.0</div><div id="inmuW2RadioText" class="inmu-w2-radio-text">放送開始を押してくれよな〜頼むよ〜</div><div class="inmu-w2-actions"><button type="button" id="inmuW2RadioPrev">◀ 前</button><button type="button" id="inmuW2RadioSpeak" class="primary">▶ 読み上げ</button><button type="button" id="inmuW2RadioNext">次 ▶</button><button type="button" id="inmuW2RadioStop">停止</button></div><button type="button" id="inmuW2RadioInsert">今の語録を入力欄へ</button></div></details>
+    <details class="inmu-world2-card"><summary><i>🏆</i><span><b>迫真・語録トーナメント</b><small>2つの語録から好きな方を選んで勝ち上がらせる</small></span><em>QUOTE CUP</em></summary><div class="inmu-world2-body"><div class="inmu-w2-match"><button type="button" id="inmuW2MatchA">やりますねぇ！</button><b>VS</b><button type="button" id="inmuW2MatchB">いいゾ〜これ！</button></div><div id="inmuW2MatchStatus" class="inmu-w2-note">好きな方を選択！ 勝者は次の対戦へ。</div><div class="inmu-w2-actions"><button type="button" id="inmuW2MatchNew">次の対戦</button><button type="button" id="inmuW2MatchReset">トーナメント初期化</button><button type="button" id="inmuW2MatchInsert">優勝語録を投入</button></div></div></details>
+    <details class="inmu-world2-card"><summary><i>🧪</i><span><b>語録ブレンダー・改</b><small>語録・数字・演出を混ぜて長文コンボを作る</small></span><em>MEME BLENDER</em></summary><div class="inmu-world2-body"><label class="inmu-w2-label">濃度 <select id="inmuW2BlendLevel"><option value="mild">マイルド</option><option value="normal" selected>通常</option><option value="max">濃厚114514%</option></select></label><div id="inmuW2BlendResult" class="inmu-w2-blend">【迫真】やりますねぇ！ 810！ いいゾ〜これ！</div><div class="inmu-w2-actions"><button type="button" id="inmuW2BlendRun" class="primary">ブレンド開始</button><button type="button" id="inmuW2BlendInsert">入力欄へ投入</button></div></div></details>
+  </div>
+  <footer class="inmu-world2-footer"><b>INMU WORLD 2 / 114514% PURE CHAOS</b><span>全機能は端末内処理。外部送信・自動投稿・自動音声再生なし。</span></footer>
+</section>
+
+<section class="inmu-world3" data-inmu-panel="world3" id="inmuWorld3" aria-label="INMU WORLD 3">
+  <header class="inmu-world3-head"><div><span class="inmu-world3-kicker">INMU CHAT / HIDDEN STAGE 114514</span><b>INMU WORLD 3 — まだまだ濃くなる迫真エリア</b><small>語録を掘る、ネタを錬成する、遊び倒す。全36機能のローカル祭典。</small></div><strong>114514%</strong></header>
+  <div class="inmu-world3-stats"><span>LOCAL MEME POWER<b id="inmuW3Points">0</b></span><span>DAILY STAMP<b id="inmuW3Streak">0 DAY</b></span><span>FAVORITES<b id="inmuW3FavCount">0 WORDS</b></span></div>
+  <div class="inmu-world3-grid">
+    <details class="inmu-world3-group" open><summary><i>📚</i><span><b>語録研究所・アーカイブ</b><small>探す・覚える・解読する・収集する</small></span><em>QUOTE LAB / 06</em></summary><div class="inmu-world3-body">
+      <article class="inmu-world3-tool"><h4>01. 語録データベース検索</h4><p>語録・数字・呼び名を横断検索</p><input id="i3DictQuery" maxlength="40" placeholder="810 / やりますねぇ"><button class="primary" id="i3DictRun">辞典を検索</button><div class="inmu-world3-result" id="i3DictOut"></div></article>
+      <article class="inmu-world3-tool"><h4>02. 本日の語録おみくじ</h4><p>今日の一言を引いて気分を決めよう</p><button class="primary" id="i3DailyQuote">今日の語録を引く</button><div class="inmu-world3-result" id="i3DailyQuoteOut"></div></article>
+      <article class="inmu-world3-tool"><h4>03. 語録四択検定</h4><p>意味・使いどころのネタ問題に挑戦</p><button class="primary" id="i3QuizStart">問題を出す</button><div class="inmu-world3-result" id="i3QuizQuestion"></div><div class="inmu-world3-actions" id="i3QuizChoices"></div><div class="inmu-world3-result" id="i3QuizOut"></div></article>
+      <article class="inmu-world3-tool"><h4>04. 数字ネタ解読機</h4><p>数字をINMU風の読み・定型へ変換</p><input id="i3NumInput" maxlength="24" inputmode="numeric" placeholder="8101145141919"><button id="i3NumRun" class="primary">数字を解読</button><div class="inmu-world3-result" id="i3NumOut"></div></article>
+      <article class="inmu-world3-tool"><h4>05. マイ語録メモ帳</h4><p>好きな語録をこの端末に保存</p><input id="i3FavInput" maxlength="60" placeholder="お気に入りの語録"><div class="inmu-world3-actions"><button id="i3FavAdd" class="primary">保存</button><button id="i3FavShow">一覧更新</button></div><div class="inmu-world3-result" id="i3FavOut"></div></article>
+      <article class="inmu-world3-tool"><h4>06. 迫真ワードルーレット</h4><p>定番・数字・音MADからランダム選出</p><select id="i3WheelKind"><option value="all">全部入り</option><option value="quote">語録</option><option value="number">数字</option><option value="music">音MAD</option></select><button class="primary" id="i3WheelRun">回転！</button><div class="inmu-world3-result" id="i3WheelOut"></div></article>
+    </div></details>
+    <details class="inmu-world3-group"><summary><i>🧪</i><span><b>ネタ錬成・クリエイティブ工房</b><small>文章・看板・AA・プロフィールを生み出す</small></span><em>MEME FORGE / 06</em></summary><div class="inmu-world3-body">
+      <article class="inmu-world3-tool"><h4>07. ミームキャプション生成</h4><p>テーマに合わせた一言を作成</p><select id="i3CaptionKind"><option value="all">おまかせ</option><option value="music">音MAD</option><option value="chat">チャット</option><option value="snack">食堂</option></select><button class="primary" id="i3CaptionRun">キャプション生成</button><div class="inmu-world3-result" id="i3CaptionOut"></div><button id="i3CaptionInsert">入力欄へ挿入</button></article>
+      <article class="inmu-world3-tool"><h4>08. ASCIIアートスタンプ</h4><p>テキスト欄に貼れるミニAA</p><select id="i3AaKind"><option value="810">810顔文字</option><option value="yaju">迫真ポーズ</option><option value="radio">ラジオ</option><option value="banner">バナー</option></select><button class="primary" id="i3AaRun">AAを生成</button><div class="inmu-world3-result" id="i3AaOut"></div><button id="i3AaInsert">入力欄へ挿入</button></article>
+      <article class="inmu-world3-tool"><h4>09. 吹き出しメーカー</h4><p>好きな文字でネタ吹き出しを作る</p><input id="i3BubbleInput" maxlength="80" placeholder="やりますねぇ！"><button class="primary" id="i3BubbleRun">吹き出し化</button><div class="inmu-world3-result" id="i3BubbleOut"></div><button id="i3BubbleInsert">入力欄へ挿入</button></article>
+      <article class="inmu-world3-tool"><h4>10. 架空CMメーカー</h4><p>存在しない810商品を宣伝</p><input id="i3AdItem" maxlength="30" placeholder="810エナジードリンク"><button class="primary" id="i3AdRun">CMを制作</button><div class="inmu-world3-result" id="i3AdOut"></div><button id="i3AdInsert">入力欄へ挿入</button></article>
+      <article class="inmu-world3-tool"><h4>11. 名無しネームメーカー</h4><p>INMU CHAT風のハンドルネーム</p><select id="i3NameTone"><option value="all">おまかせ</option><option value="number">数字系</option><option value="music">音MAD系</option><option value="food">食堂系</option></select><button class="primary" id="i3NameRun">名前を錬成</button><div class="inmu-world3-result" id="i3NameOut"></div><button id="i3NameInsert">入力欄へ挿入</button></article>
+      <article class="inmu-world3-tool"><h4>12. 迫真ポスター2.0</h4><p>文字を入力してオリジナルPNG作成</p><input id="i3PosterTitle" maxlength="28" value="野獣速報 114514"><select id="i3PosterColor"><option value="green">810 FOREST</option><option value="purple">114514 NEON</option><option value="gold">1919 GOLD</option></select><canvas id="i3PosterCanvas" width="720" height="420" aria-label="ポスター"></canvas><div class="inmu-world3-actions"><button id="i3PosterDraw">再描画</button><button class="primary" id="i3PosterSave">PNG保存</button></div></article>
+    </div></details>
+    <details class="inmu-world3-group"><summary><i>🎮</i><span><b>迫真ゲームセンター</b><small>CPU対戦・記憶・推理・反射神経</small></span><em>ARCADE / 06</em></summary><div class="inmu-world3-body">
+      <article class="inmu-world3-tool"><h4>13. ハイ＆ロー810</h4><p>次の数字は上か下かを予想</p><div class="inmu-world3-result" id="i3HighNum">810</div><div class="inmu-world3-actions"><button id="i3HighHigher">HIGH ↑</button><button id="i3HighLower">LOW ↓</button><button id="i3HighReset" class="primary">新しい勝負</button></div><div class="inmu-world3-result" id="i3HighOut"></div></article>
+      <article class="inmu-world3-tool"><h4>14. 迫真じゃんけん2.0</h4><p>CPUと対戦して勝利数を記録</p><div class="inmu-world3-actions"><button data-i3-rps="グー">✊</button><button data-i3-rps="チョキ">✌️</button><button data-i3-rps="パー">✋</button></div><div class="inmu-world3-result" id="i3RpsOut">勝負開始！</div></article>
+      <article class="inmu-world3-tool"><h4>15. 810ナンバー推理</h4><p>1〜810の秘密の数字を当てろ</p><input id="i3GuessInput" type="number" min="1" max="810" placeholder="1〜810"><button class="primary" id="i3GuessRun">推理する</button><div class="inmu-world3-result" id="i3GuessOut"></div></article>
+      <article class="inmu-world3-tool"><h4>16. 記憶の迫真シーケンス</h4><p>光った順番を覚えて入力</p><button class="primary" id="i3MemoryStart">シーケンス開始</button><div class="inmu-world3-result" id="i3MemoryOut">準備完了</div><input id="i3MemoryInput" maxlength="20" placeholder="表示された数字を順番に入力"><button id="i3MemoryCheck">回答する</button></article>
+      <article class="inmu-world3-tool"><h4>17. 語録スクランブル</h4><p>並び替えられた語録を復元</p><button class="primary" id="i3ScrambleStart">問題を作る</button><div class="inmu-world3-result" id="i3ScrambleOut"></div><input id="i3ScrambleInput" maxlength="40" placeholder="正しい語録"><button id="i3ScrambleCheck">答え合わせ</button></article>
+      <article class="inmu-world3-tool"><h4>18. 114514ボーナスクイズ</h4><p>連続正解でローカルポイント獲得</p><button class="primary" id="i3BonusStart">クイズに挑戦</button><div class="inmu-world3-result" id="i3BonusQ"></div><div class="inmu-world3-actions" id="i3BonusChoices"></div><div class="inmu-world3-result" id="i3BonusOut"></div></article>
+    </div></details>
+    <details class="inmu-world3-group"><summary><i>🎲</i><span><b>運試し・祭り会場</b><small>サイコロ・コイン・抽選・毎日スタンプ</small></span><em>LUCKY AREA / 06</em></summary><div class="inmu-world3-body">
+      <article class="inmu-world3-tool"><h4>19. 810サイコロ</h4><p>810面…ではなく演出付き6面ダイス</p><button class="primary" id="i3DiceRun">サイコロを振る</button><div class="inmu-world3-result" id="i3DiceOut"></div></article>
+      <article class="inmu-world3-tool"><h4>20. 114514コイントス</h4><p>表・裏の運試し</p><button class="primary" id="i3CoinRun">コイントス</button><div class="inmu-world3-result" id="i3CoinOut"></div></article>
+      <article class="inmu-world3-tool"><h4>21. 参加者ルーレット</h4><p>改行区切りで候補から抽選</p><textarea id="i3WheelNames" rows="3" placeholder="野獣先輩&#10;一般通過810&#10;音MAD研究員"></textarea><button class="primary" id="i3NameWheelRun">抽選する</button><div class="inmu-world3-result" id="i3NameWheelOut"></div></article>
+      <article class="inmu-world3-tool"><h4>22. 810スロットDX</h4><p>揃えばラッキー。演出はローカルのみ</p><button class="primary" id="i3SlotRun">レバーON！</button><div class="inmu-world3-result" id="i3SlotOut">[ 8 ] [ 1 ] [ 0 ]</div></article>
+      <article class="inmu-world3-tool"><h4>23. 迫真お題チャレンジ</h4><p>今日のネタ・創作テーマを抽選</p><button class="primary" id="i3ChallengeRun">お題を引く</button><div class="inmu-world3-result" id="i3ChallengeOut"></div><button id="i3ChallengeInsert">入力欄へ挿入</button></article>
+      <article class="inmu-world3-tool"><h4>24. 毎日810スタンプ</h4><p>1日1回のローカル出席記録</p><button class="primary" id="i3StampRun">本日の出席を押す</button><div class="inmu-world3-result" id="i3StampOut"></div></article>
+    </div></details>
+    <details class="inmu-world3-group"><summary><i>💬</i><span><b>チャット盛り上げ支援所</b><small>話題・議題・投票・イベント告知を即作成</small></span><em>COMMUNITY KIT / 06</em></summary><div class="inmu-world3-body">
+      <article class="inmu-world3-tool"><h4>25. 話題ルーレット</h4><p>沈黙を吹き飛ばす雑談テーマ</p><button class="primary" id="i3TopicRun">話題を選ぶ</button><div class="inmu-world3-result" id="i3TopicOut"></div><button id="i3TopicInsert">入力欄へ挿入</button></article>
+      <article class="inmu-world3-tool"><h4>26. 迫真ディベート議題</h4><p>平和なネタ議論のテーマを生成</p><button class="primary" id="i3DebateRun">議題を生成</button><div class="inmu-world3-result" id="i3DebateOut"></div><button id="i3DebateInsert">入力欄へ挿入</button></article>
+      <article class="inmu-world3-tool"><h4>27. 投票テンプレ工房</h4><p>質問と選択肢を整形して入力欄へ</p><input id="i3PollTitle" maxlength="80" placeholder="今日の810テーマは？"><textarea id="i3PollOptions" rows="3" placeholder="野獣&#10;音MAD&#10;語録"></textarea><button class="primary" id="i3PollBuild">投票文を作成</button><div class="inmu-world3-result" id="i3PollOut"></div><button id="i3PollInsert">入力欄へ挿入</button></article>
+      <article class="inmu-world3-tool"><h4>28. イベント告知メーカー</h4><p>架空のINMU CHATイベント告知</p><input id="i3EventName" maxlength="50" placeholder="第810回語録祭"><input id="i3EventPlace" maxlength="40" placeholder="INMU CHAT"><button class="primary" id="i3EventBuild">告知文を作成</button><div class="inmu-world3-result" id="i3EventOut"></div><button id="i3EventInsert">入力欄へ挿入</button></article>
+      <article class="inmu-world3-tool"><h4>29. 初対面アイスブレーカー</h4><p>会話のきっかけ質問を抽選</p><button class="primary" id="i3IceRun">質問を引く</button><div class="inmu-world3-result" id="i3IceOut"></div><button id="i3IceInsert">入力欄へ挿入</button></article>
+      <article class="inmu-world3-tool"><h4>30. メッセージ装飾機</h4><p>入力文を迫真の告知・速報風に整形</p><textarea id="i3FormatInput" rows="2" maxlength="300" placeholder="ここに文章を入力"></textarea><select id="i3FormatKind"><option value="alert">緊急速報</option><option value="radio">ラジオDJ</option><option value="poster">ポスター風</option><option value="calm">平和な告知</option></select><button class="primary" id="i3FormatRun">装飾する</button><div class="inmu-world3-result" id="i3FormatOut"></div><button id="i3FormatInsert">入力欄へ挿入</button></article>
+    </div></details>
+    <details class="inmu-world3-group"><summary><i>🔊</i><span><b>音響・データ分析室</b><small>電子音・ビート・読み上げ・文章統計・タイピング</small></span><em>WAVE LAB / 06</em></summary><div class="inmu-world3-body">
+      <article class="inmu-world3-tool"><h4>31. 810電子サウンドパッド</h4><p>本人の録音ではない合成電子音</p><div class="inmu-world3-pads"><button data-i3-tone="180">KICK</button><button data-i3-tone="440">CLAP</button><button data-i3-tone="810">810</button><button data-i3-tone="1145">1145</button><button data-i3-tone="1919">1919</button><button data-i3-tone="260">BASS</button></div><small class="inmu-world3-note">音量は控えめ。ユーザーが押した時だけ再生。</small></article>
+      <article class="inmu-world3-tool"><h4>32. 迫真ビート生成</h4><p>テンポを指定して電子ビートを再生</p><label class="inmu-world3-note">BPM <output id="i3BpmValue">114</output><input id="i3Bpm" type="range" min="70" max="190" value="114"></label><div class="inmu-world3-actions"><button class="primary" id="i3BeatPlay">8拍再生</button><button id="i3BeatStop">停止</button></div><div class="inmu-world3-result" id="i3BeatOut"></div></article>
+      <article class="inmu-world3-tool"><h4>33. INMU TTSボイスラボ</h4><p>端末標準音声で読み上げ。声質は端末依存</p><textarea id="i3TtsText" maxlength="180" rows="2">やりますねぇ！ 810！ 114514！</textarea><label class="inmu-world3-note">速度 <input id="i3TtsRate" type="range" min="0.6" max="1.5" step="0.1" value="0.9"></label><label class="inmu-world3-note">高さ <input id="i3TtsPitch" type="range" min="0.5" max="1.8" step="0.1" value="1.1"></label><div class="inmu-world3-actions"><button class="primary" id="i3TtsSpeak">読み上げ</button><button id="i3TtsStop">停止</button></div></article>
+      <article class="inmu-world3-tool"><h4>34. 文章・語録出現率アナライザー</h4><p>入力文の文字数・語録・数字を端末内集計</p><textarea id="i3AnalyzeInput" maxlength="1500" rows="3" placeholder="解析するテキスト"></textarea><button class="primary" id="i3AnalyzeRun">文章を解析</button><div class="inmu-world3-result" id="i3AnalyzeOut"></div></article>
+      <article class="inmu-world3-tool"><h4>35. 810タイピング測定</h4><p>表示された一文を入力して速度を計測</p><div class="inmu-world3-result" id="i3TypingPrompt">スタートを押して開始</div><textarea id="i3TypingInput" rows="2" maxlength="180" placeholder="ここに同じ文章を入力"></textarea><div class="inmu-world3-actions"><button class="primary" id="i3TypingStart">スタート</button><button id="i3TypingCheck">記録する</button></div><div class="inmu-world3-result" id="i3TypingOut"></div></article>
+      <article class="inmu-world3-tool"><h4>36. 迫真語録ミキサーDX</h4><p>自分の短文と語録を混ぜて新作を作る</p><input id="i3MixInput" maxlength="70" placeholder="例：今日も平和"><select id="i3MixStyle"><option value="classic">定番迫真</option><option value="news">速報風</option><option value="music">音MAD風</option><option value="dramatic">大げさ</option></select><button class="primary" id="i3MixRun">ミキシング</button><div class="inmu-world3-result" id="i3MixOut"></div><button id="i3MixInsert">入力欄へ挿入</button></article>
+    </div></details>
+  </div>
+  <div class="inmu-world3-note" style="padding:8px 2px 1px">全36機能はこのブラウザー内で処理。送信は入力欄への挿入後に自分で実行。個人の実在写真・録音音声・外部画像は使用しません。</div>
+</section>
+
+<section class="inmu-world3 inmu-world4" data-inmu-panel="world4" id="inmuWorld4" aria-label="INMU WORLD 4">
+  <header class="inmu-world3-head"><div><span class="inmu-world3-kicker">INMU CHAT / UTILITY STAGE</span><b>INMU WORLD 4 — 入力補助・時間管理・実績</b><small>投稿前に便利な道具と、続けるほど育つ記録エリア。全12機能。</small></div><strong>7.15.2</strong></header>
+  <div class="inmu-world3-grid">
+    <details class="inmu-world3-group" open><summary><i>⌨️</i><span><b>入力補助ツール</b><small>定型文・絵文字・文字装飾・送信前チェック</small></span><em>INPUT KIT / 04</em></summary><div class="inmu-world3-body">
+      <article class="inmu-world3-tool"><h4>01. スニペット帳</h4><p>よく使う定型文を保存して一発挿入（最大30件）</p><input id="i4SnipTitle" maxlength="20" placeholder="タイトル（例：挨拶）" aria-label="スニペットのタイトル"><textarea id="i4SnipText" maxlength="200" rows="2" placeholder="本文（200文字まで）" aria-label="スニペット本文"></textarea><button class="primary" id="i4SnipAdd" type="button">保存する</button><div class="inmu-w4-list" id="i4SnipList" aria-live="polite"></div></article>
+      <article class="inmu-world3-tool"><h4>02. 絵文字ピッカー</h4><p>カテゴリ・検索・最近使った絵文字から選んで挿入</p><div class="inmu-w4-chips" id="i4EmojiTabs" role="tablist" aria-label="絵文字カテゴリ"></div><input id="i4EmojiQ" type="search" maxlength="20" placeholder="検索 例：笑 ハート" aria-label="絵文字を検索"><div class="inmu-w4-emoji" id="i4EmojiGrid"></div><input id="i4EmojiBuf" maxlength="40" readonly placeholder="選んだ絵文字がここに並びます" aria-label="選択中の絵文字"><div class="inmu-world3-actions"><button class="primary" id="i4EmojiInsert" type="button">入力欄へ挿入</button><button id="i4EmojiClear" type="button">クリア</button></div></article>
+      <article class="inmu-world3-tool"><h4>03. 文字デコレーター</h4><p>全角化・半角化・逆順・ｗ増量などで装飾</p><textarea id="i4DecIn" maxlength="200" rows="2" placeholder="装飾したい文章" aria-label="装飾する文章"></textarea><select id="i4DecMode" aria-label="装飾の種類"><option value="zen">全角にそろえる</option><option value="han">半角にそろえる</option><option value="rev">文字を逆順にする</option><option value="spark">✨でかこむ</option><option value="space">1文字ずつ空ける</option><option value="kusa">ｗｗｗを足す</option><option value="bar">｜で区切る</option><option value="up">英字を大文字にする</option></select><button class="primary" id="i4DecRun" type="button">変換する</button><div class="inmu-world3-result" id="i4DecOut"></div><button id="i4DecInsert" type="button">入力欄へ挿入</button></article>
+      <article class="inmu-world3-tool"><h4>04. 送信前チェッカー</h4><p>入力欄の文字数・連続文字・URL・個人情報らしき文字列を確認</p><button class="primary" id="i4ChkRun" type="button">入力欄をチェック</button><div class="inmu-world3-result inmu-w4-check" id="i4ChkOut" aria-live="polite"></div><small class="inmu-w4-note">送信はしません。確認だけを行います。</small></article>
+    </div></details>
+    <details class="inmu-world3-group"><summary><i>⏱️</i><span><b>時間管理</b><small>集中タイマー・カウントダウン</small></span><em>TIME KIT / 02</em></summary><div class="inmu-world3-body">
+      <article class="inmu-world3-tool"><h4>05. 集中タイマー</h4><p>5〜45分のタイマー。終了時に電子音（開始操作後のみ）</p><select id="i4TimerPreset" aria-label="タイマー時間"><option value="5">5分</option><option value="10">10分</option><option value="15">15分</option><option value="25" selected>25分（集中）</option><option value="45">45分</option></select><div class="inmu-w4-clock" id="i4TimerOut" role="timer" aria-live="off">25:00</div><div class="inmu-world3-actions"><button class="primary" id="i4TimerStart" type="button">開始</button><button id="i4TimerPause" type="button">一時停止</button><button id="i4TimerReset" type="button">リセット</button></div><button id="i4TimerInsert" type="button">完了報告を入力欄へ</button><small class="inmu-w4-note" id="i4TimerNote">完了回数 0 回</small></article>
+      <article class="inmu-world3-tool"><h4>06. カウントダウン</h4><p>イベントまでの残り時間を保存（最大8件）</p><input id="i4CdLabel" maxlength="20" placeholder="ラベル 例：イベント当日" aria-label="カウントダウンのラベル"><input id="i4CdDate" type="datetime-local" aria-label="目標日時"><button class="primary" id="i4CdAdd" type="button">追加する</button><div class="inmu-w4-list" id="i4CdList" aria-live="off"></div></article>
+    </div></details>
+    <details class="inmu-world3-group"><summary><i>📝</i><span><b>メモ・計算</b><small>下書き・TODO・電卓</small></span><em>NOTE KIT / 03</em></summary><div class="inmu-world3-body">
+      <article class="inmu-world3-tool"><h4>09. 下書きボックス</h4><p>入力欄の文章を一時保存して、あとで追記（最大10件）</p><input id="i4DraftTitle" maxlength="20" placeholder="タイトル（任意）" aria-label="下書きのタイトル"><button class="primary" id="i4DraftSave" type="button">入力欄を下書き保存</button><small class="inmu-w4-note" id="i4DraftNote"></small><div class="inmu-w4-list" id="i4DraftList"></div></article>
+      <article class="inmu-world3-tool"><h4>10. TODOリスト</h4><p>やることをチェック。進捗を入力欄へ共有（最大20件）</p><input id="i4TodoIn" maxlength="60" placeholder="タスクを入力して Enter" aria-label="タスク"><div class="inmu-world3-actions"><button class="primary" id="i4TodoAdd" type="button">追加</button><button id="i4TodoClear" type="button">完了を削除</button></div><div class="inmu-w4-list" id="i4TodoList"></div><small class="inmu-w4-note" id="i4TodoNote"></small><button id="i4TodoInsert" type="button">進捗を入力欄へ</button></article>
+      <article class="inmu-world3-tool"><h4>11. 電卓</h4><p>四則演算・%・べき乗・かっこ（安全な独自パーサー、履歴10件）</p><input id="i4CalcIn" maxlength="60" inputmode="decimal" placeholder="例：(810+114)*2" aria-label="計算式"><button class="primary" id="i4CalcRun" type="button">計算</button><div class="inmu-world3-result" id="i4CalcOut" aria-live="polite"></div><button id="i4CalcInsert" type="button">式と結果を入力欄へ</button><div class="inmu-w4-chips" id="i4CalcHist" aria-label="計算履歴"></div></article>
+    </div></details>
+    <details class="inmu-world3-group"><summary><i>🏅</i><span><b>実績・記録</b><small>バッジ・XP推移グラフ</small></span><em>RECORD / 03</em></summary><div class="inmu-world3-body">
+      <article class="inmu-world3-tool"><h4>07. 実績バッジ</h4><p>探索・連続ログイン・XPなどで解放される称号</p><button class="primary" id="i4BadgeRun" type="button">実績を更新</button><div class="inmu-w4-badges" id="i4BadgeOut" aria-live="polite"></div></article>
+      <article class="inmu-world3-tool"><h4>08. XP推移グラフ</h4><p>直近14日の累計XPを端末内に記録して表示</p><button class="primary" id="i4XpRec" type="button">今のXPを記録</button><div class="inmu-w4-chart" id="i4XpChart"></div><small class="inmu-w4-note" id="i4XpNote">記録がまだありません。</small></article>
+      <article class="inmu-world3-tool"><h4>12. 習慣トラッカー</h4><p>毎日の習慣を直近7日で記録。連続日数つき（最大6件）</p><input id="i4HabitIn" maxlength="16" placeholder="習慣名 例：筋トレ" aria-label="習慣名"><button class="primary" id="i4HabitAdd" type="button">追加</button><div class="inmu-w4-list" id="i4HabitList"></div></article>
+    </div></details>
+  </div>
+  <div class="inmu-world3-note" style="padding:8px 2px 1px">全12機能はこのブラウザー内で処理。送信は入力欄への挿入後に自分で実行。外部通信・自動投稿・自動音声再生はありません。</div>
+</section>
+
+
+<div class="inmu-festival-bottom" data-inmu-panel="festival"><b>INMU FESTIVAL GRAND FINALE</b><span>810 • 114514 • 1919 • 2525 • いいゾ〜これ！</span><small>ゲーム・図鑑・カード生成はローカル処理。チャット送信は利用者が通常の送信操作を行った場合のみ。</small></div>
+</section></div></details></div></template>
+</body>
+</html>

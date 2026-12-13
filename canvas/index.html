@@ -1,0 +1,4210 @@
+<!DOCTYPE html>
+<html lang="ja" data-theme="studio">
+<head><script>/* アセット読込失敗フォールバック(9.1.9.5): /assets を proxy しないオリジン(Nexora等)やfoamia.pages.dev障害時でも、foamia.web.app / foamia.pages.dev から再取得する。link/img は属性差し替え、script はノード差し替えで再実行する。 */window.__fmAssetFb=function(el,prop,step){try{step=step||1;if(!el||el.dataset&&el.dataset.fbe&&Number(el.dataset.fbe)>=step)return;if(el.dataset)el.dataset.fbe=String(step);var BASES=["__REL__","https://foamia.web.app","https://foamia.pages.dev"];var base=BASES[step-1];if(!base)return;var attrName=prop==="href"?"href":"src";var raw=el.getAttribute(attrName)||"";var path=raw;try{path=new URL(raw,location.href).pathname}catch(e){}if(!path||path.charAt(0)!=="/")return;var url=base==="__REL__"?path:base+path;var next=function(){window.__fmAssetFb(el,prop,step+1)};if(prop==="src"&&el.tagName==="SCRIPT"){var n=document.createElement("script");var attrs=el.attributes;for(var i=0;i<attrs.length;i++){var a=attrs[i];if(a.name==="src"||a.name==="onerror"||a.name==="data-fbe")continue;n.setAttribute(a.name,a.value)}if(!n.hasAttribute("async")&&!n.hasAttribute("defer"))n.async=false;n.dataset.fbe=String(step);n.onerror=next;n.src=url;if(el.parentNode)el.parentNode.replaceChild(n,el);}else{el.onerror=next;el.setAttribute(attrName,url);}}catch(e){}};</script>
+<meta name="google-site-verification" content="9zYdEHJqRKNwYRGl9w4p4BKclTz-jobQefkbRPF9ds4" />
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Foamia Canvas — お絵描き</title>
+<meta name="description" content="Foamia Canvas — ブラウザで使える無料のお絵描きアプリ。レイヤー・筆圧対応、自動保存、登録不要。">
+<link rel="icon" href="/favicon.ico" onerror="__fmAssetFb(this,'href',2)">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* ============================================================
+   Foamia Canvas 1.7.0 — Foamia Chat 8.1.0 UI準拠・スタイラス対応ペイントアプリ
+   ・左ツールレール / トップメニュー / 右パネル / ステータスバー
+   ・8テーマ / チェッカーボード透明背景 / マーチングアンツ
+   ・アルファロック / 選択範囲 / グラデーション / レイヤー移動
+   ============================================================ */
+* { margin: 0; padding: 0; box-sizing: border-box; }
+:root {
+  --bg0: #0c0e11; --bg1: #14171b; --bg2: #1b1f24; --bg3: #242930; --bg4: #2c323a;
+  --line: #2b3138; --line2: #383f47;
+  --tx0: #e9edf0; --tx1: #b3bbc2; --tx2: #828b94;
+  --acc: #45c4cf; --acc-soft: rgba(69,196,207,.16); --acc-tx: #082a2e;
+  --danger: #e06a5a; --good: #58bd7f; --warn: #e0a23c;
+  --shadow: 0 12px 32px rgba(0,0,0,.45), 0 2px 8px rgba(0,0,0,.35);
+  --shadow-sm: 0 4px 14px rgba(0,0,0,.35);
+  --r-lg: 12px; --r-md: 8px; --r-sm: 6px;
+  --topbar-h: 46px; --rail-w: 52px; --panel-w: 288px; --status-h: 26px;
+  --checker: conic-gradient(#8a94a0 0 25%, #9aa3ae 0 50%, #8a94a0 0 75%, #9aa3ae 0) 0 0/16px 16px;
+}
+html[data-theme="light"] {
+  --bg0: #e8ecf0; --bg1: #f7f9fb; --bg2: #eef1f5; --bg3: #e2e7ec; --bg4: #d8dee5;
+  --line: #d2d9e0; --line2: #c0c9d2;
+  --tx0: #1b2127; --tx1: #454f59; --tx2: #7c8792;
+  --acc: #0e96a3; --acc-soft: rgba(14,150,163,.14); --acc-tx: #e6f7f9;
+  --shadow: 0 12px 32px rgba(30,40,50,.18), 0 2px 8px rgba(30,40,50,.12);
+  --shadow-sm: 0 4px 14px rgba(30,40,50,.14);
+}
+html[data-theme="dark"] {
+  --bg0: #08090b; --bg1: #101215; --bg2: #171a1e; --bg3: #20242a; --bg4: #293039;
+  --line: #262c33; --line2: #333b44;
+  --tx0: #e6eaee; --tx1: #a9b1ba; --tx2: #77808a;
+  --acc: #6aa9ff; --acc-soft: rgba(106,169,255,.15); --acc-tx: #081f3d;
+}
+html[data-theme="ocean"] {
+  --bg0: #071018; --bg1: #0c1a26; --bg2: #10222f; --bg3: #152c3c; --bg4: #1b3749;
+  --line: #1c3346; --line2: #274458;
+  --tx0: #e4eef5; --tx1: #a4bccb; --tx2: #6f8ba0;
+  --acc: #38b6d8; --acc-soft: rgba(56,182,216,.16); --acc-tx: #062733;
+}
+html[data-theme="forest"] {
+  --bg0: #0b100c; --bg1: #121a14; --bg2: #17211a; --bg3: #1e2b21; --bg4: #26362a;
+  --line: #243028; --line2: #324236;
+  --tx0: #e7ede8; --tx1: #b0bcb2; --tx2: #7f8c83;
+  --acc: #6cc08b; --acc-soft: rgba(108,192,139,.15); --acc-tx: #0a2a16;
+}
+html[data-theme="sakura"] {
+  --bg0: #f2e8ea; --bg1: #fbf5f6; --bg2: #f7eef0; --bg3: #f0e3e6; --bg4: #e7d5d9;
+  --line: #e4d2d6; --line2: #d6bfc4;
+  --tx0: #38282c; --tx1: #6d565c; --tx2: #9c868c;
+  --acc: #d76a8b; --acc-soft: rgba(215,106,139,.14); --acc-tx: #fdeef2;
+  --shadow: 0 12px 32px rgba(90,50,60,.16), 0 2px 8px rgba(90,50,60,.1);
+  --shadow-sm: 0 4px 14px rgba(90,50,60,.12);
+}
+html[data-theme="midnight"] {
+  --bg0: #0a0913; --bg1: #12101d; --bg2: #191627; --bg3: #221e33; --bg4: #2c2742;
+  --line: #262137; --line2: #342d4b;
+  --tx0: #e8e6f2; --tx1: #b0abc4; --tx2: #817b98;
+  --acc: #9d8cff; --acc-soft: rgba(157,140,255,.16); --acc-tx: #171042;
+}
+html[data-theme="cyber"] {
+  --bg0: #0b0910; --bg1: #13101a; --bg2: #1a1524; --bg3: #241d33; --bg4: #2f2542;
+  --line: #2c2340; --line2: #3d3059;
+  --tx0: #ecf3ee; --tx1: #b4c1b8; --tx2: #85928b;
+  --acc: #3ee6c1; --acc-soft: rgba(62,230,193,.16); --acc-tx: #052e25;
+}
+html, body { height: 100%; overflow: hidden; }
+body {
+  font-family: -apple-system, "Segoe UI", "Hiragino Kaku Gothic ProN", "Noto Sans JP", Meiryo, sans-serif;
+  background: var(--bg0); color: var(--tx0);
+  font-size: 13px; user-select: none; -webkit-user-select: none;
+  display: flex; flex-direction: column;
+}
+button { font: inherit; color: inherit; background: none; border: none; cursor: pointer; }
+input, select { font: inherit; color: var(--tx0); }
+::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar-thumb { background: var(--bg4); border-radius: 6px; border: 2px solid var(--bg1); }
+::-webkit-scrollbar-track { background: transparent; }
+
+/* ---------- レイアウト ---------- */
+#topbar {
+  height: var(--topbar-h); flex: none; display: flex; align-items: center; gap: 4px;
+  background: var(--bg1); border-bottom: 1px solid var(--line); padding: 0 10px; z-index: 40; position: relative;
+}
+#mainrow { flex: 1; display: flex; min-height: 0; }
+#leftrail {
+  width: var(--rail-w); flex: none; background: var(--bg1); border-right: 1px solid var(--line);
+  display: flex; flex-direction: column; align-items: center; padding: 6px 0; gap: 2px; z-index: 30;
+}
+#stage { flex: 1; position: relative; background: var(--bg0); min-width: 0; overflow: hidden; }
+#rightpanel {
+  width: var(--panel-w); flex: none; background: var(--bg1); border-left: 1px solid var(--line);
+  display: flex; flex-direction: column; z-index: 30; transition: margin .18s ease;
+}
+#rightpanel.hidden { margin-right: calc(var(--panel-w) * -1); }
+#statusbar {
+  height: var(--status-h); flex: none; background: var(--bg1); border-top: 1px solid var(--line);
+  display: flex; align-items: center; gap: 14px; padding: 0 12px; font-size: 11px; color: var(--tx2);
+  white-space: nowrap; overflow: hidden; z-index: 40;
+}
+#statusbar b { color: var(--tx1); font-weight: 600; }
+#statusbar .sep { color: var(--line2); }
+.st-grow { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+
+/* ---------- ブランド & メニュー ---------- */
+#brand { display: flex; align-items: baseline; gap: 7px; margin: 0 14px 0 2px; cursor: default; }
+#brand .bw { font-size: 17px; font-weight: 800; letter-spacing: .5px; color: var(--tx0); }
+#brand .bw i { font-style: normal; color: var(--acc); }
+#brand .bv { font-size: 10px; font-weight: 700; letter-spacing: 1.4px; color: var(--tx2); }
+.menu-btn {
+  padding: 6px 11px; border-radius: var(--r-sm); color: var(--tx1); font-size: 12.5px; position: relative;
+}
+.menu-btn:hover, .menu-btn.open { background: var(--bg3); color: var(--tx0); }
+.dropdown {
+  position: absolute; top: calc(100% + 2px); left: 0; min-width: 218px;
+  background: var(--bg2); border: 1px solid var(--line); border-radius: var(--r-md);
+  box-shadow: var(--shadow); padding: 5px; display: none; z-index: 100;
+}
+.menu-btn.open .dropdown { display: block; }
+.mi { display: flex; align-items: center; gap: 8px; width: 100%; text-align: left; padding: 7px 10px; border-radius: var(--r-sm); font-size: 12.5px; color: var(--tx1); }
+.mi:hover { background: var(--acc-soft); color: var(--tx0); }
+.mi .ks { margin-left: auto; font-size: 10.5px; color: var(--tx2); letter-spacing: .3px; }
+.mi.danger:hover { background: rgba(224,106,90,.14); color: var(--danger); }
+.msep { height: 1px; background: var(--line); margin: 4px 6px; }
+#topcenter { flex: 1; text-align: center; min-width: 0; }
+#docTitle {
+  background: none; border: none; text-align: center; color: var(--tx1); font-size: 12.5px; font-weight: 600;
+  max-width: 320px; width: 60%; padding: 4px 8px; border-radius: var(--r-sm);
+}
+#docTitle:hover, #docTitle:focus { background: var(--bg3); outline: none; color: var(--tx0); }
+#topactions { display: flex; gap: 6px; align-items: center; }
+.tb {
+  display: flex; align-items: center; gap: 6px; height: 30px; padding: 0 12px; border-radius: var(--r-sm);
+  background: var(--bg2); border: 1px solid var(--line); color: var(--tx1); font-size: 12px; font-weight: 600;
+}
+.tb:hover { background: var(--bg3); color: var(--tx0); border-color: var(--line2); }
+.tb.primary { background: var(--acc-soft); border-color: transparent; color: var(--acc); }
+.tb.primary:hover { background: var(--acc); color: var(--acc-tx); }
+.tb svg { width: 14px; height: 14px; }
+#themeSel {
+  background: var(--bg2); border: 1px solid var(--line); color: var(--tx2); font-size: 11.5px;
+  border-radius: var(--r-sm); height: 30px; padding: 0 6px; max-width: 110px; outline: none;
+}
+
+/* ---------- ツールレール ---------- */
+.railbtn {
+  width: 38px; height: 38px; border-radius: var(--r-md); display: flex; align-items: center; justify-content: center;
+  color: var(--tx2); position: relative; flex: none;
+}
+.railbtn svg { width: 19px; height: 19px; }
+.railbtn:hover { background: var(--bg3); color: var(--tx0); }
+.railbtn.on { background: var(--acc-soft); color: var(--acc); }
+.railbtn.on::before { content: ""; position: absolute; left: -7px; top: 8px; bottom: 8px; width: 3px; border-radius: 2px; background: var(--acc); }
+.railbtn .k { position: absolute; right: 3px; bottom: 2px; font-size: 8px; color: var(--tx2); font-weight: 700; }
+.rail-sep { width: 26px; height: 1px; background: var(--line); margin: 5px 0; flex: none; }
+.rail-grow { flex: 1; }
+#curChip {
+  width: 32px; height: 32px; border-radius: 50%; border: 2px solid var(--bg4); margin: 4px 0 6px;
+  box-shadow: 0 2px 8px rgba(0,0,0,.4); position: relative; flex: none;
+}
+#curChip::after { content: ""; position: absolute; right: -2px; bottom: -2px; width: 12px; height: 12px; border-radius: 50%; background: var(--tx1); border: 2px solid var(--bg1); }
+/* ブラシポップアップ */
+#brushPop {
+  position: absolute; left: calc(var(--rail-w) + 8px); bottom: 8px; width: 236px;
+  background: var(--bg2); border: 1px solid var(--line); border-radius: var(--r-lg); box-shadow: var(--shadow);
+  padding: 10px; display: none; grid-template-columns: repeat(4, 1fr); gap: 6px; z-index: 60;
+}
+#brushPop.open { display: grid; }
+.bp-item {
+  display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 8px 2px 6px;
+  border-radius: var(--r-md); color: var(--tx2); font-size: 10px; border: 1px solid transparent;
+}
+.bp-item svg { width: 20px; height: 20px; }
+.bp-item:hover { background: var(--bg3); color: var(--tx0); }
+.bp-item.on { background: var(--acc-soft); color: var(--acc); border-color: var(--acc); }
+
+/* ---------- ステージ ---------- */
+#viewport { position: absolute; inset: 0; overflow: hidden; touch-action: none; cursor: default; }
+#viewCanvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+#cursorRing {
+  position: absolute; border: 1.5px solid rgba(255,255,255,.85); outline: 1.5px solid rgba(0,0,0,.5);
+  border-radius: 50%; pointer-events: none; display: none; z-index: 20; transform: translate(-50%, -50%);
+  box-shadow: 0 0 0 1px rgba(0,0,0,.2);
+}
+#cursorRing.cross { border-radius: 0; border: none; outline: none; width: 18px; height: 18px; background:
+  linear-gradient(rgba(255,255,255,.9), rgba(255,255,255,.9)) center/100% 1px no-repeat,
+  linear-gradient(rgba(255,255,255,.9), rgba(255,255,255,.9)) center/1px 100% no-repeat; }
+#dropHint {
+  position: absolute; inset: 14px; border: 2px dashed var(--acc); border-radius: var(--r-lg);
+  background: var(--acc-soft); display: none; align-items: center; justify-content: center;
+  color: var(--acc); font-weight: 700; font-size: 15px; z-index: 50; pointer-events: none;
+}
+#stage.dragover #dropHint { display: flex; }
+/* HUD */
+#hud {
+  position: absolute; top: 12px; left: 12px; width: 176px; background: var(--bg2); border: 1px solid var(--line);
+  border-radius: var(--r-lg); box-shadow: var(--shadow-sm); padding: 10px 12px 8px; z-index: 25; backdrop-filter: blur(6px);
+}
+#hud h5 { font-size: 10px; letter-spacing: 1.2px; color: var(--tx2); display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; cursor: pointer; }
+#hud h5 .hud-arrow { transition: transform .15s; }
+#hud.closed h5 .hud-arrow { transform: rotate(-90deg); }
+#hudBody.closed { display: none; }
+.hud-row { display: flex; align-items: center; gap: 8px; margin: 4px 0; }
+.hud-row label { font-size: 10.5px; color: var(--tx2); width: 34px; flex: none; }
+.hud-row output { font-size: 10.5px; color: var(--tx0); width: 34px; text-align: right; flex: none; font-weight: 600; }
+/* ズームピル */
+#zoomPill {
+  position: absolute; right: 14px; bottom: 12px; display: flex; align-items: center; gap: 2px;
+  background: var(--bg2); border: 1px solid var(--line); border-radius: 20px; padding: 3px 6px;
+  box-shadow: var(--shadow-sm); z-index: 25;
+}
+#zoomPill button { width: 26px; height: 26px; border-radius: 50%; color: var(--tx1); font-size: 15px; display: flex; align-items: center; justify-content: center; }
+#zoomPill button:hover { background: var(--bg3); color: var(--tx0); }
+#zoomVal { font-size: 11.5px; font-weight: 700; color: var(--tx0); min-width: 46px; text-align: center; cursor: pointer; }
+/* 復元バナー / トースト */
+#restoreBar {
+  position: absolute; top: 12px; left: 50%; transform: translateX(-50%); display: none; align-items: center; gap: 10px;
+  background: var(--bg2); border: 1px solid var(--line); border-radius: 20px; padding: 7px 8px 7px 16px;
+  box-shadow: var(--shadow); z-index: 45; font-size: 12px; color: var(--tx1);
+}
+#restoreBar.show { display: flex; }
+#restoreBar .rbtn { height: 26px; padding: 0 12px; border-radius: 14px; background: var(--acc-soft); color: var(--acc); font-weight: 700; font-size: 11.5px; }
+#restoreBar .rbtn.dim { background: var(--bg3); color: var(--tx2); }
+#toast {
+  position: absolute; bottom: 52px; left: 50%; transform: translateX(-50%) translateY(6px);
+  background: var(--bg3); color: var(--tx0); border: 1px solid var(--line2); padding: 8px 16px;
+  border-radius: 18px; font-size: 12px; box-shadow: var(--shadow-sm); opacity: 0; transition: all .18s; z-index: 55; pointer-events: none;
+}
+#toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+#toast.good { border-color: var(--good); color: var(--good); }
+#toast.bad { border-color: var(--danger); color: var(--danger); }
+
+/* ---------- スライダー ---------- */
+.sl { -webkit-appearance: none; appearance: none; width: 100%; height: 3px; border-radius: 2px; background: var(--bg4); outline: none; }
+.sl::-webkit-slider-thumb {
+  -webkit-appearance: none; width: 13px; height: 13px; border-radius: 50%; background: var(--tx0);
+  border: 2px solid var(--bg1); box-shadow: 0 1px 4px rgba(0,0,0,.4); cursor: pointer;
+}
+.sl::-moz-range-thumb { width: 13px; height: 13px; border-radius: 50%; background: var(--tx0); border: 2px solid var(--bg1); cursor: pointer; }
+.sl:disabled { opacity: .4; }
+.sl-row { display: flex; align-items: center; gap: 9px; margin: 7px 0; }
+.sl-row label { width: 62px; flex: none; font-size: 11.5px; color: var(--tx1); }
+.sl-row output { width: 42px; flex: none; text-align: right; font-size: 11px; color: var(--tx0); font-weight: 600; font-variant-numeric: tabular-nums; }
+.sl-row input[type=range] { flex: 1; min-width: 0; }
+.check-row { display: flex; align-items: center; gap: 7px; font-size: 11.5px; color: var(--tx1); margin: 5px 0; cursor: pointer; }
+.check-row input { accent-color: var(--acc); width: 14px; height: 14px; }
+
+/* ---------- 右パネル ---------- */
+#rightpanel .scroll { flex: 1; overflow-y: auto; overflow-x: hidden; padding-bottom: 8px; }
+.panel-sec { border-bottom: 1px solid var(--line); }
+.panel-sec > header {
+  display: flex; align-items: center; gap: 6px; padding: 9px 14px 8px; cursor: pointer;
+  font-size: 10.5px; font-weight: 800; letter-spacing: 1.6px; color: var(--tx2);
+}
+.panel-sec > header:hover { color: var(--tx1); }
+.panel-sec > header .p-arrow { margin-left: auto; transition: transform .15s; font-size: 9px; }
+.panel-sec.closed > header .p-arrow { transform: rotate(-90deg); }
+.panel-sec .p-body { padding: 2px 14px 12px; }
+.panel-sec.closed .p-body { display: none; }
+
+/* カラー */
+#colTop { display: flex; gap: 10px; align-items: stretch; margin-bottom: 8px; }
+#hueWheel { width: 84px; height: 84px; border-radius: 50%; flex: none; cursor: crosshair; position: relative;
+  background: conic-gradient(#f00, #ff0, #0f0, #0ff, #00f, #f0f, #f00);
+  box-shadow: inset 0 0 0 1px var(--line2), 0 2px 8px rgba(0,0,0,.3); }
+#svBox { flex: 1; min-width: 0; border-radius: var(--r-md); cursor: crosshair; position: relative;
+  box-shadow: inset 0 0 0 1px var(--line2); }
+#svBox .sv-dot { position: absolute; width: 10px; height: 10px; border: 2px solid #fff; border-radius: 50%; transform: translate(-50%,-50%); box-shadow: 0 0 3px rgba(0,0,0,.5); pointer-events: none; }
+#hueDot { position: absolute; width: 12px; height: 12px; border: 2px solid #fff; border-radius: 50%; transform: translate(-50%,-50%); box-shadow: 0 0 3px rgba(0,0,0,.5); pointer-events: none; }
+.swRow { display: flex; gap: 8px; align-items: center; margin: 8px 0 4px; }
+.swatch { width: 26px; height: 26px; border-radius: var(--r-sm); border: 1px solid var(--line2); box-shadow: inset 0 0 0 1px rgba(0,0,0,.2); cursor: pointer; }
+.sw-prev { opacity: .85; }
+#hexInput {
+  flex: 1; min-width: 0; background: var(--bg2); border: 1px solid var(--line); border-radius: var(--r-sm);
+  height: 26px; padding: 0 8px; font-size: 12px; text-transform: uppercase; outline: none;
+}
+#hexInput:focus { border-color: var(--acc); }
+.palGrid, .palGrid2 { display: grid; grid-template-columns: repeat(12, 1fr); gap: 4px; margin: 6px 0 2px; }
+.palGrid button, .palGrid2 button { aspect-ratio: 1; border-radius: 4px; border: 1px solid rgba(0,0,0,.25); min-width: 0; }
+.palGrid button:hover, .palGrid2 button:hover { transform: scale(1.12); }
+.pal-label { font-size: 10px; color: var(--tx2); margin-top: 7px; letter-spacing: .5px; }
+
+/* ナビゲーター */
+#naviWrap { background: var(--bg2); border: 1px solid var(--line); border-radius: var(--r-md); padding: 4px; cursor: pointer; }
+#navi { width: 100%; display: block; border-radius: 4px; }
+
+/* レイヤー */
+#lyToolbar { display: flex; gap: 4px; margin-bottom: 7px; }
+.lytb { flex: 1; height: 28px; border-radius: var(--r-sm); background: var(--bg2); border: 1px solid var(--line); color: var(--tx1); display: flex; align-items: center; justify-content: center; font-size: 10px; font-weight: 700; gap: 3px; }
+.lytb svg { width: 13px; height: 13px; }
+.lytb:hover { background: var(--bg3); color: var(--tx0); }
+#layerList { display: flex; flex-direction: column; gap: 3px; }
+.ly-item {
+  display: flex; align-items: center; gap: 8px; padding: 5px 7px; border-radius: var(--r-md);
+  border: 1px solid transparent; cursor: pointer; background: var(--bg2);
+}
+.ly-item:hover { background: var(--bg3); }
+.ly-item.active { border-color: var(--acc); background: var(--acc-soft); }
+.ly-item.dragover { border-top: 2px solid var(--acc); }
+.ly-thumb { width: 44px; height: 33px; border-radius: 4px; background: var(--checker); flex: none; box-shadow: inset 0 0 0 1px var(--line2); }
+.ly-thumb canvas { width: 100%; height: 100%; display: block; }
+.ly-mid { flex: 1; min-width: 0; }
+.ly-name { font-size: 12px; font-weight: 600; color: var(--tx0); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ly-sub { font-size: 10px; color: var(--tx2); margin-top: 1px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ly-name input { width: 100%; background: var(--bg1); border: 1px solid var(--acc); border-radius: 3px; font-size: 12px; padding: 1px 4px; outline: none; }
+.ly-acts { display: flex; gap: 2px; flex: none; }
+.ly-ib { width: 22px; height: 22px; border-radius: 4px; color: var(--tx2); display: flex; align-items: center; justify-content: center; }
+.ly-ib svg { width: 13px; height: 13px; }
+.ly-ib:hover { background: var(--bg4); color: var(--tx0); }
+.ly-ib.off { color: var(--tx2); opacity: .45; }
+.ly-ib.locked, .ly-ib.clipped { color: var(--acc); opacity: 1; }
+#lyProps { margin-top: 9px; }
+
+/* ---------- ステータスバー ---------- */
+#pressMeter { width: 54px; height: 5px; background: var(--bg3); border-radius: 3px; overflow: hidden; }
+#pressMeter i { display: block; height: 100%; width: 0; background: var(--acc); border-radius: 3px; transition: width .05s linear; }
+
+/* ---------- ダイアログ ---------- */
+#overlay {
+  position: fixed; inset: 0; background: rgba(6,8,10,.55); backdrop-filter: blur(3px);
+  display: none; align-items: center; justify-content: center; z-index: 200;
+}
+#overlay.show { display: flex; }
+.dialog {
+  width: min(560px, calc(100vw - 32px)); max-height: min(78vh, 640px); overflow: auto;
+  background: var(--bg1); border: 1px solid var(--line2); border-radius: var(--r-lg); box-shadow: var(--shadow);
+  padding: 20px 22px;
+}
+.dialog h3 { font-size: 15px; margin-bottom: 4px; }
+.dialog .d-sub { font-size: 11.5px; color: var(--tx2); margin-bottom: 14px; }
+.d-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 18px; }
+.dbtn { height: 32px; padding: 0 16px; border-radius: var(--r-sm); background: var(--bg3); color: var(--tx1); font-weight: 700; font-size: 12.5px; }
+.dbtn:hover { background: var(--bg4); color: var(--tx0); }
+.dbtn.primary { background: var(--acc); color: var(--acc-tx); }
+.dbtn.primary:hover { filter: brightness(1.1); color: var(--acc-tx); }
+.danger-btn { background: rgba(224,106,90,.15); color: var(--danger); }
+.danger-btn:hover { background: var(--danger); color: #fff; }
+.presetGrid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 7px; margin: 10px 0 4px; }
+.preset { border: 1px solid var(--line); border-radius: var(--r-md); padding: 9px 4px 7px; text-align: center; background: var(--bg2); }
+.preset:hover { border-color: var(--line2); background: var(--bg3); }
+.preset.on { border-color: var(--acc); background: var(--acc-soft); }
+.preset .p-ratio { height: 26px; display: flex; align-items: center; justify-content: center; margin-bottom: 4px; }
+.preset .p-ratio i { display: block; border: 1.5px solid var(--tx2); border-radius: 2px; }
+.preset.on .p-ratio i { border-color: var(--acc); }
+.preset .p-name { font-size: 11px; font-weight: 700; color: var(--tx0); }
+.preset .p-dim { font-size: 10px; color: var(--tx2); }
+.numRow { display: flex; gap: 10px; margin-top: 12px; }
+.numField { flex: 1; }
+.numField label { font-size: 11px; color: var(--tx2); display: block; margin-bottom: 4px; }
+.numField input, .numField select {
+  width: 100%; height: 30px; background: var(--bg2); border: 1px solid var(--line); border-radius: var(--r-sm); padding: 0 9px; outline: none;
+}
+.numField input:focus, .numField select:focus { border-color: var(--acc); }
+.bgOpts { display: flex; gap: 7px; margin-top: 6px; }
+.bgOpt { flex: 1; height: 30px; border-radius: var(--r-sm); border: 1px solid var(--line); font-size: 11px; color: var(--tx1); background: var(--bg2); }
+.bgOpt.on { border-color: var(--acc); color: var(--acc); background: var(--acc-soft); }
+.shortTable { width: 100%; border-collapse: collapse; font-size: 12px; }
+.shortTable td { padding: 5px 8px; border-bottom: 1px solid var(--line); color: var(--tx1); }
+.shortTable td:first-child { color: var(--tx0); font-weight: 700; white-space: nowrap; }
+.shortTable .ks { color: var(--acc); font-size: 11px; letter-spacing: .5px; white-space: nowrap; }
+
+/* ---------- レスポンシブ ---------- */
+@media (max-width: 900px) {
+  :root { --panel-w: 250px; }
+  #topcenter { display: none; }
+  .menu-btn { padding: 6px 8px; }
+}
+@media (max-width: 640px) {
+  :root { --rail-w: 44px; --panel-w: 232px; }
+  .railbtn { width: 34px; height: 34px; }
+  #hud { display: none; }
+  .tb span { display: none; }
+  .tb { padding: 0 9px; }
+  .history-action { min-width: 30px; padding: 0 7px; }
+}
+
+
+/* ============================================================
+   Foamia Canvas 1.7.0 — Foamia Chat 8.1.0 共通UIレイヤー
+   共通デザイントークン: Teal / Aqua / White / Soft border / Pill / Glass
+   描画キャンバス自体のピクセル・座標・入力処理には干渉しない。
+   ============================================================ */
+:root {
+  --r-lg: 18px;
+  --r-md: 14px;
+  --r-sm: 10px;
+  --topbar-h: 52px;
+  --status-h: 28px;
+}
+
+/* 「Foamia（標準）」は Foamia Chat の標準カラーを採用 */
+html[data-theme="studio"] {
+  --bg0: #effafd;
+  --bg1: rgba(255,255,255,.94);
+  --bg2: rgba(255,255,255,.92);
+  --bg3: #f4fafb;
+  --bg4: #e7f3f5;
+  --line: #e4eef0;
+  --line2: #cbdde1;
+  --tx0: #101719;
+  --tx1: #43595e;
+  --tx2: #627478;
+  --acc: #2dabb5;
+  --acc-soft: rgba(45,171,181,.14);
+  --acc-tx: #ffffff;
+  --danger: #cc6258;
+  --good: #269b72;
+  --warn: #be852b;
+  --shadow: 0 8px 24px rgba(18,56,66,.12), 0 2px 6px rgba(18,56,66,.06);
+  --shadow-sm: 0 4px 14px rgba(18,56,66,.12);
+  --checker: conic-gradient(#d9e2e5 0 25%, #eef4f5 0 50%, #d9e2e5 0 75%, #eef4f5 0) 0 0/16px 16px;
+}
+html[data-theme="studio"] body {
+  background: #effafd;
+  color: #101719;
+}
+html[data-theme="studio"] #stage {
+  background: linear-gradient(155deg,#effafd 0%,#d3edf5 26%,#a4dfe8 54%,#65c8ca 78%,#126581 100%);
+}
+html[data-theme="studio"] #topbar,
+html[data-theme="studio"] #leftrail,
+html[data-theme="studio"] #rightpanel,
+html[data-theme="studio"] #statusbar {
+  background: rgba(255,255,255,.88);
+  border-color: rgba(220,235,238,.92);
+  backdrop-filter: blur(18px) saturate(1.45);
+  -webkit-backdrop-filter: blur(18px) saturate(1.45);
+}
+html[data-theme="studio"] #topbar {
+  box-shadow: 0 2px 12px rgba(18,56,66,.055);
+  padding-inline: 12px;
+  gap: 6px;
+}
+html[data-theme="studio"] #brand .bw { color: #101719; font-weight: 850; letter-spacing: -.35px; }
+html[data-theme="studio"] #brand .bw i { color: #2dabb5; }
+html[data-theme="studio"] #brand .bv {
+  color: #147a91;
+  background: rgba(45,171,181,.11);
+  border: 1px solid rgba(45,171,181,.16);
+  border-radius: 999px;
+  padding: 3px 8px;
+  letter-spacing: .9px;
+  font-size: 9px;
+}
+html[data-theme="studio"] .menu-btn {
+  border-radius: 999px;
+  padding: 7px 11px;
+  color: #43595e;
+  transition: background .16s ease, color .16s ease, transform .16s ease;
+}
+html[data-theme="studio"] .menu-btn:hover,
+html[data-theme="studio"] .menu-btn.open {
+  color: #147a91;
+  background: rgba(45,171,181,.11);
+}
+html[data-theme="studio"] .dropdown {
+  background: rgba(255,255,255,.94);
+  border: 1px solid rgba(228,238,240,.95);
+  border-radius: 16px;
+  box-shadow: 0 14px 34px rgba(18,56,66,.16);
+  backdrop-filter: blur(20px) saturate(1.5);
+  -webkit-backdrop-filter: blur(20px) saturate(1.5);
+  padding: 7px;
+}
+html[data-theme="studio"] .mi { border-radius: 11px; color: #43595e; padding: 8px 11px; }
+html[data-theme="studio"] .mi:hover { background: rgba(45,171,181,.11); color: #147a91; }
+html[data-theme="studio"] .msep { background: #e4eef0; }
+html[data-theme="studio"] #docTitle {
+  border: 1px solid transparent;
+  border-radius: 999px;
+  color: #43595e;
+  transition: background .15s ease, border-color .15s ease;
+}
+html[data-theme="studio"] #docTitle:hover,
+html[data-theme="studio"] #docTitle:focus {
+  background: #fff;
+  border-color: #d7e9ec;
+  color: #101719;
+  box-shadow: 0 0 0 3px rgba(45,171,181,.08);
+}
+html[data-theme="studio"] .tb {
+  height: 34px;
+  padding: 0 13px;
+  border-radius: 999px;
+  background: rgba(255,255,255,.9);
+  border: 1px solid #e4eef0;
+  color: #43595e;
+  box-shadow: 0 2px 5px rgba(18,56,66,.035);
+  transition: background .16s ease, color .16s ease, border-color .16s ease, transform .16s ease, box-shadow .16s ease;
+}
+html[data-theme="studio"] .tb:hover {
+  background: #f4fbfc;
+  color: #147a91;
+  border-color: #bfe3e7;
+  box-shadow: 0 4px 10px rgba(18,56,66,.08);
+  transform: translateY(-1px);
+}
+html[data-theme="studio"] .tb:active { transform: scale(.97); }
+html[data-theme="studio"] .tb.primary {
+  color: #fff;
+  border-color: transparent;
+  background: linear-gradient(120deg,#2dabb5 0%,#147a91 100%);
+  box-shadow: 0 5px 14px rgba(20,122,145,.2);
+}
+html[data-theme="studio"] .tb.primary:hover {
+  color: #fff;
+  background: linear-gradient(120deg,#269eaa 0%,#116c82 100%);
+  box-shadow: 0 7px 17px rgba(20,122,145,.25);
+}
+html[data-theme="studio"] #themeSel {
+  height: 34px;
+  border-radius: 999px;
+  padding: 0 12px;
+  background: rgba(255,255,255,.92);
+  border-color: #e4eef0;
+  color: #627478;
+}
+html[data-theme="studio"] #themeSel:focus { border-color: #2dabb5; outline: 3px solid rgba(45,171,181,.1); }
+
+html[data-theme="studio"] #leftrail {
+  padding-top: 9px;
+  gap: 4px;
+  box-shadow: 2px 0 12px rgba(18,56,66,.035);
+}
+html[data-theme="studio"] .railbtn {
+  width: 39px;
+  height: 39px;
+  border-radius: 14px;
+  color: #71858a;
+  transition: background .15s ease, color .15s ease, transform .15s ease;
+}
+html[data-theme="studio"] .railbtn:hover {
+  background: #f0f9fa;
+  color: #147a91;
+  transform: translateY(-1px);
+}
+html[data-theme="studio"] .railbtn.on {
+  background: linear-gradient(140deg,rgba(45,171,181,.17),rgba(101,200,202,.13));
+  color: #147a91;
+  box-shadow: inset 0 0 0 1px rgba(45,171,181,.13);
+}
+html[data-theme="studio"] .railbtn.on::before {
+  left: -7px;
+  width: 3px;
+  background: #2dabb5;
+  border-radius: 999px;
+}
+html[data-theme="studio"] .railbtn .k { color: #93a7ab; }
+html[data-theme="studio"] .rail-sep { background: #e2edef; }
+html[data-theme="studio"] #curChip {
+  border: 3px solid #fff;
+  box-shadow: 0 3px 12px rgba(18,56,66,.18),0 0 0 1px #dcebed;
+}
+html[data-theme="studio"] #curChip::after { border-color: #fff; background: #9bafb3; }
+
+html[data-theme="studio"] #brushPop,
+html[data-theme="studio"] #hud,
+html[data-theme="studio"] #zoomPill,
+html[data-theme="studio"] #restoreBar {
+  background: rgba(255,255,255,.88);
+  border: 1px solid rgba(255,255,255,.92);
+  box-shadow: 0 10px 26px rgba(18,56,66,.14);
+  backdrop-filter: blur(20px) saturate(1.55);
+  -webkit-backdrop-filter: blur(20px) saturate(1.55);
+}
+html[data-theme="studio"] #brushPop { border-radius: 18px; }
+html[data-theme="studio"] #hud { border-radius: 17px; }
+html[data-theme="studio"] #hud h5 { color: #627478; }
+html[data-theme="studio"] .hud-row label { color: #71858a; }
+html[data-theme="studio"] .hud-row output { color: #101719; }
+html[data-theme="studio"] #zoomPill {
+  border-radius: 999px;
+  padding: 4px 7px;
+  gap: 3px;
+}
+html[data-theme="studio"] #zoomPill button { color: #147a91; }
+html[data-theme="studio"] #zoomPill button:hover { background: rgba(45,171,181,.12); color: #0e6375; }
+html[data-theme="studio"] #zoomVal { color: #43595e; }
+html[data-theme="studio"] #restoreBar { border-radius: 999px; color: #43595e; }
+html[data-theme="studio"] #restoreBar .rbtn { border-radius: 999px; background: #2dabb5; color: #fff; }
+html[data-theme="studio"] #restoreBar .rbtn.dim { background: #edf5f6; color: #627478; }
+html[data-theme="studio"] #toast {
+  border-radius: 999px;
+  background: rgba(255,255,255,.94);
+  color: #43595e;
+  border-color: #dcebed;
+  box-shadow: 0 8px 22px rgba(18,56,66,.14);
+  backdrop-filter: blur(16px);
+}
+html[data-theme="studio"] #toast.good { color: #16805e; border-color: #a8dfcf; }
+html[data-theme="studio"] #toast.bad { color: #b94e45; border-color: #edc3bf; }
+
+html[data-theme="studio"] .sl { height: 4px; background: #e1edef; }
+html[data-theme="studio"] .sl::-webkit-slider-thumb {
+  width: 15px; height: 15px; background: #2dabb5;
+  border: 3px solid #fff; box-shadow: 0 1px 5px rgba(20,122,145,.3);
+}
+html[data-theme="studio"] .sl::-moz-range-thumb {
+  width: 12px; height: 12px; background: #2dabb5;
+  border: 3px solid #fff; box-shadow: 0 1px 5px rgba(20,122,145,.3);
+}
+html[data-theme="studio"] .check-row input { accent-color: #2dabb5; }
+html[data-theme="studio"] #rightpanel {
+  box-shadow: -3px 0 15px rgba(18,56,66,.045);
+}
+html[data-theme="studio"] .panel-sec { border-bottom-color: #e8f0f1; }
+html[data-theme="studio"] .panel-sec > header {
+  color: #627478;
+  letter-spacing: 1.1px;
+  padding-top: 11px;
+  padding-bottom: 9px;
+}
+html[data-theme="studio"] .panel-sec > header:hover { color: #147a91; }
+html[data-theme="studio"] #hueWheel { box-shadow: inset 0 0 0 1px rgba(20,60,70,.12),0 3px 10px rgba(18,56,66,.1); }
+html[data-theme="studio"] #svBox { border-radius: 13px; box-shadow: inset 0 0 0 1px rgba(20,60,70,.12); }
+html[data-theme="studio"] .swatch { border-radius: 9px; border-color: #dce8ea; box-shadow: inset 0 0 0 1px rgba(0,0,0,.08),0 1px 2px rgba(18,56,66,.06); }
+html[data-theme="studio"] #hexInput {
+  border-radius: 999px;
+  background: #f7fbfc;
+  border-color: #e1edef;
+  color: #344b50;
+  height: 30px;
+}
+html[data-theme="studio"] #hexInput:focus { border-color: #2dabb5; box-shadow: 0 0 0 3px rgba(45,171,181,.1); }
+html[data-theme="studio"] .palGrid button,
+html[data-theme="studio"] .palGrid2 button { border-radius: 6px; border-color: rgba(20,60,70,.12); }
+html[data-theme="studio"] #naviWrap { background: #f4fafb; border-color: #e1edef; border-radius: 13px; }
+html[data-theme="studio"] #navi { border-radius: 8px; }
+html[data-theme="studio"] .lytb {
+  border-radius: 999px;
+  background: #f7fbfc;
+  border-color: #e1edef;
+  color: #52696e;
+  height: 31px;
+}
+html[data-theme="studio"] .lytb:hover { background: #eaf7f8; color: #147a91; border-color: #c6e5e8; }
+html[data-theme="studio"] .ly-item {
+  border-radius: 13px;
+  background: #f8fbfc;
+  border-color: #eaf1f2;
+}
+html[data-theme="studio"] .ly-item:hover { background: #f0f8f9; }
+html[data-theme="studio"] .ly-item.active {
+  border-color: rgba(45,171,181,.55);
+  background: rgba(45,171,181,.09);
+}
+html[data-theme="studio"] .ly-thumb { border-radius: 7px; box-shadow: inset 0 0 0 1px #d9e6e8; }
+html[data-theme="studio"] .ly-name { color: #24383d; }
+html[data-theme="studio"] .ly-sub { color: #70868a; }
+html[data-theme="studio"] .ly-name input { border-radius: 9px; background: #fff; }
+html[data-theme="studio"] .ly-ib { border-radius: 8px; color: #70868a; }
+html[data-theme="studio"] .ly-ib:hover { background: #e8f4f5; color: #147a91; }
+html[data-theme="studio"] #pressMeter { background: #e5eff0; border-radius: 999px; }
+
+html[data-theme="studio"] #overlay { background: rgba(9,47,56,.25); backdrop-filter: blur(9px); }
+html[data-theme="studio"] .dialog {
+  background: rgba(255,255,255,.94);
+  border: 1px solid rgba(255,255,255,.92);
+  border-radius: 22px;
+  box-shadow: 0 18px 50px rgba(18,56,66,.2);
+  backdrop-filter: blur(22px) saturate(1.5);
+  -webkit-backdrop-filter: blur(22px) saturate(1.5);
+}
+html[data-theme="studio"] .dialog h3 { color: #101719; }
+html[data-theme="studio"] .dialog .d-sub { color: #627478; }
+html[data-theme="studio"] .dbtn {
+  height: 36px; padding: 0 18px; border-radius: 999px;
+  background: #f0f7f8; color: #43595e; border: 1px solid #e1edef;
+  transition: transform .15s ease, background .15s ease, box-shadow .15s ease;
+}
+html[data-theme="studio"] .dbtn:hover { background: #e6f3f4; color: #147a91; }
+html[data-theme="studio"] .dbtn.primary {
+  background: linear-gradient(120deg,#2dabb5,#147a91);
+  color: #fff; border-color: transparent;
+  box-shadow: 0 4px 12px rgba(20,122,145,.17);
+}
+html[data-theme="studio"] .dbtn.primary:hover { filter: brightness(1.05); color: #fff; }
+html[data-theme="studio"] .danger-btn { background: rgba(204,98,88,.1); color: #b94e45; }
+html[data-theme="studio"] .preset {
+  background: #f8fbfc; border-color: #e4eef0; border-radius: 14px;
+}
+html[data-theme="studio"] .preset:hover { background: #f0f8f9; border-color: #c6e5e8; }
+html[data-theme="studio"] .preset.on { background: rgba(45,171,181,.1); border-color: #2dabb5; }
+html[data-theme="studio"] .preset .p-name { color: #24383d; }
+html[data-theme="studio"] .preset .p-dim { color: #71858a; }
+html[data-theme="studio"] .numField input,
+html[data-theme="studio"] .numField select {
+  background: #f7fbfc; border-color: #e1edef; border-radius: 999px; color: #24383d;
+}
+html[data-theme="studio"] .numField input:focus,
+html[data-theme="studio"] .numField select:focus { border-color: #2dabb5; box-shadow: 0 0 0 3px rgba(45,171,181,.1); }
+html[data-theme="studio"] .bgOpt { border-radius: 999px; background: #f7fbfc; border-color: #e1edef; color: #52696e; }
+html[data-theme="studio"] .bgOpt.on { background: rgba(45,171,181,.12); border-color: #2dabb5; color: #147a91; }
+html[data-theme="studio"] .shortTable td { border-bottom-color: #e8f0f1; color: #52696e; }
+html[data-theme="studio"] .shortTable td:first-child { color: #24383d; }
+html[data-theme="studio"] .shortTable .ks { color: #147a91; }
+
+/* Other themes retain their own colors, while sharing the softer Foamia control geometry. */
+.menu-btn { border-radius: 999px; }
+.tb, .dbtn, .rbtn, #themeSel { border-radius: 999px; }
+.railbtn { border-radius: 13px; }
+#zoomPill { border-radius: 999px; }
+.dialog { border-radius: 20px; }
+.ly-item { border-radius: 12px; }
+.preset { border-radius: 13px; }
+button:focus-visible, input:focus-visible, select:focus-visible {
+  outline-color: var(--acc);
+}
+
+@media (max-width: 640px) {
+  html[data-theme="studio"] #topbar { padding-inline: 7px; gap: 3px; }
+  html[data-theme="studio"] #brand { margin-right: 4px; gap: 4px; }
+  html[data-theme="studio"] #brand .bw { font-size: 15px; }
+  html[data-theme="studio"] #brand .bv { font-size: 8px; padding: 2px 5px; letter-spacing: .3px; }
+  html[data-theme="studio"] .tb { height: 32px; min-width: 32px; padding-inline: 8px; }
+  html[data-theme="studio"] #themeSel { max-width: 74px; padding-inline: 7px; font-size: 10px; }
+  html[data-theme="studio"] #rightpanel { box-shadow: -5px 0 18px rgba(18,56,66,.1); }
+}
+
+
+
+/* Compact topbar on tablets: preserve every menu without clipping actions. */
+@media (max-width: 900px) and (min-width: 641px) {
+  #topbar { gap: 4px; padding-inline: 8px; }
+  #brand { margin-right: 6px; gap: 5px; }
+  #brand .bw { font-size: 16px; }
+  #brand .bv { display: none; }
+  .menu-btn { padding: 5px 7px; }
+  #topactions { gap: 4px; }
+  .tb { height: 32px; padding-inline: 10px; min-width: 32px; }
+  .tb span { display: none; }
+  #themeSel { width: 88px; max-width: 88px; }
+}
+
+/* 1.6.1 mobile workspace: keep the canvas usable and expose settings as a drawer. */
+.mobile-panel-toggle { display: none; }
+@media (max-width: 640px) {
+  html[data-theme="studio"] #topbar {
+    height: 48px;
+    min-height: 48px;
+    gap: 3px;
+    padding-left: 7px;
+    padding-right: 2px;
+    overflow: hidden;
+  }
+  html[data-theme="studio"] #brand { margin: 0 3px 0 0; gap: 4px; flex: 0 0 auto; }
+  html[data-theme="studio"] #brand .bw { font-size: 15px; }
+  html[data-theme="studio"] #brand .bv { display: none; }
+  #topbar .menu-btn { width: 31px; min-width: 31px; height: 31px; padding: 0; flex: 0 0 31px; display: flex; align-items: center; justify-content: center; }
+  #topbar .menu-btn .menu-label { width: 100%; min-height: 28px; font-size: 0; line-height: 1; white-space: nowrap; padding: 0; display: flex; align-items: center; justify-content: center; }
+  #topbar .menu-btn .menu-label::before { font-size: 10px; font-weight: 800; letter-spacing: -.4px; }
+  #mFile .menu-label::before { content: "ファ"; }
+  #mEdit .menu-label::before { content: "編"; }
+  #mView .menu-label::before { content: "表"; }
+  #mHelp .menu-label::before { content: "?"; font-size: 12px; }
+  #topactions { gap: 3px; min-width: 0; flex: 0 0 auto; }
+  #btnNew, #btnImg, #btnRedo { display: none; }
+  #btnUndo, #btnExport, #btnPanelToggle { height: 31px; min-width: 31px; padding: 0 8px; }
+  #btnPanelToggle { display: inline-flex; }
+  #btnPanelToggle span { display: none; }
+  #themeSel { width: 70px; min-width: 70px; max-width: 70px; height: 31px; padding: 0 6px; font-size: 9px; }
+  #mainrow { position: relative; min-height: 0; }
+  #stage { min-width: 0; }
+  #rightpanel {
+    position: absolute;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    width: min(var(--panel-w), calc(100vw - var(--rail-w) - 14px));
+    margin-right: 0;
+    z-index: 80;
+    box-shadow: -8px 0 25px rgba(18,56,66,.14);
+    transition: transform .2s cubic-bezier(.2,.7,.2,1);
+  }
+  #rightpanel.hidden { margin-right: 0; transform: translateX(105%); }
+  html[data-theme="studio"] #rightpanel {
+    background: rgba(255,255,255,.94);
+    backdrop-filter: blur(22px) saturate(1.5);
+    -webkit-backdrop-filter: blur(22px) saturate(1.5);
+  }
+  #statusbar { gap: 8px; padding-inline: 8px; font-size: 10px; }
+}
+@media (max-width: 380px) {
+  #topbar { padding-left: 4px !important; padding-right: 2px !important; gap: 2px !important; }
+  #brand .bw { font-size: 14px !important; }
+  #topbar .menu-btn { width: 27px; min-width: 27px; flex-basis: 27px; padding: 0; }
+  #topbar .menu-btn .menu-label { font-size: 0 !important; }
+  #topbar .menu-btn .menu-label::before { font-size: 9px; }
+  #themeSel { width: 54px; min-width: 54px; max-width: 54px; }
+  #btnUndo, #btnExport, #btnPanelToggle { min-width: 27px; padding-inline: 5px; }
+  #topactions { gap: 2px; }
+}
+@media (max-width: 340px) {
+  #btnUndo { display: none; }
+  #btnExport, #btnPanelToggle { min-width: 25px; padding-inline: 4px; }
+  #themeSel { width: 48px; min-width: 48px; max-width: 48px; padding-inline: 4px; }
+}
+
+
+/* ============================================================
+   Foamia Canvas 1.7.0 — Foamia Chat GAS 8.1.0 visual alignment
+   Shared identity: bubble mark, 74px white rail, circular action buttons,
+   56px translucent header, exact light-stage gradient and aqua palette.
+   ============================================================ */
+:root {
+  --ff: system-ui,-apple-system,"Segoe UI","Noto Sans JP","Noto Color Emoji",sans-serif;
+  --rail-w: 74px;
+  --topbar-h: 56px;
+  --status-h: 28px;
+}
+html[data-theme="studio"] body {
+  font-family: var(--ff);
+  background: #fff;
+  color: #101719;
+}
+html[data-theme="studio"] #topbar {
+  height: 56px;
+  min-height: 56px;
+  flex: 0 0 56px;
+  gap: 7px;
+  padding: 6px 14px;
+  background: rgba(255,255,255,.96);
+  border-bottom: 1px solid #e4eef0;
+  box-shadow: 0 1px 8px rgba(20,70,80,.045);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+}
+html[data-theme="studio"] #topcenter {
+  flex: 0 1 230px;
+  width: 230px;
+  min-width: 130px;
+  margin: 0 4px 0 0;
+  text-align: left;
+}
+html[data-theme="studio"] #docTitle {
+  display: block;
+  width: 100%;
+  max-width: 260px;
+  padding: 5px 8px;
+  text-align: left;
+  font-family: var(--ff);
+  font-size: 16px;
+  line-height: 1.35;
+  font-weight: 800;
+  color: #101719;
+}
+html[data-theme="studio"] #docTitle:hover,
+html[data-theme="studio"] #docTitle:focus {
+  background: #f4fafb;
+  border-color: #e4eef0;
+  color: #101719;
+  box-shadow: none;
+}
+html[data-theme="studio"] #topactions { margin-left: auto; gap: 6px; }
+html[data-theme="studio"] #leftrail {
+  width: 74px;
+  flex: 0 0 74px;
+  padding: 12px 6px 14px;
+  gap: 9px;
+  align-items: center;
+  background: #fff;
+  border-right: 1px solid #e4eef0;
+  border-radius: 0 18px 18px 0;
+  box-shadow: 4px 0 18px rgba(0,0,0,.05);
+  z-index: 31;
+}
+html[data-theme="studio"] #brand {
+  display: flex;
+  flex: 0 0 auto;
+  width: 100%;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  margin: 0 0 3px;
+  padding: 0 0 3px;
+  cursor: default;
+  user-select: none;
+}
+html[data-theme="studio"] #brand .brand-mark {
+  display: block;
+  width: 38px;
+  height: 36px;
+  filter: drop-shadow(0 2px 3px rgba(43,163,181,.15));
+}
+html[data-theme="studio"] #brand .brand-word {
+  color: #0ba4a8;
+  font-size: 13.5px;
+  font-weight: 850;
+  line-height: 1;
+  letter-spacing: -.5px;
+}
+html[data-theme="studio"] #brand .brand-chat {
+  color: #147a91;
+  font-size: 9px;
+  font-weight: 800;
+  line-height: 1;
+  margin-left: 17px;
+}
+html[data-theme="studio"] .railbtn {
+  width: 40px;
+  height: 40px;
+  flex: 0 0 40px;
+  border: 1px solid #e4eef0;
+  border-radius: 50%;
+  background: #fff;
+  color: #101719;
+  display: grid;
+  place-items: center;
+  box-shadow: 0 3px 10px rgba(26,59,67,.07);
+  transition: background .15s ease, color .15s ease, border-color .15s ease, transform .15s ease, box-shadow .15s ease;
+}
+html[data-theme="studio"] .railbtn svg { width: 18px; height: 18px; }
+html[data-theme="studio"] .railbtn:hover {
+  background: #f4fafb;
+  border-color: #cfe7e9;
+  color: #147a91;
+  transform: translateY(-1px);
+}
+html[data-theme="studio"] .railbtn.on {
+  background: #b0edf1;
+  border-color: #2dabb5;
+  color: #147a91;
+  box-shadow: 0 0 0 3px rgba(45,171,181,.10), 0 3px 10px rgba(26,59,67,.07);
+}
+html[data-theme="studio"] .railbtn.on::before { display: none; }
+html[data-theme="studio"] .railbtn .k { display: none; }
+html[data-theme="studio"] .rail-sep { width: 26px; background: #e4eef0; margin: 1px 0; }
+html[data-theme="studio"] #curChip {
+  width: 32px; height: 32px; border-radius: 50%;
+  border: 3px solid #fff; box-shadow: 0 3px 10px rgba(26,59,67,.12),0 0 0 1px #e4eef0;
+}
+html[data-theme="studio"] #stage {
+  background: linear-gradient(155deg,#effafd 0%,#d3edf5 26%,#a4dfe8 54%,#65c8ca 78%,#126581 100%);
+}
+html[data-theme="studio"] #rightpanel {
+  background: rgba(255,255,255,.96);
+  border-left: 1px solid #e4eef0;
+  box-shadow: -1px 0 12px rgba(20,70,80,.035);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+}
+html[data-theme="studio"] #statusbar {
+  background: rgba(255,255,255,.96);
+  border-top: 1px solid #e4eef0;
+  color: #627478;
+}
+html[data-theme="studio"] #statusbar b { color: #101719; }
+html[data-theme="studio"] .menu-btn {
+  min-height: 34px;
+  padding: 6px 10px;
+  border-radius: 999px;
+  color: #627478;
+  font-size: 12px;
+  font-weight: 650;
+}
+html[data-theme="studio"] .menu-btn:hover,
+html[data-theme="studio"] .menu-btn.open {
+  background: #f4fafb;
+  color: #147a91;
+}
+html[data-theme="studio"] .dropdown {
+  background: #fff;
+  border: 1px solid #e4eef0;
+  border-radius: 14px;
+  box-shadow: 0 8px 24px rgba(18,56,66,.12);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+html[data-theme="studio"] .mi { color: #43595e; border-radius: 9px; }
+html[data-theme="studio"] .mi:hover { background: #f4fafb; color: #147a91; }
+html[data-theme="studio"] .tb {
+  height: 36px;
+  min-height: 36px;
+  border-radius: 999px;
+  background: #fff;
+  border: 1px solid #e4eef0;
+  color: #43595e;
+  box-shadow: 0 2px 8px rgba(26,59,67,.055);
+}
+html[data-theme="studio"] .tb.primary {
+  background: #2dabb5;
+  border-color: #2dabb5;
+  color: #fff;
+  box-shadow: 0 3px 10px rgba(45,171,181,.2);
+}
+html[data-theme="studio"] .tb.primary:hover { background: #147a91; border-color: #147a91; }
+html[data-theme="studio"] #themeSel {
+  height: 36px;
+  border-radius: 999px;
+  background: #fff;
+  border-color: #e4eef0;
+  color: #627478;
+}
+html[data-theme="studio"] #brushPop,
+html[data-theme="studio"] #hud,
+html[data-theme="studio"] #zoomPill,
+html[data-theme="studio"] #restoreBar {
+  background: rgba(255,255,255,.96);
+  border: 1px solid rgba(228,238,240,.98);
+  box-shadow: 0 8px 24px rgba(18,56,66,.12);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+}
+html[data-theme="studio"] #hud { border-radius: 16px; }
+html[data-theme="studio"] #zoomPill { border-radius: 999px; }
+html[data-theme="studio"] #toast {
+  background: #fff;
+  border: 1px solid #e4eef0;
+  border-radius: 999px;
+  color: #43595e;
+  box-shadow: 0 8px 24px rgba(18,56,66,.12);
+}
+html[data-theme="studio"] .panel-sec > header { color: #627478; }
+html[data-theme="studio"] .panel-sec > header:hover { color: #147a91; }
+html[data-theme="studio"] .panel-sec .p-body { color: #101719; }
+html[data-theme="studio"] .ly-ib { border-radius: 50%; }
+html[data-theme="studio"] .ly-item.active { background: rgba(176,237,241,.45); border-color: rgba(45,171,181,.55); }
+html[data-theme="studio"] .dbtn.primary { background: #2dabb5; color: #fff; }
+html[data-theme="studio"] .dbtn.primary:hover { background: #147a91; }
+
+@media (max-width: 900px) and (min-width: 641px) {
+  html[data-theme="studio"] #leftrail { width: 64px; flex-basis: 64px; gap: 7px; }
+  html[data-theme="studio"] .railbtn { width: 38px; height: 38px; flex-basis: 38px; }
+  html[data-theme="studio"] #brand .brand-mark { width: 34px; height: 32px; }
+  html[data-theme="studio"] #topcenter { flex-basis: 154px; width: 154px; min-width: 120px; }
+  html[data-theme="studio"] #docTitle { font-size: 14px; }
+  html[data-theme="studio"] .menu-btn { padding-inline: 7px; }
+}
+@media (max-width: 640px) {
+  html[data-theme="studio"] #topbar {
+    height: 48px; min-height: 48px; flex: 0 0 48px;
+    padding: 4px 3px 4px 7px; gap: 3px;
+  }
+  html[data-theme="studio"] #topcenter { display: none; }
+  html[data-theme="studio"] #leftrail {
+    width: 48px; flex-basis: 48px; padding: 7px 4px 10px; gap: 5px;
+    border-radius: 0 14px 14px 0;
+  }
+  html[data-theme="studio"] #brand { gap: 1px; margin-bottom: 2px; padding-bottom: 2px; }
+  html[data-theme="studio"] #brand .brand-mark { width: 28px; height: 26px; }
+  html[data-theme="studio"] #brand .brand-word { font-size: 9px; }
+  html[data-theme="studio"] #brand .brand-chat { font-size: 7px; margin-left: 10px; }
+  html[data-theme="studio"] .railbtn { width: 34px; height: 34px; flex-basis: 34px; }
+  html[data-theme="studio"] .railbtn svg { width: 17px; height: 17px; }
+  html[data-theme="studio"] .rail-sep { width: 24px; }
+  html[data-theme="studio"] #topbar .menu-btn { width: 29px; min-width: 29px; height: 31px; min-height: 31px; padding: 0; flex: 0 0 29px; display: flex; align-items: center; justify-content: center; }
+  html[data-theme="studio"] #topbar .menu-btn .menu-label { width: 100%; min-height: 28px; font-size: 0; line-height: 1; white-space: nowrap; padding: 0; display: flex; align-items: center; justify-content: center; }
+  html[data-theme="studio"] #mFile .menu-label::before { content: "ファ"; font-size: 9px; font-weight: 800; }
+  html[data-theme="studio"] #mEdit .menu-label::before { content: "編"; font-size: 10px; font-weight: 800; }
+  html[data-theme="studio"] #mView .menu-label::before { content: "表"; font-size: 10px; font-weight: 800; }
+  html[data-theme="studio"] #mHelp .menu-label::before { content: "?"; font-size: 12px; font-weight: 800; }
+  html[data-theme="studio"] #topactions { gap: 3px; min-width: 0; flex: 0 0 auto; }
+  html[data-theme="studio"] #btnNew,
+  html[data-theme="studio"] #btnImg,
+  html[data-theme="studio"] #btnRedo { display: none; }
+  html[data-theme="studio"] #btnUndo,
+  html[data-theme="studio"] #btnExport,
+  html[data-theme="studio"] #btnPanelToggle { height: 31px; min-width: 29px; min-height: 31px; padding: 0 6px; }
+  html[data-theme="studio"] #btnPanelToggle { display: inline-flex; }
+  html[data-theme="studio"] #btnPanelToggle span { display: none; }
+  html[data-theme="studio"] #themeSel { width: 66px; min-width: 66px; max-width: 66px; height: 31px; padding: 0 5px; font-size: 9px; }
+  html[data-theme="studio"] #statusbar { gap: 6px; padding-inline: 6px; font-size: 9px; }
+}
+@media (max-width: 380px) {
+  html[data-theme="studio"] #topbar { gap: 2px; padding-left: 4px; padding-right: 2px; }
+  html[data-theme="studio"] .railbtn { width: 32px; height: 32px; flex-basis: 32px; }
+  html[data-theme="studio"] #topbar .menu-btn { width: 25px; min-width: 25px; flex-basis: 25px; }
+  html[data-theme="studio"] #themeSel { width: 53px; min-width: 53px; max-width: 53px; }
+  html[data-theme="studio"] #btnUndo,
+  html[data-theme="studio"] #btnExport,
+  html[data-theme="studio"] #btnPanelToggle { min-width: 26px; padding-inline: 4px; }
+}
+
+
+/* Full-height Foamia sidebar, like the Chat application shell. */
+html, body { height: 100%; width: 100%; overflow: hidden; }
+body { display: block; }
+#appShell { height: 100vh; height: 100dvh; width: 100%; min-width: 280px; display: flex; overflow: hidden; }
+#workarea { flex: 1 1 auto; width: 0; min-width: 0; min-height: 0; height: 100%; display: flex; flex-direction: column; overflow: hidden; }
+#mainrow { flex: 1 1 auto; min-width: 0; min-height: 0; display: flex; }
+#leftrail { height: 100%; min-height: 0; }
+#brushPop { left: 8px; }
+@media (max-width: 640px) {
+  html[data-theme="studio"] { --rail-w: 48px; }
+}
+
+
+
+/* ============================================================
+   1.7.0 — Foamia Chat 8.1.0 の実UIに合わせたシェル再調整
+   既存の描画ロジックや他テーマには触れず、studioテーマだけを統一。
+   ============================================================ */
+html[data-theme="studio"] {
+  --topbar-h: 56px;
+  --rail-w: 74px;
+  --panel-w: 296px;
+  --status-h: 26px;
+}
+html[data-theme="studio"] #topbar {
+  height: 56px;
+  min-height: 56px;
+  flex: 0 0 56px;
+  padding: 6px 14px;
+  gap: 8px;
+  background: rgba(255,255,255,.96);
+  border-bottom: 1px solid #e4eef0;
+  box-shadow: 0 2px 12px rgba(18,56,66,.045);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+}
+html[data-theme="studio"] #leftrail {
+  width: 74px;
+  flex: 0 0 74px;
+  padding: 12px 6px 14px;
+  gap: 9px;
+  border-right: 1px solid #e4eef0;
+  border-radius: 0 18px 18px 0;
+  background: rgba(255,255,255,.98);
+  box-shadow: 4px 0 18px rgba(18,56,66,.045);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+}
+html[data-theme="studio"] #brand {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  margin: 0 0 5px;
+  min-height: 60px;
+}
+html[data-theme="studio"] #brand .brand-mark { width: 38px; height: 36px; }
+html[data-theme="studio"] #brand .brand-word {
+  color: #0ba4a8;
+  font-size: 13px;
+  font-weight: 850;
+  line-height: 1;
+  letter-spacing: -.45px;
+}
+html[data-theme="studio"] #brand .brand-chat {
+  color: #147a91;
+  font-size: 9px;
+  line-height: 1;
+  font-weight: 800;
+  margin: 0 0 0 15px;
+  letter-spacing: 0;
+}
+html[data-theme="studio"] .railbtn {
+  width: 40px;
+  height: 40px;
+  flex: 0 0 40px;
+  border-radius: 50%;
+  border: 1px solid #e4eef0;
+  background: #fff;
+  color: #101719;
+  box-shadow: 0 3px 10px rgba(26,59,67,.07);
+  display: grid;
+  place-items: center;
+  transition: background .16s ease, color .16s ease, border-color .16s ease, transform .16s ease, box-shadow .16s ease;
+}
+html[data-theme="studio"] .railbtn svg { width: 18px; height: 18px; }
+html[data-theme="studio"] .railbtn:hover {
+  background: #f4fafb;
+  border-color: #cfe7e9;
+  color: #147a91;
+  transform: translateY(-1px);
+}
+html[data-theme="studio"] .railbtn.on {
+  background: #b0edf1;
+  border-color: #2dabb5;
+  color: #147a91;
+  box-shadow: 0 0 0 3px rgba(45,171,181,.10), 0 3px 10px rgba(26,59,67,.07);
+}
+html[data-theme="studio"] .railbtn.on::before,
+html[data-theme="studio"] .railbtn .k { display: none; }
+html[data-theme="studio"] .rail-sep {
+  width: 26px;
+  height: 1px;
+  margin: 1px 0;
+  background: #e4eef0;
+}
+html[data-theme="studio"] #curChip {
+  width: 32px;
+  height: 32px;
+  border: 3px solid #fff;
+  box-shadow: 0 3px 10px rgba(26,59,67,.12), 0 0 0 1px #e4eef0;
+}
+html[data-theme="studio"] #topcenter {
+  order: 0;
+  flex: 0 1 250px;
+  width: 250px;
+  min-width: 150px;
+  margin: 0 4px 0 0;
+  text-align: left;
+}
+html[data-theme="studio"] #docTitle {
+  width: 100%;
+  max-width: 100%;
+  text-align: left;
+  padding: 6px 9px;
+  color: #101719;
+  font-size: 15px;
+  font-weight: 750;
+  letter-spacing: -.25px;
+  border: 1px solid transparent;
+  border-radius: 12px;
+}
+html[data-theme="studio"] #docTitle:hover,
+html[data-theme="studio"] #docTitle:focus {
+  background: #f4fafb;
+  border-color: #e4eef0;
+  color: #101719;
+  box-shadow: none;
+}
+html[data-theme="studio"] .menu-btn {
+  min-height: 36px;
+  padding: 6px 10px;
+  border-radius: 999px;
+  color: #627478;
+  font-size: 12px;
+  font-weight: 650;
+}
+html[data-theme="studio"] .menu-btn:hover,
+html[data-theme="studio"] .menu-btn.open {
+  background: #f4fafb;
+  color: #147a91;
+}
+html[data-theme="studio"] #topactions { margin-left: auto; gap: 6px; }
+html[data-theme="studio"] .tb {
+  height: 36px;
+  min-height: 36px;
+  border-radius: 999px;
+  padding: 0 13px;
+  background: #fff;
+  border: 1px solid #e4eef0;
+  color: #43595e;
+  box-shadow: 0 2px 8px rgba(26,59,67,.055);
+}
+html[data-theme="studio"] .tb.primary {
+  background: #2dabb5;
+  border-color: #2dabb5;
+  color: #fff;
+  box-shadow: 0 3px 10px rgba(45,171,181,.2);
+}
+html[data-theme="studio"] #themeSel {
+  height: 36px;
+  border-radius: 999px;
+  background: #fff;
+  border: 1px solid #e4eef0;
+  color: #627478;
+}
+html[data-theme="studio"] #stage {
+  /* viewport の透明部分から Chat と同じグラデーションを見せる */
+  background: linear-gradient(155deg,#effafd 0%,#d3edf5 26%,#a4dfe8 54%,#65c8ca 78%,#126581 100%);
+}
+html[data-theme="studio"] #rightpanel {
+  width: 296px;
+  background: rgba(255,255,255,.94);
+  border-left: 1px solid rgba(220,235,238,.92);
+  box-shadow: -3px 0 15px rgba(18,56,66,.045);
+  backdrop-filter: blur(18px) saturate(1.25);
+  -webkit-backdrop-filter: blur(18px) saturate(1.25);
+}
+html[data-theme="studio"] #statusbar {
+  height: 26px;
+  min-height: 26px;
+  background: rgba(255,255,255,.96);
+  border-top: 1px solid #e4eef0;
+  color: #627478;
+}
+html[data-theme="studio"] #hud {
+  border-radius: 16px;
+  background: rgba(255,255,255,.94);
+  border: 1px solid rgba(228,238,240,.98);
+  box-shadow: 0 8px 24px rgba(18,56,66,.12);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+html[data-theme="studio"] #hud.closed { padding-bottom: 9px; }
+html[data-theme="studio"] #zoomPill {
+  background: rgba(255,255,255,.96);
+  border: 1px solid #e4eef0;
+  box-shadow: 0 8px 24px rgba(18,56,66,.12);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+html[data-theme="studio"] .dialog,
+html[data-theme="studio"] .dropdown {
+  background: rgba(255,255,255,.96);
+  border: 1px solid #e4eef0;
+  box-shadow: 0 14px 34px rgba(18,56,66,.16);
+  backdrop-filter: blur(18px) saturate(1.35);
+  -webkit-backdrop-filter: blur(18px) saturate(1.35);
+}
+
+@media (max-width: 900px) and (min-width: 641px) {
+  html[data-theme="studio"] #topbar { gap: 4px; padding-inline: 9px; }
+  html[data-theme="studio"] #topcenter { display: block; flex-basis: 150px; width: 150px; min-width: 112px; }
+  html[data-theme="studio"] #docTitle { font-size: 14px; }
+  html[data-theme="studio"] .menu-btn { padding-inline: 7px; }
+  html[data-theme="studio"] #topactions { gap: 4px; }
+  html[data-theme="studio"] .tb { padding-inline: 9px; }
+}
+@media (max-width: 640px) {
+  html[data-theme="studio"] #topbar {
+    height: 50px; min-height: 50px; flex-basis: 50px;
+    padding: 4px 4px 4px 6px; gap: 2px;
+  }
+  html[data-theme="studio"] #leftrail {
+    width: 48px; flex-basis: 48px;
+    padding: 8px 4px 10px; gap: 5px;
+    border-radius: 0 14px 14px 0;
+  }
+  html[data-theme="studio"] #brand { min-height: 43px; margin-bottom: 2px; gap: 1px; }
+  html[data-theme="studio"] #brand .brand-mark { width: 27px; height: 25px; }
+  html[data-theme="studio"] #brand .brand-word { font-size: 9px; }
+  html[data-theme="studio"] #brand .brand-chat { font-size: 7px; margin-left: 10px; }
+  html[data-theme="studio"] .railbtn { width: 34px; height: 34px; flex-basis: 34px; }
+  html[data-theme="studio"] .railbtn svg { width: 16px; height: 16px; }
+  html[data-theme="studio"] #topcenter {
+    display: block;
+    flex: 1 1 64px;
+    width: auto;
+    min-width: 54px;
+    margin: 0 2px 0 0;
+  }
+  html[data-theme="studio"] #docTitle { font-size: 11px; padding: 4px 3px; }
+  html[data-theme="studio"] #topbar .menu-btn {
+    width: 24px; min-width: 24px; height: 30px; min-height: 30px;
+    padding: 0; flex: 0 0 24px;
+    display: flex; align-items: center; justify-content: center;
+  }
+  html[data-theme="studio"] #topbar .menu-btn .menu-label {
+    width: 100%; min-height: 27px; padding: 0; font-size: 0;
+    display: flex; align-items: center; justify-content: center;
+  }
+  html[data-theme="studio"] #mFile .menu-label::before { content: "F"; font-size: 10px; font-weight: 800; }
+  html[data-theme="studio"] #mEdit .menu-label::before { content: "↶"; font-size: 14px; font-weight: 800; }
+  html[data-theme="studio"] #mView .menu-label::before { content: "◫"; font-size: 13px; font-weight: 800; }
+  html[data-theme="studio"] #mHelp .menu-label::before { content: "?"; font-size: 12px; font-weight: 800; }
+  html[data-theme="studio"] #topactions { gap: 3px; flex: 0 0 auto; margin-left: 1px; }
+  html[data-theme="studio"] #btnNew,
+  html[data-theme="studio"] #btnImg,
+  html[data-theme="studio"] #btnRedo { display: none; }
+  html[data-theme="studio"] #btnUndo,
+  html[data-theme="studio"] #btnExport,
+  html[data-theme="studio"] #btnPanelToggle {
+    height: 31px; min-height: 31px; min-width: 30px; padding: 0 6px;
+  }
+  html[data-theme="studio"] #btnUndo span,
+  html[data-theme="studio"] #btnExport span { display: none; }
+  html[data-theme="studio"] #btnPanelToggle { display: inline-flex; }
+  html[data-theme="studio"] #btnPanelToggle span { display: none; }
+  html[data-theme="studio"] #themeSel {
+    width: 58px; min-width: 58px; max-width: 58px;
+    height: 31px; padding: 0 4px; font-size: 9px;
+  }
+  html[data-theme="studio"] #rightpanel { width: min(296px, calc(100vw - 56px)); }
+  html[data-theme="studio"] #statusbar { gap: 6px; padding-inline: 6px; font-size: 9px; }
+}
+@media (max-width: 380px) {
+  html[data-theme="studio"] #topbar { padding-left: 3px; padding-right: 2px; gap: 1px; }
+  html[data-theme="studio"] #topcenter { min-width: 46px; }
+  html[data-theme="studio"] #docTitle { font-size: 10px; }
+  html[data-theme="studio"] #topbar .menu-btn { width: 21px; min-width: 21px; flex-basis: 21px; }
+  html[data-theme="studio"] #themeSel { width: 50px; min-width: 50px; max-width: 50px; }
+}
+
+
+/* ===== 1.7.0 /canvas 統合: 全テーマ共通のブランド表示と戻る導線 ===== */
+:root { --ff: "Plus Jakarta Sans", system-ui, -apple-system, "Segoe UI", "Noto Sans JP", "Noto Color Emoji", sans-serif; }
+#brand { flex-direction: column; align-items: center; gap: 2px; margin: 0 0 10px; }
+#brand .brand-mark { display: block; width: 34px; height: 31px; }
+#brand .brand-word { color: var(--acc); font-size: 12.5px; font-weight: 850; line-height: 1; letter-spacing: -.3px; }
+#brand .brand-chat { color: var(--tx2); font-size: 8.5px; font-weight: 800; line-height: 1; letter-spacing: 1.2px; }
+#backToChat { display: flex; align-items: center; justify-content: center; margin: 0 4px 10px; padding: 6px 2px; border: 1px solid var(--line); border-radius: 999px; color: var(--tx1); font-size: 10.5px; font-weight: 700; text-decoration: none; background: var(--bg2); }
+#backToChat:hover { background: var(--acc); border-color: var(--acc); color: var(--acc-tx); }
+</style>
+</head>
+<body>
+<h1 style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap">Foamia Canvas — ブラウザで使える無料のお絵描きアプリ</h1>
+<div id="appShell">
+  <div id="leftrail">
+    <div id="brand" class="brand" aria-label="Foamia Canvas">
+      <svg class="brand-mark" viewBox="0 0 100 92" role="img" aria-label="Foamia">
+        <defs><linearGradient id="canvasFoamA" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#c8fbf4"/><stop offset=".52" stop-color="#69cfd3"/><stop offset="1" stop-color="#18a5b3"/></linearGradient></defs>
+        <g fill="url(#canvasFoamA)" stroke="#8bdcdd" stroke-width="1.4"><circle cx="28" cy="46" r="17"/><circle cx="43" cy="36" r="18"/><circle cx="57" cy="48" r="17"/><circle cx="45" cy="57" r="16"/><circle cx="26" cy="61" r="12"/><circle cx="63" cy="30" r="11"/><circle cx="74" cy="20" r="7"/><circle cx="84" cy="9" r="4"/><circle cx="77" cy="43" r="5"/><circle cx="13" cy="43" r="6"/></g>
+        <g fill="#e7ffff" opacity=".7"><circle cx="38" cy="24" r="6"/><circle cx="54" cy="31" r="4"/><circle cx="21" cy="54" r="4"/><circle cx="64" cy="19" r="3"/></g>
+      </svg>
+      <div class="brand-word">Foamia</div><div class="brand-chat">Canvas</div>
+    </div>
+    <a id="backToChat" href="/" title="Foamia Chat に戻る">&#8592; Chat</a>
+    <button class="railbtn" data-tool="brush" id="btnBrushTool" title="ブラシ（P）"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 16.5c0-3 2-4.5 4-4.5 1.7 0 2.5 1 2.5 2.2 0 1.5-1.3 2.3-3 2.3-1.4 0-2.5-.5-3.5 0z"/><path d="M9.5 12.5L15.5 4c.6-.9 2-.3 1.6.8L13.5 12z" fill="currentColor" stroke="none"/></svg><span class="k">P</span></button>
+    <button class="railbtn" data-tool="move" title="移動（レイヤーの中身を動かす）"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M10 2v16M2 10h16M10 2l-2.5 2.5M10 2l2.5 2.5M10 18l-2.5-2.5M10 18l2.5-2.5M2 10l2.5-2.5M2 10l2.5 2.5M18 10l-2.5-2.5M18 10l-2.5 2.5"/></svg><span class="k">V</span></button>
+    <div class="rail-sep"></div>
+    <button class="railbtn" data-tool="fill" title="塗りつぶし（G）Shift+クリックで全面"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M11 3l5.5 5.5c.6.6.6 1.4 0 2l-5 5c-.8.8-2.2.8-3 0L4 11c-.6-.6-.6-1.4 0-2L9 4z"/><path d="M3 17.5c2.2 0 4-1.5 4-3.5H1c0 2 1.8 3.5 2 3.5z" fill="currentColor" stroke="none" opacity=".8"/></svg><span class="k">G</span></button>
+    <button class="railbtn" data-tool="grad" title="グラデーション（前景色→透明）"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="3" width="14" height="14" rx="2"/><path d="M3 13h14" opacity=".4"/><path d="M3 10h14" opacity=".65"/><path d="M3 7h14" opacity=".85"/></svg><span class="k">D</span></button>
+    <button class="railbtn" data-tool="select" title="矩形選択（S）"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-dasharray="3 2.4"><rect x="3.5" y="3.5" width="13" height="13" rx="1"/></svg><span class="k">S</span></button>
+    <button class="railbtn" data-tool="lasso" title="自由選択（Q）"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M15.7 6.2c1.4 2.5-.8 7.6-4.4 9.2-3.3 1.5-7.2-.2-7.2-3.1 0-2.9 3.5-7.4 7.1-7.4 2 0 3.5 1.1 3.5 2.7 0 1.7-1.4 3-2.9 3"/><path d="M12.2 14.6l2.1 2.1"/></svg><span class="k">Q</span></button>
+    <div class="rail-sep"></div>
+    <button class="railbtn" data-tool="line" title="直線（L）Shift で水平/45°"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 16L16 4"/><circle cx="4" cy="16" r="1.6" fill="currentColor" stroke="none"/><circle cx="16" cy="4" r="1.6" fill="currentColor" stroke="none"/></svg><span class="k">L</span></button>
+    <button class="railbtn" data-tool="rect" title="矩形（R）Shift で正方形"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3.5" y="4.5" width="13" height="11" rx="1"/></svg><span class="k">R</span></button>
+    <button class="railbtn" data-tool="ellipse" title="楕円（O）Shift で正円"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6"><ellipse cx="10" cy="10" rx="6.5" ry="5"/></svg><span class="k">O</span></button>
+    <button class="railbtn" data-tool="pick" title="スポイト（I）Alt+クリックでも可"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M13.5 3.5a2 2 0 012.8 2.8l-1.6 1.6-2.8-2.8z"/><path d="M11.5 6.2L4.5 13.2 4 16l2.8-.5 7-7"/></svg><span class="k">I</span></button>
+    <button class="railbtn" data-tool="hand" title="画面の移動（H）Space 押下でも可"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M7 10V4.8a1.3 1.3 0 012.6 0V9m0-3.4a1.3 1.3 0 012.6 0V9m0-2.2a1.3 1.3 0 012.6 0V11c0 3.3-1.8 5.5-4.8 5.5-2.6 0-3.9-1.4-5.2-3.7L4 10.4c-.6-1 .8-2 1.7-1.2l1.3 1.2z"/></svg><span class="k">H</span></button>
+    <div class="rail-grow"></div>
+    <button id="curChip" title="現在の色（クリックでスポイト）"></button>
+  </div>
+  <div id="workarea">
+<div id="topbar">
+  <div id="topcenter"><input id="docTitle" value="無題の作品" spellcheck="false" aria-label="作品名"></div>
+  <div class="menu-btn" id="mFile"><button class="menu-label">ファイル</button>
+    <div class="dropdown">
+      <button class="mi" data-act="new">新規キャンバス…<span class="ks">Ctrl+N</span></button>
+      <button class="mi" data-act="openImg">画像を開く（レイヤーに追加）…</button>
+      <div class="msep"></div>
+      <button class="mi" data-act="saveProj">プロジェクト書き出し（.foamia）<span class="ks">Ctrl+S</span></button>
+      <button class="mi" data-act="loadProj">プロジェクト読み込み…</button>
+      <div class="msep"></div>
+      <button class="mi" data-act="expPng">PNG で書き出し<span class="ks">Ctrl+E</span></button>
+      <button class="mi" data-act="expJpg">JPG で書き出し</button>
+      <button class="mi" data-act="expClip">クリップボードへコピー</button>
+    </div>
+  </div>
+  <div class="menu-btn" id="mEdit"><button class="menu-label">編集</button>
+    <div class="dropdown">
+      <button class="mi" data-act="undo">元に戻す<span class="ks">Ctrl+Z</span></button>
+      <button class="mi" data-act="redo">やり直す<span class="ks">Ctrl+Y</span></button>
+      <div class="msep"></div>
+      <button class="mi" data-act="copy">コピー<span class="ks">Ctrl+C</span></button>
+      <button class="mi" data-act="paste">貼り付け（新しいレイヤー）<span class="ks">Ctrl+V</span></button>
+      <button class="mi" data-act="clearSel">消去<span class="ks">Delete</span></button>
+      <div class="msep"></div>
+      <button class="mi" data-act="selAll">すべて選択<span class="ks">Ctrl+A</span></button>
+      <button class="mi" data-act="selNone">選択解除<span class="ks">Ctrl+D</span></button>
+      <div class="msep"></div>
+      <button class="mi" data-act="flipH">レイヤーを左右反転</button>
+      <button class="mi" data-act="flipV">レイヤーを上下反転</button>
+      <button class="mi" data-act="nudge" style="display:none"></button>
+      <button class="mi danger" data-act="clearLayer">レイヤーを消去</button>
+    </div>
+  </div>
+  <div class="menu-btn" id="mView"><button class="menu-label">表示</button>
+    <div class="dropdown">
+      <button class="mi" data-act="zin">ズームイン<span class="ks">+</span></button>
+      <button class="mi" data-act="zout">ズームアウト<span class="ks">-</span></button>
+      <button class="mi" data-act="zfit">フィット<span class="ks">0</span></button>
+      <button class="mi" data-act="z100">100%<span class="ks">1</span></button>
+      <div class="msep"></div>
+      <button class="mi" data-act="flipView">左右反転表示<span class="ks">F</span></button>
+      <button class="mi" data-act="grid">グリッド<span class="ks">.</span></button>
+      <button class="mi" data-act="thirds">三分割ガイド</button>
+    </div>
+  </div>
+  <div class="menu-btn" id="mHelp"><button class="menu-label">ヘルプ</button>
+    <div class="dropdown" style="left:auto; right:0">
+      <button class="mi" data-act="shortcuts">ショートカット一覧<span class="ks">?</span></button>
+      <button class="mi" data-act="about">Foamia Canvas について</button>
+    </div>
+  </div>
+  <div id="topactions">
+    <button class="tb" id="btnNew" title="新規キャンバス"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="2.5" y="2.5" width="11" height="11" rx="1.5"/><path d="M8 5.5v5M5.5 8h5"/></svg><span>新規</span></button>
+    <button class="tb" id="btnImg" title="画像をレイヤーとして開く"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="2" y="3" width="12" height="10" rx="1.5"/><circle cx="5.6" cy="6.6" r="1.2"/><path d="M2.5 12l3.4-3.2 2.4 2.2 3-2.8 2.2 2"/></svg><span>画像</span></button>
+    <button class="tb history-action" id="btnUndo" title="元に戻す（Ctrl+Z / 2本指タップ）" aria-label="元に戻す">↶<span>戻す</span></button>
+    <button class="tb history-action" id="btnRedo" title="やり直す（Ctrl+Y / 3本指タップ）" aria-label="やり直す">↷<span>やり直す</span></button>
+    <button class="tb primary" id="btnExport" title="PNG で書き出し"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M8 2.5v7.5M5.2 7.2L8 10l2.8-2.8"/><path d="M3 11.5v1.5a1 1 0 001 1h8a1 1 0 001-1v-1.5"/></svg><span>書き出し</span></button>
+    <button class="tb mobile-panel-toggle" id="btnPanelToggle" title="設定パネルの表示 / 非表示" aria-label="設定パネルの表示 / 非表示">
+      <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M2.5 4h11M2.5 8h11M2.5 12h11"/><circle cx="5" cy="4" r="1.1" fill="currentColor" stroke="none"/><circle cx="10.5" cy="8" r="1.1" fill="currentColor" stroke="none"/></svg><span>パネル</span>
+    </button>
+    <select id="themeSel" title="テーマ">
+      <option value="studio">Foamia</option><option value="light">ライト</option><option value="dark">ダーク</option>
+      <option value="ocean">オーシャン</option><option value="forest">フォレスト</option><option value="sakura">サクラ</option>
+      <option value="midnight">ミッドナイト</option><option value="cyber">サイバー</option>
+    </select>
+  </div>
+</div>
+
+<div id="mainrow">
+  <div id="brushPop"></div>
+
+  <div id="stage">
+    <div id="viewport">
+      <canvas id="viewCanvas"></canvas>
+      <div id="cursorRing"></div>
+    </div>
+    <div id="hud" class="closed">
+      <h5 id="hudTitle"><span>ブラシ</span><span class="hud-arrow">▼</span></h5>
+      <div id="hudBody" class="closed">
+        <div class="hud-row"><label>サイズ</label><input type="range" class="sl" id="hudSize" min="1" max="200" value="12"><output id="hudSizeV">12</output></div>
+        <div class="hud-row"><label>濃さ</label><input type="range" class="sl" id="hudOpacity" min="1" max="100" value="100"><output id="hudOpacityV">100</output></div>
+      </div>
+    </div>
+    <div id="zoomPill">
+      <button id="zOut" title="ズームアウト">−</button>
+      <span id="zoomVal">100%</span>
+      <button id="zIn" title="ズームイン">＋</button>
+      <button id="zFit" title="フィット" style="font-size:10px;font-weight:700">FIT</button>
+    </div>
+    <div id="restoreBar">
+      <span id="restoreMsg"></span>
+      <button class="rbtn" id="btnRestore">復元</button>
+      <button class="rbtn dim" id="btnDiscard">破棄</button>
+    </div>
+    <div id="toast"></div>
+    <div id="dropHint">画像をドロップしてレイヤーに追加</div>
+  </div>
+
+  <div id="rightpanel">
+    <div class="scroll">
+      <div class="panel-sec" id="secColor">
+        <header>カラー<span class="p-arrow">▼</span></header>
+        <div class="p-body">
+          <div id="colTop">
+            <div id="hueWheel"><div id="hueDot"></div></div>
+            <div id="svBox"><div class="sv-dot"></div></div>
+          </div>
+          <div class="swRow">
+            <button class="swatch sw-prev" id="swatchPrev" title="前の色に戻す（X）"></button>
+            <div class="swatch" id="swatchCurrent"></div>
+            <input id="hexInput" spellcheck="false" value="#147A91">
+          </div>
+          <div class="pal-label">FOAMIA パレット</div>
+          <div class="palGrid" id="palFoamia"></div>
+          <div class="pal-label">最近使った色</div>
+          <div class="palGrid2" id="palRecent"></div>
+        </div>
+      </div>
+      <div class="panel-sec" id="secBrush">
+        <header>ブラシ<span class="p-arrow">▼</span></header>
+        <div class="p-body">
+          <div style="font-size:11px;color:var(--tx2);margin:2px 0 6px">ブラシ: <b id="brushName" style="color:var(--tx0)">ペン</b>（設定はブラシごとに記憶）</div>
+          <div class="sl-row"><label>サイズ</label><input type="range" class="sl" id="slSize" min="1" max="500" value="12"><output id="vSize">12</output></div>
+          <div class="sl-row"><label>不透明度</label><input type="range" class="sl" id="slOpacity" min="1" max="100" value="100"><output id="vOpacity">100%</output></div>
+          <div class="sl-row"><label>間隔</label><input type="range" class="sl" id="slSpacing" min="2" max="60" value="8"><output id="vSpacing">8%</output></div>
+          <div class="sl-row" id="rowSoft"><label>ぼかし度</label><input type="range" class="sl" id="slSoft" min="0" max="100" value="30"><output id="vSoft">30</output></div>
+          <div class="sl-row" id="rowStab"><label>手ブレ補正</label><input type="range" class="sl" id="slStab" min="0" max="30" value="4"><output id="vStab">4</output></div>
+          <div class="sl-row" id="rowTol" style="display:none"><label>許容差</label><input type="range" class="sl" id="slTol" min="0" max="128" value="32"><output id="vTol">32</output></div>
+          <label class="check-row" id="rowFillRef" style="display:none"><input type="checkbox" id="cbFillRef"> 全レイヤーを参照して塗る（線画の下に塗る用）</label>
+          <label class="check-row"><input type="checkbox" id="cbPressure" checked> 筆圧を有効にする</label>
+          <label class="check-row"><input type="checkbox" id="cbSizePressure" checked> 筆圧で太さ（OFF で濃さ）</label>
+          <label class="check-row"><input type="checkbox" id="cbTilt" checked> 鉛筆の傾きに追従（対応ペン）</label>
+          <label class="check-row"><input type="checkbox" id="cbSymX"> 左右シンメトリー ⇔</label>
+          <label class="check-row"><input type="checkbox" id="cbSymY"> 上下シンメトリー ⇕</label>
+        </div>
+      </div>
+      <div class="panel-sec" id="secInput">
+        <header>ペン・タッチ操作<span class="p-arrow">▼</span></header>
+        <div class="p-body">
+          <label class="check-row"><input type="checkbox" id="cbPenTouchSplit" checked> ペン優先：ペンで描画、指で移動・拡大</label>
+          <label class="check-row"><input type="checkbox" id="cbPalmReject" checked> ペン接地中・直後の誤タッチを無視</label>
+          <label class="check-row"><input type="checkbox" id="cbTouchHistory" checked> 2本指タップで戻す／3本指でやり直す</label>
+          <div style="font-size:10.5px;color:var(--tx2);line-height:1.65;margin-top:6px">ペンの接続状態そのものはブラウザから取得できません。実際のペン入力（pointerType=pen）で描画し、指入力（touch）は移動・ピンチに使います。指で描きたい場合は「ペン優先」をOFFにしてください。設定はこのブラウザに保存されます。</div>
+          <div id="inputModeStatus" style="font-size:11px;color:var(--acc);font-weight:700;margin-top:7px">ペン：描画　／　指：移動・ズーム</div>
+        </div>
+      </div>
+      <div class="panel-sec" id="secNavi">
+        <header>ナビゲーター<span class="p-arrow">▼</span></header>
+        <div class="p-body">
+          <div id="naviWrap"><canvas id="navi"></canvas></div>
+        </div>
+      </div>
+      <div class="panel-sec" id="secLayer">
+        <header>レイヤー<span class="p-arrow">▼</span></header>
+        <div class="p-body">
+          <div id="lyToolbar">
+            <button class="lytb" id="btnLyAdd" title="新しいレイヤー"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="2" y="2.5" width="12" height="11" rx="1.5"/><path d="M8 5.5v5M5.5 8h5"/></svg>追加</button>
+            <button class="lytb" id="btnLyDup" title="レイヤーを複製"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="5.5" y="5.5" width="8" height="8" rx="1.5"/><path d="M10.5 3h-7a1 1 0 00-1 1v7"/></svg>複製</button>
+            <button class="lytb" id="btnLyUp" title="上へ移動">▲</button>
+            <button class="lytb" id="btnLyDown" title="下へ移動">▼</button>
+            <button class="lytb" id="btnLyMerge" title="下のレイヤーと結合"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M8 2.5v6M5.5 6L8 8.5 10.5 6"/><path d="M2.5 11v1.5a1 1 0 001 1h9a1 1 0 001-1V11"/></svg>結合</button>
+            <button class="lytb" id="btnLyDel" title="レイヤーを削除"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 4.5h10M6.5 4.5V3h3v1.5M4.5 4.5l.7 8.5a1 1 0 001 .9h3.6a1 1 0 001-.9l.7-8.5"/></svg>削除</button>
+          </div>
+          <div id="layerList"></div>
+          <div id="lyProps">
+            <div class="sl-row"><label>不透明度</label><input type="range" class="sl" id="slLyOpacity" min="0" max="100" value="100"><output id="vLyOpacity">100%</output></div>
+            <div class="sl-row" style="gap:9px"><label>ブレンド</label>
+              <select id="lyBlend" style="flex:1;height:26px;background:var(--bg2);border:1px solid var(--line);border-radius:6px;font-size:11.5px;outline:none">
+                <option value="source-over">通常</option><option value="multiply">乗算</option><option value="screen">スクリーン</option>
+                <option value="overlay">オーバーレイ</option><option value="soft-light">ソフトライト</option>
+                <option value="color-dodge">覆い焼き</option><option value="color-burn">焼き込み</option><option value="difference">差の絶対値</option>
+              </select>
+            </div>
+            <div style="font-size:10.5px;color:var(--tx2);margin-top:4px">クリップ: 下のレイヤーの形に合わせて描画します。透明ロック: 描いた部分だけが塗られます。</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="statusbar">
+  <span id="stDoc"><b>1600</b> × <b>1000</b> px</span><span class="sep">│</span>
+  <span id="stPos">-, -</span><span class="sep">│</span>
+  <span id="stBrush">ペン</span><span class="sep">│</span>
+  <span id="stInput">ペン描画 / 指操作</span><span class="sep">│</span>
+  <span>レイヤー <b id="stLayer">-</b></span>
+  <span class="st-grow"></span>
+  <span id="stHist">履歴 <b>0</b></span><span class="sep">│</span>
+  <span id="stSave">未保存</span><span class="sep">│</span>
+  <span style="display:flex;align-items:center;gap:6px">筆圧<span id="pressMeter"><i></i></span></span>
+</div>
+  </div>
+</div>
+
+<div id="overlay">
+  <div class="dialog" id="dlgNew" style="display:none">
+    <h3>新規キャンバス</h3>
+    <div class="d-sub">プリセットを選ぶか、サイズを直接入力してください</div>
+    <div class="presetGrid" id="presetGrid"></div>
+    <div class="numRow">
+      <div class="numField"><label>幅 (px)</label><input id="numW" type="number" min="8" max="4096" value="1600"></div>
+      <div class="numField"><label>高さ (px)</label><input id="numH" type="number" min="8" max="4096" value="1000"></div>
+    </div>
+    <div class="numRow" style="margin-top:8px">
+      <div class="numField"><label>背景</label>
+        <div class="bgOpts">
+          <button class="bgOpt on" data-bg="white">白</button>
+          <button class="bgOpt" data-bg="transparent">透明</button>
+          <button class="bgOpt" data-bg="black">黒</button>
+          <button class="bgOpt" data-bg="foam">Foam トーン</button>
+        </div>
+      </div>
+    </div>
+    <div class="d-actions">
+      <button class="dbtn" id="btnNewCancel">キャンセル</button>
+      <button class="dbtn primary" id="btnNewCreate">作成</button>
+    </div>
+  </div>
+  <div class="dialog" id="dlgShort" style="display:none">
+    <h3>ショートカット一覧</h3>
+    <div class="d-sub">描画中もそのまま使えます</div>
+    <table class="shortTable"><tbody id="shortBody"></tbody></table>
+    <div class="d-actions"><button class="dbtn primary" id="btnShortClose">閉じる</button></div>
+  </div>
+  <div class="dialog" id="dlgAbout" style="display:none">
+    <h3>Foamia Canvas 1.7.0</h3>
+    <div class="d-sub" style="line-height:1.8">
+      本格ペイントアプリ — レイヤー / 筆圧 / 選択範囲 / アルファロック / グラデーション /
+      7種のブラシ / 筆圧・傾き対応 / ペン描画・指操作の分離 / 自由選択 / タッチジェスチャー / 自動保存。<br>
+      外部 CDN 不使用・オフライン動作。データはブラウザ内にのみ保存されます。
+    </div>
+    <div class="d-actions"><button class="dbtn primary" id="btnAboutClose">閉じる</button></div>
+  </div>
+</div>
+
+<input type="file" id="fileImg" accept="image/*" style="display:none">
+<input type="file" id="fileProj" accept=".foamia,application/json" style="display:none">
+<a id="dlLink" style="display:none"></a>
+<script>
+/* ============================================================
+   Foamia Canvas 1.6.0 エンジン
+   ・ブラシ: スタンプスプライトキャッシュ / 鉛筆シード固定グレイン
+   ・筆圧: 太さ or 濃さ / 手ブレ補正は適応ラグ制限
+   ・履歴: bbox 切抜き + pr/add/merge は swap 方式（redo 正確）
+   ・選択範囲 / アルファロック / クリッピング / グラデーション / 移動
+   ============================================================ */
+'use strict';
+const $ = id => document.getElementById(id);
+const $$ = sel => [...document.querySelectorAll(sel)];
+const TAU = Math.PI * 2;
+const clamp = (v, a, b) => v < a ? a : v > b ? b : v;
+const DPR = Math.min(2, window.devicePixelRatio || 1);
+function mkCanvas(w, h) { const c = document.createElement('canvas'); c.width = Math.max(1, w | 0); c.height = Math.max(1, h | 0); return c; }
+
+// ---------- 状態 ----------
+const doc = { w: 1600, h: 1000 };
+let layers = [], activeId = null;
+let layerSeq = 1;
+const view = { ox: 0, oy: 0, scale: 1 };
+const ui = {
+  tool: 'brush', brush: 'pen',
+  size: 12, opacity: 1, spacing: 0.08, soft: 0.3, stab: 4, tol: 32,
+  pressure: true, sizePressure: true, symX: false, symY: false,
+  penTouchSplit: true, palmReject: true, touchHistory: true, tilt: true,
+  grid: false, thirds: false, flip: false,
+  hue: 199 / 360, s: 0.62, v: 0.86
+};
+// ブラシごとの設定プロファイル（切替時に復元される）
+const profiles = {
+  pen:    { size: 12, opacity: 1, spacing: 0.08, soft: 0.3, stab: 4 },
+  pencil: { size: 14, opacity: 1, spacing: 0.08, soft: 0.45, stab: 6 },
+  marker: { size: 36, opacity: 0.85, spacing: 0.06, soft: 0.8, stab: 3 },
+  air:    { size: 90, opacity: 0.6, spacing: 0.05, soft: 0.8, stab: 2 },
+  foam:   { size: 48, opacity: 1, spacing: 0.16, soft: 0.5, stab: 4 },
+  eraser: { size: 30, opacity: 1, spacing: 0.08, soft: 0.2, stab: 4 },
+  blur:   { size: 60, opacity: 0.8, spacing: 0.14, soft: 0.5, stab: 4 }
+};
+let sel = null;                 // 選択範囲 {x0,y0,x1,y1}（doc 座標・整数）
+let docTitleStr = '無題の作品';
+let antPhase = 0, antTimer = null;
+let spaceDown = false, altDown = false;
+let dirty = false, lastSaveText = '未保存';
+let penSeenAt = 0, drawPid = null;
+const activePenIds = new Set();
+let touchGesture = null;
+let lassoPreview = null;
+
+// ---------- キャンバス ----------
+const vp = $('viewport'), viewCanvas = $('viewCanvas'), vctx = viewCanvas.getContext('2d');
+const comp = mkCanvas(doc.w, doc.h);
+let cctx = comp.getContext('2d', { willReadFrequently: true });
+const strokeBuf = mkCanvas(doc.w, doc.h);
+let strokeCtx = strokeBuf.getContext('2d', { willReadFrequently: true });
+const naviC = $('navi'), nctx = naviC.getContext('2d');
+function strokeBufferResize() {
+  // サイズが変わったときだけ作り直す（同サイズへの代入でもキャンバスが消えて重いため）
+  if (comp.width !== doc.w || comp.height !== doc.h) {
+    comp.width = doc.w; comp.height = doc.h;
+    cctx = comp.getContext('2d', { willReadFrequently: true });
+  }
+  if (strokeBuf.width !== doc.w || strokeBuf.height !== doc.h) {
+    strokeBuf.width = doc.w; strokeBuf.height = doc.h;
+    strokeCtx = strokeBuf.getContext('2d', { willReadFrequently: true });
+  }
+  compDirty = true;
+}
+function resizeViewport() {
+  const w = vp.clientWidth, h = vp.clientHeight;
+  viewCanvas.width = Math.max(1, w * DPR); viewCanvas.height = Math.max(1, h * DPR);
+  viewCanvas.style.width = w + 'px'; viewCanvas.style.height = h + 'px';
+  requestView();
+}
+new ResizeObserver(resizeViewport).observe(vp);
+
+// ---------- カラー ----------
+function hex2rgb(hex) {
+  let h = hex.replace('#', '');
+  if (h.length === 3) h = h.split('').map(c => c + c).join('');
+  const n = parseInt(h, 16);
+  return { r: (n >> 16) & 255, g: (n >> 8) & 255, b: n & 255 };
+}
+function rgb2hex(r, g, b) {
+  return '#' + [r, g, b].map(v => clamp(Math.round(v), 0, 255).toString(16).padStart(2, '0')).join('').toUpperCase();
+}
+function hsv2rgb(h, s, v) {
+  const i = Math.floor(h * 6), f = h * 6 - i;
+  const p = v * (1 - s), q = v * (1 - f * s), t = v * (1 - (1 - f) * s);
+  const m = [[v, t, p], [q, v, p], [p, v, t], [p, q, v], [t, p, v], [v, p, q]][i % 6];
+  return { r: m[0] * 255, g: m[1] * 255, b: m[2] * 255 };
+}
+function rgb2hsv(r, g, b) {
+  r /= 255; g /= 255; b /= 255;
+  const mx = Math.max(r, g, b), mn = Math.min(r, g, b), d = mx - mn;
+  let h = 0;
+  if (d > 0) {
+    if (mx === r) h = ((g - b) / d + 6) % 6;
+    else if (mx === g) h = (b - r) / d + 2;
+    else h = (r - g) / d + 4;
+    h /= 6;
+  }
+  return { h: mx === 0 ? 0 : h, s: mx === 0 ? 0 : d / mx, v: mx };
+}
+function currentHex() { const c = hsv2rgb(ui.hue, ui.s, ui.v); return rgb2hex(c.r, c.g, c.b); }
+function rgba(rgb, a) { return `rgba(${rgb.r},${rgb.g},${rgb.b},${a})`; }
+
+// ---------- テーマ色（キャンバス描画用に CSS 変数を読む） ----------
+let themeBG = '#0c0e11';
+function refreshThemeColors() {
+  themeBG = getComputedStyle(document.documentElement).getPropertyValue('--bg0').trim() || '#0c0e11';
+}
+refreshThemeColors();
+
+// ---------- レイヤー ----------
+function mkLayer(name, w, h, opts = {}) {
+  const seq = layerSeq++;
+  const canvas = mkCanvas(w || doc.w, h || doc.h);
+  const L = {
+    id: 'L' + seq + '_' + Math.random().toString(36).slice(2, 7),
+    name: name || 'レイヤー ' + seq,
+    canvas, ctx: canvas.getContext('2d', { willReadFrequently: true }),
+    visible: true, opacity: 1, blend: 'source-over', clip: false, lock: false
+  };
+  Object.assign(L, opts);
+  return L;
+}
+const layerById = id => layers.find(l => l.id === id);
+const activeLayer = () => layerById(activeId);
+function setActive(id) { activeId = id; renderLayersUI(); syncLayerControls(); requestRender(); }
+function addLayer(silent) {
+  const L = mkLayer();
+  const ai = layers.indexOf(activeLayer());
+  layers.splice(ai < 0 ? layers.length : ai + 1, 0, L);
+  activeId = L.id;
+  pushHistory({ t: 'add', layerId: L.id, layer: L });
+  if (!silent) toast('レイヤーを追加しました');
+  renderLayersUI(); syncLayerControls(); requestRender(); markDirty();
+  return L;
+}
+function duplicateLayer() {
+  const S = activeLayer(); if (!S) return;
+  const L = mkLayer(S.name + ' の複製');
+  L.ctx.drawImage(S.canvas, 0, 0);
+  L.visible = S.visible; L.opacity = S.opacity; L.blend = S.blend; L.clip = S.clip; L.lock = S.lock;
+  const i = layers.indexOf(S);
+  layers.splice(i + 1, 0, L); activeId = L.id;
+  pushHistory({ t: 'add', layerId: L.id, layer: L });
+  toast('レイヤーを複製しました');
+  renderLayersUI(); syncLayerControls(); requestRender(); markDirty();
+}
+function deleteLayer() {
+  const L = activeLayer();
+  if (!L || layers.length <= 1) { toast(layers.length <= 1 ? '最後のレイヤーは削除できません' : 'レイヤーがありません', 'bad'); return; }
+  const i = layers.indexOf(L);
+  layers.splice(i, 1);
+  pushHistory({ t: 'del', index: i, layer: L });
+  if (activeId === L.id) activeId = layers.length ? layers[Math.max(0, i - 1)].id : null;
+  toast('レイヤーを削除しました');
+  renderLayersUI(); syncLayerControls(); requestRender(); markDirty();
+}
+function mergeDown() {
+  const L = activeLayer();
+  const i = layers.indexOf(L);
+  if (!L || i <= 0) { toast('結合できる下のレイヤーがありません', 'bad'); return; }
+  const below = layers[i - 1];
+  if (below.lock) { toast('下のレイヤーは透明ロック中です', 'bad'); return; }
+  const beforeBelow = below.ctx.getImageData(0, 0, doc.w, doc.h);
+  const beforeProps = { opacity: below.opacity, blend: below.blend, clip: below.clip };
+  below.ctx.save();
+  below.ctx.globalAlpha = L.visible ? L.opacity : 0;
+  below.ctx.globalCompositeOperation = L.blend;
+  if (L.clip) {
+    // クリップ層は下のレイヤーの形でマスクしてから焼き込む
+    const t = mkCanvas(doc.w, doc.h), tc = t.getContext('2d');
+    tc.drawImage(L.canvas, 0, 0);
+    tc.globalCompositeOperation = 'destination-in';
+    tc.drawImage(below.canvas, 0, 0);
+    below.ctx.drawImage(t, 0, 0);
+  } else {
+    below.ctx.drawImage(L.canvas, 0, 0);
+  }
+  below.ctx.restore();
+  layers.splice(i, 1);
+  activeId = below.id;
+  // index は「below の位置」。undo 時はその右（表示上の上）に removed を戻す
+  pushHistory({ t: 'merge', belowId: below.id, index: i, removed: L, img: beforeBelow, props: beforeProps });
+  toast('レイヤーを結合しました');
+  renderLayersUI(); syncLayerControls(); requestRender(); markDirty();
+}
+function moveLayer(dir) {
+  const L = activeLayer(); if (!L) return;
+  const i = layers.indexOf(L), j = i + dir;
+  if (j < 0 || j >= layers.length) return;
+  const order = layers.map(l => l.id);
+  layers.splice(j, 0, layers.splice(i, 1)[0]);
+  pushHistory({ t: 'ord', order });
+  renderLayersUI(); requestRender(); markDirty();
+}
+function layerSnapshot() { return layers.map(L => ({ L, data: L.ctx.getImageData(0, 0, doc.w, doc.h) })); }
+function restoreLayerSnapshot(snap, w, h) {
+  doc.w = w; doc.h = h;
+  layers = snap.map(({ L, data }) => {
+    L.canvas.width = w; L.canvas.height = h;
+    L.ctx = L.canvas.getContext('2d', { willReadFrequently: true });
+    L.ctx.putImageData(data, 0, 0);
+    updateThumb(L);
+    return L;
+  });
+  if (!layerById(activeId)) activeId = layers.length ? layers[layers.length - 1].id : null;
+  strokeBufferResize(); renderLayersUI(); syncLayerControls(); syncDocSize(); fitView(); requestRender();
+}
+
+// ---------- 選択範囲 ----------
+function selRect() {
+  if (!sel) return null;
+  return { x: sel.x0, y: sel.y0, w: sel.x1 - sel.x0, h: sel.y1 - sel.y0 };
+}
+function selectionChanged() {
+  if (sel && !antTimer) antTimer = setInterval(() => { antPhase += 0.6; requestView(); }, 90);
+  if (!sel && antTimer) { clearInterval(antTimer); antTimer = null; }
+  requestView();
+}
+function setSel(r) {
+  if (!r) sel = null;
+  else {
+    sel = {
+      x0: clamp(Math.round(Math.min(r.x0, r.x1)), 0, doc.w),
+      y0: clamp(Math.round(Math.min(r.y0, r.y1)), 0, doc.h),
+      x1: clamp(Math.round(Math.max(r.x0, r.x1)), 0, doc.w),
+      y1: clamp(Math.round(Math.max(r.y0, r.y1)), 0, doc.h)
+    };
+    if (sel.x1 - sel.x0 < 1 || sel.y1 - sel.y0 < 1) sel = null;
+  }
+  selectionChanged();
+}
+function setLasso(points) {
+  const pts = (points || []).filter(p => Number.isFinite(p.x) && Number.isFinite(p.y));
+  if (pts.length < 3) { toast('選択範囲を作成できませんでした', 'bad'); return; }
+  const x0 = clamp(Math.floor(Math.min(...pts.map(p => p.x))), 0, doc.w);
+  const y0 = clamp(Math.floor(Math.min(...pts.map(p => p.y))), 0, doc.h);
+  const x1 = clamp(Math.ceil(Math.max(...pts.map(p => p.x))), 0, doc.w);
+  const y1 = clamp(Math.ceil(Math.max(...pts.map(p => p.y))), 0, doc.h);
+  if (x1 - x0 < 2 || y1 - y0 < 2) { toast('選択範囲が小さすぎます', 'bad'); return; }
+  // 異常に多い点を抑え、低速端末でも選択表示・クリップを軽く保つ。
+  const stride = Math.max(1, Math.ceil(pts.length / 1400));
+  const reduced = pts.filter((_, i) => i % stride === 0);
+  if (reduced[reduced.length - 1] !== pts[pts.length - 1]) reduced.push(pts[pts.length - 1]);
+  sel = { x0, y0, x1, y1, points: reduced };
+  lassoPreview = null;
+  selectionChanged();
+}
+function selAll() { setSel({ x0: 0, y0: 0, x1: doc.w, y1: doc.h }); toast('すべて選択'); }
+function selNone(silent) { if (sel) { setSel(null); if (!silent) toast('選択解除'); } }
+function selPath() {
+  const r = selRect(), p = new Path2D();
+  if (sel?.points?.length) {
+    p.moveTo(sel.points[0].x, sel.points[0].y);
+    for (let i = 1; i < sel.points.length; i++) p.lineTo(sel.points[i].x, sel.points[i].y);
+    p.closePath();
+  } else if (r) p.rect(r.x, r.y, r.w, r.h);
+  return p;
+}
+function makeSelectionMask(r) {
+  if (!sel?.points?.length) return null;
+  const c = mkCanvas(Math.max(1, r.w), Math.max(1, r.h));
+  const ctx = c.getContext('2d', { willReadFrequently: true });
+  ctx.translate(-r.x, -r.y);
+  ctx.fill(selPath());
+  return ctx.getImageData(0, 0, c.width, c.height).data;
+}
+
+// ---------- 履歴 ----------
+const undoStack = [], redoStack = [];
+const HIST_MAX = 80;
+const HIST_BYTES = 320 * 1024 * 1024;
+function histBytes(e) {
+  switch (e.t) {
+    case 'px': return e.before ? e.before.data.length : 0;
+    case 'merge': return (e.img ? e.img.data.length : 0) + doc.w * doc.h * 4;
+    case 'del': case 'add': return e.layer ? doc.w * doc.h * 4 : 0;
+    case 'res': return (e.before || []).reduce((a, x) => a + x.data.data.length, 0);
+  }
+  return 0;
+}
+function historyClear() { undoStack.length = 0; redoStack.length = 0; syncHistoryUI(); }
+function pushHistory(entry) {
+  undoStack.push(entry);
+  redoStack.length = 0;
+  let total = 0;
+  for (const x of undoStack) total += histBytes(x);
+  while (undoStack.length > 1 && (undoStack.length > HIST_MAX || total > HIST_BYTES)) total -= histBytes(undoStack.shift());
+  syncHistoryUI();
+}
+function syncHistoryUI() { $('stHist').innerHTML = `履歴 <b>${undoStack.length}</b>`; }
+function undo() {
+  if (stroke || moveOp) return false;
+  const e = undoStack.pop();
+  if (!e) return false;
+  const inv = applyInverse(e);
+  if (inv) redoStack.push(inv);
+  syncHistoryUI(); markDirty(); requestRender(); renderLayersUI(); syncLayerControls();
+  return true;
+}
+function redo() {
+  if (stroke || moveOp) return false;
+  const e = redoStack.pop();
+  if (!e) return false;
+  const inv = applyInverse(e);
+  if (inv) undoStack.push(inv);
+  syncHistoryUI(); markDirty(); requestRender(); renderLayersUI(); syncLayerControls();
+  return true;
+}
+function applyInverse(e) {
+  switch (e.t) {
+    case 'px': {
+      // before は bbox 切抜き（x, y 左上）。cur も同範囲で撮って対称に戻せる
+      const L = layerById(e.layerId);
+      if (!L) return null;
+      const cur = L.ctx.getImageData(e.x, e.y, e.before.width, e.before.height);
+      L.ctx.putImageData(e.before, e.x, e.y);
+      updateThumb(L);
+      return { t: 'px', layerId: e.layerId, before: cur, x: e.x, y: e.y };
+    }
+    case 'add': {
+      const L = e.layer || layerById(e.layerId);
+      if (!L) return null;
+      const i = layers.indexOf(L);
+      if (i >= 0) {
+        layers.splice(i, 1);
+        if (activeId === L.id) activeId = layers.length ? layers[Math.max(0, i - 1)].id : null;
+        return { t: 'add', index: i, layer: L };
+      }
+      layers.splice(clamp(e.index ?? layers.length, 0, layers.length), 0, L);
+      if (!layerById(activeId)) activeId = L.id;
+      return { t: 'add', layerId: L.id, layer: L };
+    }
+    case 'del': {
+      layers.splice(Math.min(e.index, layers.length), 0, e.layer);
+      if (!layerById(activeId)) activeId = e.layer.id;
+      return { t: 'add', index: e.index, layer: e.layer };
+    }
+    case 'ord': {
+      const cur = layers.map(l => l.id);
+      layers.sort((a, b) => e.order.indexOf(a.id) - e.order.indexOf(b.id));
+      return { t: 'ord', order: cur };
+    }
+    case 'pr': {
+      const L = layerById(e.layerId);
+      if (!L) return null;
+      const cur = L[e.key];
+      L[e.key] = e.before;
+      return { t: 'pr', layerId: e.layerId, key: e.key, before: e.val, val: cur };
+    }
+    case 'merge': {
+      const below = layerById(e.belowId);
+      if (!below) return null;
+      const cur = { img: below.ctx.getImageData(0, 0, doc.w, doc.h), props: { opacity: below.opacity, blend: below.blend, clip: below.clip } };
+      below.ctx.putImageData(e.img, 0, 0);
+      below.opacity = e.props.opacity; below.blend = e.props.blend; below.clip = e.props.clip;
+      const ri = layers.indexOf(e.removed);
+      if (ri >= 0) {
+        layers.splice(ri, 1);
+        if (activeId === e.removed.id) activeId = below.id;
+      } else {
+        layers.splice(clamp(e.index + 1, 0, layers.length), 0, e.removed);
+        activeId = e.removed.id;
+      }
+      updateThumb(below);
+      return { t: 'merge', belowId: e.belowId, index: e.index, removed: e.removed, img: cur.img, props: cur.props };
+    }
+    case 'res': {
+      const snap = layerSnapshot();
+      restoreLayerSnapshot(e.before, e.w, e.h);
+      return { t: 'res', before: snap, w: e.w, h: e.h };
+    }
+  }
+  return null;
+}
+
+// ---------- ストローク ----------
+let stroke = null, airTimer = null;
+function strokeSize(pr) {
+  if (!ui.pressure || !ui.sizePressure) return ui.size;
+  return ui.size * (0.22 + 0.78 * clamp(pr, 0, 1));
+}
+function effSpacing(pr) {
+  const brush = stroke?.brush || ui.brush;
+  return Math.max(0.7, strokeSize(pr) * ui.spacing * (brush === 'pencil' ? 1.6 : 1));
+}
+function growStrokeBBox(st, x, y, pad) {
+  if (!st) return;
+  invalidateRect(x - pad, y - pad, x + pad, y + pad); // このフレームで再合成する範囲
+  const b = st.bbox;
+  if (!b) { st.bbox = { x0: x - pad, y0: y - pad, x1: x + pad, y1: y + pad }; return; }
+  if (x - pad < b.x0) b.x0 = x - pad;
+  if (y - pad < b.y0) b.y0 = y - pad;
+  if (x + pad > b.x1) b.x1 = x + pad;
+  if (y + pad > b.y1) b.y1 = y + pad;
+}
+function mulberry32(seed) {
+  let a = seed | 0;
+  return () => {
+    a |= 0; a = a + 0x6D2B79F5 | 0;
+    let t = Math.imul(a ^ a >>> 15, 1 | a);
+    t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
+    return ((t ^ t >>> 14) >>> 0) / 4294967296;
+  };
+}
+function bucketR(r) {
+  if (r <= 24) return Math.max(1, Math.round(r));
+  if (r <= 64) return Math.round(r / 2) * 2;
+  return Math.round(r / 8) * 8;
+}
+const spriteCache = new Map();
+function getSprite(kind, r, hex, soft) {
+  const rb = bucketR(Math.max(1, r));
+  const key = `${kind}|${rb}|${hex}|${Math.round(soft * 10)}`;
+  let s = spriteCache.get(key);
+  if (s) return s;
+  const rgb = hex2rgb(hex);
+  const reach = kind === 'air' ? rb * 1.6 : rb;
+  const size = Math.ceil(reach * 2) + 4;
+  const c = mkCanvas(size, size);
+  const cc = c.getContext('2d');
+  const cx = size / 2, cy = size / 2;
+  if (kind === 'pen' || kind === 'eraser') {
+    const h = clamp(0.95 - soft * 0.85, 0.06, 0.95);
+    const g = cc.createRadialGradient(cx, cy, rb * h, cx, cy, rb);
+    g.addColorStop(0, rgba(rgb, 1));
+    g.addColorStop(1, rgba(rgb, 0));
+    cc.fillStyle = g;
+    cc.beginPath(); cc.arc(cx, cy, rb, 0, TAU); cc.fill();
+  } else if (kind === 'pencil') {
+    const h = clamp(0.95 - soft * 0.85, 0.06, 0.95);
+    const g = cc.createRadialGradient(cx, cy, 0, cx, cy, rb);
+    g.addColorStop(0, rgba(rgb, .5));
+    g.addColorStop(h, rgba(rgb, .28));
+    g.addColorStop(1, rgba(rgb, 0));
+    cc.fillStyle = g;
+    cc.beginPath(); cc.arc(cx, cy, rb, 0, TAU); cc.fill();
+    if (rb >= 2) {
+      const rnd = mulberry32((rb * 2654435761) ^ 0x9e3779b9);
+      const n = Math.round(rb * rb * 0.5);
+      for (let i = 0; i < n; i++) {
+        const a = rnd() * TAU, rad = Math.sqrt(rnd()) * rb;
+        cc.fillStyle = rgba(rgb, .1 + rnd() * .28);
+        cc.beginPath(); cc.arc(cx + Math.cos(a) * rad, cy + Math.sin(a) * rad, Math.max(.4, rb * .05 * (.5 + rnd())), 0, TAU); cc.fill();
+      }
+      const nd = Math.round(rb * rb * .1);
+      for (let i = 0; i < nd; i++) {
+        const a = rnd() * TAU, rad = Math.sqrt(rnd()) * rb * .9;
+        cc.fillStyle = rgba(rgb, .3 + rnd() * .3);
+        cc.beginPath(); cc.arc(cx + Math.cos(a) * rad, cy + Math.sin(a) * rad, Math.max(.4, rb * .045), 0, TAU); cc.fill();
+      }
+    }
+  } else if (kind === 'marker') {
+    const w = rb * 1.7, h2 = rb * 1.15;
+    cc.filter = `blur(${Math.max(.6, rb * .05)}px)`;
+    cc.fillStyle = rgba(rgb, .55);
+    cc.beginPath();
+    cc.moveTo(cx - w / 2 + h2 / 2, cy - h2 / 2);
+    cc.arcTo(cx + w / 2, cy - h2 / 2, cx + w / 2, cy + h2 / 2, h2 / 2);
+    cc.arcTo(cx + w / 2, cy + h2 / 2, cx - w / 2, cy + h2 / 2, h2 / 2);
+    cc.arcTo(cx - w / 2, cy + h2 / 2, cx - w / 2, cy - h2 / 2, h2 / 2);
+    cc.arcTo(cx - w / 2, cy - h2 / 2, cx + w / 2, cy - h2 / 2, h2 / 2);
+    cc.closePath(); cc.fill();
+    cc.filter = 'none';
+  } else if (kind === 'air') {
+    const g = cc.createRadialGradient(cx, cy, 0, cx, cy, reach);
+    g.addColorStop(0, rgba(rgb, .16));
+    g.addColorStop(.45, rgba(rgb, .07));
+    g.addColorStop(1, rgba(rgb, 0));
+    cc.fillStyle = g;
+    cc.beginPath(); cc.arc(cx, cy, reach, 0, TAU); cc.fill();
+  }
+  if (spriteCache.size > 120) spriteCache.clear();
+  spriteCache.set(key, c);
+  return c;
+}
+function pressAlpha(pr) {
+  return (ui.pressure && !ui.sizePressure) ? 0.3 + 0.7 * clamp(pr, 0, 1) : 1;
+}
+function strokeStamp(x, y, pr, sample = {}) {
+  const hex = stroke ? stroke.hex : currentHex();
+  const r0 = strokeSize(pr) / 2;
+  if (r0 < 0.3) return;
+  const pts = [[x, y]];
+  if (ui.symX) pts.push([doc.w - x, y]);
+  if (ui.symY) pts.push([x, doc.h - y]);
+  if (ui.symX && ui.symY) pts.push([doc.w - x, doc.h - y]);
+  for (const [px, py] of pts) stampOne(px, py, r0, pr, hex, sample);
+  if (stroke) stroke.changed = true;
+}
+function stampOne(x, y, r, pr, hex, sample = {}) {
+  const brush = stroke?.brush || ui.brush;
+  if (brush === 'blur') { blurStamp(x, y, r * 2); return; }
+  const c = strokeCtx;
+  if (brush === 'foam') {
+    const rgb = hex2rgb(hex);
+    c.save();
+    for (let i = 0; i < 3; i++) {
+      const a = Math.random() * TAU, rr2 = Math.random() * r * .9;
+      const bx = x + Math.cos(a) * rr2, by = y + Math.sin(a) * rr2;
+      const br = r * (.2 + Math.random() * .3);
+      const g = c.createRadialGradient(bx - br * .3, by - br * .3, br * .15, bx, by, br);
+      g.addColorStop(0, rgba(rgb, .5));
+      g.addColorStop(.75, rgba(rgb, .32));
+      g.addColorStop(1, rgba(rgb, 0));
+      c.fillStyle = g;
+      c.beginPath(); c.arc(bx, by, br, 0, TAU); c.fill();
+      c.strokeStyle = rgba(rgb, .4); c.lineWidth = Math.max(.6, br * .12);
+      c.beginPath(); c.arc(bx, by, br * .82, 0, TAU); c.stroke();
+      c.fillStyle = 'rgba(255,255,255,.65)';
+      c.beginPath(); c.arc(bx - br * .35, by - br * .38, br * .22, 0, TAU); c.fill();
+    }
+    c.restore();
+    growStrokeBBox(stroke, x, y, r * 1.6 + 4);
+    return;
+  }
+  const soft = (brush === 'marker' || brush === 'air') ? .8 : ui.soft;
+  const spr = getSprite(brush, r, hex, soft);
+  const half = spr.width / 2;
+  c.save();
+  c.globalAlpha = pressAlpha(pr);
+  if (brush === 'pencil') {
+    const tx = Number(sample.tiltX) || 0, ty = Number(sample.tiltY) || 0;
+    const tilt = ui.tilt ? clamp(Math.hypot(tx, ty) / 65, 0, 1) : 0;
+    const aspect = 1 + 1.15 * Math.pow(tilt, 1.3);
+    const angle = tilt > 0.03 ? Math.atan2(ty, tx) : (stroke?.angle || 0);
+    c.translate(x, y);
+    c.rotate(angle);
+    c.scale(aspect, 1);
+    c.drawImage(spr, -half, -half);
+  } else {
+    c.drawImage(spr, x - half, y - half);
+  }
+  c.restore();
+  growStrokeBBox(stroke, x, y, half * (brush === 'pencil' ? 2.2 : 1) + 2);
+}
+function blurStamp(x, y, d) {
+  if (!stroke) return;
+  growStrokeBBox(stroke, x, y, d / 2 + 3);
+  const L = stroke.layer;
+  const c = L.ctx;
+  const blurPx = Math.max(2, d * 0.3);
+  const pad = Math.ceil(blurPx * 2.5) + 2;
+  const half = d / 2 + pad;
+  const x0 = clamp(Math.floor(x - half), 0, doc.w), y0 = clamp(Math.floor(y - half), 0, doc.h);
+  const x1 = clamp(Math.ceil(x + half), 0, doc.w), y1 = clamp(Math.ceil(y + half), 0, doc.h);
+  if (x1 <= x0 || y1 <= y0) return;
+  c.save();
+  if (sel) c.clip(selPath());
+  c.globalAlpha = stroke.opacity * pressAlpha(stroke.lastPr ?? 1);
+  if (L.lock) c.globalCompositeOperation = 'source-atop';
+  c.beginPath(); c.arc(x, y, d / 2, 0, TAU); c.clip();
+  try {
+    c.filter = `blur(${blurPx}px)`;
+    c.drawImage(L.canvas, x0, y0, x1 - x0, y1 - y0, x0, y0, x1 - x0, y1 - y0);
+    c.filter = 'none';
+  } catch (e) { /* 非対応環境では無視 */ }
+  c.restore();
+  stroke.changed = true;
+}
+function beginStroke(x, y, pr, sample = {}, options = {}) {
+  const L = activeLayer();
+  if (!L) { toast('レイヤーがありません', 'bad'); return false; }
+  if (!L.visible) { toast('非表示のレイヤーには描画できません', 'bad'); return false; }
+  const isBrush = ui.tool === 'brush' || !!options.forceErase;
+  const brush = options.forceErase ? 'eraser' : ui.brush;
+  const erase = isBrush && brush === 'eraser';
+  if (erase && L.lock) { toast('透明ロック中のレイヤーは消去できません', 'bad'); return false; }
+  strokeBufferResize();
+  strokeCtx.setTransform(1, 0, 0, 1, 0, 0);
+  strokeCtx.clearRect(0, 0, doc.w, doc.h);
+  // ぼかしはストローク中に直接レイヤーを書き換えるため事前スナップが必要。
+  // 他のブラシは確定時までレイヤーを書き換えないので、確定時に bbox だけ撮ればよい。
+  const direct = isBrush && brush === 'blur';
+  stroke = { layer: L, before: direct ? L.ctx.getImageData(0, 0, doc.w, doc.h) : null, bbox: null,
+    smx: x, smy: y, lx: x, ly: y, rx: x, ry: y, pr, lastPr: pr, lastSample: sample, stampPr: pr, stampSample: sample,
+    angle: 0, shape: null, grad: null, changed: false,
+    hex: currentHex(), erase, brush, direct, opacity: ui.opacity };
+  if (isBrush) {
+    strokeStamp(x, y, pr, sample);
+  } else if (ui.tool === 'line' || ui.tool === 'rect' || ui.tool === 'ellipse') {
+    stroke.shape = { x0: x, y0: y, x1: x, y1: y };
+    drawShapePreview(stroke, false);
+  } else if (ui.tool === 'grad') {
+    stroke.grad = { x0: x, y0: y, x1: x, y1: y };
+    drawGradPreview(stroke, false);
+  }
+  if (isBrush && brush === 'air') {
+    clearInterval(airTimer);
+    airTimer = setInterval(() => {
+      if (stroke && !stroke.shape && !stroke.grad) { strokeStamp(stroke.smx, stroke.smy, stroke.lastPr || stroke.pr || 1, stroke.lastSample || {}); stroke.changed = true; }
+    }, 40);
+  }
+  requestRender();
+  return true;
+}
+function moveStroke(x, y, pr, sample = {}) {
+  if (!stroke) return;
+  stroke.rx = x; stroke.ry = y;
+  stroke.lastPr = pr; stroke.lastSample = sample;
+  if (stroke.shape) {
+    stroke.shape.x1 = x; stroke.shape.y1 = y;
+    drawShapePreview(stroke, false);
+    stroke.changed = true;
+    return;
+  }
+  if (stroke.grad) {
+    let dx = x - stroke.grad.x0, dy = y - stroke.grad.y0;
+    if (lastShiftKey) {
+      const ang = Math.round(Math.atan2(dy, dx) / (Math.PI / 4)) * (Math.PI / 4);
+      const len = Math.hypot(dx, dy);
+      dx = Math.cos(ang) * len; dy = Math.sin(ang) * len;
+    }
+    stroke.grad.x1 = stroke.grad.x0 + dx; stroke.grad.y1 = stroke.grad.y0 + dy;
+    drawGradPreview(stroke, false);
+    stroke.changed = true;
+    return;
+  }
+  const k = ui.stab > 0 ? 1 / (1 + ui.stab * 0.32) : 1;
+  // 適応ラグ制限: 平滑点が生座標から離れすぎたら先に追いつかせる
+  const dx0 = x - stroke.smx, dy0 = y - stroke.smy;
+  const lag = Math.hypot(dx0, dy0);
+  const maxLag = Math.max(4, strokeSize(pr) * 1.5);
+  let tx = x, ty = y;
+  if (ui.stab > 0 && lag > maxLag) {
+    const over = (lag - maxLag) / lag;
+    tx = x - dx0 * over; ty = y - dy0 * over;
+  }
+  stroke.smx += (tx - stroke.smx) * k;
+  stroke.smy += (ty - stroke.smy) * k;
+  const sx = stroke.smx, sy = stroke.smy;
+  const sp = effSpacing(pr);
+  const d = Math.hypot(sx - stroke.lx, sy - stroke.ly);
+  if (d > 0.1) stroke.angle = Math.atan2(sy - stroke.ly, sx - stroke.lx);
+  if (d >= sp) {
+    const n = Math.min(500, Math.max(1, Math.round(d / sp)));
+    for (let i = 1; i <= n; i++) {
+      const t = i / n;
+      const ix = stroke.lx + (sx - stroke.lx) * t;
+      const iy = stroke.ly + (sy - stroke.ly) * t;
+      const ipr = (stroke.stampPr ?? stroke.pr) + (pr - (stroke.stampPr ?? stroke.pr)) * t;
+      const prev = stroke.stampSample || sample;
+      const interp = { tiltX: (prev.tiltX || 0) + ((sample.tiltX || 0) - (prev.tiltX || 0)) * t,
+                       tiltY: (prev.tiltY || 0) + ((sample.tiltY || 0) - (prev.tiltY || 0)) * t,
+                       twist: (prev.twist || 0) + ((sample.twist || 0) - (prev.twist || 0)) * t };
+      strokeStamp(ix, iy, ipr, interp);
+    }
+    stroke.lx = sx; stroke.ly = sy;
+    stroke.stampPr = pr; stroke.stampSample = sample;
+    stroke.changed = true;
+  }
+}
+function endStroke() {
+  clearInterval(airTimer); airTimer = null;
+  if (!stroke) return;
+  const st = stroke;
+  if (st.shape) drawShapePreview(st, true);
+  if (st.grad) drawGradPreview(st, true);
+  if (!st.shape && !st.grad && st.changed) {
+    const sp = effSpacing(st.lastPr ?? st.pr ?? 1);
+    const dist = Math.hypot(st.rx - st.lx, st.ry - st.ly);
+    if (dist > 0.2) {
+      const n = Math.min(500, Math.max(1, Math.ceil(dist / Math.max(0.7, sp))));
+      const from = st.stampSample || st.lastSample || {}, to = st.lastSample || from;
+      for (let i = 1; i <= n; i++) {
+        const t = i / n;
+        const pr = (st.stampPr ?? st.pr ?? 1) + ((st.lastPr ?? st.pr ?? 1) - (st.stampPr ?? st.pr ?? 1)) * t;
+        const sample = {
+          tiltX: (Number(from.tiltX) || 0) + ((Number(to.tiltX) || 0) - (Number(from.tiltX) || 0)) * t,
+          tiltY: (Number(from.tiltY) || 0) + ((Number(to.tiltY) || 0) - (Number(from.tiltY) || 0)) * t,
+          twist: (Number(from.twist) || 0) + ((Number(to.twist) || 0) - (Number(from.twist) || 0)) * t
+        };
+        strokeStamp(st.lx + (st.rx - st.lx) * t, st.ly + (st.ry - st.ly) * t, pr, sample);
+      }
+    }
+  }
+  stroke = null;
+  if (!st.changed) return;
+  const L = st.layer;
+  let bb = st.bbox;
+  if (bb) {
+    bb.x0 = clamp(Math.floor(bb.x0), 0, doc.w - 1);
+    bb.y0 = clamp(Math.floor(bb.y0), 0, doc.h - 1);
+    bb.x1 = clamp(Math.ceil(bb.x1), bb.x0 + 1, doc.w);
+    bb.y1 = clamp(Math.ceil(bb.y1), bb.y0 + 1, doc.h);
+  } else {
+    bb = { x0: 0, y0: 0, x1: doc.w, y1: doc.h };
+  }
+  if (sel) { // 選択範囲外は変化しないので履歴も範囲内だけ
+    bb.x0 = Math.max(bb.x0, sel.x0); bb.y0 = Math.max(bb.y0, sel.y0);
+    bb.x1 = Math.min(bb.x1, sel.x1); bb.y1 = Math.min(bb.y1, sel.y1);
+    if (bb.x1 <= bb.x0 || bb.y1 <= bb.y0) { requestRender(); return; }
+  }
+  const bw = bb.x1 - bb.x0, bh = bb.y1 - bb.y0;
+  let before;
+  if (st.before) {
+    const t = mkCanvas(bw, bh), tc = t.getContext('2d');
+    tc.putImageData(st.before, -bb.x0, -bb.y0);
+    before = tc.getImageData(0, 0, bw, bh);
+  } else {
+    before = L.ctx.getImageData(bb.x0, bb.y0, bw, bh);
+  }
+  if (!st.direct) applyStrokeBuf(L.ctx, L, st.erase, st.opacity, { x0: bb.x0, y0: bb.y0, x1: bb.x1, y1: bb.y1 });
+  pushHistory({ t: 'px', layerId: L.id, before, x: bb.x0, y: bb.y0 });
+  markDirty();
+  updateThumb(L);
+  if (!st.erase && !st.direct) pushRecent(st.hex);
+  invalidateRect(bb.x0, bb.y0, bb.x1, bb.y1);
+}
+// ストロークバッファをレイヤーへ合成（確定時とライブプレビューで共通）
+function applyStrokeBuf(c, L, erase, opacity, rc) {
+  c.save();
+  c.setTransform(1, 0, 0, 1, 0, 0);
+  if (sel) c.clip(selPath());
+  c.globalAlpha = opacity;
+  c.globalCompositeOperation = erase ? 'destination-out' : (L.lock ? 'source-atop' : 'source-over');
+  blit(c, strokeBuf, rc);
+  c.restore();
+}
+function blit(c, src, rc) {
+  if (rc) c.drawImage(src, rc.x0, rc.y0, rc.x1 - rc.x0, rc.y1 - rc.y0, rc.x0, rc.y0, rc.x1 - rc.x0, rc.y1 - rc.y0);
+  else c.drawImage(src, 0, 0);
+}
+function cancelStroke() {
+  clearInterval(airTimer); airTimer = null;
+  if (!stroke) return;
+  if (stroke.before) stroke.layer.ctx.putImageData(stroke.before, 0, 0);
+  stroke = null;
+  requestRender();
+}
+
+// ---------- ビュー変換・描画 ----------
+function docX(sx) { const v = (sx - view.ox) / view.scale; return ui.flip ? doc.w - v : v; }
+function docY(sy) { return (sy - view.oy) / view.scale; }
+let renderQueued = false, compDirty = true, dirtyRect = null;
+function scheduleFrame() {
+  if (renderQueued) return;
+  renderQueued = true;
+  requestAnimationFrame(() => { renderQueued = false; renderFrame(); });
+}
+// レイヤー内容が変わった（全面）: 再合成して再描画
+function requestRender() { compDirty = true; dirtyRect = null; scheduleFrame(); }
+// 一部の矩形だけ変わった: その範囲だけ再合成する（描画中の軽量更新）
+function invalidateRect(x0, y0, x1, y1) {
+  if (!compDirty) {
+    if (!dirtyRect) dirtyRect = { x0, y0, x1, y1 };
+    else {
+      if (x0 < dirtyRect.x0) dirtyRect.x0 = x0;
+      if (y0 < dirtyRect.y0) dirtyRect.y0 = y0;
+      if (x1 > dirtyRect.x1) dirtyRect.x1 = x1;
+      if (y1 > dirtyRect.y1) dirtyRect.y1 = y1;
+    }
+  }
+  scheduleFrame();
+}
+// 表示だけ変わった（ズーム / パン / グリッド等）: 再合成しない
+function requestView() { scheduleFrame(); }
+let checkerPat = null;
+function checkerPattern() {
+  if (!checkerPat) {
+    const t = mkCanvas(16, 16), tc = t.getContext('2d');
+    tc.fillStyle = '#98a1ac'; tc.fillRect(0, 0, 16, 16);
+    tc.fillStyle = '#8a94a0'; tc.fillRect(0, 0, 8, 8); tc.fillRect(8, 8, 8, 8);
+    checkerPat = vctx.createPattern(t, 'repeat');
+  }
+  return checkerPat;
+}
+// 作業用キャンバス（使い回してメモリ確保を避ける）
+const tmps = [];
+function getTmp(i, rc) {
+  let t = tmps[i];
+  if (!t || t.width !== doc.w || t.height !== doc.h) t = tmps[i] = mkCanvas(doc.w, doc.h);
+  const c = t.getContext('2d');
+  c.setTransform(1, 0, 0, 1, 0, 0);
+  c.globalAlpha = 1; c.globalCompositeOperation = 'source-over';
+  if (rc) c.clearRect(rc.x0, rc.y0, rc.x1 - rc.x0, rc.y1 - rc.y0); else c.clearRect(0, 0, doc.w, doc.h);
+  return t;
+}
+// 描画中のストロークを含めたレイヤー内容
+function layerSource(L, rc) {
+  if (stroke && stroke.layer === L && !stroke.direct && stroke.changed) {
+    const t = getTmp(2, rc), c = t.getContext('2d');
+    blit(c, L.canvas, rc);
+    applyStrokeBuf(c, L, stroke.erase, stroke.opacity, rc);
+    return t;
+  }
+  return L.canvas;
+}
+// 全レイヤーを合成（クリップは直下の通常レイヤーの形でマスクするグループ方式）。rc 指定時はその矩形のみ
+function compositeInto(c, rc) {
+  c.setTransform(1, 0, 0, 1, 0, 0);
+  c.globalAlpha = 1; c.globalCompositeOperation = 'source-over';
+  if (rc) c.clearRect(rc.x0, rc.y0, rc.x1 - rc.x0, rc.y1 - rc.y0); else c.clearRect(0, 0, doc.w, doc.h);
+  const n = layers.length;
+  let i = 0;
+  while (i < n) {
+    const B = layers[i];
+    let j = i + 1;
+    while (j < n && layers[j].clip) j++;
+    if (!B.visible) { i = j; continue; }
+    const srcB = layerSource(B, rc);
+    if (j === i + 1) {
+      c.save();
+      c.globalAlpha = B.opacity; c.globalCompositeOperation = B.blend || 'source-over';
+      blit(c, srcB, rc);
+      c.restore();
+    } else {
+      const g = getTmp(0, rc), gc = g.getContext('2d');
+      blit(gc, srcB, rc);
+      for (let k = i + 1; k < j; k++) {
+        const Cl = layers[k];
+        if (!Cl.visible) continue;
+        const m = getTmp(1, rc), mc = m.getContext('2d');
+        blit(mc, layerSource(Cl, rc), rc);
+        mc.globalCompositeOperation = 'destination-in';
+        blit(mc, srcB, rc);
+        mc.globalCompositeOperation = 'source-over';
+        gc.save();
+        gc.globalAlpha = Cl.opacity; gc.globalCompositeOperation = Cl.blend || 'source-over';
+        blit(gc, m, rc);
+        gc.restore();
+      }
+      c.save();
+      c.globalAlpha = B.opacity; c.globalCompositeOperation = B.blend || 'source-over';
+      blit(c, g, rc);
+      c.restore();
+    }
+    i = j;
+  }
+}
+function compositePreview() { compositeInto(cctx, null); compDirty = false; dirtyRect = null; }
+let naviLast = 0, naviTimer = null;
+function naviMaybe() {
+  const now = performance.now();
+  const gap = stroke ? 220 : 40;
+  if (now - naviLast >= gap) { naviLast = now; drawNavi(); }
+  else if (!naviTimer) naviTimer = setTimeout(() => { naviTimer = null; naviLast = performance.now(); drawNavi(); }, gap - (now - naviLast));
+}
+function renderFrame() {
+  if (compDirty) compositePreview();
+  else if (dirtyRect) {
+    const d = dirtyRect; dirtyRect = null;
+    const rc = { x0: clamp(Math.floor(d.x0), 0, doc.w), y0: clamp(Math.floor(d.y0), 0, doc.h), x1: clamp(Math.ceil(d.x1), 0, doc.w), y1: clamp(Math.ceil(d.y1), 0, doc.h) };
+    if (rc.x1 > rc.x0 && rc.y1 > rc.y0) compositeInto(cctx, rc);
+  }
+  const w = vp.clientWidth, h = vp.clientHeight;
+  vctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+  vctx.clearRect(0, 0, w, h);
+  if (document.documentElement.dataset.theme === 'studio') {
+    // Foamia Chat と共通の stage gradient を透明領域から見せる。
+    // document内の透明表示は従来どおり checkerPattern() で維持する。
+    vctx.clearRect(0, 0, w, h);
+  } else {
+    vctx.fillStyle = themeBG;
+    vctx.fillRect(0, 0, w, h);
+  }
+  const sx = view.ox, sy = view.oy, sw = doc.w * view.scale, sh = doc.h * view.scale;
+  vctx.fillStyle = checkerPattern();
+  vctx.fillRect(sx, sy, sw, sh);
+  vctx.save();
+  if (ui.flip) { vctx.translate(sx + sw, sy); vctx.scale(-1, 1); vctx.translate(-sx, -sy); }
+  vctx.imageSmoothingEnabled = view.scale < 4;
+  vctx.imageSmoothingQuality = 'medium';
+  {
+    // 画面に見えている範囲だけ転送（拡大時に巨大な描画をしない）
+    const xa = ui.flip ? 2 * sx + sw - w : 0, xb = ui.flip ? 2 * sx + sw : w;
+    const u0 = clamp(Math.floor((xa - sx) / view.scale) - 1, 0, doc.w), u1 = clamp(Math.ceil((xb - sx) / view.scale) + 1, 0, doc.w);
+    const v0 = clamp(Math.floor((0 - sy) / view.scale) - 1, 0, doc.h), v1 = clamp(Math.ceil((h - sy) / view.scale) + 1, 0, doc.h);
+    if (u1 > u0 && v1 > v0) vctx.drawImage(comp, u0, v0, u1 - u0, v1 - v0, sx + u0 * view.scale, sy + v0 * view.scale, (u1 - u0) * view.scale, (v1 - v0) * view.scale);
+  }
+  vctx.restore();
+  // doc の枠
+  vctx.strokeStyle = 'rgba(128,140,150,.4)';
+  vctx.lineWidth = 1;
+  vctx.strokeRect(sx - .5, sy - .5, sw + 1, sh + 1);
+  drawGuides();
+  drawAnts();
+  naviMaybe();
+}
+function drawGuides() {
+  const s = view.scale;
+  vctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+  if (ui.grid) {
+    const target = 64 / s;
+    const step = Math.max(1, Math.pow(2, Math.round(Math.log2(Math.max(1, target)))));
+    if (step * s >= 5 && doc.w / step <= 2000) {
+      vctx.beginPath();
+      for (let x = 0; x <= doc.w; x += step) {
+        const lx = Math.round(view.ox + x * s) + .5;
+        vctx.moveTo(lx, view.oy); vctx.lineTo(lx, view.oy + doc.h * s);
+      }
+      for (let y = 0; y <= doc.h; y += step) {
+        const ly = Math.round(view.oy + y * s) + .5;
+        vctx.moveTo(view.ox, ly); vctx.lineTo(view.ox + doc.w * s, ly);
+      }
+      vctx.strokeStyle = 'rgba(130,145,155,.35)';
+      vctx.lineWidth = 1;
+      vctx.stroke();
+    }
+  }
+  if (ui.thirds) {
+    vctx.strokeStyle = 'rgba(120,200,220,.5)';
+    vctx.lineWidth = 1;
+    vctx.beginPath();
+    for (const f of [1 / 3, 2 / 3]) {
+      const lx = Math.round(view.ox + doc.w * f * s) + .5;
+      const ly = Math.round(view.oy + doc.h * f * s) + .5;
+      vctx.moveTo(lx, view.oy); vctx.lineTo(lx, view.oy + doc.h * s);
+      vctx.moveTo(view.ox, ly); vctx.lineTo(view.ox + doc.w * s, ly);
+    }
+    vctx.stroke();
+  }
+}
+function drawAnts() {
+  const pts = lassoPreview?.length ? lassoPreview : sel?.points;
+  if (!sel && !pts) return;
+  const r = selRect(), sc = view.scale;
+  const a = ui.flip ? -sc : sc;
+  const e = ui.flip ? view.ox + doc.w * sc : view.ox;
+  vctx.setTransform(DPR * a, 0, 0, DPR * sc, DPR * e, DPR * view.oy);
+  vctx.lineWidth = 1 / Math.max(.02, sc);
+  vctx.setLineDash([4 / Math.max(.02, sc), 4 / Math.max(.02, sc)]);
+  vctx.lineDashOffset = -antPhase / Math.max(.02, sc);
+  const path = new Path2D();
+  if (pts?.length) {
+    path.moveTo(pts[0].x, pts[0].y);
+    for (let i = 1; i < pts.length; i++) path.lineTo(pts[i].x, pts[i].y);
+    if (sel?.points && !lassoPreview) path.closePath();
+  } else if (r) path.rect(r.x, r.y, r.w, r.h);
+  vctx.strokeStyle = 'rgba(255,255,255,.98)'; vctx.stroke(path);
+  vctx.lineDashOffset = -antPhase / Math.max(.02, sc) + 4 / Math.max(.02, sc);
+  vctx.strokeStyle = 'rgba(10,12,14,.95)'; vctx.stroke(path);
+  vctx.setLineDash([]);
+}
+
+function drawNavi() {
+  const maxW = 236, maxH = 148;
+  const s = Math.min(maxW / doc.w, maxH / doc.h);
+  const w = Math.max(24, Math.round(doc.w * s)), h = Math.max(24, Math.round(doc.h * s));
+  if (naviC.width !== w || naviC.height !== h) {
+    naviC.width = w; naviC.height = h;
+    naviC.style.width = w + 'px'; naviC.style.height = h + 'px';
+  }
+  nctx.setTransform(1, 0, 0, 1, 0, 0);
+  nctx.fillStyle = '#1b1f24';
+  nctx.fillRect(0, 0, w, h);
+  nctx.drawImage(comp, 0, 0, w, h);
+  const vw = vp.clientWidth, vh = vp.clientHeight;
+  const rx = -view.ox / view.scale, ry = -view.oy / view.scale;
+  nctx.strokeStyle = 'rgba(255,255,255,.9)';
+  nctx.lineWidth = 1;
+  nctx.strokeRect(rx * s, ry * s, (vw / view.scale) * s, (vh / view.scale) * s);
+}
+// ---------- ズーム / パン ----------
+function zoomAt(sx, sy, f) {
+  const ns = clamp(view.scale * f, 0.02, 32);
+  const k = ns / view.scale;
+  view.ox = sx - (sx - view.ox) * k;
+  view.oy = sy - (sy - view.oy) * k;
+  view.scale = ns;
+  syncZoomUI(); requestView();
+}
+function zoomCenter(f) { zoomAt(vp.clientWidth / 2, vp.clientHeight / 2, f); }
+function fitView() {
+  const vw = vp.clientWidth, vh = vp.clientHeight;
+  if (vw < 20 || vh < 20) return;
+  const pad = 44;
+  view.scale = clamp(Math.min((vw - pad) / doc.w, (vh - pad) / doc.h), 0.02, 32);
+  view.ox = (vw - doc.w * view.scale) / 2;
+  view.oy = (vh - doc.h * view.scale) / 2;
+  syncZoomUI(); requestView();
+}
+function zoom100() {
+  const vw = vp.clientWidth, vh = vp.clientHeight;
+  view.scale = 1;
+  view.ox = (vw - doc.w) / 2; view.oy = (vh - doc.h) / 2;
+  syncZoomUI(); requestView();
+}
+function syncZoomUI() {
+  $('zoomVal').textContent = Math.round(view.scale * 100) + '%';
+}
+vp.addEventListener('wheel', e => {
+  e.preventDefault();
+  const r = vp.getBoundingClientRect();
+  zoomAt(e.clientX - r.left, e.clientY - r.top, Math.pow(1.0022, -e.deltaY));
+}, { passive: false });
+
+// ---------- ポインタ入力：ペン描画 / 指ジェスチャー ----------
+const pointers = new Map();
+let pinch = null, panDrag = null, selDrag = null, moveOp = null;
+let lastShiftKey = false;
+function pressureOf(e) {
+  if (e.pointerType === 'pen') {
+    const p = Number(e.pressure);
+    return clamp(Number.isFinite(p) && p > 0 ? p : 0.5, 0, 1);
+  }
+  if (e.pointerType === 'touch') return 0.5;
+  return 1;
+}
+function pointerSample(e) {
+  return {
+    pointerType: e.pointerType || 'mouse',
+    tiltX: Number.isFinite(e.tiltX) ? clamp(e.tiltX, -90, 90) : 0,
+    tiltY: Number.isFinite(e.tiltY) ? clamp(e.tiltY, -90, 90) : 0,
+    twist: Number.isFinite(e.twist) ? ((e.twist % 360) + 360) % 360 : 0
+  };
+}
+function touchEntries() { return [...pointers.entries()].filter(([, p]) => p.type === 'touch'); }
+function startPinch(r) {
+  const entries = touchEntries();
+  if (entries.length < 2) { pinch = null; return; }
+  const [a, b] = entries.slice(0, 2).map(([, p]) => p);
+  pinch = { d: Math.hypot(a.x - b.x, a.y - b.y), mx: (a.x + b.x) / 2 - r.left,
+    my: (a.y + b.y) / 2 - r.top, scale: view.scale, ox: view.ox, oy: view.oy };
+}
+function cancelTouchPointersForPen() {
+  const ids = touchEntries().map(([id]) => id);
+  if (!ids.length) return;
+  ids.forEach(id => pointers.delete(id));
+  touchGesture = null; pinch = null; panDrag = null; selDrag = null;
+}
+function isPenEraser(e) {
+  // Pointer Events の eraser button は button=5 / buttons bit 32。通常の右クリックは誤認しない。
+  return e.pointerType === 'pen' && (e.button === 5 || ((Number(e.buttons) || 0) & 32) === 32);
+}
+function updateInputModeUI() {
+  const split = $('cbPenTouchSplit').checked;
+  const label = split ? 'ペン：描画　／　指：移動・ズーム' : 'ペン・指：選択中ツールで操作';
+  $('inputModeStatus').textContent = label;
+  $('stInput').textContent = split ? 'ペン描画 / 指操作' : 'ペン・指で描画';
+  ui.penTouchSplit = split;
+  ui.palmReject = $('cbPalmReject').checked;
+  ui.touchHistory = $('cbTouchHistory').checked;
+  ui.tilt = $('cbTilt').checked;
+  try {
+    localStorage.setItem('foamia16_input', JSON.stringify({
+      penTouchSplit: ui.penTouchSplit, palmReject: ui.palmReject,
+      touchHistory: ui.touchHistory, tilt: ui.tilt
+    }));
+  } catch (e) { /* プライベートモード等で保存できなくても操作は継続 */ }
+}
+function trackTouchTapStart(id, now) {
+  if (!touchGesture) touchGesture = { ids: [], startAt: now, moved: false, invalid: false };
+  touchGesture.ids.push(id);
+  if (touchGesture.ids.length > 3) touchGesture.invalid = true;
+}
+function finishTouchGesture() {
+  const g = touchGesture;
+  touchGesture = null; pinch = null; panDrag = null;
+  if (!ui.touchHistory || !g || g.invalid || g.moved || Date.now() - g.startAt > 360) return;
+  if (g.ids.length === 2) { if (undo()) toast('元に戻しました'); }
+  else if (g.ids.length === 3) { if (redo()) toast('やり直しました'); }
+}
+vp.addEventListener('contextmenu', e => e.preventDefault());
+vp.addEventListener('pointerdown', e => {
+  if (e.button === 2 || (e.pointerType === 'mouse' && e.button !== 0 && e.button !== 1)) return;
+  const now = Date.now();
+  if (e.pointerType === 'pen') {
+    activePenIds.add(e.pointerId); penSeenAt = now;
+    if (ui.penTouchSplit || ui.palmReject) cancelTouchPointersForPen();
+  } else if (e.pointerType === 'touch' && ui.palmReject &&
+      (activePenIds.size > 0 || now - penSeenAt < 180)) {
+    return; // ペン接地中・直後の指接触は手のひらとして扱う
+  }
+  try { vp.setPointerCapture(e.pointerId); } catch (err) { /* 非対応環境 */ }
+  const record = { x: e.clientX, y: e.clientY, type: e.pointerType || 'mouse',
+    startX: e.clientX, startY: e.clientY, downAt: now };
+  pointers.set(e.pointerId, record);
+
+  // ペン優先モードでは、指は描画ツールを実行せず、常にキャンバス移動・ピンチ操作に使う。
+  if (!ui.penTouchSplit && pointers.size === 2 && [...pointers.values()].every(p => p.type === 'touch')) {
+    const r = vp.getBoundingClientRect();
+    if (stroke) { drawPid = null; cancelStroke(); }
+    if (moveOp) moveEnd();
+    panDrag = null; selDrag = null;
+    startPinch(r);
+    return;
+  }
+  if (!ui.penTouchSplit && pointers.size > 2 && [...pointers.values()].every(p => p.type === 'touch')) return;
+
+  if (e.pointerType === 'touch' && ui.penTouchSplit) {
+    e.preventDefault();
+    trackTouchTapStart(e.pointerId, now);
+    const r = vp.getBoundingClientRect();
+    const touches = touchEntries();
+    if (touches.length === 1) {
+      panDrag = { pointerId: e.pointerId, sx: e.clientX - r.left, sy: e.clientY - r.top,
+        ox: view.ox, oy: view.oy };
+      pinch = null;
+    } else if (touches.length === 2) {
+      panDrag = null; startPinch(r);
+    } else {
+      panDrag = null; pinch = null;
+    }
+    return;
+  }
+
+  const r = vp.getBoundingClientRect();
+  const sx = e.clientX - r.left, sy = e.clientY - r.top;
+  const dx = docX(sx), dy = docY(sy);
+  if (e.button === 1 || spaceDown || ui.tool === 'hand') {
+    e.preventDefault(); panDrag = { pointerId: e.pointerId, sx, sy, ox: view.ox, oy: view.oy }; return;
+  }
+  if (ui.tool === 'pick' || (altDown && ui.tool === 'brush')) { pickAt(dx, dy); return; }
+  if (ui.tool === 'fill') { doFill(dx, dy, e.shiftKey); return; }
+  if (ui.tool === 'select') { selDrag = { kind: 'rect', x0: dx, y0: dy }; lassoPreview = null; return; }
+  if (ui.tool === 'lasso') { selDrag = { kind: 'lasso', points: [{ x: dx, y: dy }] }; lassoPreview = selDrag.points; requestView(); return; }
+  if (ui.tool === 'move') { moveBegin(dx, dy); return; }
+  const forceErase = isPenEraser(e);
+  if (beginStroke(dx, dy, pressureOf(e), pointerSample(e), { forceErase })) drawPid = e.pointerId;
+});
+vp.addEventListener('pointermove', e => {
+  const r = vp.getBoundingClientRect();
+  const rec = pointers.get(e.pointerId);
+  if (rec) { rec.x = e.clientX; rec.y = e.clientY; }
+  const sx = e.clientX - r.left, sy = e.clientY - r.top;
+  updateStatusPos(sx, sy); updateCursorRing(sx, sy);
+  updatePressMeter(pressureOf(e));
+
+  if (e.pointerType === 'touch' && ui.penTouchSplit) {
+    if (!rec) return;
+    const moved = Math.hypot(e.clientX - rec.startX, e.clientY - rec.startY);
+    if (moved > 8 && touchGesture) touchGesture.moved = true;
+    const touches = touchEntries();
+    if (pinch && touches.length === 2) {
+      const [a, b] = touches.map(([, p]) => p);
+      const d = Math.hypot(a.x - b.x, a.y - b.y);
+      const mx = (a.x + b.x) / 2 - r.left, my = (a.y + b.y) / 2 - r.top;
+      const ns = clamp(pinch.scale * (d / Math.max(20, pinch.d)), 0.02, 32);
+      const k = ns / pinch.scale;
+      view.scale = ns;
+      view.ox = mx - (pinch.mx - pinch.ox) * k;
+      view.oy = my - (pinch.my - pinch.oy) * k;
+      syncZoomUI(); requestView();
+    } else if (panDrag && panDrag.pointerId === e.pointerId && touches.length === 1) {
+      view.ox = panDrag.ox + (sx - panDrag.sx);
+      view.oy = panDrag.oy + (sy - panDrag.sy);
+      requestView();
+    }
+    return;
+  }
+
+  if (pinch && pointers.size === 2) {
+    const [a, b] = [...pointers.values()];
+    const d = Math.hypot(a.x - b.x, a.y - b.y);
+    const mx = (a.x + b.x) / 2 - r.left, my = (a.y + b.y) / 2 - r.top;
+    const ns = clamp(pinch.scale * (d / Math.max(20, pinch.d)), 0.02, 32);
+    const k = ns / pinch.scale;
+    view.scale = ns;
+    view.ox = mx - (pinch.mx - pinch.ox) * k;
+    view.oy = my - (pinch.my - pinch.oy) * k;
+    syncZoomUI(); requestView(); return;
+  }
+  if (!pointers.has(e.pointerId)) return;
+  if (panDrag && panDrag.pointerId === e.pointerId) {
+    view.ox = panDrag.ox + (sx - panDrag.sx); view.oy = panDrag.oy + (sy - panDrag.sy); requestView(); return;
+  }
+  if (selDrag?.kind === 'rect') { setSel({ x0: selDrag.x0, y0: selDrag.y0, x1: docX(sx), y1: docY(sy) }); return; }
+  if (selDrag?.kind === 'lasso') {
+    const point = { x: docX(sx), y: docY(sy) };
+    const prev = selDrag.points[selDrag.points.length - 1];
+    if (Math.hypot((point.x - prev.x) * view.scale, (point.y - prev.y) * view.scale) >= 2.2) {
+      selDrag.points.push(point);
+      if (selDrag.points.length > 1800) selDrag.points = selDrag.points.filter((_, i) => i % 2 === 0);
+      lassoPreview = selDrag.points; requestView();
+    }
+    return;
+  }
+  if (moveOp) { moveOp.dx = docX(sx) - moveOp.sx; moveOp.dy = docY(sy) - moveOp.sy; moveApply(); return; }
+  if (!stroke || e.pointerId !== drawPid) return;
+  let evs = null;
+  try { evs = e.getCoalescedEvents ? e.getCoalescedEvents() : null; } catch (err) { evs = null; }
+  if (!evs || !evs.length) evs = [e];
+  for (const ev of evs) moveStroke(docX(ev.clientX - r.left), docY(ev.clientY - r.top), pressureOf(ev), pointerSample(ev));
+});
+function finishPointer(e) {
+  if (e.pointerType === 'pen') { activePenIds.delete(e.pointerId); penSeenAt = Date.now(); }
+  const record = pointers.get(e.pointerId);
+  const had = pointers.delete(e.pointerId);
+  if (!had) return;
+
+  if (e.pointerType === 'touch' && ui.penTouchSplit) {
+    const touches = touchEntries();
+    if (!touches.length) finishTouchGesture();
+    else if (touches.length === 1) {
+      pinch = null;
+      const [id, p] = touches[0], r = vp.getBoundingClientRect();
+      panDrag = { pointerId: id, sx: p.x - r.left, sy: p.y - r.top, ox: view.ox, oy: view.oy };
+    } else if (touches.length === 2) startPinch(vp.getBoundingClientRect());
+    return;
+  }
+
+  if (pointers.size < 2) pinch = null;
+  if (panDrag && panDrag.pointerId === e.pointerId) { panDrag = null; return; }
+  if (selDrag?.kind === 'rect') {
+    const r = vp.getBoundingClientRect();
+    setSel({ x0: selDrag.x0, y0: selDrag.y0, x1: docX(e.clientX - r.left), y1: docY(e.clientY - r.top) });
+    selDrag = null; if (sel) toast('矩形選択を作成しました'); return;
+  }
+  if (selDrag?.kind === 'lasso') {
+    const pts = selDrag.points.slice();
+    const r = vp.getBoundingClientRect();
+    const end = { x: docX(e.clientX - r.left), y: docY(e.clientY - r.top) };
+    const last = pts[pts.length - 1];
+    if (!last || Math.hypot(end.x - last.x, end.y - last.y) > 0.2) pts.push(end);
+    selDrag = null; lassoPreview = null; setLasso(pts); if (sel) toast('自由選択を作成しました'); return;
+  }
+  if (moveOp) { moveEnd(); return; }
+  if (stroke && e.pointerId === drawPid) {
+    const r = vp.getBoundingClientRect();
+    const fx = docX(e.clientX - r.left), fy = docY(e.clientY - r.top);
+    const ep = (e.pointerType === 'pen' && (!Number.isFinite(Number(e.pressure)) || Number(e.pressure) <= 0))
+      ? (stroke.lastPr ?? stroke.pr) : pressureOf(e);
+    const sample = pointerSample(e);
+    if (Math.hypot(fx - stroke.rx, fy - stroke.ry) > 0.12 || Math.abs(ep - (stroke.lastPr ?? ep)) > 0.01) moveStroke(fx, fy, ep, sample);
+    drawPid = null; endStroke();
+  }
+}
+vp.addEventListener('pointerup', finishPointer);
+vp.addEventListener('pointercancel', e => {
+  if (e.pointerType === 'pen') { activePenIds.delete(e.pointerId); penSeenAt = Date.now(); }
+  const had = pointers.delete(e.pointerId);
+  if (e.pointerType === 'touch' && ui.penTouchSplit) {
+    for (const [id, p] of [...pointers.entries()]) if (p.type === 'touch') pointers.delete(id);
+    touchGesture = null; pinch = null; panDrag = null;
+    if (stroke && e.pointerId === drawPid) { drawPid = null; cancelStroke(); }
+    if (moveOp) moveCancel();
+    return;
+  }
+  if (had && stroke && e.pointerId === drawPid) { drawPid = null; cancelStroke(); }
+  if (moveOp) moveCancel();
+  if (pointers.size < 2) pinch = null;
+  if (pointers.size === 0) { panDrag = null; selDrag = null; lassoPreview = null; requestView(); }
+});
+vp.addEventListener('pointerleave', () => { $('cursorRing').style.display = 'none'; $('stPos').textContent = '-, -'; });
+window.addEventListener('blur', () => {
+  spaceDown = false; altDown = false; lastShiftKey = false;
+  if (stroke) { drawPid = null; cancelStroke(); }
+  if (moveOp) moveCancel();
+  pointers.clear(); activePenIds.clear(); touchGesture = null;
+  pinch = null; panDrag = null; selDrag = null; lassoPreview = null; requestView();
+});
+// ---------- カーソルリング ----------
+const ring = $('cursorRing');
+function updateCursorRing(sx, sy) {
+  const grab = ui.tool === 'hand' || spaceDown;
+  vp.style.cursor = grab ? 'grab' : ui.tool === 'brush' ? 'none' : 'crosshair';
+  if (grab || ui.tool === 'pick' || ui.tool === 'fill' || ui.tool === 'grad' ||
+      ui.tool === 'select' || ui.tool === 'lasso' || ui.tool === 'move') {
+    ring.style.display = 'none';
+    return;
+  }
+  const shape = ui.tool === 'line' || ui.tool === 'rect' || ui.tool === 'ellipse';
+  if (shape) {
+    ring.className = 'cross';
+    ring.style.display = 'block';
+    ring.style.left = sx + 'px'; ring.style.top = sy + 'px';
+    return;
+  }
+  ring.className = '';
+  const d = Math.max(4, strokeSize(stroke ? (stroke.lastPr ?? 1) : 1) * view.scale);
+  ring.style.display = d < 3 ? 'none' : 'block';
+  ring.style.width = d + 'px'; ring.style.height = d + 'px';
+  ring.style.left = sx + 'px'; ring.style.top = sy + 'px';
+}
+
+// ---------- ステータス ----------
+function updateStatusPos(sx, sy) {
+  const dx = Math.floor(docX(sx)), dy = Math.floor(docY(sy));
+  $('stPos').textContent = (dx >= 0 && dy >= 0 && dx < doc.w && dy < doc.h) ? `${dx}, ${dy}` : '-, -';
+}
+function updatePressMeter(p) {
+  $('pressMeter').firstElementChild.style.width = Math.round(clamp(p, 0, 1) * 100) + '%';
+}
+vp.addEventListener('pointermove', e => updatePressMeter(pressureOf(e)));
+
+// ---------- スポイト ----------
+function pickAt(x, y) {
+  x = Math.floor(x); y = Math.floor(y);
+  if (x < 0 || y < 0 || x >= doc.w || y >= doc.h) return;
+  compositePreview();
+  const d = cctx.getImageData(x, y, 1, 1).data;
+  if (d[3] === 0) { toast('透明ピクセルです'); return; }
+  const c = rgb2hsv(d[0], d[1], d[2]);
+  setHSV(c.h, c.s, c.v);
+  toast('色を取得: ' + currentHex());
+}
+
+// ---------- 塗りつぶし ----------
+function doFill(x, y, globalFill) {
+  const L = activeLayer();
+  if (!L) return;
+  if (!L.visible) { toast('非表示のレイヤーには塗れません', 'bad'); return; }
+  const r = selRect();
+  if (r && (x < r.x || x >= r.x + r.w || y < r.y || y >= r.y + r.h)) { toast('選択範囲の外です', 'bad'); return; }
+  const W = doc.w, H = doc.h;
+  const img = L.ctx.getImageData(0, 0, W, H);
+  const d = img.data;
+  // 「全レイヤーを参照」ON のときは、合成結果の色境界で範囲を決める（線画レイヤーの下に塗る用途）
+  const useAll = $('cbFillRef').checked;
+  let ref = d;
+  if (useAll) { compositePreview(); ref = cctx.getImageData(0, 0, W, H).data; }
+  const sx = clamp(Math.floor(x), 0, W - 1), sy = clamp(Math.floor(y), 0, H - 1);
+  const selectionMask = r ? makeSelectionMask(r) : null;
+  const inSel = (px, py) => {
+    if (!r) return true;
+    if (px < r.x || py < r.y || px >= r.x + r.w || py >= r.y + r.h) return false;
+    return !selectionMask || selectionMask[((py - r.y) * r.w + (px - r.x)) * 4 + 3] > 96;
+  };
+  if (!inSel(sx, sy)) { toast('選択範囲の外です', 'bad'); return; }
+  const si4 = (sy * W + sx) * 4;
+  const t0 = ref[si4], t1 = ref[si4 + 1], t2 = ref[si4 + 2], t3 = ref[si4 + 3];
+  const rgb = hex2rgb(currentHex());
+  const A = Math.round(ui.opacity * 255);
+  const lock = L.lock, tol = ui.tol;
+  const mask = new Uint8Array(W * H);
+  const bb = { x0: W, y0: H, x1: -1, y1: -1 };
+  const grow = (px, py) => {
+    if (px < bb.x0) bb.x0 = px;
+    if (py < bb.y0) bb.y0 = py;
+    if (px + 1 > bb.x1) bb.x1 = px + 1;
+    if (py + 1 > bb.y1) bb.y1 = py + 1;
+  };
+  const paintAt = p => {
+    const i4 = p * 4;
+    if (lock && d[i4 + 3] === 0) return;
+    d[i4] = rgb.r; d[i4 + 1] = rgb.g; d[i4 + 2] = rgb.b;
+    if (!lock) d[i4 + 3] = Math.max(d[i4 + 3], A);
+    mask[p] = 1;
+    const py = (p / W) | 0;
+    grow(p - py * W, py);
+  };
+  const match = i4 => Math.abs(ref[i4] - t0) <= tol && Math.abs(ref[i4 + 1] - t1) <= tol &&
+                      Math.abs(ref[i4 + 2] - t2) <= tol && Math.abs(ref[i4 + 3] - t3) <= tol;
+  if (globalFill) {
+    const bx0 = r ? r.x : 0, by0 = r ? r.y : 0;
+    const bx1 = r ? r.x + r.w : W, by1 = r ? r.y + r.h : H;
+    for (let py = by0; py < by1; py++) {
+      for (let px = bx0; px < bx1; px++) {
+        const p = py * W + px;
+        if (inSel(px, py) && match(p * 4)) paintAt(p);
+      }
+    }
+  } else {
+    const seen = new Uint8Array(W * H);
+    const stack = [sy * W + sx];
+    while (stack.length) {
+      const p0 = stack.pop();
+      if (seen[p0]) continue;
+      const py = (p0 / W) | 0, px = p0 - py * W;
+      let lx = px;
+      while (lx > 0 && !seen[p0 - (px - lx) - 1] && inSel(lx - 1, py) && match((py * W + lx - 1) * 4)) lx--;
+      let rx = px;
+      while (rx < W - 1 && !seen[p0 + (rx - px) + 1] && inSel(rx + 1, py) && match((py * W + rx + 1) * 4)) rx++;
+      for (let ix = lx; ix <= rx; ix++) {
+        const p = py * W + ix;
+        seen[p] = 1;
+        paintAt(p);
+        if (py > 0 && !seen[p - W] && inSel(ix, py - 1) && match((p - W) * 4)) stack.push(p - W);
+        if (py < H - 1 && !seen[p + W] && inSel(ix, py + 1) && match((p + W) * 4)) stack.push(p + W);
+      }
+    }
+  }
+  if (bb.x1 < 0) { toast('塗れるピクセルがありません', 'bad'); return; }
+  // アンチエイリアスの縁に隙間（白フチ）が出ないよう、塗り範囲を 1〜2px だけ既存ピクセルの「下」へ広げる
+  if (!lock && !globalFill) {
+    const fa = A / 255;
+    const passes = useAll ? 1 : 2;
+    for (let pass = 0; pass < passes; pass++) {
+      const add = [];
+      const gx0 = Math.max(0, bb.x0 - 1), gx1 = Math.min(W, bb.x1 + 1);
+      const gy0 = Math.max(0, bb.y0 - 1), gy1 = Math.min(H, bb.y1 + 1);
+      for (let py = gy0; py < gy1; py++) {
+        for (let px = gx0; px < gx1; px++) {
+          const p = py * W + px;
+          if (mask[p] || d[p * 4 + 3] >= 255 || !inSel(px, py)) continue;
+          if ((px > 0 && mask[p - 1]) || (px < W - 1 && mask[p + 1]) || (py > 0 && mask[p - W]) || (py < H - 1 && mask[p + W])) add.push(p);
+        }
+      }
+      for (const p of add) {
+        const i4 = p * 4;
+        const ea = d[i4 + 3] / 255;
+        const oa = ea + fa * (1 - ea);
+        d[i4] = (d[i4] * ea + rgb.r * fa * (1 - ea)) / oa;
+        d[i4 + 1] = (d[i4 + 1] * ea + rgb.g * fa * (1 - ea)) / oa;
+        d[i4 + 2] = (d[i4 + 2] * ea + rgb.b * fa * (1 - ea)) / oa;
+        d[i4 + 3] = Math.round(oa * 255);
+        mask[p] = 1;
+        const py = (p / W) | 0;
+        grow(p - py * W, py);
+      }
+    }
+  }
+  const bw = bb.x1 - bb.x0, bh = bb.y1 - bb.y0;
+  const before = L.ctx.getImageData(bb.x0, bb.y0, bw, bh); // レイヤーはまだ未変更
+  L.ctx.putImageData(img, 0, 0, bb.x0, bb.y0, bw, bh);
+  pushHistory({ t: 'px', layerId: L.id, before, x: bb.x0, y: bb.y0 });
+  markDirty(); updateThumb(L); pushRecent(currentHex()); requestRender();
+  toast(globalFill ? '全面を塗りつぶしました' : '塗りつぶしました', 'good');
+}
+function fillAll() {
+  const L = activeLayer();
+  if (!L) return;
+  const r = selRect() || { x: 0, y: 0, w: doc.w, h: doc.h };
+  const before = L.ctx.getImageData(r.x, r.y, r.w, r.h);
+  L.ctx.save();
+  if (sel) L.ctx.clip(selPath());
+  if (L.lock) L.ctx.globalCompositeOperation = 'source-atop';
+  L.ctx.globalAlpha = ui.opacity;
+  L.ctx.fillStyle = currentHex();
+  L.ctx.fillRect(r.x, r.y, r.w, r.h);
+  L.ctx.restore();
+  pushHistory({ t: 'px', layerId: L.id, before, x: r.x, y: r.y });
+  markDirty(); updateThumb(L); pushRecent(currentHex()); requestRender();
+  toast('塗りつぶしました', 'good');
+}
+
+// ---------- 消去 / 反転 ----------
+function clearSelArea() {
+  const L = activeLayer();
+  if (!L) return;
+  const r = selRect() || { x: 0, y: 0, w: doc.w, h: doc.h };
+  if (r.w < 1 || r.h < 1) return;
+  const before = L.ctx.getImageData(r.x, r.y, r.w, r.h);
+  L.ctx.save();
+  if (sel) L.ctx.clip(selPath());
+  L.ctx.clearRect(r.x, r.y, r.w, r.h);
+  L.ctx.restore();
+  pushHistory({ t: 'px', layerId: L.id, before, x: r.x, y: r.y });
+  markDirty(); updateThumb(L); requestRender();
+  toast(sel ? '選択範囲を消去しました' : 'レイヤーを消去しました');
+}
+function flipLayer(axis) {
+  const L = activeLayer();
+  if (!L) return;
+  const before = L.ctx.getImageData(0, 0, doc.w, doc.h);
+  const tmp = mkCanvas(doc.w, doc.h);
+  tmp.getContext('2d').putImageData(before, 0, 0);
+  L.ctx.clearRect(0, 0, doc.w, doc.h);
+  L.ctx.save();
+  if (axis === 'h') { L.ctx.translate(doc.w, 0); L.ctx.scale(-1, 1); }
+  else { L.ctx.translate(0, doc.h); L.ctx.scale(1, -1); }
+  L.ctx.drawImage(tmp, 0, 0);
+  L.ctx.restore();
+  pushHistory({ t: 'px', layerId: L.id, before, x: 0, y: 0 });
+  markDirty(); updateThumb(L); requestRender();
+  toast(axis === 'h' ? 'レイヤーを左右反転しました' : 'レイヤーを上下反転しました');
+}
+
+// ---------- レイヤー移動 ----------
+function moveBegin(x, y) {
+  const L = activeLayer();
+  if (!L) return;
+  if (!L.visible) { toast('非表示のレイヤーは移動できません', 'bad'); return; }
+  const tmp = mkCanvas(doc.w, doc.h);
+  tmp.getContext('2d').drawImage(L.canvas, 0, 0);
+  moveOp = { L, tmp, sx: x, sy: y, dx: 0, dy: 0, moved: false };
+}
+function moveApply() {
+  if (!moveOp) return;
+  const { L, tmp } = moveOp;
+  const ox = Math.round(moveOp.dx), oy = Math.round(moveOp.dy);
+  moveOp.moved = true;
+  L.ctx.clearRect(0, 0, doc.w, doc.h);
+  L.ctx.drawImage(tmp, ox, oy);
+  requestRender();
+}
+function moveEnd() {
+  if (!moveOp) return;
+  const { L, tmp, moved, dx, dy } = moveOp;
+  moveOp = null;
+  if (!moved) return;
+  if (Math.round(dx) === 0 && Math.round(dy) === 0) { requestRender(); return; }
+  const before = tmp.getContext('2d').getImageData(0, 0, doc.w, doc.h);
+  pushHistory({ t: 'px', layerId: L.id, before, x: 0, y: 0 });
+  markDirty(); updateThumb(L); requestRender();
+}
+/* 移動操作の中断 (pointercancel / ウィンドウ blur 等)。履歴は積まず、移動前のピクセルへ戻す。 */
+function moveCancel() {
+  if (!moveOp) return;
+  const { L, tmp, moved } = moveOp;
+  moveOp = null;
+  if (!moved) return;
+  L.ctx.clearRect(0, 0, doc.w, doc.h);
+  L.ctx.drawImage(tmp, 0, 0);
+  requestRender();
+}
+function nudge(dx, dy) {
+  const L = activeLayer();
+  if (!L || !L.visible) return;
+  const before = L.ctx.getImageData(0, 0, doc.w, doc.h);
+  const tmp = mkCanvas(doc.w, doc.h);
+  tmp.getContext('2d').putImageData(before, 0, 0);
+  L.ctx.clearRect(0, 0, doc.w, doc.h);
+  L.ctx.drawImage(tmp, dx, dy);
+  pushHistory({ t: 'px', layerId: L.id, before, x: 0, y: 0 });
+  markDirty(); updateThumb(L); requestRender();
+}
+
+// ---------- コピー / 貼り付け ----------
+let clipboard = null;
+function copySel() {
+  const L = activeLayer();
+  if (!L) return;
+  const r = selRect() || { x: 0, y: 0, w: doc.w, h: doc.h };
+  if (r.w < 1 || r.h < 1) return;
+  if (sel?.points?.length) {
+    const tmp = mkCanvas(r.w, r.h), tc = tmp.getContext('2d');
+    tc.translate(-r.x, -r.y); tc.clip(selPath()); tc.drawImage(L.canvas, 0, 0);
+    clipboard = { img: tc.getImageData(0, 0, r.w, r.h), x: r.x, y: r.y };
+  } else clipboard = { img: L.ctx.getImageData(r.x, r.y, r.w, r.h), x: r.x, y: r.y };
+  toast(sel ? '選択範囲をコピーしました' : 'レイヤー全体をコピーしました', 'good');
+}
+function pasteClip() {
+  if (!clipboard) { toast('コピー内容がありません', 'bad'); return; }
+  const L = mkLayer('貼り付けレイヤー');
+  const ai = layers.indexOf(activeLayer());
+  layers.splice(ai < 0 ? layers.length : ai + 1, 0, L);
+  L.ctx.putImageData(clipboard.img, clipboard.x, clipboard.y);
+  activeId = L.id;
+  pushHistory({ t: 'add', layerId: L.id, layer: L });
+  setTool('move');
+  toast('貼り付けました（移動ツールで配置）', 'good');
+  renderLayersUI(); syncLayerControls(); requestRender(); markDirty();
+}
+
+// ---------- 図形 / グラデーション プレビュー ----------
+function drawShapePreview(st, finalPass) {
+  const sh = st.shape;
+  const c = strokeCtx;
+  c.setTransform(1, 0, 0, 1, 0, 0);
+  c.clearRect(0, 0, doc.w, doc.h);
+  let { x0, y0, x1, y1 } = sh;
+  const rgb = hex2rgb(currentHex());
+  c.strokeStyle = rgba(rgb, 1);
+  c.lineWidth = Math.max(1, ui.size);
+  c.lineCap = 'round'; c.lineJoin = 'round';
+  c.beginPath();
+  if (ui.tool === 'line') {
+    let dx = x1 - x0, dy = y1 - y0;
+    if (lastShiftKey) {
+      const ang = Math.round(Math.atan2(dy, dx) / (Math.PI / 4)) * (Math.PI / 4);
+      const len = Math.hypot(dx, dy);
+      dx = Math.cos(ang) * len; dy = Math.sin(ang) * len;
+      x1 = x0 + dx; y1 = y0 + dy;
+    }
+    c.moveTo(x0, y0); c.lineTo(x1, y1);
+    c.stroke();
+  } else if (ui.tool === 'rect') {
+    let w = x1 - x0, h = y1 - y0;
+    if (lastShiftKey) { const s = Math.max(Math.abs(w), Math.abs(h)); w = Math.sign(w || 1) * s; h = Math.sign(h || 1) * s; }
+    c.rect(x0, y0, w, h);
+    c.stroke();
+  } else if (ui.tool === 'ellipse') {
+    let w = x1 - x0, h = y1 - y0;
+    if (lastShiftKey) { const s = Math.max(Math.abs(w), Math.abs(h)); w = Math.sign(w || 1) * s; h = Math.sign(h || 1) * s; }
+    c.ellipse(x0 + w / 2, y0 + h / 2, Math.abs(w / 2), Math.abs(h / 2), 0, 0, TAU);
+    c.stroke();
+  }
+  if (finalPass && st) {
+    st.bbox = null;
+    const pad = Math.max(1, ui.size / 2) + 2;
+    growStrokeBBox(st, Math.min(x0, x1), Math.min(y0, y1), pad);
+    growStrokeBBox(st, Math.max(x0, x1), Math.max(y0, y1), pad);
+  }
+  st.changed = true;
+  requestRender();
+}
+function drawGradPreview(st, finalPass) {
+  const g = st.grad, c = strokeCtx;
+  c.setTransform(1, 0, 0, 1, 0, 0);
+  c.clearRect(0, 0, doc.w, doc.h);
+  const rgb = hex2rgb(currentHex());
+  const gr = c.createLinearGradient(g.x0, g.y0, g.x1, g.y1);
+  gr.addColorStop(0, rgba(rgb, 1));
+  gr.addColorStop(1, rgba(rgb, 0));
+  c.fillStyle = gr;
+  c.fillRect(0, 0, doc.w, doc.h);
+  if (finalPass && st) st.bbox = { x0: 0, y0: 0, x1: doc.w, y1: doc.h };
+  st.changed = true;
+  requestRender();
+}
+
+// ---------- キーボード ----------
+document.addEventListener('keydown', e => {
+  const tag = (e.target.tagName || '').toLowerCase();
+  if (tag === 'input' || tag === 'select' || tag === 'textarea') {
+    if (e.key === 'Escape') e.target.blur();
+    return;
+  }
+  if ($('overlay').classList.contains('show')) { if (e.key === 'Escape') closeDialog(); return; }
+  if (e.key === 'Shift') lastShiftKey = true;
+  if (e.key === ' ') { e.preventDefault(); if (!spaceDown) { spaceDown = true; updateCursorRing(-100, -100); } return; }
+  if (e.key === 'Alt') altDown = true;
+  // 描画・移動の最中はショートカットを無効化（途中で履歴や選択範囲が変わらないように）
+  if ((stroke || moveOp || selDrag || panDrag) && !['Shift', 'Alt', 'Control', 'Meta'].includes(e.key)) return;
+  const mod = e.ctrlKey || e.metaKey;
+  if (mod) {
+    const k = e.key.toLowerCase();
+    if (k === 'z') { e.preventDefault(); e.shiftKey ? redo() : undo(); }
+    else if (k === 'y') { e.preventDefault(); redo(); }
+    else if (k === 's') { e.preventDefault(); saveProjFile(); }
+    else if (k === 'e') { e.preventDefault(); exportImage('png'); }
+    else if (k === 'n') { e.preventDefault(); openNewDialog(); }
+    else if (k === 'a') { e.preventDefault(); selAll(); }
+    else if (k === 'd') { e.preventDefault(); selNone(); }
+    else if (k === 'c') { e.preventDefault(); copySel(); }
+    else if (k === 'v') { e.preventDefault(); pasteClip(); }
+    return;
+  }
+  const key = e.key.length === 1 ? e.key.toLowerCase() : e.key;
+  switch (key) {
+    case 'p': setTool('brush'); setBrush('pen'); break;
+    case 'b': setTool('brush'); setBrush('pencil'); break;
+    case 'm': setTool('brush'); setBrush('marker'); break;
+    case 'a': setTool('brush'); setBrush('air'); break;
+    case 'f':
+      if (e.shiftKey) { ui.flip = !ui.flip; requestView(); toast(ui.flip ? '左右反転表示 ON' : '左右反転表示 OFF'); }
+      else { setTool('brush'); setBrush('foam'); }
+      break;
+    case 'e': setTool('brush'); setBrush('eraser'); break;
+    case 'u': setTool('brush'); setBrush('blur'); break;
+    case 'g': setTool('fill'); break;
+    case 'd': setTool('grad'); break;
+    case 's': setTool('select'); break;
+    case 'q': setTool('lasso'); break;
+    case 'l': setTool('line'); break;
+    case 'r': setTool('rect'); break;
+    case 'o': setTool('ellipse'); break;
+    case 'i': setTool('pick'); break;
+    case 'h': setTool('hand'); break;
+    case 'v': setTool('move'); break;
+    case 'x': swapColors(); break;
+    case '[': adjustSize(-1); break;
+    case ']': adjustSize(1); break;
+    case '0': fitView(); break;
+    case '1': zoom100(); break;
+    case '+': zoomCenter(1.25); break;
+    case '-': zoomCenter(0.8); break;
+    case '.': ui.grid = !ui.grid; requestView(); toast(ui.grid ? 'グリッド ON' : 'グリッド OFF'); break;
+    case '?': openDialog('dlgShort'); break;
+    case 'Delete': case 'Backspace': clearSelArea(); break;
+    case 'Escape': selNone(); closeDialog(); break;
+    case 'Tab': e.preventDefault(); $('rightpanel').classList.toggle('hidden'); break;
+    case 'ArrowLeft': e.preventDefault(); nudge(e.shiftKey ? -10 : -1, 0); break;
+    case 'ArrowRight': e.preventDefault(); nudge(e.shiftKey ? 10 : 1, 0); break;
+    case 'ArrowUp': e.preventDefault(); nudge(0, e.shiftKey ? -10 : -1); break;
+    case 'ArrowDown': e.preventDefault(); nudge(0, e.shiftKey ? 10 : 1); break;
+  }
+});
+document.addEventListener('keyup', e => {
+  if (e.key === 'Shift') lastShiftKey = false;
+  if (e.key === ' ') spaceDown = false;
+  if (e.key === 'Alt') altDown = false;
+});
+function adjustSize(d) {
+  applyProfileValue('size', clamp(ui.size + d * (e2big(ui.size) ? 5 : 1), 1, 500));
+}
+function e2big(v) { return v >= 30; }
+
+// ---------- ドラッグ & ドロップ / 画像読込 ----------
+const stage = $('stage');
+stage.addEventListener('dragover', e => { e.preventDefault(); stage.classList.add('dragover'); });
+stage.addEventListener('dragleave', () => stage.classList.remove('dragover'));
+stage.addEventListener('drop', e => {
+  e.preventDefault(); stage.classList.remove('dragover');
+  const f = [...(e.dataTransfer.files || [])].find(f => f.type.startsWith('image/'));
+  if (f) readFileAsLayer(f);
+});
+function readFileAsLayer(file) {
+  const rd = new FileReader();
+  rd.onload = () => {
+    const img = new Image();
+    img.onload = () => addImageLayer(img, file.name.replace(/\.[^.]+$/, ''));
+    img.src = rd.result;
+  };
+  rd.readAsDataURL(file);
+}
+function addImageLayer(img, name) {
+  const L = mkLayer(name || '画像レイヤー');
+  const s = Math.min(1, doc.w / img.width, doc.h / img.height);
+  const w = img.width * s, h = img.height * s;
+  L.ctx.drawImage(img, (doc.w - w) / 2, (doc.h - h) / 2, w, h);
+  const ai = layers.indexOf(activeLayer());
+  layers.splice(ai < 0 ? layers.length : ai + 1, 0, L);
+  activeId = L.id;
+  pushHistory({ t: 'add', layerId: L.id, layer: L });
+  toast('画像をレイヤーとして追加しました', 'good');
+  renderLayersUI(); syncLayerControls(); requestRender(); markDirty();
+}
+$('fileImg').addEventListener('change', e => {
+  const f = e.target.files[0];
+  if (f) readFileAsLayer(f);
+  e.target.value = '';
+});
+document.addEventListener('paste', e => {
+  const item = [...(e.clipboardData?.items || [])].find(i => i.type.startsWith('image/'));
+  if (item) {
+    const f = item.getAsFile();
+    if (f) { e.preventDefault(); readFileAsLayer(f); }
+  }
+});
+
+// ---------- トースト / ダーティー / 自動保存 ----------
+let toastTimer = null;
+function toast(msg, kind) {
+  const t = $('toast');
+  t.textContent = msg;
+  t.className = 'show' + (kind ? ' ' + kind : '');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => { t.className = ''; }, 2400);
+}
+let saveTimer = null, saveInterval = null;
+let dirtyGen = 0;
+function markDirty() {
+  dirty = true; dirtyGen++;
+  $('stSave').textContent = '編集中…';
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(autosaveNow, 6000);
+}
+function idbOpen() {
+  return new Promise((res, rej) => {
+    const rq = indexedDB.open('foamia_canvas_v3', 1);
+    rq.onupgradeneeded = () => rq.result.createObjectStore('doc');
+    rq.onsuccess = () => res(rq.result);
+    rq.onerror = () => rej(rq.error);
+  });
+}
+async function idbPut(obj, key = 'current') {
+  const db = await idbOpen();
+  return new Promise((res, rej) => {
+    const tx = db.transaction('doc', 'readwrite');
+    tx.objectStore('doc').put(obj, key);
+    tx.oncomplete = () => { db.close(); res(); };
+    tx.onerror = () => { db.close(); rej(tx.error); };
+    tx.onabort = () => { db.close(); rej(tx.error); };
+  });
+}
+async function idbGet(key = 'current') {
+  const db = await idbOpen();
+  return new Promise((res, rej) => {
+    const tx = db.transaction('doc', 'readonly');
+    const rq = tx.objectStore('doc').get(key);
+    rq.onsuccess = () => { db.close(); res(rq.result || null); };
+    rq.onerror = () => { db.close(); rej(rq.error); };
+  });
+}
+async function idbClearDoc() {
+  const db = await idbOpen();
+  return new Promise((res, rej) => {
+    const tx = db.transaction('doc', 'readwrite');
+    tx.objectStore('doc').delete('current');
+    tx.objectStore('doc').delete('draft');
+    tx.oncomplete = () => { db.close(); res(); };
+    tx.onerror = () => { db.close(); rej(tx.error); };
+  });
+}
+// 同期版（テスト用ブリッジ向け）。通常の保存は下の projectSnapshot を使う
+function projectData() {
+  return {
+    app: 'foamia-canvas', version: '1.6.0', title: docTitleStr,
+    w: doc.w, h: doc.h, active: layers.indexOf(activeLayer()), ts: Date.now(),
+    layers: layers.map(L => ({
+      name: L.name, visible: L.visible, opacity: L.opacity, blend: L.blend, clip: L.clip, lock: L.lock,
+      data: L.canvas.toDataURL('image/png')
+    }))
+  };
+}
+const canvasToBlob = (c, type, q) => new Promise(res => c.toBlob(res, type || 'image/png', q));
+// toBlob は呼び出した瞬間のピクセルを確保するので、描き続けても保存内容は一貫する。
+// PNG の Blob で持つことで、巨大な base64 文字列の生成によるカクつきを避ける。
+async function projectSnapshot() {
+  const meta = layers.map(L => ({ name: L.name, visible: L.visible, opacity: L.opacity, blend: L.blend, clip: L.clip, lock: L.lock }));
+  const blobs = await Promise.all(layers.map(L => canvasToBlob(L.canvas)));
+  return {
+    app: 'foamia-canvas', version: '1.6.0', title: docTitleStr,
+    w: doc.w, h: doc.h, active: layers.indexOf(activeLayer()), ts: Date.now(),
+    layers: meta.map((m, i) => Object.assign(m, { blob: blobs[i] }))
+  };
+}
+const blobToDataURL = b => new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(r.result); r.onerror = () => rej(r.error); r.readAsDataURL(b); });
+let autosaving = false, restorePending = false;
+async function autosaveNow() {
+  if (!dirty || stroke || moveOp || autosaving) return;
+  autosaving = true;
+  const gen = dirtyGen;
+  try {
+    const snap = await projectSnapshot();
+    // 復元の選択待ちの間は、前回の自動保存を上書きしない（別枠 draft に保存）
+    await idbPut(snap, restorePending ? 'draft' : 'current');
+    if (gen === dirtyGen) dirty = false;
+    const t = new Date();
+    lastSaveText = `自動保存 ${String(t.getHours()).padStart(2, '0')}:${String(t.getMinutes()).padStart(2, '0')}`;
+    $('stSave').textContent = dirty ? '編集中…' : lastSaveText;
+  } catch (e) { $('stSave').textContent = '自動保存できません'; }
+  finally { autosaving = false; }
+}
+window.addEventListener('beforeunload', e => { if (dirty) { e.preventDefault(); e.returnValue = ''; } });
+document.addEventListener('visibilitychange', () => { if (document.hidden) autosaveNow(); });
+async function tryRestore() {
+  try {
+    const [cur, draft] = await Promise.all([idbGet('current').catch(() => null), idbGet('draft').catch(() => null)]);
+    const rec = [cur, draft].filter(r => r && r.layers).sort((a, b) => (b.ts || 0) - (a.ts || 0))[0];
+    if (!rec) return;
+    restorePending = true; // 選択するまでは前回の自動保存を上書きしない
+    const t = new Date(rec.ts || Date.now());
+    $('restoreMsg').textContent = `「${rec.title || '無題の作品'}」（${t.toLocaleDateString('ja-JP')} ${String(t.getHours()).padStart(2, '0')}:${String(t.getMinutes()).padStart(2, '0')}）の自動保存があります`;
+    $('restoreBar').classList.add('show');
+    $('btnRestore').onclick = async () => {
+      $('restoreBar').classList.remove('show');
+      restorePending = false;
+      await loadProjectData(rec);
+    };
+    $('btnDiscard').onclick = async () => {
+      $('restoreBar').classList.remove('show');
+      restorePending = false;
+      try { await idbClearDoc(); } catch (e) {}
+      if (dirty) autosaveNow();
+    };
+  } catch (e) { /* IndexedDB 非対応 */ }
+}
+function loadImageFrom(src) {
+  return new Promise((res, rej) => {
+    let url = null;
+    const img = new Image();
+    img.onload = () => { if (url) URL.revokeObjectURL(url); res(img); };
+    img.onerror = () => { if (url) URL.revokeObjectURL(url); rej(new Error('image load failed')); };
+    if (src instanceof Blob) { url = URL.createObjectURL(src); img.src = url; } else img.src = src;
+  });
+}
+async function loadProjectData(rec) {
+  cancelStroke(); moveOp = null; drawPid = null; selNone(true);
+  const w = clamp(rec.w | 0, 8, 4096), h = clamp(rec.h | 0, 8, 4096);
+  const recLayers = (rec.layers || []).filter(rl => rl && (rl.blob || rl.data));
+  const newLayers = recLayers.map(rl => {
+    const L = mkLayer(rl.name, w, h);
+    L.visible = rl.visible !== false; L.opacity = rl.opacity ?? 1;
+    L.blend = rl.blend || 'source-over'; L.clip = !!rl.clip; L.lock = !!rl.lock;
+    return L;
+  });
+  // 画像の読み込みを待ってから文書を差し替える（途中で自動保存が走って空のデータで上書きするのを防ぐ）
+  try {
+    const imgs = await Promise.all(recLayers.map(rl => loadImageFrom(rl.blob || rl.data)));
+    imgs.forEach((img, i) => newLayers[i].ctx.drawImage(img, 0, 0));
+  } catch (e) { toast('一部のレイヤーを読み込めませんでした', 'bad'); }
+  doc.w = w; doc.h = h;
+  docTitleStr = rec.title || '無題の作品'; $('docTitle').value = docTitleStr;
+  layers = newLayers;
+  if (!layers.length) layers.push(mkLayer('背景'));
+  activeId = (typeof rec.active === 'number' && layers[rec.active]) ? layers[rec.active].id : layers[layers.length - 1].id;
+  historyClear();
+  strokeBufferResize(); syncDocSize(); renderLayersUI(); syncLayerControls(); fitView(); requestRender(); markDirty();
+  layers.forEach(updateThumb);
+  toast('読み込みました', 'good');
+}
+
+// ---------- 新規 / サイズ同期 ----------
+function syncDocSize() {
+  $('stDoc').innerHTML = `<b>${doc.w}</b> × <b>${doc.h}</b> px`;
+}
+function newDocument(w, h, bg) {
+  cancelStroke(); moveOp = null; drawPid = null;
+  if (dirty) autosaveNow(); // 作業中の内容は復元用に退避してから置き換える
+  doc.w = clamp(w | 0, 8, 4096); doc.h = clamp(h | 0, 8, 4096);
+  selNone(true); historyClear();
+  strokeBufferResize();
+  layers = [];
+  const L = mkLayer('背景');
+  if (bg === 'white') { L.ctx.fillStyle = '#ffffff'; L.ctx.fillRect(0, 0, doc.w, doc.h); }
+  else if (bg === 'black') { L.ctx.fillStyle = '#000000'; L.ctx.fillRect(0, 0, doc.w, doc.h); }
+  else if (bg === 'foam') {
+    const g = L.ctx.createLinearGradient(0, 0, doc.w, doc.h);
+    g.addColorStop(0, '#eef6f8'); g.addColorStop(.55, '#dcecf0'); g.addColorStop(1, '#cfe3ea');
+    L.ctx.fillStyle = g; L.ctx.fillRect(0, 0, doc.w, doc.h);
+  }
+  layers.push(L);
+  activeId = L.id;
+  docTitleStr = '無題の作品'; $('docTitle').value = docTitleStr;
+  syncDocSize(); renderLayersUI(); syncLayerControls();
+  fitView(); markDirty(); compositePreview();
+  toast(`新規キャンバス ${doc.w}×${doc.h} を作成しました`, 'good');
+}
+
+// ---------- 書き出し ----------
+function flattenComposite() {
+  const c = mkCanvas(doc.w, doc.h);
+  compositeInto(c.getContext('2d'));
+  return c;
+}
+function stampName() {
+  const t = new Date();
+  return `${(docTitleStr || 'foamia').replace(/[\\/:*?"<>|]/g, '')}_${t.getFullYear()}${String(t.getMonth() + 1).padStart(2, '0')}${String(t.getDate()).padStart(2, '0')}`;
+}
+function downloadBlob(blob, name) {
+  const a = $('dlLink');
+  a.href = URL.createObjectURL(blob);
+  a.download = name;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+}
+function exportImage(kind) {
+  const c = flattenComposite();
+  if (kind === 'jpg') {
+    const j = mkCanvas(doc.w, doc.h);
+    const jc = j.getContext('2d');
+    jc.fillStyle = '#ffffff'; jc.fillRect(0, 0, doc.w, doc.h);
+    jc.drawImage(c, 0, 0);
+    j.toBlob(b => { downloadBlob(b, stampName() + '.jpg'); toast('JPG を書き出しました', 'good'); }, 'image/jpeg', 0.92);
+    return;
+  }
+  c.toBlob(b => { downloadBlob(b, stampName() + '.png'); toast('PNG を書き出しました', 'good'); }, 'image/png');
+}
+async function exportClipboard() {
+  try {
+    const c = flattenComposite();
+    const b = await new Promise(res => c.toBlob(res, 'image/png'));
+    await navigator.clipboard.write([new ClipboardItem({ 'image/png': b })]);
+    toast('クリップボードにコピーしました', 'good');
+  } catch (e) { toast('クリップボードにコピーできませんでした', 'bad'); }
+}
+async function saveProjFile() {
+  try {
+    const snap = await projectSnapshot();
+    for (const l of snap.layers) { l.data = await blobToDataURL(l.blob); delete l.blob; }
+    const b = new Blob([JSON.stringify(snap)], { type: 'application/json' });
+    downloadBlob(b, stampName() + '.foamia');
+    toast('プロジェクトを書き出しました', 'good');
+  } catch (e) { toast('プロジェクトを書き出せませんでした', 'bad'); }
+}
+$('fileProj').addEventListener('change', e => {
+  const f = e.target.files[0];
+  if (!f) return;
+  const rd = new FileReader();
+  rd.onload = () => {
+    try {
+      const rec = JSON.parse(rd.result);
+      if (!rec.layers || !rec.w) throw 0;
+      loadProjectData(rec).catch(() => toast('プロジェクトファイルを読み込めませんでした', 'bad'));
+    } catch (err) { toast('プロジェクトファイルを読み込めませんでした', 'bad'); }
+  };
+  rd.readAsText(f);
+  e.target.value = '';
+});
+
+// ---------- ダイアログ ----------
+function openDialog(id) {
+  $('overlay').classList.add('show');
+  for (const d of ['dlgNew', 'dlgShort', 'dlgAbout']) $(d).style.display = d === id ? 'block' : 'none';
+}
+function closeDialog() { $('overlay').classList.remove('show'); }
+$('overlay').addEventListener('pointerdown', e => { if (e.target === $('overlay')) closeDialog(); });
+function openNewDialog() {
+  markPreset();
+  openDialog('dlgNew');
+}
+// プリセット
+const PRESETS = [
+  ['正方形', 1080, 1080], ['ワイド', 1600, 1000], ['HD 横', 1920, 1080], ['HD 縦', 1080, 1920],
+  ['A4 横', 2000, 1414], ['A4 縦', 1414, 2000], ['アイコン', 512, 512], ['バナー', 1200, 375]
+];
+function buildPresets() {
+  const g = $('presetGrid');
+  g.innerHTML = '';
+  PRESETS.forEach(([name, w, h], i) => {
+    const b = document.createElement('button');
+    b.className = 'preset'; b.dataset.i = i;
+    const ratio = w / h;
+    const bw = ratio >= 1 ? 30 : 30 * ratio, bh = ratio >= 1 ? 30 / ratio : 30;
+    b.innerHTML = `<div class="p-ratio"><i style="width:${Math.max(10, bw)}px;height:${Math.max(10, bh)}px"></i></div>
+      <div class="p-name">${name}</div><div class="p-dim">${w}×${h}</div>`;
+    b.addEventListener('click', () => {
+      $$('.preset').forEach(x => x.classList.remove('on'));
+      b.classList.add('on');
+      $('numW').value = w; $('numH').value = h;
+    });
+    g.appendChild(b);
+  });
+  markPreset();
+}
+function markPreset() {
+  const w = +$('numW').value, h = +$('numH').value;
+  let hit = -1;
+  PRESETS.forEach(([pw, ph], i) => { if (pw === w && ph === h) hit = i; });
+  $$('.preset').forEach((b, i) => b.classList.toggle('on', i === hit));
+}
+['numW', 'numH'].forEach(id => $(id).addEventListener('input', markPreset));
+$$('.bgOpt').forEach(b => b.addEventListener('click', () => {
+  $$('.bgOpt').forEach(x => x.classList.remove('on'));
+  b.classList.add('on');
+}));
+$('btnNewCancel').addEventListener('click', closeDialog);
+$('btnNewCreate').addEventListener('click', () => {
+  const bg = document.querySelector('.bgOpt.on')?.dataset.bg || 'white';
+  closeDialog();
+  newDocument(+$('numW').value || 1600, +$('numH').value || 1000, bg);
+});
+// ショートカット一覧
+const SHORTCUTS = [
+  ['ツール', 'V 移動 / B 鉛筆 / P ペン / M マーカー / A エアブラシ / F 泡 / E 消しゴム / U ぼかし'],
+  ['作画系ツール', 'G 塗りつぶし / D グラデーション / S 矩形選択 / Q 自由選択 / L 直線 / R 矩形 / O 楕円 / I スポイト / H 手'],
+  ['描画補助', 'Shift 直線45°・正円・全面塗り / Alt+クリック スポイト / Space 画面移動'],
+  ['サイズ調整', '[ / ] ブラシサイズ / 筆圧はペン使用時に有効'],
+  ['履歴', 'Ctrl+Z 元に戻す / Ctrl+Y・Ctrl+Shift+Z やり直す'],
+  ['選択範囲', 'Ctrl+A すべて選択 / Ctrl+D 選択解除 / Delete 消去 / 矢印キー レイヤー移動（Shift で10px）'],
+  ['コピー', 'Ctrl+C コピー / Ctrl+V 貼り付け（新しいレイヤー）'],
+  ['ファイル', 'Ctrl+N 新規 / Ctrl+S プロジェクト書き出し / Ctrl+E PNG 書き出し'],
+  ['表示', 'ホイール ズーム / 0 フィット / 1 100% / F 左右反転表示 / . グリッド / Tab パネル切替'],
+  ['色', 'X 前の色と交換'],
+];
+$('shortBody').innerHTML = SHORTCUTS.map(([k, v]) => `<tr><td>${k}</td><td class="ks">${v}</td></tr>`).join('');
+$('btnShortClose').addEventListener('click', closeDialog);
+$('btnAboutClose').addEventListener('click', closeDialog);
+
+// ---------- トップメニュー ----------
+$$('.menu-btn').forEach(mb => {
+  mb.querySelector('.menu-label').addEventListener('click', e => {
+    e.stopPropagation();
+    const was = mb.classList.contains('open');
+    $$('.menu-btn').forEach(x => x.classList.remove('open'));
+    if (!was) mb.classList.add('open');
+  });
+  mb.querySelectorAll('.mi').forEach(mi => mi.addEventListener('click', () => {
+    mb.classList.remove('open');
+    runAction(mi.dataset.act);
+  }));
+});
+document.addEventListener('click', () => $$('.menu-btn').forEach(x => x.classList.remove('open')));
+$('btnNew').addEventListener('click', openNewDialog);
+$('btnImg').addEventListener('click', () => $('fileImg').click());
+$('btnUndo').addEventListener('click', undo);
+$('btnRedo').addEventListener('click', redo);
+$('btnExport').addEventListener('click', () => exportImage('png'));
+$('cbPenTouchSplit').addEventListener('change', updateInputModeUI);
+$('cbPalmReject').addEventListener('change', updateInputModeUI);
+$('cbTouchHistory').addEventListener('change', updateInputModeUI);
+function restoreInputModePrefs() {
+  try {
+    const p = JSON.parse(localStorage.getItem('foamia16_input') || '{}');
+    if (typeof p.penTouchSplit === 'boolean') $('cbPenTouchSplit').checked = p.penTouchSplit;
+    if (typeof p.palmReject === 'boolean') $('cbPalmReject').checked = p.palmReject;
+    if (typeof p.touchHistory === 'boolean') $('cbTouchHistory').checked = p.touchHistory;
+    if (typeof p.tilt === 'boolean') $('cbTilt').checked = p.tilt;
+  } catch (e) { /* 保存設定が壊れていても初期値で起動 */ }
+}
+restoreInputModePrefs();
+$('cbTilt').addEventListener('change', updateInputModeUI);
+updateInputModeUI();
+const ACTIONS = {
+  new: openNewDialog,
+  openImg: () => $('fileImg').click(),
+  saveProj: saveProjFile,
+  loadProj: () => $('fileProj').click(),
+  expPng: () => exportImage('png'),
+  expJpg: () => exportImage('jpg'),
+  expClip: exportClipboard,
+  undo, redo, copy: copySel, paste: pasteClip, clearSel: clearSelArea,
+  selAll, selNone: () => selNone(),
+  flipH: () => flipLayer('h'),
+  flipV: () => flipLayer('v'),
+  clearLayer: () => { selNone(true); clearSelArea(); },
+  zin: () => zoomCenter(1.25),
+  zout: () => zoomCenter(0.8),
+  zfit: fitView,
+  z100: zoom100,
+  flipView: () => { ui.flip = !ui.flip; requestView(); },
+  grid: () => { ui.grid = !ui.grid; requestView(); },
+  thirds: () => { ui.thirds = !ui.thirds; requestView(); },
+  shortcuts: () => openDialog('dlgShort'),
+  about: () => openDialog('dlgAbout')
+};
+function runAction(a) { const f = ACTIONS[a]; if (f) f(); }
+// ズームピル
+$('zIn').addEventListener('click', () => zoomCenter(1.25));
+$('zOut').addEventListener('click', () => zoomCenter(0.8));
+$('zFit').addEventListener('click', fitView);
+$('zoomVal').addEventListener('click', zoom100);
+// テーマ
+$('themeSel').addEventListener('change', e => {
+  document.documentElement.dataset.theme = e.target.value;
+  try { localStorage.setItem('foamia13_theme', e.target.value); } catch (err) {}
+  refreshThemeColors(); requestView();
+});
+$('btnPanelToggle').addEventListener('click', () => {
+  $('rightpanel').classList.toggle('hidden');
+});
+$('docTitle').addEventListener('change', e => {
+  docTitleStr = e.target.value.trim() || '無題の作品';
+  e.target.value = docTitleStr;
+  markDirty();
+});
+
+// ---------- ツールレール / ブラシ選択 ----------
+const BRUSHES = [
+  ['pen', 'ペン'], ['pencil', '鉛筆'], ['marker', 'マーカー'], ['air', 'エアブラシ'],
+  ['foam', '泡'], ['eraser', '消しゴム'], ['blur', 'ぼかし']
+];
+const BRUSH_ICON = {
+  pen: '<path d="M3 17c0-3.4 2.2-5 4.4-5 1.8 0 2.7 1.1 2.7 2.4 0 1.6-1.4 2.5-3.2 2.5-1.5 0-2.7-.5-3.9 0z"/><path d="M9.3 12.6L15.6 4c.7-1 2.2-.3 1.8.9L13.6 12z" fill="currentColor" stroke="none"/>',
+  pencil: '<path d="M4 16l1-3.5 8-8 2.5 2.5-8 8z"/><path d="M12 4.5l1.5-1.5 2.5 2.5-1.5 1.5"/>',
+  marker: '<path d="M4 14h12v3H4z" fill="currentColor" stroke="none"/><path d="M6 14l1-7h6l1 7"/>',
+  air: '<circle cx="10" cy="10" r="2" fill="currentColor" stroke="none"/><circle cx="10" cy="10" r="5.5" opacity=".55"/><circle cx="10" cy="10" r="8" opacity=".25"/>',
+  foam: '<circle cx="8" cy="9" r="4.5"/><circle cx="13.5" cy="12.5" r="3"/><circle cx="7" cy="7.6" r="1.2" fill="currentColor" stroke="none"/>',
+  eraser: '<path d="M4 13.5L10.5 7l3.5 3.5-6.5 6.5H5z"/><path d="M10.5 7L13 4.5l3.5 3.5L14 10.5"/>',
+  blur: '<path d="M4 6h12M6 10h8M4 14h12" opacity=".7"/>'
+};
+function buildBrushPop() {
+  const pop = $('brushPop');
+  pop.innerHTML = '';
+  BRUSHES.forEach(([k, name]) => {
+    const b = document.createElement('button');
+    b.className = 'bp-item'; b.dataset.brush = k;
+    b.innerHTML = `<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5">${BRUSH_ICON[k]}</svg><span>${name}</span>`;
+    b.addEventListener('click', () => {
+      setTool('brush'); setBrush(k);
+      pop.classList.remove('open');
+    });
+    pop.appendChild(b);
+  });
+}
+$('btnBrushTool').addEventListener('click', e => {
+  e.stopPropagation();
+  $('brushPop').classList.toggle('open');
+  syncBrushPop();
+});
+document.addEventListener('click', e => {
+  if (!$('brushPop').contains(e.target) && !$('btnBrushTool').contains(e.target)) $('brushPop').classList.remove('open');
+});
+function syncBrushPop() {
+  $$('.bp-item').forEach(b => b.classList.toggle('on', b.dataset.brush === ui.brush));
+}
+function applyProfileValue(key, v) {
+  ui[key] = v;
+  profiles[ui.brush][key] = v;
+  syncSliderOutputs();
+  if (key === 'size' || key === 'opacity') syncHud();
+}
+function syncSliderOutputs() {
+  $('slSize').value = ui.size; $('vSize').textContent = ui.size;
+  $('hudSize').value = ui.size; $('hudSizeV').textContent = ui.size;
+  $('slOpacity').value = Math.round(ui.opacity * 100); $('vOpacity').textContent = Math.round(ui.opacity * 100) + '%';
+  $('hudOpacity').value = Math.round(ui.opacity * 100); $('hudOpacityV').textContent = Math.round(ui.opacity * 100);
+  $('slSpacing').value = Math.round(ui.spacing * 100); $('vSpacing').textContent = Math.round(ui.spacing * 100) + '%';
+  $('slSoft').value = Math.round(ui.soft * 100); $('vSoft').textContent = Math.round(ui.soft * 100);
+  $('slStab').value = ui.stab; $('vStab').textContent = ui.stab;
+  $('slTol').value = ui.tol; $('vTol').textContent = ui.tol;
+}
+function setBrush(k) {
+  ui.brush = k;
+  const p = profiles[k];
+  ui.size = p.size; ui.opacity = p.opacity; ui.spacing = p.spacing; ui.soft = p.soft; ui.stab = p.stab;
+  $('brushName').textContent = BRUSHES.find(b => b[0] === k)[1];
+  $('stBrush').textContent = BRUSHES.find(b => b[0] === k)[1];
+  syncSliderOutputs(); syncHud(); syncBrushPop();
+  syncToolRows();
+}
+function setTool(t) {
+  ui.tool = t;
+  $$('.railbtn').forEach(b => b.classList.toggle('on', b.dataset.tool === t));
+  $('brushPop').classList.remove('open');
+  syncToolRows();
+  $('cursorRing').style.display = 'none';
+}
+function syncToolRows() {
+  const isBrush = ui.tool === 'brush';
+  $('rowTol').style.display = ui.tool === 'fill' ? 'flex' : 'none';
+  $('rowFillRef').style.display = ui.tool === 'fill' ? '' : 'none';
+  $('rowSoft').style.display = isBrush && ['pen', 'pencil', 'eraser'].includes(ui.brush) ? 'flex' : 'none';
+  $('rowStab').style.display = isBrush ? 'flex' : 'none';
+}
+$$('.railbtn').forEach(b => b.addEventListener('click', () => setTool(b.dataset.tool)));
+$('curChip').addEventListener('click', () => setTool('pick'));
+// スライダー
+function bindSlider(id, key, outId, fmt, scale) {
+  $(id).addEventListener('input', e => {
+    const v = +e.target.value / (scale || 1);
+    applyProfileValue(key, v);
+    if (outId) $(outId).textContent = fmt(v);
+  });
+}
+bindSlider('slSize', 'size', null, null);
+bindSlider('slOpacity', 'opacity', null, null, 100);
+bindSlider('slSpacing', 'spacing', null, null, 100);
+bindSlider('slSoft', 'soft', null, null, 100);
+bindSlider('slStab', 'stab', null, null);
+bindSlider('slTol', 'tol', null, null);
+// 出力は syncSliderOutputs で統一更新
+['slSize', 'slOpacity', 'slSpacing', 'slSoft', 'slStab', 'slTol'].forEach(id =>
+  $(id).addEventListener('input', syncSliderOutputs));
+$('cbPressure').addEventListener('change', e => { ui.pressure = e.target.checked; $('cbSizePressure').disabled = !ui.pressure; });
+$('cbSizePressure').addEventListener('change', e => { ui.sizePressure = e.target.checked; });
+$('cbSymX').addEventListener('change', e => { ui.symX = e.target.checked; });
+$('cbSymY').addEventListener('change', e => { ui.symY = e.target.checked; });
+// HUD
+function syncHud() {
+  $('hudSize').value = ui.size; $('hudSizeV').textContent = ui.size;
+  $('hudOpacity').value = Math.round(ui.opacity * 100); $('hudOpacityV').textContent = Math.round(ui.opacity * 100);
+}
+$('hudSize').addEventListener('input', e => applyProfileValue('size', +e.target.value));
+$('hudOpacity').addEventListener('input', e => applyProfileValue('opacity', +e.target.value / 100));
+$('hudTitle').addEventListener('click', () => {
+  $('hudBody').classList.toggle('closed');
+  $('hud').classList.toggle('closed');
+});
+// パネル折りたたみ
+$$('.panel-sec > header').forEach(h => h.addEventListener('click', () => h.parentElement.classList.toggle('closed')));
+
+// ---------- カラー UI ----------
+let prevColorHex = '#147A91';
+function setHSV(h, s, v) {
+  prevColorHex = currentHex();
+  ui.hue = clamp(h, 0, 1); ui.s = clamp(s, 0, 1); ui.v = clamp(v, 0, 1);
+  syncColorUI();
+}
+function setHex(hex, keepPrev) {
+  const rgb = hex2rgb(hex);
+  const c = rgb2hsv(rgb.r, rgb.g, rgb.b);
+  if (!keepPrev) prevColorHex = currentHex();
+  ui.hue = c.h; ui.s = c.s; ui.v = c.v;
+  syncColorUI();
+}
+function swapColors() {
+  const cur = currentHex();
+  setHex(prevColorHex, true);
+  prevColorHex = cur;
+  syncColorUI();
+  toast('前の色と交換しました');
+}
+function syncColorUI() {
+  const hex = currentHex();
+  $('hexInput').value = hex;
+  $('swatchCurrent').style.background = hex;
+  $('swatchPrev').style.background = prevColorHex;
+  $('curChip').style.background = hex;
+  const hueCss = `hsl(${Math.round(ui.hue * 360)},100%,50%)`;
+  $('svBox').style.background = `linear-gradient(to top, #000, rgba(0,0,0,0)), linear-gradient(to right, #fff, ${hueCss})`;
+  const wheel = $('hueWheel'), dot = $('hueDot');
+  const wr = wheel.clientWidth / 2;
+  const a = ui.hue * TAU - Math.PI / 2;
+  dot.style.left = (wr + Math.cos(a) * (wr - 7)) + 'px';
+  dot.style.top = (wr + Math.sin(a) * (wr - 7)) + 'px';
+  const sb = $('svBox');
+  sb.querySelector('.sv-dot').style.left = (ui.s * 100) + '%';
+  sb.querySelector('.sv-dot').style.top = ((1 - ui.v) * 100) + '%';
+}
+function wheelPick(e) {
+  const w = $('hueWheel');
+  const r = w.getBoundingClientRect();
+  const cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+  let a = Math.atan2(e.clientY - cy, e.clientX - cx) + Math.PI / 2;
+  if (a < 0) a += TAU;
+  setHSV(a / TAU, ui.s, ui.v);
+}
+$('hueWheel').addEventListener('pointerdown', e => {
+  e.preventDefault(); wheelPick(e);
+  const mv = ev => wheelPick(ev);
+  const up = () => { window.removeEventListener('pointermove', mv); window.removeEventListener('pointerup', up); };
+  window.addEventListener('pointermove', mv);
+  window.addEventListener('pointerup', up);
+});
+function svPick(e) {
+  const r = $('svBox').getBoundingClientRect();
+  setHSV(ui.hue, clamp((e.clientX - r.left) / r.width, 0, 1), 1 - clamp((e.clientY - r.top) / r.height, 0, 1));
+}
+$('svBox').addEventListener('pointerdown', e => {
+  e.preventDefault(); svPick(e);
+  const mv = ev => svPick(ev);
+  const up = () => { window.removeEventListener('pointermove', mv); window.removeEventListener('pointerup', up); };
+  window.addEventListener('pointermove', mv);
+  window.addEventListener('pointerup', up);
+});
+$('hexInput').addEventListener('change', () => {
+  const v = $('hexInput').value.trim();
+  if (/^#?[0-9a-f]{3}([0-9a-f]{3})?$/i.test(v)) { setHex(v); $('hexInput').value = currentHex(); }
+  else toast('カラーコードの形式が不正です', 'bad');
+});
+$('swatchPrev').addEventListener('click', swapColors);
+$('swatchCurrent').addEventListener('click', () => setTool('pick'));
+const FOAMIA_PAL = [
+  '#101719','#3a4d52','#627478','#9fb0b4','#dfe9eb','#ffffff',
+  '#147a91','#2dabb5','#69cfd3','#a4dfe8','#d3f1f4','#eefbfd',
+  '#e06a4d','#d95d8a','#a63760','#7c6cf0','#2b7de9','#279d6c',
+  '#e0a23c','#f4d35e','#8a5a2b','#1e3d59','#142328','#0b3c3f'
+];
+let recentColors = [];
+try { recentColors = (JSON.parse(localStorage.getItem('foamia13_recent_colors') || '[]') || []).filter(c => /^#[0-9a-f]{6}$/i.test(c)).slice(0, 12); } catch (e) {}
+function buildPal() {
+  const pal = $('palFoamia');
+  pal.innerHTML = '';
+  FOAMIA_PAL.forEach(c => {
+    const b = document.createElement('button');
+    b.style.background = c; b.title = c;
+    b.addEventListener('click', () => setHex(c));
+    pal.appendChild(b);
+  });
+}
+function rebuildRecent() {
+  const rc = $('palRecent');
+  rc.innerHTML = '';
+  recentColors.forEach(c => {
+    const b = document.createElement('button');
+    b.style.background = c; b.title = c;
+    b.addEventListener('click', () => setHex(c));
+    rc.appendChild(b);
+  });
+}
+function pushRecent(hex) {
+  const i = recentColors.findIndex(c => c.toLowerCase() === hex.toLowerCase());
+  if (i > -1) recentColors.splice(i, 1);
+  recentColors.unshift(hex.toUpperCase());
+  if (recentColors.length > 12) recentColors.pop();
+  try { localStorage.setItem('foamia13_recent_colors', JSON.stringify(recentColors)); } catch (e) {}
+  rebuildRecent();
+}
+
+// ---------- レイヤー UI ----------
+function updateThumb(L) {
+  if (!L._thumb) return;
+  const tc = L._thumb.getContext('2d');
+  tc.setTransform(1, 0, 0, 1, 0, 0);
+  tc.clearRect(0, 0, L._thumb.width, L._thumb.height);
+  const s = Math.min(L._thumb.width / doc.w, L._thumb.height / doc.h);
+  tc.drawImage(L.canvas, (L._thumb.width - doc.w * s) / 2, (L._thumb.height - doc.h * s) / 2, doc.w * s, doc.h * s);
+}
+const EYE_SVG = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M1.8 8s2.3-4 6.2-4 6.2 4 6.2 4-2.3 4-6.2 4S1.8 8 1.8 8z"/><circle cx="8" cy="8" r="1.8"/></svg>';
+const LOCK_SVG = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><rect x="3.5" y="7" width="9" height="6.5" rx="1.2"/><path d="M5.5 7V5.2a2.5 2.5 0 015 0V7"/></svg>';
+const CLIP_SVG = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M5 2.5h6.5a2 2 0 012 2v6.5"/><path d="M3 13.5h6a2.5 2.5 0 002.5-2.5V6"/><path d="M11.5 11L14 13.5M11.5 11L9 13.5" opacity="0"/></svg>';
+function renderLayersUI() {
+  const list = $('layerList');
+  list.innerHTML = '';
+  [...layers].reverse().forEach(L => {
+    const row = document.createElement('div');
+    row.className = 'ly-item' + (L.id === activeId ? ' active' : '');
+    row.draggable = true;
+    row.dataset.id = L.id;
+    const thumb = mkCanvas(44, 33);
+    L._thumb = thumb;
+    const sub = `不透明度 ${Math.round(L.opacity * 100)}%` + (L.clip ? ' ・クリップ' : '') + (L.lock ? ' ・透明ロック' : '') + (L.blend !== 'source-over' ? ' ・' + ({multiply:'乗算',screen:'スクリーン',overlay:'オーバーレイ','soft-light':'ソフトライト','color-dodge':'覆い焼き','color-burn':'焼き込み',difference:'差の絶対値'}[L.blend] || '') : '');
+    row.innerHTML = `
+      <div class="ly-thumb"></div>
+      <div class="ly-mid"><div class="ly-name">${escapeHtml(L.name)}</div><div class="ly-sub">${sub}</div></div>
+      <div class="ly-acts">
+        <button class="ly-ib ${L.visible ? '' : 'off'}" data-a="eye" title="表示/非表示">${EYE_SVG}</button>
+        <button class="ly-ib ${L.lock ? 'locked' : ''}" data-a="lock" title="透明ピクセルをロック">${LOCK_SVG}</button>
+        <button class="ly-ib ${L.clip ? 'clipped' : ''}" data-a="clip" title="下のレイヤーにクリップ">${CLIP_SVG}</button>
+      </div>`;
+    row.querySelector('.ly-thumb').appendChild(thumb);
+    updateThumb(L);
+    row.addEventListener('click', e => {
+      if (e.target.closest('.ly-ib')) return;
+      setActive(L.id);
+    });
+    row.querySelector('[data-a=eye]').addEventListener('click', () => {
+      pushHistory({ t: 'pr', layerId: L.id, key: 'visible', before: L.visible, val: !L.visible });
+      L.visible = !L.visible;
+      renderLayersUI(); requestRender(); markDirty();
+    });
+    row.querySelector('[data-a=lock]').addEventListener('click', () => {
+      pushHistory({ t: 'pr', layerId: L.id, key: 'lock', before: L.lock, val: !L.lock });
+      L.lock = !L.lock;
+      markDirty();
+      renderLayersUI(); toast(L.lock ? '透明ピクセルをロックしました' : '透明ロックを解除しました');
+    });
+    row.querySelector('[data-a=clip]').addEventListener('click', () => {
+      const i = layers.indexOf(L);
+      if (i <= 0) { toast('クリップできる下のレイヤーがありません', 'bad'); return; }
+      pushHistory({ t: 'pr', layerId: L.id, key: 'clip', before: L.clip, val: !L.clip });
+      L.clip = !L.clip;
+      renderLayersUI(); requestRender(); markDirty();
+    });
+    const nameEl = row.querySelector('.ly-name');
+    nameEl.addEventListener('dblclick', () => {
+      row.draggable = false;
+      const inp = document.createElement('input');
+      inp.value = L.name;
+      nameEl.textContent = '';
+      nameEl.appendChild(inp);
+      inp.focus(); inp.select();
+      let done = false;
+      const finish = () => {
+        if (done) return; done = true;
+        const nv = inp.value.trim() || L.name;
+        if (nv !== L.name) {
+          pushHistory({ t: 'pr', layerId: L.id, key: 'name', before: L.name, val: nv });
+          L.name = nv;
+        }
+        renderLayersUI();
+      };
+      inp.addEventListener('blur', finish);
+      inp.addEventListener('keydown', ev => { if (ev.key === 'Enter') finish(); });
+    });
+    // ドラッグ並べ替え
+    row.addEventListener('dragstart', e => { e.dataTransfer.setData('text/plain', L.id); e.dataTransfer.effectAllowed = 'move'; });
+    row.addEventListener('dragover', e => { e.preventDefault(); row.classList.add('dragover'); });
+    row.addEventListener('dragleave', () => row.classList.remove('dragover'));
+    row.addEventListener('drop', e => {
+      e.preventDefault(); row.classList.remove('dragover');
+      const srcId = e.dataTransfer.getData('text/plain');
+      const S = layerById(srcId);
+      if (!S || S.id === L.id) return;
+      const order = layers.map(l => l.id);
+      layers.splice(layers.indexOf(S), 1);
+      // ドロップ先レイヤーの表示上「上」に置く（内部配列は下→上順なので L の後ろへ）
+      layers.splice(layers.indexOf(L) + 1, 0, S);
+      activeId = S.id;
+      pushHistory({ t: 'ord', order });
+      renderLayersUI(); requestRender(); markDirty();
+    });
+    list.appendChild(row);
+  });
+  $('stLayer').textContent = activeLayer()?.name || '-';
+}
+function escapeHtml(s) { return s.replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+$('btnLyAdd').addEventListener('click', () => addLayer());
+$('btnLyDup').addEventListener('click', duplicateLayer);
+$('btnLyDel').addEventListener('click', deleteLayer);
+$('btnLyMerge').addEventListener('click', mergeDown);
+$('btnLyUp').addEventListener('click', () => moveLayer(1));
+$('btnLyDown').addEventListener('click', () => moveLayer(-1));
+let lyOpBase = null;
+$('slLyOpacity').addEventListener('input', e => {
+  const L = activeLayer();
+  if (!L) return;
+  if (lyOpBase === null) lyOpBase = L.opacity;
+  L.opacity = +e.target.value / 100;
+  $('vLyOpacity').textContent = e.target.value + '%';
+  const sub = document.querySelector('.ly-item.active .ly-sub');
+  if (sub) sub.innerHTML = `不透明度 ${e.target.value}%`;
+  requestRender();
+});
+$('slLyOpacity').addEventListener('change', () => {
+  const L = activeLayer();
+  if (!L) return;
+  pushHistory({ t: 'pr', layerId: L.id, key: 'opacity', before: lyOpBase ?? 1, val: L.opacity });
+  lyOpBase = null;
+  renderLayersUI(); markDirty();
+});
+$('lyBlend').addEventListener('change', () => {
+  const L = activeLayer();
+  if (!L) return;
+  pushHistory({ t: 'pr', layerId: L.id, key: 'blend', before: L.blend, val: $('lyBlend').value });
+  L.blend = $('lyBlend').value;
+  renderLayersUI(); requestRender(); markDirty();
+});
+function syncLayerControls() {
+  const L = activeLayer();
+  if (!L) return;
+  $('slLyOpacity').value = Math.round(L.opacity * 100);
+  $('vLyOpacity').textContent = Math.round(L.opacity * 100) + '%';
+  $('lyBlend').value = L.blend;
+  lyOpBase = null;
+  $('stLayer').textContent = L.name;
+}
+// ---------- ナビゲーター操作 ----------
+let naviDrag = false;
+function naviJump(e) {
+  const r = naviC.getBoundingClientRect();
+  const s = Math.min(236 / doc.w, 148 / doc.h);
+  const dx = (e.clientX - r.left) / s, dy = (e.clientY - r.top) / s;
+  view.ox = vp.clientWidth / 2 - dx * view.scale;
+  view.oy = vp.clientHeight / 2 - dy * view.scale;
+  syncZoomUI(); requestView();
+}
+$('naviWrap').addEventListener('pointerdown', e => {
+  naviDrag = true; naviJump(e);
+  const mv = ev => naviDrag && naviJump(ev);
+  const up = () => { naviDrag = false; window.removeEventListener('pointermove', mv); window.removeEventListener('pointerup', up); };
+  window.addEventListener('pointermove', mv);
+  window.addEventListener('pointerup', up);
+});
+
+// ---------- テストブリッジ ----------
+window.FoamiaCanvas = {
+  get doc() { return doc; },
+  get ui() { return ui; },
+  get view() { return view; },
+  get layerCount() { return layers.length; },
+  get history() { return undoStack.length; },
+  get redoCount() { return redoStack.length; },
+  get profiles() { return profiles; },
+  get selState() { return sel; },
+  version: '1.6.0',
+  newDoc: (w, h, bg) => newDocument(w, h, bg || 'white'),
+  setColor: hex => setHex(hex),
+  setBrush: k => { setTool('brush'); setBrush(k); },
+  setTool: t => setTool(t),
+  addLayer: () => addLayer(true),
+  undo, redo,
+  fitView, zoom100,
+  mergeDown,
+  select: (x0, y0, x1, y1) => setSel({ x0, y0, x1, y1 }),
+  selNone: () => selNone(true),
+  lockAlpha: v => { const L = activeLayer(); if (L) { L.lock = !!v; renderLayersUI(); } },
+  flipLayerH: () => flipLayer('h'),
+  moveBy: (dx, dy) => nudge(dx, dy),
+  clearSelArea, fillAll, doFill: (x, y) => doFill(x, y, false),
+  pixel: (x, y) => { compositePreview(); return [...cctx.getImageData(Math.floor(x), Math.floor(y), 1, 1).data]; },
+  layerPixel: (x, y) => { const L = activeLayer(); return L ? [...L.ctx.getImageData(Math.floor(x), Math.floor(y), 1, 1).data] : [0, 0, 0, 0]; },
+  layersMeta: () => layers.map(L => ({ name: L.name, visible: L.visible, opacity: L.opacity, blend: L.blend, clip: L.clip, lock: L.lock })),
+  exportJSON: () => projectData(),
+  historyMeta() { const e = undoStack[undoStack.length - 1]; return e ? { t: e.t, x: e.x ?? 0, y: e.y ?? 0, w: e.before ? e.before.width : undefined, h: e.before ? e.before.height : undefined } : null; },
+  spriteCount: () => spriteCache.size,
+  flatten: () => flattenComposite().toDataURL('image/png')
+};
+
+// ---------- 初期化 ----------
+function init() {
+  if (window.matchMedia && window.matchMedia('(max-width: 640px)').matches) {
+    $('rightpanel').classList.add('hidden');
+  }
+  buildBrushPop();
+  buildPal();
+  rebuildRecent();
+  buildPresets();
+  try {
+    const th = localStorage.getItem('foamia13_theme');
+    if (th && ['studio','light','dark','ocean','forest','sakura','midnight','cyber'].includes(th)) {
+      document.documentElement.dataset.theme = th;
+      $('themeSel').value = th;
+    }
+  } catch (e) {}
+  refreshThemeColors();
+  newDocument(1600, 1000, 'white');
+  setBrush('pen');
+  setTool('brush');
+  syncColorUI();
+  syncSliderOutputs();
+  syncHud();
+  syncToolRows();
+  resizeViewport();
+  requestAnimationFrame(() => { fitView(); });
+  saveInterval = setInterval(() => { if (dirty) autosaveNow(); }, 60000);
+  tryRestore();
+}
+init();
+</script>
+<script>
+try{if(!localStorage.getItem('fc170mig')){var d=document.createElement('div');d.style.cssText='position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:9999;max-width:min(92vw,560px);background:#0f2e2b;color:#eafffb;border:1px solid #15b8a6;border-radius:12px;padding:12px 14px;font:13px/1.6 system-ui,sans-serif;box-shadow:0 10px 30px rgba(0,0,0,.35)';d.innerHTML='Foamia Canvas \u306f /canvas \u306b\u5f15\u3063\u8d8a\u3057\u307e\u3057\u305f\u3002GAS\u7248\u306e\u81ea\u52d5\u4fdd\u5b58\u30c7\u30fc\u30bf\u306f\u5f15\u304d\u7d99\u3052\u306a\u3044\u305f\u3081\u3001\u7d9a\u304d\u304b\u3089\u63cf\u304f\u5834\u5408\u306f .foamia \u30d5\u30a1\u30a4\u30eb\u3092\u300c\u30d5\u30a1\u30a4\u30eb \u2192 \u958b\u304f\u300d\u304b\u3089\u8aad\u307f\u8fbc\u3093\u3067\u304f\u3060\u3055\u3044\u3002<button style="margin-left:10px;background:#15b8a6;color:#04231f;border:0;border-radius:8px;padding:5px 12px;font-weight:700;cursor:pointer">\u308f\u304b\u3063\u305f</button>';d.querySelector('button').onclick=function(){try{localStorage.setItem('fc170mig','1')}catch(e){}d.remove()};document.body.appendChild(d)}}catch(e){}
+</script>
+<!-- 深掘り監査 2026-12-11: 実行コードは同一オリジンを優先 (pages.dev は取得失敗時のフォールバック専用) -->
+<link rel="stylesheet" href="/canvas/ux.css" onerror="__fmAssetFb(this,'href',2)">
+<script src="/canvas/ux.js" onerror="__fmAssetFb(this,'src',2)"></script>
+<link rel="stylesheet" href="/canvas/ui.css" onerror="__fmAssetFb(this,'href',2)">
+<script>addEventListener("load",function(){var list=["studio","pro","ui"];(function next(i){if(i>=list.length)return;var s=document.createElement("script");s.src="https://foamia.pages.dev/canvas/"+list[i]+".js";s.onload=function(){next(i+1)};s.onerror=function(){var f=document.createElement("script");f.src="/canvas/"+list[i]+".js";f.onload=function(){next(i+1)};document.body.appendChild(f)};document.body.appendChild(s)})(0)})</script>
+</body>
+</html>

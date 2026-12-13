@@ -1,0 +1,281 @@
+<!doctype html><html lang="ja"><head><script>/* アセット読込失敗フォールバック(9.1.9.5): /assets を proxy しないオリジン(Nexora等)やfoamia.pages.dev障害時でも、foamia.web.app / foamia.pages.dev から再取得する。link/img は属性差し替え、script はノード差し替えで再実行する。 */window.__fmAssetFb=function(el,prop,step){try{step=step||1;if(!el||el.dataset&&el.dataset.fbe&&Number(el.dataset.fbe)>=step)return;if(el.dataset)el.dataset.fbe=String(step);var BASES=["__REL__","https://foamia.web.app","https://foamia.pages.dev"];var base=BASES[step-1];if(!base)return;var attrName=prop==="href"?"href":"src";var raw=el.getAttribute(attrName)||"";var path=raw;try{path=new URL(raw,location.href).pathname}catch(e){}if(!path||path.charAt(0)!=="/")return;var url=base==="__REL__"?path:base+path;var next=function(){window.__fmAssetFb(el,prop,step+1)};if(prop==="src"&&el.tagName==="SCRIPT"){var n=document.createElement("script");var attrs=el.attributes;for(var i=0;i<attrs.length;i++){var a=attrs[i];if(a.name==="src"||a.name==="onerror"||a.name==="data-fbe")continue;n.setAttribute(a.name,a.value)}if(!n.hasAttribute("async")&&!n.hasAttribute("defer"))n.async=false;n.dataset.fbe=String(step);n.onerror=next;n.src=url;if(el.parentNode)el.parentNode.replaceChild(n,el);}else{el.onerror=next;el.setAttribute(attrName,url);}}catch(e){}};</script><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content"><meta name="google" value="notranslate"><meta name="description" content="ブラウザで使える無料のブロックプログラミングエディター。Scratch（.sb3）・PenguinMod（.pmp）の作品を開いて、高速実行・豊富な拡張機能・日本語で頼めるFoamia AIで作品づくりができます。"/><meta name="robots" content="index,follow"><link rel="canonical" href="https://foamia.web.app/blocks/editor"><meta property="og:title" content="Foamia Blocks エディター｜無料のブロックプログラミング（Scratch互換）"><meta property="og:description" content="ブラウザで使える無料のブロックプログラミングエディター。Scratch（.sb3）・PenguinMod（.pmp）の作品を開いて、高速実行・豊富な拡張機能・日本語で頼めるFoamia AIで作品づくりができます。"><meta property="og:url" content="https://foamia.web.app/blocks/editor"><meta property="og:image" content="https://foamia.web.app/og.png"><meta property="og:type" content="website"><meta property="og:locale" content="ja_JP"><meta property="og:site_name" content="Foamia"><meta name="twitter:card" content="summary_large_image"><title>Foamia Blocks エディター｜無料のブロックプログラミング（Scratch互換）</title><link rel="apple-touch-icon" href="/blocks/images/apple-touch-icon.png" onerror="__fmAssetFb(this,'href',2)"><link rel="icon" type="image/x-icon" href="/favicon.ico" onerror="__fmAssetFb(this,'href',2)"><style>#splash {
+        position: absolute; width: 100%; height: 100%; top: 0; left: 0;
+        display: flex; align-items: center; justify-content: center;
+        font-family: "Helvetica Neue", Helvetica, Arial, sans-serif; color: #0F9D91;
+      }
+      .tw-loaded #splash, #splash-content { display: none; }
+      #splash[splash-theme="dark"] { background-color: #333; color: #fff; }
+      #splash-spinner:after {
+        content: " "; display: block; width: 64px; height: 64px;
+        border-radius: 50%; border: 6px solid; border-color: currentColor transparent currentColor transparent;
+        animation: splash-spinner 1.2s linear infinite;
+      }
+      @keyframes splash-spinner {
+        0% { transform: rotate(0deg); }
+        100% { transform: rotate(360deg); }
+      }</style><link rel="stylesheet" href="/blocks/mobile.css?v=3" onerror="__fmAssetFb(this,'href',2)"></head><body><div id="splash" aria-hidden="true"><noscript><h1>JavaScriptを有効にしてください</h1></noscript><div id="splash-content"><div id="splash-spinner"></div></div></div><script>(function() {
+        document.querySelector('#splash-content').style.display = 'block';
+        
+        try {var localTheme = localStorage.getItem('tw:theme');} catch (e) {}
+        if (localTheme ? localTheme === 'dark' : window.matchMedia('(prefers-color-scheme: dark)').matches) document.querySelector('#splash').setAttribute('splash-theme', 'dark');
+        
+      })();</script><div id="app"></div><script>
+/* Foamia: 「コミュニティに公開」— /blocks へ作品データを渡して公開ダイアログを開く */
+(function () {
+  'use strict';
+  function bytesToBase64(bytes) {
+    var binary = '';
+    var chunk = 0x8000;
+    for (var i = 0; i < bytes.length; i += chunk) {
+      binary += String.fromCharCode.apply(null, bytes.subarray(i, i + chunk));
+    }
+    return btoa(binary);
+  }
+  function readProjectTitle() {
+    try {
+      var input = document.querySelector('input[class*="project-title-input"]');
+      return input && input.value ? String(input.value).slice(0, 50) : '';
+    } catch (e) { return ''; }
+  }
+  function requestThumbnail() {
+    return new Promise(function (resolve) {
+      try {
+        var renderer = window.vm && window.vm.runtime && window.vm.runtime.renderer;
+        if (!renderer || !renderer.requestSnapshot) return resolve('');
+        var done = false;
+        renderer.requestSnapshot(function (uri) {
+          done = true;
+          try {
+            var img = new Image();
+            img.onload = function () {
+              try {
+                var canvas = document.createElement('canvas');
+                canvas.width = 320; canvas.height = 240;
+                var ctx = canvas.getContext('2d');
+                ctx.fillStyle = '#ffffff';
+                ctx.fillRect(0, 0, canvas.width, canvas.height);
+                ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+                resolve(canvas.toDataURL('image/jpeg', 0.75));
+              } catch (e) { resolve(''); }
+            };
+            img.onerror = function () { resolve(''); };
+            img.src = String(uri || '');
+          } catch (e) { resolve(''); }
+        });
+        setTimeout(function () { if (!done) resolve(''); }, 800);
+      } catch (e) { resolve(''); }
+    });
+  }
+  function contentToBytes(content) {
+    if (content instanceof ArrayBuffer) return Promise.resolve(new Uint8Array(content));
+    if (ArrayBuffer.isView(content)) {
+      return Promise.resolve(new Uint8Array(content.buffer, content.byteOffset, content.byteLength));
+    }
+    if (content && typeof content.arrayBuffer === 'function') {
+      return Promise.resolve(content.arrayBuffer()).then(contentToBytes);
+    }
+    return Promise.reject(new Error('作品データの形式を読み取れませんでした。もう一度保存してからお試しください。'));
+  }
+  function createShareId() {
+    var bytes = new Uint8Array(16);
+    try {
+      if (!window.crypto || typeof window.crypto.getRandomValues !== 'function') throw new Error('secure random unavailable');
+      window.crypto.getRandomValues(bytes);
+    } catch (_) {
+      for (var i = 0; i < bytes.length; i++) bytes[i] = Math.floor(Math.random() * 256);
+    }
+    return Array.prototype.map.call(bytes, function (value) { return value.toString(16).padStart(2, '0'); }).join('');
+  }
+  function persistSharePayload(payload, shareId) {
+    var saved = Object.assign({ savedAt: Date.now() }, payload);
+    var storageKey = 'foamia-blocks-share:' + shareId;
+    function localFallback() {
+      try {
+        if (saved.dataBase64.length >= 4 * 1024 * 1024) {
+          throw new Error('大きな作品データを一時保存できませんでした。ブラウザのストレージを確認してください。');
+        }
+        localStorage.setItem(storageKey, JSON.stringify(saved));
+        return Promise.resolve('localStorage');
+      } catch (e) {
+        return Promise.reject(e instanceof Error ? e : new Error('作品データを一時保存できませんでした。'));
+      }
+    }
+    if (!window.indexedDB || typeof window.indexedDB.open !== 'function') return localFallback();
+    return new Promise(function (resolve, reject) {
+      var request;
+      try { request = window.indexedDB.open('foamia-blocks-share-v1', 1); }
+      catch (_) { localFallback().then(resolve, reject); return; }
+      request.onupgradeneeded = function () {
+        var db = request.result;
+        if (!db.objectStoreNames.contains('pending')) db.createObjectStore('pending');
+      };
+      request.onerror = function () { localFallback().then(resolve, reject); };
+      request.onsuccess = function () {
+        var db = request.result;
+        var settled = false;
+        function fallback(error) {
+          if (settled) return;
+          settled = true;
+          try { db.close(); } catch (_) {}
+          localFallback().then(resolve, reject);
+        }
+        try {
+          var tx = db.transaction('pending', 'readwrite');
+          tx.objectStore('pending').put(saved, shareId);
+          tx.oncomplete = function () {
+            if (settled) return;
+            settled = true;
+            try { db.close(); } catch (_) {}
+            resolve('indexedDB');
+          };
+          tx.onerror = function () { fallback(tx.error); };
+          tx.onabort = function () { fallback(tx.error); };
+        } catch (e) { fallback(e); }
+      };
+    });
+  }
+  window.__foamiaPublishToCommunity = function (exportBlob) {
+    return function () {
+      if (typeof exportBlob !== 'function') return;
+      // ポップアップブロッカー対策: 新しいタブはユーザー操作の同期処理中に先に開く。
+      // データ生成・サムネイル取得などの非同期処理が終わってから window.open すると、
+      // ブラウザによってはユーザー操作と見なされず新しいタブがブロックされる。
+      var channel = null;
+      var ready = false;
+      var payload = null;
+      var sent = false;
+      var acknowledged = false;
+      var fallbackTimer = 0;
+      var storageReady = false;
+      var shareId = createShareId();
+      var shareUrl = '/blocks?share=' + encodeURIComponent(shareId);
+      function closeChannel() {
+        if (fallbackTimer) clearTimeout(fallbackTimer);
+        if (channel) { try { channel.close(); } catch (_) {} channel = null; }
+      }
+      function sendWhenReady() {
+        if (!channel || !ready || !payload || sent) return;
+        try { channel.postMessage(payload); sent = true; }
+        catch (_) {
+          closeChannel();
+          if (storageReady) window.location.href = shareUrl;
+          else window.alert('作品を転送できませんでした。もう一度お試しください。');
+        }
+      }
+      function startFallbackTimer(canNavigate) {
+        if (fallbackTimer) clearTimeout(fallbackTimer);
+        fallbackTimer = setTimeout(function () {
+          if (acknowledged) return;
+          closeChannel();
+          if (canNavigate) window.location.href = shareUrl;
+          else window.alert('作品データの一時保存に失敗し、転送先を確認できませんでした。エディターに戻ってもう一度お試しください。');
+        }, 12000);
+      }
+      try {
+        channel = new BroadcastChannel('foamia-blocks-share-' + shareId);
+        channel.onmessage = function (ev) {
+          var message = ev.data || {};
+          if (message.type === 'foamia-blocks-share-ready') {
+            ready = true;
+            sendWhenReady();
+          } else if (message.type === 'foamia-blocks-share-received') {
+            acknowledged = true;
+            closeChannel();
+          }
+        };
+        window.open(shareUrl, '_blank', 'noopener');
+      } catch (_) { channel = null; }
+
+      Promise.all([Promise.resolve().then(exportBlob), requestThumbnail()])
+        .then(function (results) {
+          var content = results[0];
+          if (!content) throw new Error('作品データを取得できませんでした。まず作品を保存できる状態にしてください。');
+          return contentToBytes(content).then(function (bytes) {
+            payload = {
+              type: 'foamia-blocks-publish',
+              format: 'sb3',
+              dataBase64: bytesToBase64(bytes),
+              thumbnail: results[1] || '',
+              title: readProjectTitle(),
+              description: '',
+              tags: ''
+            };
+            return persistSharePayload(payload, shareId).then(function (storage) {
+              storageReady = true;
+              return storage;
+            });
+          });
+        })
+        .then(function () {
+          if (!channel) {
+            window.location.href = shareUrl;
+            return;
+          }
+          sendWhenReady();
+          // 準備完了通知が届かなかった (ポップアップブロック等) 場合は、
+          // 保存済みデータを同じタブで開いて公開画面へ進める。
+          startFallbackTimer(true);
+        })
+        .catch(function (e) {
+          // ストレージに保存できなくても、既に開いた転送先があれば BroadcastChannel で直接渡す。
+          if (channel && payload) {
+            sendWhenReady();
+            startFallbackTimer(false);
+            return;
+          }
+          closeChannel();
+          window.alert('作品データを用意できませんでした: ' + ((e && e.message) || e));
+        });
+    };
+  };
+})();
+</script><script src="/app/config.js" onerror="__fmAssetFb(this,'src',2)"></script><script src="/app/report-review.js" onerror="__fmAssetFb(this,'src',2)"></script>
+<script src="/app/foamia-backend.js" onerror="__fmAssetFb(this,'src',2)"></script><script src="/app/account-session.js" type="module" onerror="__fmAssetFb(this,'src',2)"></script><script src="/blocks/js/vendors~addon-settings~credits~editor~embed~fullscreen~player~playground.adbce40a35f10dd08836.js" onerror="__fmAssetFb(this,'src',2)"></script><script src="/blocks/js/vendors~editor~embed~fullscreen~player~playground.690e9930b15b96c6412b.js" onerror="__fmAssetFb(this,'src',2)"></script><script src="/blocks/js/addon-settings~addons~editor~fullscreen~player~playground.1312e3373735f725ce10.js" onerror="__fmAssetFb(this,'src',2)"></script><script src="/blocks/js/editor~embed~fullscreen~player~playground.014c4dd695194f8c7b7a.js" onerror="__fmAssetFb(this,'src',2)"></script><script src="/blocks/js/editor.e3eab19965e034d70fce.js" onerror="__fmAssetFb(this,'src',2)"></script>
+
+<script>
+/* Foamia: コミュニティから「エディターで開く」 (?open=<projectId>) */
+(function () {
+  'use strict';
+  window.__foamiaOpenFromCommunity = true;
+  var match = /^[a-z0-9]{16}$/.exec((location.search.match(/[?&]open=([a-z0-9]{16})/) || [])[1] || '');
+  if (!match) return;
+  var projectId = match[1];
+  var toast = null;
+  function note(text, sticky) {
+    try {
+      if (!toast) {
+        toast = document.createElement('div');
+        toast.style.cssText = 'position:fixed;left:12px;right:12px;top:10px;z-index:2147483000;background:#12403b;color:#fff;padding:10px 14px;border-radius:10px;font:600 13px/1.5 sans-serif;box-shadow:0 4px 16px rgba(0,0,0,.3)';
+        document.body.appendChild(toast);
+      }
+      toast.textContent = text;
+      if (!sticky) setTimeout(function () { if (toast) { toast.remove(); toast = null; } }, 6000);
+    } catch (_) {}
+  }
+  var tries = 0;
+  var timer = setInterval(function () {
+    tries++;
+    if (window.vm && window.vm.runtime && window.FoamiaKit) {
+      clearInterval(timer);
+      start();
+    } else if (tries >= 240) {
+      clearInterval(timer);
+      note('エディターの起動がタイムアウトしました。ページを再読み込みしてお試しください。');
+    }
+  }, 250);
+  function start() {
+    note('コミュニティの作品を読み込んでいます…', true);
+    try {
+      window.FoamiaKit.get('community').projectData(projectId).then(function (buffer) {
+        return window.vm.loadProject(buffer);
+      }).then(function () {
+        note('作品を読み込みました。');
+      }).catch(function (error) {
+        note('作品を読み込めませんでした: ' + ((error && error.message) || '通信エラー'));
+      });
+    } catch (error) {
+      note('作品を読み込めませんでした。通信環境を確認してください。');
+    }
+  }
+})();
+</script><script defer src="/blocks/mobile.js?v=3" onerror="__fmAssetFb(this,'src',2)"></script></body></html>

@@ -1,0 +1,1166 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head><script>/* アセット読込失敗フォールバック(9.1.9.5): /assets を proxy しないオリジン(Nexora等)やfoamia.pages.dev障害時でも、foamia.web.app / foamia.pages.dev から再取得する。link/img は属性差し替え、script はノード差し替えで再実行する。 */window.__fmAssetFb=function(el,prop,step){try{step=step||1;if(!el||el.dataset&&el.dataset.fbe&&Number(el.dataset.fbe)>=step)return;if(el.dataset)el.dataset.fbe=String(step);var BASES=["__REL__","https://foamia.web.app","https://foamia.pages.dev"];var base=BASES[step-1];if(!base)return;var attrName=prop==="href"?"href":"src";var raw=el.getAttribute(attrName)||"";var path=raw;try{path=new URL(raw,location.href).pathname}catch(e){}if(!path||path.charAt(0)!=="/")return;var url=base==="__REL__"?path:base+path;var next=function(){window.__fmAssetFb(el,prop,step+1)};if(prop==="src"&&el.tagName==="SCRIPT"){var n=document.createElement("script");var attrs=el.attributes;for(var i=0;i<attrs.length;i++){var a=attrs[i];if(a.name==="src"||a.name==="onerror"||a.name==="data-fbe")continue;n.setAttribute(a.name,a.value)}if(!n.hasAttribute("async")&&!n.hasAttribute("defer"))n.async=false;n.dataset.fbe=String(step);n.onerror=next;n.src=url;if(el.parentNode)el.parentNode.replaceChild(n,el);}else{el.onerror=next;el.setAttribute(attrName,url);}}catch(e){}};</script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Foamia Blocks｜みんなの作品を遊ぼう・共有しよう</title>
+<link rel="canonical" href="https://foamia.web.app/blocks">
+<meta name="description" content="Foamia Blocks（Scratch・TurboWarp・PenguinMod互換ブロックエディター）で作った作品の共有コミュニティ。一覧・試遊は誰でも自由、公開にはFoamia Accountのログインが必要です。">
+<meta name="theme-color" content="#0F9D91">
+<link rel="icon" href="/favicon.ico" onerror="__fmAssetFb(this,'href',2)">
+<style>
+:root {
+  --brand: #0F9D91;
+  --brand-deep: #0E7A6E;
+  --brand-bright: #15B8A6;
+  --ink: #17211f;
+  --ink-soft: #3c4a47;
+  --paper: #f4f8f7;
+  --card: #ffffff;
+  --line: #dfe9e6;
+  --danger: #c0392b;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0;
+  font-family: "Hiragino Kaku Gothic ProN", "Hiragino Sans", "Noto Sans JP", "Yu Gothic UI", sans-serif;
+  background: var(--paper);
+  color: var(--ink);
+  font-size: clamp(14px, 1.6vw, 16px);
+  line-height: 1.65;
+}
+a { color: var(--brand-deep); }
+.navbar {
+  position: sticky; top: 0; z-index: 40;
+  background: var(--brand);
+  box-shadow: 0 1px 4px rgba(0, 0, 0, .18);
+}
+.navbar .inner {
+  max-width: 1080px; margin: 0 auto; padding: .45em clamp(12px, 3vw, 24px);
+  display: flex; align-items: center; gap: 1em; flex-wrap: wrap;
+}
+.navbar .brand { display: flex; align-items: center; gap: .5em; text-decoration: none; color: #fff; font-weight: 700; font-size: 1.05rem; }
+.navbar .brand img { width: 30px; height: 30px; border-radius: 6px; display: block; }
+.navbar nav { display: flex; gap: .2em; flex-wrap: wrap; margin-left: auto; align-items: center; }
+.navbar nav a {
+  color: #fff; text-decoration: none; padding: .35em .8em; border-radius: 6px;
+  font-size: clamp(.8rem, 1.6vw, .9rem); font-weight: 600;
+}
+.navbar nav a:hover { background: rgba(255, 255, 255, .18); }
+.navbar nav a.cta { background: #fff; color: var(--brand-deep); font-weight: 700; }
+.navbar nav a.cta:hover { background: #e6f4f2; color: var(--brand-deep); }
+.pagehead {
+  background: #fff; border-bottom: 1px solid var(--line);
+  padding: clamp(14px, 3vw, 22px) clamp(14px, 4vw, 32px);
+}
+.pagehead .inner { max-width: 1080px; margin: 0 auto; }
+.pagehead h1 { margin: 0; font-size: clamp(1.2rem, 3vw, 1.6rem); letter-spacing: .02em; }
+.pagehead p.lead { margin: .35em 0 0; font-size: clamp(.8rem, 1.8vw, .92rem); color: var(--ink-soft); }
+.pagehead .actions { margin-top: .8em; display: flex; flex-wrap: wrap; gap: .5em; }
+.pagehead .actions button, .pagehead .actions a {
+  display: inline-block; color: var(--brand-deep); cursor: pointer; font: inherit; font-weight: 600;
+  background: #fff; border: 1px solid var(--brand);
+  border-radius: 6px; padding: .35em .95em; font-size: clamp(.78rem, 1.6vw, .88rem); text-decoration: none;
+}
+.pagehead .actions button:hover, .pagehead .actions a:hover { background: #eef6f4; }
+main { max-width: 1080px; margin: 0 auto; padding: clamp(14px, 3vw, 26px) clamp(12px, 3vw, 24px); }
+.toolbar {
+  display: flex; flex-wrap: wrap; gap: .5em; align-items: center;
+  margin-bottom: 1em;
+}
+.toolbar .tabs { display: flex; flex-wrap: wrap; gap: .3em; }
+.toolbar button.tab {
+  border: 1px solid var(--line); background: #fff; color: var(--ink-soft);
+  border-radius: 6px; padding: .34em 1em; cursor: pointer; font-size: clamp(.78rem, 1.6vw, .88rem);
+}
+.toolbar button.tab[aria-selected="true"] { background: var(--brand); border-color: var(--brand); color: #fff; }
+.toolbar input[type="search"] {
+  flex: 1 1 200px; max-width: 340px; border: 1px solid var(--line); border-radius: 999px;
+  padding: .42em 1em; font-size: clamp(.82rem, 1.7vw, .9rem);
+}
+.tags { display: flex; flex-wrap: wrap; gap: .35em; margin: 0 0 1.1em; }
+.tags button {
+  border: 1px solid var(--line); background: #fff; border-radius: 999px;
+  padding: .18em .8em; font-size: clamp(.72rem, 1.5vw, .8rem); color: var(--ink-soft); cursor: pointer;
+}
+.tags button[aria-pressed="true"] { background: var(--brand-bright); border-color: var(--brand-bright); color: #fff; }
+.grid {
+  display: flex; flex-wrap: wrap; gap: 10px;
+}
+.card {
+  background: var(--card); border: 1px solid rgba(0, 0, 0, .1); border-radius: 4px;
+  width: 220px; padding: 8px 8px 6px;
+  cursor: pointer; display: flex; flex-direction: column;
+}
+.card:hover { box-shadow: 0 2px 10px rgba(0, 0, 0, .16); }
+.card:focus-visible { outline: 4px rgba(0, 0, 0, .25) solid; }
+.card .thumb {
+  aspect-ratio: 4 / 3; border-radius: 4px; overflow: hidden; background: linear-gradient(135deg, #e8f3f1, #d7e9e5);
+  display: flex; align-items: center; justify-content: center; color: var(--brand-deep); font-weight: 700;
+  font-size: 2.2rem;
+}
+.card .thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.card .body { padding-top: 6px; }
+.card .author-row { display: flex; gap: 8px; align-items: flex-start; }
+.card .avatar {
+  width: 32px; height: 32px; border-radius: 4px; flex: none;
+  background: #d7e9e5; color: var(--brand-deep); font-weight: 700; font-size: .95rem;
+  display: flex; align-items: center; justify-content: center; overflow: hidden;
+}
+.card .author-main { min-width: 0; flex: 1; }
+.card h3 { margin: 0; font-size: .95rem; line-height: 1.35; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.card .meta { color: var(--ink-soft); font-size: .76rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.card .stats { display: flex; gap: .6em; margin-top: .3em; font-size: .76rem; color: var(--ink-soft); }
+.empty { padding: 3em 1em; text-align: center; color: var(--ink-soft); }
+.note { background: #eef6f4; border: 1px solid var(--line); border-radius: 12px; padding: .8em 1em; margin: 0 0 1.2em; font-size: clamp(.76rem, 1.6vw, .85rem); color: var(--ink-soft); }
+/* モーダル共通 */
+.overlay {
+  position: fixed; inset: 0; background: rgba(16,35,33,.55); display: none;
+  align-items: flex-start; justify-content: center; padding: clamp(8px, 3vw, 40px); z-index: 50; overflow-y: auto;
+}
+.overlay.open { display: flex; }
+.dialog {
+  background: var(--card); border-radius: 8px; max-width: 720px; width: 100%;
+  padding: clamp(14px, 3vw, 24px); position: relative; margin: auto 0;
+}
+.dialog h2 { margin: 0 0 .5em; font-size: clamp(1.05rem, 2.6vw, 1.3rem); overflow-wrap: anywhere; }
+.dialog .close {
+  position: absolute; top: 10px; right: 10px; border: 1px solid var(--line); background: #fff;
+  border-radius: 999px; width: 2.1em; height: 2.1em; cursor: pointer; font-size: 1rem;
+}
+.thumb-lg { width: 100%; aspect-ratio: 4 / 3; border-radius: 12px; background: linear-gradient(135deg, #e8f3f1, #d7e9e5); display: flex; align-items: center; justify-content: center; color: var(--brand-deep); font-weight: 700; font-size: 2.2rem; overflow: hidden; }
+.thumb-lg img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.actions { display: flex; flex-wrap: wrap; gap: .5em; margin: 1em 0; }
+.actions button {
+  border: 1px solid var(--line); background: #fff; color: var(--ink); border-radius: 999px;
+  padding: .45em 1.1em; cursor: pointer; font-size: clamp(.8rem, 1.7vw, .88rem);
+}
+.actions button.primary { background: var(--brand); border-color: var(--brand); color: #fff; }
+.actions button.danger { color: var(--danger); border-color: #e4b6b0; }
+.actions button[disabled] { opacity: .55; cursor: not-allowed; }
+.desc { white-space: pre-wrap; overflow-wrap: anywhere; color: var(--ink-soft); font-size: clamp(.82rem, 1.7vw, .9rem); }
+.statline { color: var(--ink-soft); font-size: clamp(.76rem, 1.6vw, .84rem); }
+.tagline { display: flex; flex-wrap: wrap; gap: .35em; margin: .6em 0; }
+.tagline span { background: #eaf6f3; border-radius: 999px; padding: .12em .75em; font-size: clamp(.7rem, 1.5vw, .78rem); color: var(--brand-deep); }
+.versions { margin: .8em 0; font-size: clamp(.75rem, 1.6vw, .82rem); }
+.versions ul { margin: .3em 0 0; padding-left: 1.2em; }
+.playerbox { width: 100%; aspect-ratio: 4 / 3; background: #102321; border-radius: 12px; overflow: hidden; }
+.playerbox iframe { width: 100%; height: 100%; border: 0; display: block; }
+label.field { display: block; margin: .7em 0; font-size: clamp(.8rem, 1.7vw, .88rem); }
+label.field input, label.field textarea, label.field select {
+  width: 100%; margin-top: .25em; border: 1px solid var(--line); border-radius: 10px;
+  padding: .5em .7em; font-size: clamp(.82rem, 1.7vw, .9rem); font-family: inherit;
+}
+label.field textarea { min-height: 5.5em; resize: vertical; }
+.msg { border-radius: 10px; padding: .6em .9em; margin: .6em 0; font-size: clamp(.78rem, 1.6vw, .85rem); display: none; }
+.msg.show { display: block; }
+.msg.error { background: #fbeeed; border: 1px solid #e4b6b0; color: var(--danger); }
+.msg.ok { background: #eaf6f3; border: 1px solid #bcded7; color: var(--brand-deep); }
+footer.site { max-width: 1080px; margin: 0 auto; padding: 1.5em clamp(12px, 3vw, 24px) 3em; color: var(--ink-soft); font-size: clamp(.74rem, 1.5vw, .82rem); }
+.skeleton { color: var(--ink-soft); padding: 2em 0; text-align: center; }
+@media (max-width: 640px) {
+  .grid { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); }
+  .toolbar input[type="search"] { max-width: none; }
+  .playerbox { aspect-ratio: 4 / 3; }
+}
+
+.agree{display:block;padding-left:2em;text-indent:-2em;margin:.8em 0;font-size:.84rem;color:var(--ink-soft)}
+.agree input{margin:0 .45em 0 0;transform:translateY(1px);width:1.2em;height:1.2em}
+nav a[aria-current]{background:rgba(255,255,255,.22)}
+/* ── PenguinMod 風レイアウト ── */
+:root{--brand:#009ccc;--brand-deep:#00749a;--brand-bright:#00b8f0;--paper:#fff;--line:#d9e2ea}
+body{background:#fff}
+.navbar .inner{max-width:1200px;min-height:50px}
+.navbar nav{margin-left:0}
+.navsearch{flex:1 1 220px;min-width:0;border:0;border-radius:999px;padding:.45em 1.1em;font:inherit;background:#fff;color:var(--ink)}
+.pagehead{background:linear-gradient(135deg,#009ccc,#00c3ff);color:#fff;border:0}
+.pagehead .inner,main,footer.site{max-width:1200px}
+.pagehead p.lead{color:#fff}
+.pagehead .actions button,.pagehead .actions a{border-color:#fff;border-radius:999px}
+.box{border:1px solid var(--line);border-radius:10px;overflow:hidden;margin-bottom:18px}
+.box>h2{margin:0;padding:.55em 1em;font-size:1rem;background:#eef8fc;border-bottom:1px solid var(--line)}
+.box>.inbox{padding:12px}
+.row{display:flex;gap:10px;overflow-x:auto;padding-bottom:6px}
+.row .card{flex:0 0 220px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:12px}
+.grid .card,.row .card{width:auto;border-radius:8px}
+.grid:empty{display:none}
+.card:hover{border-color:var(--brand);transform:translateY(-2px)}
+.card .thumb,.thumb-lg{background:#e6f6fc}
+.card .avatar{background:#d5f0fa}
+.tagline span,.msg.ok,.note{background:#eef8fc;border-color:#bfe3f2}
+.dialog .thumb-lg,.dialog .playerbox{border-radius:8px}
+#detailOverlay .dialog{max-width:1000px}
+@media(min-width:800px){
+ #detailBody{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);column-gap:18px;align-items:start}
+ #detailBody>*{grid-column:1/-1}
+ #detailBody>h2{order:-2;padding-right:2.5em}
+ #detailBody>.statline{order:-1}
+ #detailBody>.thumb-lg{grid-column:1}
+ #detailBody>.desc{grid-column:2;background:#eef8fc;border-radius:8px;padding:12px;align-self:stretch;max-height:420px;overflow:auto}
+ #detailBody>.tagline{order:1}
+ #detailBody>.actions{order:2}
+ #detailBody>.msg,#detailBody>.versions,#detailBody>.versions~*{order:3}
+}
+#publishOverlay .dialog.drag{outline:3px dashed var(--brand)}
+@media(max-width:640px){.grid{grid-template-columns:repeat(auto-fill,minmax(145px,1fr))}.row .card{flex-basis:170px}}
+
+/* ── モバイル操作性 (2026-12-11 スマホ対応強化) ─────────────── */
+/* モーダル表示中は背景のスクロール・pull-to-refreshを止める */
+body:has(.overlay.open){overflow:hidden}
+body{overscroll-behavior-y:contain}
+html,body{touch-action:manipulation}
+/* 横スクロール列 (人気の作品) は指で止めやすい位置までスナップ */
+.row{scroll-snap-type:x proximity;-webkit-overflow-scrolling:touch}
+.row .card{scroll-snap-align:start}
+@media (pointer:coarse){
+  /* iOS: フォーカス時にページがズームするのを防ぐ (16px未満のinputで発動) */
+  body input[type="search"],body input[type="text"],body label.field input,
+  body label.field textarea,body label.field select,body textarea{font-size:16px}
+  /* タッチターゲットの拡大 */
+  body .toolbar button.tab,body .tags button{min-height:38px;padding:.4em 1em}
+  body .actions button,body .pagehead .actions button,body .pagehead .actions a{min-height:44px}
+  body .dialog .close{width:44px;height:44px;font-size:1.15rem}
+  body .card{padding:10px}
+  body .card .stats{font-size:.82rem}
+}
+/* 試遊モーダル: スマホではほぼ全画面 (ステージを大きく) */
+@media (max-width:640px){
+  #playerOverlay{padding:0;background:rgba(16,35,33,.94)}
+  #playerOverlay .dialog{max-width:none;width:100%;min-height:100dvh;border-radius:0;display:flex;flex-direction:column;padding:calc(env(safe-area-inset-top,0px) + 12px) 10px calc(env(safe-area-inset-bottom,0px) + 12px)}
+  #playerOverlay h2{flex:none;margin-bottom:.4em}
+  #playerOverlay .playerbox{flex:1;aspect-ratio:auto;min-height:0;border-radius:8px}
+  #playerOverlay .statline{flex:none}
+}
+</style>
+
+</head>
+<body>
+<header class="navbar">
+  <div class="inner">
+    <a class="brand" href="/blocks"><img src="/logo.svg" alt="" onerror="__fmAssetFb(this,'src',2)">Foamia Blocks</a>
+    <input type="search" class="navsearch" id="searchBox" placeholder="作品を検索（ / キー）" aria-label="作品を検索">
+    <nav>
+      <a href="/blocks" aria-current="page">作品</a>
+      <a href="/blocks/guidelines">ガイドライン</a>
+      <a href="/blocks/about">Foamia Blocksとは</a>
+      <a href="/accounts">アカウント</a>
+      <a href="/">Foamia Chat</a>
+      <a class="cta" href="/blocks/editor">エディターで作る</a>
+    </nav>
+  </div>
+</header>
+<div class="pagehead">
+  <div class="inner">
+    <h1>Foamia Blocks</h1>
+    <p class="lead">作ったゲームやアニメを公開して、みんなの作品を遊べるコミュニティ。閲覧と試遊はログイン不要、公開・いいね・コメントはFoamia Accountでログインして使えます。</p>
+    <div class="actions">
+      <button type="button" id="navPublish">作品を公開</button>
+      <button type="button" id="navMine">マイ作品・お気に入り</button>
+      <a href="/blocks/guidelines">ガイドライン</a>
+      <a href="/blocks/credits">クレジット・ライセンス</a>
+    </div>
+  </div>
+</div>
+<main>
+  <p class="note" id="loginNote">作品の公開・ダウンロード・いいね・コメントには <a href="https://foamia.web.app/accounts/" target="_blank" rel="noopener">Foamia Account</a> のログインが必要です。閲覧と試遊はログイン不要です。</p>
+  <section class="box" id="featuredBox" hidden><h2>🔥 人気の作品</h2><div class="inbox"><div class="row" id="featured"></div></div></section>
+  <section class="box"><h2 id="listTitle">すべての作品</h2><div class="inbox">
+  <div class="toolbar">
+    <div class="tabs" role="tablist" id="sortTabs">
+      <button class="tab" role="tab" data-sort="latest" aria-selected="true">新着</button>
+      <button class="tab" role="tab" data-sort="popular" aria-selected="false">人気</button>
+      <button class="tab" role="tab" data-sort="plays" aria-selected="false">再生数</button>
+      <button class="tab" role="tab" data-sort="download" aria-selected="false">DL数</button>
+    </div>
+  </div>
+  <div class="tags" id="tagRow"></div>
+  <div class="grid" id="grid"></div>
+  <div class="skeleton" id="gridStatus">読み込み中…</div>
+  <div style="text-align:center; margin: 1.2em 0;">
+    <button type="button" id="moreBtn" style="border:1px solid var(--line); background:#fff; border-radius:999px; padding:.45em 1.6em; cursor:pointer; display:none;">さらに読み込む</button>
+  </div>
+  </div></section>
+</main>
+
+<!-- 詳細モーダル -->
+<div class="overlay" id="detailOverlay" role="dialog" aria-modal="true" aria-label="作品の詳細">
+  <div class="dialog">
+    <button type="button" class="close" data-close="detailOverlay" aria-label="閉じる">×</button>
+    <div id="detailBody"></div>
+  </div>
+</div>
+
+<!-- プレイヤーモーダル -->
+<div class="overlay" id="playerOverlay" role="dialog" aria-modal="true" aria-label="作品の試遊">
+  <div class="dialog" style="max-width: 860px;">
+    <button type="button" class="close" data-close="playerOverlay" aria-label="閉じる">×</button>
+    <h2 id="playerTitle" style="font-size: clamp(.95rem, 2.2vw, 1.1rem);">試遊中…</h2>
+    <div class="playerbox"><iframe id="playerFrame" title="Foamia Blocks プレイヤー" sandbox="allow-scripts allow-pointer-lock" allowfullscreen allow="fullscreen; autoplay" referrerpolicy="no-referrer"></iframe></div>
+    <p class="statline" style="margin-top:.6em;">試遊中の作品はこの画面の中だけで動きます（チャットのログイン情報にはアクセスできません）。</p>
+  </div>
+</div>
+
+<!-- 公開モーダル -->
+<div class="overlay" id="publishOverlay" role="dialog" aria-modal="true" aria-label="作品を公開">
+  <div class="dialog">
+    <button type="button" class="close" data-close="publishOverlay" aria-label="閉じる">×</button>
+    <h2>作品を公開</h2>
+    <p class="statline">Scratch 3 の .sb3 / PenguinMod の .pmp ファイル（20MBまで）を選ぶか、エディターの「共有」からそのまま送れます。公開時にサーバーで自動で圧縮され、圧縮後3MB以内なら公開できます。</p>
+    <div class="msg" id="publishMsg"></div>
+    <label class="field">プロジェクトファイル (.sb3 / .pmp)
+      <input type="file" id="publishFile" accept=".sb3,.pmp">
+    </label>
+    <label class="field">タイトル（50文字まで）
+      <input type="text" id="publishTitle" maxlength="50" placeholder="作品名">
+    </label>
+    <label class="field">説明（2000文字まで）
+      <textarea id="publishDesc" maxlength="2000" placeholder="遊び方やこだわりポイントなど"></textarea>
+    </label>
+    <label class="field">タグ（カンマ区切り・最大5個）
+      <input type="text" id="publishTags" placeholder="アクション,パズル,音楽">
+    </label>
+    <label class="field">版メモ（今回の変更点・300文字まで）
+      <input type="text" id="publishNotes" maxlength="300" placeholder="初公開">
+    </label>
+    <label class="agree"><input type="checkbox" id="publishAgree"> 自分で作った作品（または公開の許可を得た作品）で、<a href="/blocks/guidelines" target="_blank" rel="noopener">コミュニティガイドライン</a>に沿っていることを確認しました。</label>
+    <div class="actions">
+      <button type="button" class="primary" id="publishGo">公開する</button>
+      <button type="button" id="publishCancel" data-close="publishOverlay">キャンセル</button>
+    </div>
+  </div>
+</div>
+
+<!-- 再公開 (更新) モーダル -->
+<div class="overlay" id="updateOverlay" role="dialog" aria-modal="true" aria-label="作品を更新">
+  <div class="dialog">
+    <button type="button" class="close" data-close="updateOverlay" aria-label="閉じる">×</button>
+    <h2>作品を更新 <span class="statline" id="updateTarget"></span></h2>
+    <p class="statline">新しい版として保存されます（旧版も履歴に残り、最大10版まで）。公開時にサーバーで自動圧縮され、圧縮後3MB以内ならOKです。</p>
+    <div class="msg" id="updateMsg"></div>
+    <label class="field">プロジェクトファイル (.sb3 / .pmp)
+      <input type="file" id="updateFile" accept=".sb3,.pmp">
+    </label>
+    <label class="field">版メモ（300文字まで）
+      <input type="text" id="updateNotes" maxlength="300" placeholder="何を変えたか">
+    </label>
+    <div class="actions">
+      <button type="button" class="primary" id="updateGo">この版で更新</button>
+      <button type="button" data-close="updateOverlay">キャンセル</button>
+    </div>
+  </div>
+</div>
+
+<!-- 通報モーダル -->
+<div class="overlay" id="reportOverlay" role="dialog" aria-modal="true" aria-label="作品を通報">
+  <div class="dialog">
+    <button type="button" class="close" data-close="reportOverlay" aria-label="閉じる">×</button>
+    <h2>作品を通報</h2>
+    <div class="msg" id="reportMsg"></div>
+    <label class="field">理由
+      <select id="reportReason">
+        <option value="inappropriate">不適切な内容（暴力・性的表現・個人情報・誹謗中傷など）</option>
+        <option value="copyright">著作権・他人の権利の侵害</option>
+        <option value="spam">スパム・広告</option>
+        <option value="other">その他</option>
+      </select>
+    </label>
+    <label class="field">詳細（1000文字まで）
+      <textarea id="reportDetails" maxlength="1000" placeholder="問題の内容を教えてください"></textarea>
+    </label>
+    <div class="actions">
+      <button type="button" class="primary" id="reportGo">通報を送信</button>
+      <button type="button" data-close="reportOverlay">キャンセル</button>
+    </div>
+  </div>
+</div>
+
+<footer class="site">
+  <p>Foamia Blocks は TurboWarp（GPL-3.0）および PenguinMod をベースにしたScratch互換ブロックエディターです。Scratch は Scratch Foundation の商標です。コミュニティに投稿された作品の内容は投稿者が責任を負います。不適切な作品は<a href="#" id="footerReport">通報</a>してください。</p>
+  <p><a href="/blocks/guidelines">コミュニティガイドライン</a> ・ <a href="/terms">利用規約</a> ・ <a href="/privacy">プライバシー</a> ・ <a href="/safety">安全</a> ・ <a href="/contact">お問い合わせ</a> ・ <a href="/blocks/credits">クレジット</a> ・ <a href="/">Foamia Chat</a> ・ <a href="/blocks/editor">エディター</a></p>
+</footer>
+
+<script src="/app/config.js" onerror="__fmAssetFb(this,'src',2)"></script>
+<script src="/app/report-review.js" onerror="__fmAssetFb(this,'src',2)"></script>
+<script src="/app/foamia-backend.js" onerror="__fmAssetFb(this,'src',2)"></script>
+<script src="/app/accounts-firebase-config.js" onerror="__fmAssetFb(this,'src',2)"></script>
+<script src="/app/account-session.js" type="module" onerror="__fmAssetFb(this,'src',2)"></script>
+<script>
+(function () {
+  'use strict';
+  var api = FoamiaKit.get('community');
+  var workerBase = String(FoamiaKit.get('workerClient').base || '').replace(/\/+$/, '');
+  function thumbnailUrl(projectId) { return workerBase + '/__community/projects/' + encodeURIComponent(projectId) + '/thumbnail'; }
+  var el = function (id) { return document.getElementById(id); };
+  var state = { sort: 'latest', tag: '', q: '', page: 1, projects: [], detail: null, pendingShare: null, playerProject: null };
+
+  function show(elId, text, kind) {
+    var box = el(elId);
+    box.className = 'msg show ' + (kind || 'error');
+    box.textContent = text;
+  }
+  function hideMsg(elId) { el(elId).className = 'msg'; }
+  function openOverlay(id) { el(id).classList.add('open'); }
+  function closeOverlay(id) {
+    el(id).classList.remove('open');
+    if (id === 'detailOverlay' && /^#p=/.test(location.hash)) history.replaceState(null, '', location.pathname + location.search);
+    if (id === 'playerOverlay') { el('playerFrame').src = 'about:blank'; state.playerProject = null; }
+  }
+  Array.prototype.forEach.call(document.querySelectorAll('[data-close]'), function (btn) {
+    btn.addEventListener('click', function () { closeOverlay(btn.getAttribute('data-close')); });
+  });
+  Array.prototype.forEach.call(document.querySelectorAll('.overlay'), function (ov) {
+    ov.addEventListener('click', function (ev) { if (ev.target === ov) closeOverlay(ov.id); });
+  });
+
+  function authenticated() {
+    try { return Boolean(window.__foamiaAccountSession && window.__foamiaAccountSession.isAuthenticated()); } catch (_) { return false; }
+  }
+  function requireLoginMessage() {
+    return 'この操作にはFoamia Accountへのログインが必要です。Foamia Account にログインしてから、もう一度お試しください。';
+  }
+
+  function readDeviceToken() { return api.readDeviceToken(); }
+
+  /* ── 一覧 ── */
+  function cardNode(project) {
+    var card = document.createElement('div');
+    card.className = 'card';
+    card.setAttribute('role', 'button');
+    card.tabIndex = 0;
+    var thumb = document.createElement('div');
+    thumb.className = 'thumb';
+    var img = document.createElement('img');
+    img.alt = '';
+    img.loading = 'lazy';
+    img.src = thumbnailUrl(project.projectId);
+    img.onerror = function () { thumb.textContent = '⬢'; img.remove(); };
+    thumb.appendChild(img);
+    var body = document.createElement('div');
+    body.className = 'body';
+    var authorRow = document.createElement('div');
+    authorRow.className = 'author-row';
+    var avatar = document.createElement('div');
+    avatar.className = 'avatar';
+    avatar.textContent = (project.ownerName || 'ゲ').slice(0, 1);
+    var authorMain = document.createElement('div');
+    authorMain.className = 'author-main';
+    var h3 = document.createElement('h3');
+    h3.textContent = project.title || '(無題)';
+    h3.title = project.title || '';
+    var meta = document.createElement('div');
+    meta.className = 'meta';
+    var dateText = project.updatedAt ? new Date(project.updatedAt).toLocaleDateString('ja-JP') : '';
+    meta.textContent = (project.ownerName || 'ゲスト') + (dateText ? ' ・ ' + dateText : '') + (project.tags.length ? ' ・ ' + project.tags.join(', ') : '');
+    authorMain.appendChild(h3);
+    authorMain.appendChild(meta);
+    authorRow.appendChild(avatar);
+    authorRow.appendChild(authorMain);
+    body.appendChild(authorRow);
+    var stats = document.createElement('div');
+    stats.className = 'stats';
+    var likeStat = document.createElement('span');
+    likeStat.textContent = '♥ ' + project.likes;
+    var playStat = document.createElement('span');
+    playStat.textContent = '▶ ' + project.plays;
+    var dlStat = document.createElement('span');
+    dlStat.textContent = '⬇ ' + project.downloads;
+    var commentStat = document.createElement('span');
+    commentStat.textContent = '💬 ' + project.comments;
+    stats.appendChild(likeStat);
+    stats.appendChild(playStat);
+    stats.appendChild(dlStat);
+    stats.appendChild(commentStat);
+    body.appendChild(stats);
+    card.appendChild(thumb);
+    card.appendChild(body);
+    var open = function () { var h = '#p=' + project.projectId; if (location.hash === h) openDetail(project.projectId); else location.hash = h; };
+    card.addEventListener('click', open);
+    card.addEventListener('keydown', function (ev) { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); open(); } });
+    return card;
+  }
+
+  function loadTags() {
+    api.tags().then(function (data) {
+      var row = el('tagRow');
+      row.textContent = '';
+      (data.tags || []).slice(0, 14).forEach(function (tag) {
+        var btn = document.createElement('button');
+        btn.type = 'button';
+        btn.textContent = '#' + tag.tag + ' (' + tag.count + ')';
+        btn.setAttribute('aria-pressed', state.tag === tag.tag ? 'true' : 'false');
+        btn.addEventListener('click', function () {
+          state.tag = state.tag === tag.tag ? '' : tag.tag;
+          state.page = 1;
+          loadList(true);
+          loadTags();
+        });
+        row.appendChild(btn);
+      });
+    }).catch(function () {});
+  }
+
+  function loadList(reset) {
+    var status = el('gridStatus');
+    var seq = state.seq = (state.seq || 0) + 1;
+    syncUrl();
+    el('listTitle').textContent = state.q ? '「' + state.q + '」の検索結果' : state.tag ? '#' + state.tag + ' の作品' : 'すべての作品';
+    el('featuredBox').hidden = Boolean(state.q || state.tag) || !el('featured').children.length;
+    status.style.display = 'block';
+    status.textContent = reset ? '読み込み中…' : 'さらに読み込み中…';
+    el('moreBtn').disabled = true;
+    api.list({ sort: state.sort, tag: state.tag, q: state.q, page: state.page }).then(function (data) {
+      if (seq !== state.seq) return;
+      var grid = el('grid');
+      if (reset) { grid.textContent = ''; state.projects = []; }
+      var pageProjects = Array.isArray(data.projects) ? data.projects : [];
+      state.projects = state.projects.concat(pageProjects);
+      pageProjects.forEach(function (project) { grid.appendChild(cardNode(project)); });
+      var empty = grid.children.length === 0;
+      status.textContent = empty ? 'まだ作品がありません。最初の作品を公開してみませんか？' : '';
+      status.style.display = empty ? 'block' : 'none';
+      var hasMore = typeof data.hasMore === 'boolean' ? data.hasMore : pageProjects.length >= 20;
+      el('moreBtn').style.display = hasMore ? 'inline-block' : 'none';
+      el('moreBtn').disabled = false;
+    }).catch(function (error) {
+      if (seq !== state.seq) return;
+      if (!reset && state.page > 1) state.page -= 1;
+      el('moreBtn').disabled = false;
+      status.style.display = 'block';
+      status.textContent = '一覧を読み込めませんでした: ' + (error && error.message || '');
+    });
+  }
+
+  Array.prototype.forEach.call(document.querySelectorAll('#sortTabs .tab'), function (tab) {
+    tab.addEventListener('click', function () {
+      Array.prototype.forEach.call(document.querySelectorAll('#sortTabs .tab'), function (t) { t.setAttribute('aria-selected', 'false'); });
+      tab.setAttribute('aria-selected', 'true');
+      state.sort = tab.getAttribute('data-sort');
+      state.page = 1;
+      loadList(true);
+    });
+  });
+  el('moreBtn').addEventListener('click', function () { state.page += 1; loadList(false); });
+
+  /* ── 詳細 ── */
+  function openDetail(projectId) {
+    api.detail(projectId).then(function (data) {
+      state.detail = data;
+      renderDetail(data);
+      openOverlay('detailOverlay');
+    }).catch(function (error) {
+      alert(error && error.message || '作品を読み込めませんでした。');
+      if (location.hash.indexOf('p=') === 1) history.replaceState(null, '', location.pathname);
+    });
+  }
+
+  function renderDetail(data) {
+    var project = data.project;
+    var body = el('detailBody');
+    body.textContent = '';
+    var thumb = document.createElement('div');
+    thumb.className = 'thumb-lg';
+    if (project.hasThumbnail) {
+      var img = document.createElement('img');
+      img.alt = '';
+      img.src = thumbnailUrl(project.projectId);
+      img.onerror = function () { thumb.textContent = '⬢'; };
+      thumb.appendChild(img);
+    } else { thumb.textContent = '⬢'; }
+    var h2 = document.createElement('h2');
+    h2.textContent = project.title;
+    var statline = document.createElement('div');
+    statline.className = 'statline';
+    statline.textContent = 'by ' + (project.ownerName || 'ゲスト') + ' ・ ♥ ' + project.likes + ' ・ ▶ ' + project.plays + ' ・ ⬇ ' + project.downloads + ' ・ 更新: ' + new Date(project.updatedAt).toLocaleString('ja-JP');
+    var tagline = document.createElement('div');
+    tagline.className = 'tagline';
+    project.tags.forEach(function (tag) {
+      var span = document.createElement('span');
+      span.textContent = '#' + tag;
+      tagline.appendChild(span);
+    });
+    var desc = document.createElement('div');
+    desc.className = 'desc';
+    desc.textContent = project.description || '(説明はありません)';
+
+    var actions = document.createElement('div');
+    actions.className = 'actions';
+    function addBtn(label, cls, handler) {
+      var btn = document.createElement('button');
+      btn.type = 'button';
+      btn.textContent = label;
+      if (cls) btn.className = cls;
+      btn.addEventListener('click', handler);
+      actions.appendChild(btn);
+      return btn;
+    }
+    addBtn('▶ 試遊', 'primary', function () { startPlay(project.projectId, project.title); });
+    addBtn('✎ エディターで開く', '', function () {
+      window.open('/blocks/editor?open=' + project.projectId, '_blank', 'noopener');
+    });
+    addBtn('⬇ ダウンロード', '', function () {
+      if (!authenticated()) { showDetailMsg(requireLoginMessage()); return; }
+      api.download(project.projectId).then(function (result) {
+        var blob = new Blob([result.buffer], { type: 'application/zip' });
+        var a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = (project.title || 'project').replace(/[\\/:*?"<>|]+/g, '_') + '.' + (result.format === 'pmp' ? 'pmp' : 'sb3');
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(function () { URL.revokeObjectURL(a.href); }, 5000);
+        showDetailMsg('ダウンロードを開始しました。', 'ok');
+      }).catch(function (error) { showDetailMsg(error && error.message || 'ダウンロードに失敗しました。'); });
+    });
+    var likeBtn = addBtn((data.viewer.liked ? '♥ いいね済み' : '♡ いいね') + ' (' + project.likes + ')', '', function () {
+      if (!authenticated()) { showDetailMsg(requireLoginMessage()); return; }
+      api.like(project.projectId, !data.viewer.liked).then(function (res) {
+        data.viewer.liked = res.active;
+        project.likes = res.count;
+        renderDetail(data);
+      }).catch(function (error) { showDetailMsg(error && error.message || 'いいねに失敗しました。'); });
+    });
+    var favBtn = addBtn((data.viewer.favorited ? '★ お気に入り済み' : '☆ お気に入り'), '', function () {
+      if (!authenticated()) { showDetailMsg(requireLoginMessage()); return; }
+      api.favorite(project.projectId, !data.viewer.favorited).then(function (res) {
+        data.viewer.favorited = res.active;
+        renderDetail(data);
+      }).catch(function (error) { showDetailMsg(error && error.message || 'お気に入りに失敗しました。'); });
+    });
+    addBtn('🔗 リンクをコピー', '', function () {
+      var url = location.origin + location.pathname + '#p=' + project.projectId;
+      Promise.resolve().then(function () { return navigator.clipboard.writeText(url); }).then(function () { showDetailMsg('リンクをコピーしました。', 'ok'); }).catch(function () { showDetailMsg(url, 'ok'); });
+    });
+    addBtn('⚑ 通報', 'danger', function () {
+      if (!authenticated()) { showDetailMsg(requireLoginMessage()); return; }
+      el('reportReason').value = 'inappropriate';
+      el('reportDetails').value = '';
+      hideMsg('reportMsg');
+      openOverlay('reportOverlay');
+    });
+    if (data.viewer.isOwner) {
+      addBtn('⬆ 更新 (新しい版)', '', function () {
+        el('updateTarget').textContent = '「' + project.title + '」';
+        hideMsg('updateMsg');
+        openOverlay('updateOverlay');
+      });
+      addBtn('🗑 削除', 'danger', function () {
+        if (!window.confirm('「' + project.title + '」を削除しますか？(90日後に完全削除されます)')) return;
+        api.remove(project.projectId).then(function () {
+          closeOverlay('detailOverlay');
+          loadList(true);
+          loadTags();
+        }).catch(function (error) { showDetailMsg(error && error.message || '削除に失敗しました。'); });
+      });
+    }
+
+    var versions = document.createElement('div');
+    versions.className = 'versions';
+    versions.textContent = '版履歴 (最新 v' + project.latestVersion + ')';
+    var ul = document.createElement('ul');
+    project.versions.forEach(function (v) {
+      var li = document.createElement('li');
+      li.textContent = 'v' + v.version + ' (' + (v.format === 'pmp' ? '.pmp' : '.sb3') + ') — ' + (v.sizeBytes / 1024).toFixed(0) + 'KB' + (v.notes ? ' — ' + v.notes : '') + ' (' + new Date(v.publishedAt).toLocaleDateString('ja-JP') + ')';
+      ul.appendChild(li);
+    });
+    versions.appendChild(ul);
+
+    body.appendChild(thumb);
+    body.appendChild(h2);
+    body.appendChild(statline);
+    body.appendChild(tagline);
+    body.appendChild(desc);
+    body.appendChild(actions);
+    body.appendChild(versions);
+    body.appendChild(buildComments(project.projectId));
+    el('detailOverlay').classList.add('open');
+  }
+
+  function showDetailMsg(text, kind) {
+    var box = el('detailBody').querySelector('.msg');
+    if (!box) {
+      box = document.createElement('div');
+      box.className = 'msg';
+      el('detailBody').insertBefore(box, el('detailBody').querySelector('.actions'));
+    }
+    box.className = 'msg show ' + (kind || 'error');
+    box.textContent = text;
+  }
+
+  function buildComments(projectId) {
+    var wrap = document.createElement('div');
+    var head = document.createElement('h3');
+    head.textContent = 'コメント';
+    head.style.fontSize = '1rem';
+    var list = document.createElement('div');
+    var form = document.createElement('div');
+    form.style.marginTop = '.5em';
+    var input = document.createElement('textarea');
+    input.placeholder = authenticated() ? 'コメントを書く (500文字まで)' : 'コメントするにはログインが必要です';
+    input.maxLength = 500;
+    input.style.width = '100%';
+    input.style.minHeight = '3.5em';
+    input.style.border = '1px solid var(--line)';
+    input.style.borderRadius = '10px';
+    input.style.padding = '.5em .7em';
+    input.disabled = !authenticated();
+    var send = document.createElement('button');
+    send.type = 'button';
+    send.textContent = '送信';
+    send.className = '';
+    send.style.cssText = 'margin-top:.4em; border:1px solid var(--line); background:#fff; border-radius:999px; padding:.35em 1.2em; cursor:pointer;';
+    if (!authenticated()) send.disabled = true;
+    send.addEventListener('click', function () {
+      var text = input.value.trim();
+      if (!text) return;
+      send.disabled = true;
+      api.addComment(projectId, text).then(function () {
+        input.value = '';
+        return api.detail(projectId).then(function (data) { state.detail = data; renderComments(data); });
+      }).catch(function (error) {
+        alert(error && error.message || 'コメントに失敗しました。');
+      }).then(function () { send.disabled = false; });
+    });
+    form.appendChild(input);
+    form.appendChild(send);
+    wrap.appendChild(head);
+    wrap.appendChild(list);
+    wrap.appendChild(form);
+    renderCommentsInto(list, projectId);
+    return wrap;
+  }
+  function renderCommentsInto(list, projectId) {
+    api.comments(projectId).then(function (data) {
+      list.textContent = '';
+      (data.comments || []).forEach(function (comment) {
+        if (comment.removed) return;
+        var item = document.createElement('div');
+        item.style.cssText = 'border-top:1px solid var(--line); padding:.5em 0; font-size:clamp(.8rem,1.6vw,.86rem);';
+        var meta = document.createElement('div');
+        meta.className = 'statline';
+        meta.textContent = comment.name + ' ・ ' + new Date(comment.createdAt).toLocaleString('ja-JP');
+        var text = document.createElement('div');
+        text.style.whiteSpace = 'pre-wrap';
+        text.style.overflowWrap = 'anywhere';
+        text.textContent = comment.body;
+        item.appendChild(meta);
+        item.appendChild(text);
+        list.appendChild(item);
+      });
+      if (!(data.comments || []).filter(function (c) { return !c.removed; }).length) {
+        var empty = document.createElement('div');
+        empty.className = 'statline';
+        empty.textContent = 'まだコメントはありません。';
+        list.appendChild(empty);
+      }
+    }).catch(function () {});
+  }
+  /* ── 試遊 ── */
+  function startPlay(projectId, title) {
+    el('playerTitle').textContent = '読み込み中… ' + (title || '');
+    state.playerProject = { projectId: projectId, title: title || '無題の作品', bytes: null, frameReady: false, sent: false, loaded: false, failed: false };
+    el('playerFrame').src = '/blocks/player/index.html?src=community';
+    openOverlay('playerOverlay');
+    api.projectData(projectId).then(function (buffer) {
+      if (!state.playerProject || state.playerProject.projectId !== projectId) return;
+      state.playerProject.bytes = buffer;
+      el('playerTitle').textContent = title || '無題の作品';
+      trySendToPlayer();
+    }).catch(function (error) {
+      if (!state.playerProject || state.playerProject.projectId !== projectId) return;
+      el('playerTitle').textContent = '読み込めませんでした';
+      alert(error && error.message || 'プロジェクトを取得できませんでした。');
+      closeOverlay('playerOverlay');
+    });
+  }
+  function trySendToPlayer() {
+    var frame = el('playerFrame');
+    if (!state.playerProject || state.playerProject.sent || state.playerProject.failed || !state.playerProject.frameReady || !state.playerProject.bytes || !frame.contentWindow) return;
+    try {
+      frame.contentWindow.postMessage({ type: 'foamia-load-project', data: state.playerProject.bytes, title: el('playerTitle').textContent }, '*');
+      state.playerProject.sent = true;
+    } catch (_) {}
+  }
+  el('playerFrame').addEventListener('load', function () {
+    if (state.playerProject) state.playerProject.frameReady = true;
+    trySendToPlayer();
+  });
+  window.addEventListener('message', function (event) {
+    var frame = el('playerFrame');
+    if (!frame || event.source !== frame.contentWindow || !state.playerProject || !state.playerProject.sent) return;
+    var message = event.data || {};
+    if (message.type === 'foamia-load-project-loaded') {
+      if (state.playerProject.loaded || state.playerProject.failed) return;
+      state.playerProject.loaded = true;
+      el('playerTitle').textContent = state.playerProject.title;
+      api.play(state.playerProject.projectId).catch(function () {});
+    } else if (message.type === 'foamia-load-project-error') {
+      if (state.playerProject.loaded || state.playerProject.failed) return;
+      state.playerProject.failed = true;
+      el('playerTitle').textContent = '読み込みに失敗しました: ' + String(message.message || '作品データを開けませんでした。').slice(0, 140);
+    }
+  });
+
+  /* ── 公開 ── */
+  function openPublish(prefill) {
+    if (!authenticated()) {
+      show('publishMsg', requireLoginMessage());
+    } else { hideMsg('publishMsg'); }
+    el('publishFile').value = '';
+    if (prefill) {
+      if (prefill.title) el('publishTitle').value = prefill.title;
+      if (prefill.description) el('publishDesc').value = prefill.description;
+      if (prefill.tags) el('publishTags').value = prefill.tags;
+    } else {
+      el('publishTitle').value = '';
+      el('publishDesc').value = '';
+      el('publishTags').value = '';
+    }
+    el('publishNotes').value = '';
+    el('publishAgree').checked = false;
+    state.pendingShare = prefill && prefill.dataBase64 ? prefill : null;
+    if (state.pendingShare && authenticated()) show('publishMsg', 'エディターから作品を受け取りました。内容を確認して公開してください。', 'ok');
+    openOverlay('publishOverlay');
+  }
+  el('navPublish').addEventListener('click', function () { openPublish(null); });
+  el('publishCancel').addEventListener('click', function () {
+    if (el('publishGo').disabled) return;
+    state.pendingShare = null;
+    hideMsg('publishMsg');
+    closeOverlay('publishOverlay');
+  });
+
+  function readFileAsBase64(file, callback) {
+    if (!file) { callback(null, 'ファイルを選んでください。'); return; }
+    if (!/\.(sb3|pmp)$/i.test(file.name || '')) { callback(null, '.sb3 または .pmp のファイルを選んでください。'); return; }
+    if (file.size > 20 * 1024 * 1024) { callback(null, 'ファイルが大きすぎます (20MBまで)。'); return; }
+    var reader = new FileReader();
+    reader.onload = function () { callback(new Uint8Array(reader.result), null, /\.pmp$/i.test(file.name || '') ? 'pmp' : 'sb3'); };
+    reader.onerror = function () { callback(null, 'ファイルを読み込めませんでした。'); };
+    reader.readAsArrayBuffer(file);
+  }
+  function bytesToBase64(bytes) {
+    var binary = '';
+    var chunk = 0x8000;
+    for (var i = 0; i < bytes.length; i += chunk) {
+      binary += String.fromCharCode.apply(null, bytes.subarray(i, i + chunk));
+    }
+    return btoa(binary);
+  }
+
+  el('publishGo').addEventListener('click', function () {
+    var go = el('publishGo');
+    hideMsg('publishMsg');
+    if (!el('publishAgree').checked) { show('publishMsg', '公開するには、ガイドラインへの同意にチェックを入れてください。'); return; }
+    var title = el('publishTitle').value.trim();
+    if (!title) { show('publishMsg', 'タイトルを入力してください。'); return; }
+    function doPublish(dataBase64, thumbnail, format) {
+      go.disabled = true;
+      api.publish({
+        title: title,
+        description: el('publishDesc').value.trim(),
+        tags: el('publishTags').value.split(/[,、\s]+/).filter(Boolean),
+        notes: el('publishNotes').value.trim() || '初公開',
+        thumbnail: thumbnail || '',
+        format: format === 'pmp' ? 'pmp' : 'sb3',
+        dataBase64: dataBase64
+      }).then(function (res) {
+        go.disabled = false;
+        closeOverlay('publishOverlay');
+        state.page = 1;
+        loadList(true);
+        loadTags();
+        alert('公開しました!  URLは /blocks#p=' + res.projectId);
+        location.hash = 'p=' + encodeURIComponent(res.projectId);
+      }).catch(function (error) {
+        go.disabled = false;
+        var message = error && error.message || '公開に失敗しました。';
+        if (error && error.code === 'login_required') message = requireLoginMessage();
+        show('publishMsg', message);
+      });
+    }
+    if (state.pendingShare) {
+      doPublish(state.pendingShare.dataBase64, state.pendingShare.thumbnail, state.pendingShare.format || 'sb3');
+      return;
+    }
+    var file = el('publishFile').files && el('publishFile').files[0];
+    readFileAsBase64(file, function (bytes, error, format) {
+      if (error) { show('publishMsg', error); return; }
+      doPublish(bytesToBase64(bytes), '', format);
+    });
+  });
+
+  /* ── 更新 (再公開) ── */
+  el('updateGo').addEventListener('click', function () {
+    if (!state.detail) return;
+    var projectId = state.detail.project.projectId;
+    var file = el('updateFile').files && el('updateFile').files[0];
+    readFileAsBase64(file, function (bytes, error, format) {
+      if (error) { show('updateMsg', error); return; }
+      el('updateGo').disabled = true;
+      api.update(projectId, {
+        dataBase64: bytesToBase64(bytes),
+        format: format,
+        notes: el('updateNotes').value.trim()
+      }).then(function () {
+        el('updateGo').disabled = false;
+        closeOverlay('updateOverlay');
+        return api.detail(projectId).then(function (data) { state.detail = data; renderDetail(data); });
+      }).catch(function (error) {
+        el('updateGo').disabled = false;
+        show('updateMsg', error && error.message || '更新に失敗しました。');
+      });
+    });
+  });
+
+  /* ── 通報 ── */
+  el('reportGo').addEventListener('click', function () {
+    if (!state.detail) return;
+    el('reportGo').disabled = true;
+    api.report(state.detail.project.projectId, el('reportReason').value, el('reportDetails').value.trim()).then(function () {
+      el('reportGo').disabled = false;
+      closeOverlay('reportOverlay');
+      alert('通報を受け付けました。確認ありがとうございます。');
+    }).catch(function (error) {
+      el('reportGo').disabled = false;
+      show('reportMsg', error && error.message || '通報に失敗しました。');
+    });
+  });
+  el('footerReport').addEventListener('click', function (ev) {
+    ev.preventDefault();
+    if (!state.detail) { alert('先に作品を開いてから通報してください。'); return; }
+    if (!authenticated()) { alert(requireLoginMessage()); return; }
+    openOverlay('reportOverlay');
+  });
+
+  /* ── マイ作品 ── */
+  el('navMine').addEventListener('click', function () {
+    if (!authenticated()) { alert(requireLoginMessage()); return; }
+    api.myProjects().then(function (data) {
+      var grid = el('grid');
+      grid.textContent = '';
+      (data.mine || []).forEach(function (project) { grid.appendChild(cardNode(project)); });
+      var mineIds = (data.mine || []).map(function (p) { return p.projectId; });
+      (data.favorites || []).forEach(function (project) { if (mineIds.indexOf(project.projectId) >= 0) return; var c = cardNode(project); c.querySelector('h3').textContent = '★ ' + (project.title || '(無題)'); grid.appendChild(c); });
+      state.seq = (state.seq || 0) + 1;
+      el('listTitle').textContent = 'マイ作品・お気に入り（★）';
+      el('featuredBox').hidden = true;
+      el('gridStatus').style.display = (data.mine || []).length + (data.favorites || []).length ? 'none' : 'block';
+      el('gridStatus').textContent = ((data.mine || []).length + (data.favorites || []).length) ? '' : 'まだ作品がありません。';
+      el('moreBtn').style.display = 'none';
+    }).catch(function (error) { alert(error && error.message || '読み込めませんでした。'); });
+  });
+
+  /* ── /blocks からの受け渡し (BroadcastChannel + IndexedDB fallback) ──
+   * 送信側はこの ready を受け取ってから1回だけ送信する。受信側は受領を ACK し、
+   * エディターは ACK が来ない場合に同じタブへフォールバックする。 */
+  var shareTransferId = '';
+  try { shareTransferId = new URLSearchParams(location.search).get('share') || ''; } catch (_) {}
+  if (!/^[a-f0-9]{32}$/.test(shareTransferId)) shareTransferId = '';
+  var shareStorageKey = shareTransferId ? 'foamia-blocks-share:' + shareTransferId : 'foamia-blocks-share';
+  var pendingShareKey = shareTransferId || 'editor-publish';
+  try {
+    var shareChannel = new BroadcastChannel(shareTransferId ? 'foamia-blocks-share-' + shareTransferId : 'foamia-blocks-share');
+    shareChannel.onmessage = function (ev) {
+      var data = ev.data || {};
+      if (data.type === 'foamia-blocks-publish' && data.dataBase64) {
+        if (!state.pendingShare) {
+          openPublish({
+            dataBase64: data.dataBase64,
+            format: data.format === 'pmp' ? 'pmp' : 'sb3',
+            thumbnail: data.thumbnail || '',
+            title: data.title || '',
+            description: data.description || '',
+            tags: data.tags || ''
+          });
+        }
+        try { shareChannel.postMessage({ type: 'foamia-blocks-share-received' }); } catch (_) {}
+        setTimeout(function () { try { shareChannel.close(); } catch (_) {} }, 1000);
+      }
+    };
+    shareChannel.postMessage({ type: 'foamia-blocks-share-ready' });
+  } catch (_) {}
+
+  /* BroadcastChannel 非対応時にエディターが保存した分を受け取る。
+   * 新形式: localStorage の JSON (noopener で開いた新タブには sessionStorage が引き継がれないため
+   * localStorage を使い、タイムスタンプ付きで一定時間だけ有効・取り出し後に必ず消す)。
+   * 旧形式: sessionStorage の生 base64 (タイトル等は欠落)。 */
+  function takePendingSessionShare() {
+    var consumed = false;
+    try {
+      var raw = localStorage.getItem(shareStorageKey);
+      if (raw) {
+        localStorage.removeItem(shareStorageKey);
+        var data = JSON.parse(raw);
+        if (data && data.dataBase64 && Date.now() - (Number(data.savedAt) || 0) < 120000) {
+          openPublish({
+            dataBase64: data.dataBase64,
+            format: data.format === 'pmp' ? 'pmp' : 'sb3',
+            thumbnail: data.thumbnail || '',
+            title: data.title || '',
+            description: data.description || '',
+            tags: data.tags || ''
+          });
+          consumed = true;
+        }
+      }
+    } catch (_) {}
+    if (consumed) return true;
+    try {
+      var pending = sessionStorage.getItem('foamia-blocks-share');
+      if (pending) {
+        sessionStorage.removeItem('foamia-blocks-share');
+        openPublish({ dataBase64: pending, thumbnail: '', title: '', description: '', tags: '' });
+        return true;
+      }
+    } catch (_) {}
+    return false;
+  }
+
+  function takePendingIndexedShare() {
+    return new Promise(function (resolve) {
+      if (!window.indexedDB || typeof window.indexedDB.open !== 'function') { resolve(false); return; }
+      var request;
+      try { request = window.indexedDB.open('foamia-blocks-share-v1', 1); }
+      catch (_) { resolve(false); return; }
+      request.onupgradeneeded = function () {
+        var db = request.result;
+        if (!db.objectStoreNames.contains('pending')) db.createObjectStore('pending');
+      };
+      request.onerror = function () { resolve(false); };
+      request.onblocked = function () { resolve(false); };
+      request.onsuccess = function () {
+        var db = request.result;
+        var consumed = false;
+        try {
+          var tx = db.transaction('pending', 'readwrite');
+          var store = tx.objectStore('pending');
+          var get = store.get(pendingShareKey);
+          get.onsuccess = function () {
+            var data = get.result;
+            if (!data) return;
+            // 2分を超えた古い一時データは必ず破棄する。
+            store.delete(pendingShareKey);
+            var fresh = data.dataBase64 && Date.now() - (Number(data.savedAt) || 0) < 120000;
+            if (fresh && !state.pendingShare) {
+              openPublish({
+                dataBase64: data.dataBase64,
+                format: data.format === 'pmp' ? 'pmp' : 'sb3',
+                thumbnail: data.thumbnail || '',
+                title: data.title || '',
+                description: data.description || '',
+                tags: data.tags || ''
+              });
+              consumed = true;
+            }
+          };
+          tx.oncomplete = function () { try { db.close(); } catch (_) {} resolve(consumed); };
+          tx.onerror = tx.onabort = function () { try { db.close(); } catch (_) {} resolve(false); };
+        } catch (_) { try { db.close(); } catch (__) {} resolve(false); }
+      };
+    });
+  }
+
+  /* ログイン状態の変化をUIへ反映 (コメント欄の有効化・案内文の更新) */
+  function refreshLoginState() {
+    var note = el('loginNote');
+    if (authenticated()) {
+      note.innerHTML = 'ログイン中 — 公開・ダウンロード・いいね・コメントができます。';
+    } else {
+      note.innerHTML = '作品の公開・ダウンロード・いいね・コメントには <a href="https://foamia.web.app/accounts/" target="_blank" rel="noopener">Foamia Account</a> のログインが必要です。閲覧と試遊はログイン不要です。';
+    }
+    if (state.detail && el('detailOverlay').classList.contains('open')) {
+      api.detail(state.detail.project.projectId).then(function (data) {
+        state.detail = data;
+        renderDetail(data);
+      }).catch(function () {});
+    }
+  }
+  window.addEventListener('foamia:account-auth-changed', refreshLoginState);
+
+  /* ── 便利機能 ── */
+  function syncUrl() {
+    var q = new URLSearchParams();
+    if (state.q) q.set('q', state.q);
+    if (state.tag) q.set('tag', state.tag);
+    if (state.sort !== 'latest') q.set('sort', state.sort);
+    var str = q.toString();
+    history.replaceState(null, '', location.pathname + (str ? '?' + str : '') + location.hash);
+  }
+  (function () {
+    var q = new URLSearchParams(location.search);
+    state.q = (q.get('q') || '').trim();
+    state.tag = q.get('tag') || '';
+    el('searchBox').value = state.q;
+    var tab = Array.prototype.filter.call(document.querySelectorAll('#sortTabs .tab'), function (t) { return t.getAttribute('data-sort') === q.get('sort'); })[0];
+    if (tab) {
+      state.sort = q.get('sort');
+      Array.prototype.forEach.call(document.querySelectorAll('#sortTabs .tab'), function (t) { t.setAttribute('aria-selected', String(t === tab)); });
+    }
+  })();
+  var searchTimer = 0;
+  el('searchBox').addEventListener('input', function () {
+    clearTimeout(searchTimer);
+    searchTimer = setTimeout(function () {
+      var value = el('searchBox').value.trim();
+      if (value === state.q) return;
+      state.q = value; state.page = 1; loadList(true);
+    }, 400);
+  });
+  document.addEventListener('keydown', function (ev) {
+    if (ev.key === 'Escape') {
+      var opened = document.querySelectorAll('.overlay.open');
+      if (opened.length) closeOverlay(opened[opened.length - 1].id);
+    } else if (ev.key === '/' && !/^(INPUT|TEXTAREA|SELECT)$/.test(ev.target.tagName) && !document.querySelector('.overlay.open')) {
+      ev.preventDefault(); el('searchBox').focus();
+    }
+  });
+  /* ファイルを選び直したら、エディターから受け取った分より優先する */
+  el('publishFile').addEventListener('change', function () {
+    var file = el('publishFile').files[0];
+    if (!file) return;
+    state.pendingShare = null;
+    if (!el('publishTitle').value.trim()) el('publishTitle').value = file.name.replace(/\.(sb3|pmp)$/i, '').slice(0, 50);
+  });
+  var dropBox = document.querySelector('#publishOverlay .dialog');
+  dropBox.addEventListener('dragover', function (ev) { ev.preventDefault(); dropBox.classList.add('drag'); });
+  dropBox.addEventListener('dragleave', function () { dropBox.classList.remove('drag'); });
+  dropBox.addEventListener('drop', function (ev) {
+    ev.preventDefault(); dropBox.classList.remove('drag');
+    var files = ev.dataTransfer.files;
+    if (!files.length) return;
+    if (!/\.(sb3|pmp)$/i.test(files[0].name)) { show('publishMsg', '.sb3 または .pmp のファイルを選んでください。'); return; }
+    el('publishFile').files = files;
+    el('publishFile').dispatchEvent(new Event('change'));
+  });
+  api.list({ sort: 'popular', tag: '', q: '', page: 1 }).then(function (data) {
+    (data.projects || []).slice(0, 8).forEach(function (project) { el('featured').appendChild(cardNode(project)); });
+    el('featuredBox').hidden = Boolean(state.q || state.tag) || !el('featured').children.length;
+  }).catch(function () {});
+
+  /* ── 起動 ── */
+  refreshLoginState();
+  if (!takePendingSessionShare()) {
+    // 大きなプロジェクトは localStorage の容量を超えるため IndexedDB から一度だけ取得する。
+    takePendingIndexedShare();
+  }
+  loadTags();
+  loadList(true);
+  var hashMatch = /^#p=([a-z0-9]{16})$/.exec(location.hash || '');
+  if (hashMatch) openDetail(hashMatch[1]);
+  window.addEventListener('hashchange', function () {
+    var match = /^#p=([a-z0-9]{16})$/.exec(location.hash || '');
+    if (match) openDetail(match[1]);
+  });
+})();
+</script>
+<script>
+/* スマホではキーボードショートカット (/ キー) の説明を出さない */
+if (matchMedia('(pointer:coarse)').matches) {
+  var __sb = document.getElementById('searchBox');
+  if (__sb) __sb.placeholder = '作品を検索';
+}
+</script>
+</body>
+</html>

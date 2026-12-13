@@ -1,0 +1,11 @@
+body{line-height:1.8;overflow-wrap:anywhere;-webkit-text-size-adjust:100%}
+h1,h2,h3{line-height:1.4;text-wrap:balance}
+h2,h3,[id]{scroll-margin-top:80px}
+p,li{text-wrap:pretty}
+a{text-underline-offset:.2em}
+:focus-visible{outline:2px solid currentColor;outline-offset:3px}
+img{max-width:100%;height:auto}
+table{display:block;max-width:100%;overflow-x:auto}
+pre{overflow-x:auto}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+@media print{nav,footer,button{display:none!important}body{background:#fff;color:#000}}

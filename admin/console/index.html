@@ -1,0 +1,182 @@
+<!doctype html>
+<html lang="ja">
+<head><script>/* アセット読込失敗フォールバック(9.1.9.5): /assets を proxy しないオリジン(Nexora等)やfoamia.pages.dev障害時でも、foamia.web.app / foamia.pages.dev から再取得する。link/img は属性差し替え、script はノード差し替えで再実行する。 */window.__fmAssetFb=function(el,prop,step){try{step=step||1;if(!el||el.dataset&&el.dataset.fbe&&Number(el.dataset.fbe)>=step)return;if(el.dataset)el.dataset.fbe=String(step);var BASES=["__REL__","https://foamia.web.app","https://foamia.pages.dev"];var base=BASES[step-1];if(!base)return;var attrName=prop==="href"?"href":"src";var raw=el.getAttribute(attrName)||"";var path=raw;try{path=new URL(raw,location.href).pathname}catch(e){}if(!path||path.charAt(0)!=="/")return;var url=base==="__REL__"?path:base+path;var next=function(){window.__fmAssetFb(el,prop,step+1)};if(prop==="src"&&el.tagName==="SCRIPT"){var n=document.createElement("script");var attrs=el.attributes;for(var i=0;i<attrs.length;i++){var a=attrs[i];if(a.name==="src"||a.name==="onerror"||a.name==="data-fbe")continue;n.setAttribute(a.name,a.value)}if(!n.hasAttribute("async")&&!n.hasAttribute("defer"))n.async=false;n.dataset.fbe=String(step);n.onerror=next;n.src=url;if(el.parentNode)el.parentNode.replaceChild(n,el);}else{el.onerror=next;el.setAttribute(attrName,url);}}catch(e){}};</script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>管理コンソール | Foamia Chat</title>
+<link rel="icon" href="/favicon.ico" onerror="__fmAssetFb(this,'href',2)">
+<link rel="stylesheet" href="/admin/console/console.css" onerror="__fmAssetFb(this,'href',2)">
+</head>
+<body>
+<div id="gate"><img src="/logo.svg" alt="" onerror="__fmAssetFb(this,'src',2)"><p>ログインを確認しています…</p></div>
+<header class="topbar">
+  <div class="logo"><img src="/logo.svg" alt="" onerror="__fmAssetFb(this,'src',2)"><span><b>Foamia</b> 管理コンソール</span></div>
+  <div class="search"><input id="topSearch" placeholder="投稿・作者ID・公開IDを検索（/ キー）"></div>
+  <div class="who"><span id="whoName"></span><button id="darkBtn" title="ダークモード切替">🌙</button><button id="refreshBtn">更新</button><a href="https://foamia-ai.stpr.workers.dev/__ctl/auth/logout">ログアウト</a></div>
+</header>
+<nav class="side" id="sideNav">
+  <button class="nav on" data-tab="overview">ホーム</button>
+  <button class="nav" data-tab="reports">通報<span id="repBadge" class="bdg" style="display:none">0</span></button>
+  <button class="nav" data-tab="messages">投稿</button>
+  <button class="nav" data-tab="users">ユーザー</button>
+  <button class="nav" data-tab="restrictions">利用制限</button>
+  <button class="nav" data-tab="rooms">ルーム</button>
+  <button class="nav" data-tab="ngwords">NGワード</button>
+  <button class="nav" data-tab="announce">お知らせ</button>
+  <button class="nav" data-tab="accounts">アカウント</button>
+  <button class="nav" data-tab="verification">認証申請 <span id="vfyBadge" class="bdg" style="display:none">0</span></button>
+  <button class="nav" data-tab="tools">ツール</button>
+  <button class="nav" data-tab="system">システム</button>
+  <button class="nav" data-tab="log">操作ログ</button>
+</nav>
+<main>
+<section class="panel on" id="tab-overview">
+  <h3 class="pt">ホーム</h3>
+  <p class="lead">Foamia Chat の運用状況と、よく使う操作へのショートカットです。<label class="dim"><input type="checkbox" id="autoRefresh"> 30秒ごとに自動更新</label></p>
+  <div class="stats"><div class="stat"><span class="n" id="statPosts">-</span><span class="l">投稿（保存期間内）</span></div><div class="stat"><span class="n" id="statOnline">-</span><span class="l">オンライン</span></div><div class="stat"><span class="n" id="statReports">-</span><span class="l">未対応の通報</span></div><div class="stat"><span class="n" id="statRestr">-</span><span class="l">有効な利用制限</span></div></div>
+  <div class="shortcuts">
+    <button class="sc" data-goto="reports"><span class="t">通報を確認する</span><span class="d">通報を見て、投稿の削除や制限を行います</span></button>
+    <button class="sc" data-goto="messages"><span class="t">投稿を検索する</span><span class="d">キーワード・作者ID・ルームで投稿を探します</span></button>
+    <button class="sc" data-goto="users"><span class="t">ユーザーを調べる</span><span class="d">作者ID・公開IDから投稿とオンライン状態を確認</span></button>
+    <button class="sc" data-goto="rooms"><span class="t">ルームを管理する</span><span class="d">オンライン状況、ピン留め、作成・編集・設定</span></button>
+  </div>
+  <div class="grid2">
+    <div class="card"><h3>時間帯別の投稿（直近6時間・日本時間）</h3><div id="hourly"></div></div>
+    <div class="card"><h3>システム状態</h3><div id="health"></div><p class="dim">Worker バージョン: <span id="workerVer">-</span></p></div>
+  </div>
+  <div class="grid2">
+    <div class="card"><h3>最近の通報</h3><div id="miniReports"><p class="dim">読み込み中…</p></div></div>
+    <div class="card"><h3>最近の操作</h3><div id="miniLog"><p class="dim">読み込み中…</p></div></div>
+  </div>
+  <div class="card"><h3>ルーム ランキング（投稿数）</h3><div id="roomRank"></div></div>
+</section>
+
+<section class="panel" id="tab-reports">
+  <div class="bar"><h3 class="pt">通報</h3><span><select id="stSel"><option value="open">未対応</option><option value="resolved">対応済み</option><option value="dismissed">却下</option></select> <button id="resolveAllBtn">未対応を全て対応済みに</button> <button id="dismissAllBtn">未対応を全て却下</button></span></div>
+  <p class="lead">ユーザーからの通報です。「投稿を表示」で対象を確認でき、その場で削除や作者への制限ができます。</p>
+  <div id="reports">読み込み中…</div>
+</section>
+
+<section class="panel" id="tab-messages">
+  <h3 class="pt">投稿</h3>
+  <p class="lead">ルーム・作者ID・キーワード・投稿IDで検索できます（空欄なら最新から）。メディアのみ表示や削除済みの非表示もできます。</p>
+  <p class="frm"><input id="msgRoom" placeholder="ルームID（任意）"> <input id="msgAuthor" placeholder="作者ID（任意）"> <input id="msgQ" placeholder="キーワード（任意）"> <input id="msgId" placeholder="投稿ID（任意）"> <button id="msgSearchBtn" class="btn-p">検索</button></p>
+  <p class="frm"><button id="msgBulkDelBtn">選択した投稿を削除</button> <label class="dim"><input type="checkbox" id="msgMediaOnly"> メディア付きのみ</label> <label class="dim"><input type="checkbox" id="msgHideDeleted"> 削除済みを隠す</label> <label class="dim">並び: <select id="msgSort"><option value="desc">新しい順</option><option value="asc">古い順</option></select></label> <button id="msgCsvBtn">CSVで保存</button> <button id="msgDelAuthorBtn">作者の投稿を一括削除</button> <button id="msgMoreBtn">さらに過去へ</button></p>
+  <div id="msgResults"></div>
+</section>
+
+<section class="panel" id="tab-users">
+  <h3 class="pt">ユーザー</h3>
+  <p class="lead">作者ID（u_…）または公開ID（12桁）から、その人の投稿・オンライン状態・制限状況を調べます。</p>
+  <div class="card"><h3>作者IDで調べる</h3>
+    <p class="frm"><input id="uAuthor" placeholder="作者ID (u_…)" style="width:280px"> <button id="uLookupBtn" class="btn-p">調べる</button></p>
+    <div id="uResult"></div>
+  </div>
+  <div class="card"><h3>公開IDで調べる</h3>
+    <p class="frm"><input id="uPid" placeholder="公開ID（12桁）" style="width:200px"> <button id="uPidBtn" class="btn-p">調べる</button></p>
+    <div id="uPidResult"></div>
+  </div>
+  <div class="card"><h3>投稿数ランキング（上位20）</h3>
+    <p class="frm"><button id="topLoadBtn" class="btn-p">読み込む</button> <button id="topCsvBtn">CSVで保存</button> <span class="dim">「照会」でユーザー照会にジャンプします</span></p>
+    <table class="tbl"><thead><tr><th>#</th><th>公開ID</th><th>名前</th><th>総投稿</th><th>7日間</th><th>最終投稿</th><th></th></tr></thead><tbody id="topBody"><tr><td colspan="7">未読み込み</td></tr></tbody></table>
+  </div>
+</section>
+
+<section class="panel" id="tab-announce">
+  <h3 class="pt">お知らせ</h3>
+  <p class="lead">運営のお知らせをチャットに投稿します。通常の投稿としてルームの履歴に残り、開いている利用者には即時配信されます。表示名は省略すると「Foamia 運営」になります。</p>
+  <div class="card"><h3>送信内容</h3>
+    <p class="frm"><select id="anTarget"><option value="room">1つのルームに送る</option><option value="all">全ての公式ルームに一斉送信</option></select> <span id="anRoomWrap"><select id="anRoom"></select></span></p>
+    <p class="frm"><input id="anName" placeholder="表示名（任意・最大20字）" style="width:240px"></p>
+    <p class="frm"><textarea id="anText" rows="3" placeholder="お知らせ本文（最大600字）" style="width:520px"></textarea></p>
+    <p class="frm"><button id="anSendBtn" class="btn-p">送信</button></p>
+  </div>
+</section>
+
+<section class="panel" id="tab-accounts">
+  <h3 class="pt">アカウント</h3>
+  <p class="lead">Foamia Account（/accounts）で作成されたアカウントの一覧です。パスワードや復元フレーズなどの機微情報はこの画面には表示されません。</p>
+  <div class="card"><h3>一覧（最大100件）</h3>
+    <p class="frm"><input id="acQ" placeholder="アカウントIDの一部で絞り込み" style="width:240px"> <button id="acLoadBtn" class="btn-p">読み込む</button> <button id="acCsvBtn">CSVで保存</button></p>
+    <table class="tbl"><thead><tr><th>アカウントID</th><th>公開ID</th><th>表示名</th><th>Discord</th><th>パスキー</th><th>作成</th><th>更新</th></tr></thead><tbody id="acBody"><tr><td colspan="7">未読み込み</td></tr></tbody></table>
+  </div>
+</section>
+
+<section class="panel" id="tab-verification">
+  <div class="bar"><h3 class="pt">認証申請</h3><span><button id="vfyRefreshBtn" class="btn-p">更新</button></span></div>
+  <p class="lead">Foamia Accountに登録した一般ユーザーからの申請です。申請内容・公開IDを確認して承認または却下してください。承認時のみ青い認証マークと認証ユーザー向けの権限が有効になります。</p>
+  <div id="verificationRequests"><p class="dim">申請一覧を読み込んでいます…</p></div>
+</section>
+
+<section class="panel" id="tab-restrictions">
+  <h3 class="pt">利用制限</h3>
+  <p class="lead">ミュート中は投稿できません。ブロックは無期限の利用停止です。<label class="dim"><input type="checkbox" id="rsShowExpired"> 失効した制限も表示</label></p>
+  <div id="restrList">読み込み中…</div>
+  <div class="card"><h3>新しく制限する</h3>
+    <p class="frm"><input id="rsAuthor" placeholder="作者ID (u_…)"> <select id="rsKind"><option value="mute">ミュート</option><option value="block">ブロック（無期限）</option><option value="clear">解除</option></select> <select id="rsPreset"><option value="15">15分</option><option value="60" selected>1時間</option><option value="360">6時間</option><option value="1440">24時間</option><option value="10080">7日</option><option value="custom">カスタム（分）</option></select> <input id="rsMinutes" type="number" value="60" min="1" style="width:84px"> 分 <button id="rsSetBtn" class="btn-p">実行</button></p>
+  </div>
+</section>
+
+<section class="panel" id="tab-rooms">
+  <h3 class="pt">ルーム</h3>
+  <p class="lead">「詳細」でオンライン中のメンバーとピン留めを確認できます。カスタムルームは名前・トピック・スローモード・自動削除の変更と削除ができます。<label class="dim">並び: <select id="roomSort"><option value="last">最終投稿順</option><option value="posts">投稿数順</option><option value="online">オンライン順</option><option value="name">名前順</option></select></label> <button id="roomsCsvBtn">CSVで保存</button></p>
+  <table class="tbl"><thead><tr><th>ルーム</th><th>投稿</th><th>オンライン</th><th>最終投稿</th><th>操作</th></tr></thead><tbody id="roomsBody"></tbody></table>
+  <div id="roomDetail"></div>
+  <div class="card"><h3>カスタムルームを作る</h3><p class="frm"><input id="newRoomName" placeholder="ルーム名"> <input id="newRoomTopic" placeholder="トピック（任意）"> <button id="roomCreateBtn" class="btn-p">作成</button></p></div>
+</section>
+
+<section class="panel" id="tab-ngwords">
+  <h3 class="pt">NGワード <span class="dim" id="wordCount"></span></h3>
+  <p class="lead">ここにある言葉を含む投稿は送信できません。チップの × で1件ずつ削除できます。</p>
+  <p class="frm"><input id="wordFilter" placeholder="NGワードを絞り込み"> <button id="wordExportBtn">テキストで保存</button> <button id="wordClearBtn">全て削除</button></p>
+  <div id="wordChips"></div>
+  <p class="frm"><input id="wordAdd" placeholder="追加する言葉"> <button id="wordAddBtn" class="btn-p">追加</button></p>
+  <div class="card"><h3>まとめて追加・取り込み</h3>
+    <textarea id="wordBulk" rows="4" placeholder="1行に1語で貼り付け"></textarea>
+    <p class="frm"><button id="wordBulkBtn" class="btn-p">まとめて追加</button> <label class="btnlike">ファイルから取り込む <input type="file" id="wordFile" accept=".txt" style="display:none"></label></p>
+  </div>
+</section>
+
+<section class="panel" id="tab-tools">
+  <h3 class="pt">ツール</h3>
+  <div class="grid2">
+    <div class="card"><h3>公開ID 計算機</h3><p class="frm"><input id="toolAuthor" placeholder="作者ID (u_…)" style="width:250px"> <button id="toolPidBtn" class="btn-p">計算</button></p><p>公開ID: <b id="toolPidOut">-</b> <button id="toolPidCopy">コピー</button></p></div>
+    <div class="card"><h3>保存期限の計算</h3><p class="dim">投稿日時を入れると、削除予定（6時間後／無人の場合1時間後）を計算します。</p><p class="frm"><input type="datetime-local" id="toolTs"> <button id="toolTsBtn" class="btn-p">計算</button></p><p id="toolTsOut" class="dim"></p></div>
+    <div class="card"><h3>時刻変換</h3><p class="frm"><input id="toolEpoch" placeholder="エポックミリ秒"> <button id="toolEpochBtn" class="btn-p">日時に変換</button></p><p id="toolEpochOut" class="dim"></p><p class="dim">現在時刻: <span id="toolNow"></span></p></div>
+    <div class="card"><h3>JSON 整形</h3><textarea id="toolJson" rows="5" placeholder="JSONを貼り付け"></textarea><p class="frm"><button id="toolJsonBtn" class="btn-p">整形</button></p><p id="toolJsonOut" class="dim"></p></div>
+    <div class="card"><h3>ルームのリンク</h3><p class="frm"><input id="toolRoom" placeholder="ルームID"> <button id="toolRoomBtn" class="btn-p">リンクを作る</button></p><p id="toolRoomOut" class="dim"></p></div>
+    <div class="card"><h3>作者ID チェック</h3><p class="frm"><input id="toolChk" placeholder="作者ID (u_…)"> <button id="toolChkBtn" class="btn-p">形式チェック</button></p><p id="toolChkOut" class="dim"></p></div>
+  </div>
+</section>
+
+<section class="panel" id="tab-system">
+  <h3 class="pt">システム</h3>
+  <div class="card"><h3>状態</h3><div id="sysHealth"></div><p class="dim">Worker バージョン: <span id="sysVer">-</span> / コンソール: Firebase Hosting 版</p></div>
+  <div class="card"><h3>データの件数</h3><div id="sysCounts"><p class="dim">読み込み中…</p></div></div>
+  <div class="card"><h3>管理者バッジ</h3><p class="dim">バッジを付けた人の名前の横に、チャットで青いチェックマーク（管理者マーク）が表示されます。表示のオン/オフはここでも、チャットの設定（管理者だけに表示）でも切り替えられます。</p><div id="badgeList"><p class="dim">読み込み中…</p></div></div>
+  <div class="card"><h3>認証マーク</h3><p class="dim">ユーザーの名前の横に表示する認証マークを、作者IDを指定して付けられます。通常のユーザーは青、危険ラベルは赤、管理者ユーザーは灰色です。認証マークがある場合は、管理者バッジより優先して表示されます。</p><p class="frm"><input id="markAuthor" placeholder="作者ID (u_…)"> <select id="markColor"><option value="blue">青（通常）</option><option value="red">赤（危険）</option><option value="gray">灰色（管理者）</option></select> <button id="markSetBtn" class="btn-p">付ける</button></p><div id="markList"><p class="dim">読み込み中…</p></div></div>
+  <div class="card"><h3>運用ルール（現在の仕様）</h3>
+    <ul class="rules">
+      <li>投稿の保存期間: 投稿から6時間で削除。ルームに人がいない場合は1時間で削除。</li>
+      <li>管理記録（通報など）の保存期間: 90日。</li>
+      <li>AIガード: テキスト本文・投票テキストをサーバー側でチェック。違反（FLAG）またはチェック不能（SKIP）の場合は対象テキストを含む投稿を拒否。画像・動画そのものは対象外。</li>
+      <li>送信レート制限: 1人あたり30件/分（新規は15件/分）。違反の自動ミュート: 10分に5回で15分。</li>
+      <li>サポート範囲: Windows 10以降 / iOS 26以降 / Android 14以降 / ChromeOS。</li>
+    </ul>
+  </div>
+  <div class="card"><h3>リンク</h3>
+    <p class="frm"><a class="btnlike" href="/c/" target="_blank" rel="noopener">チャットを開く</a> <a class="btnlike" href="/" target="_blank" rel="noopener">製品ページ</a> <a class="btnlike" href="/status" target="_blank" rel="noopener">稼働状況ページ</a> <a class="btnlike" href="https://foamia-ai.stpr.workers.dev/__ctl/console" target="_blank" rel="noopener">旧コンソール（Worker）</a></p>
+  </div>
+</section>
+
+<section class="panel" id="tab-log">
+  <h3 class="pt">操作ログ</h3>
+  <p class="lead">このコンソールでの操作の記録です（新しい順）。<label class="dim">絞り込み: <input id="logFilter" placeholder="操作・操作者・詳細"></label> <button id="logCsvBtn">CSVで保存</button></p>
+  <table class="tbl"><thead><tr><th>日時</th><th>操作者</th><th>操作</th><th>詳細</th></tr></thead><tbody id="logBody"></tbody></table>
+</section>
+</main>
+<div id="toast"></div>
+<script src="/app/config.js" onerror="__fmAssetFb(this,'src',2)"></script>
+<script src="/admin/console/console.js" onerror="__fmAssetFb(this,'src',2)"></script>
+</body>
+</html>
