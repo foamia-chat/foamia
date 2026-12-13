@@ -24,7 +24,8 @@ jobs:
           while IFS= read -r p; do
             [ -z "$p" ] && continue
             mkdir -p "$(dirname "$p")"
-            if ! curl -fsSL --retry 3 "https://foamia.web.app/$p" -o "$p"; then
+           enc=$(printf '%s' "$p" | sed 's/ /%20/g')
+           if ! curl -fsSL --retry 3 "https://foamia.web.app/$enc" -o "$p"; then
               echo "FAILED: $p"
               fail=$((fail+1))
             fi
