@@ -962,8 +962,19 @@
 
     /* ---------- 音楽: iTunes Search ---------- */
     function itunes(path) {
-      var url = 'https://itunes.apple.com/' + path;
-      return getJson(url).catch(function () { return jsonp(url); });
+      /* iOS/iPadOS の UA では itunes.apple.com が musics:// へ 301 リダイレクトし
+         fetch も JSONP も失敗するため、まず Worker プロキシ経由で取得する。
+         プロキシが使えない環境では従来の直接取得→JSONP へフォールバックする。 */
+      /* media=music 付きだと iOS UA で musics:// へ 301 される。entity のみなら
+         iOS でも 200 + CORS 可。Worker egress は Apple に弾かれる (502) ため直接取得を優先。 */
+      var url = 'https://itunes.apple.com/' + path.replace('media=music&', '');
+      var base = String(env.config.workerBase || '').replace(/\/+$/, '');
+      var qi = path.indexOf('?');
+      var op = qi >= 0 ? path.slice(0, qi) : path;
+      var qs = qi >= 0 ? path.slice(qi + 1) : '';
+      var direct = function () { return getJson(url).catch(function () { return jsonp(url); }); };
+      if (!/^https:\/\//.test(base) || (op !== 'search' && op !== 'lookup')) return direct();
+      return direct().catch(function () { return getJson(base + '/__public/itunes?op=' + op + (qs ? '&' + qs : '')); });
     }
     function art(u, size) { return https(String(u || '').replace(/\d+x\d+(bb)?\./, size + 'x' + size + 'bb.')); }
     function musicSearch(q, mode) {
