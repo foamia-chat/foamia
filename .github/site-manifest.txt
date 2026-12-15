@@ -114,6 +114,11 @@ foamspark-48.png
 foamspark-512.png
 foamspark-96.png
 foamspark.html
+forms/collaborator.html
+forms/defect.html
+forms/forms.css
+forms/forms.js
+forms/function-request.html
 glossary.html
 guide.html
 icon-192.png

@@ -2109,6 +2109,7 @@ html[data-motion="reduced"] .fsSide .fsNav .nav,html[data-motion="reduced"] .fsS
             <a class="setRow" href="/privacy"><span>プライバシーポリシー</span><svg class="i chev"><use href="#i-down"/></svg></a>
             <a class="setRow" href="/"><span>Foamia Chatについて</span><svg class="i chev"><use href="#i-down"/></svg></a>
             <a class="setRow" href="/contact"><span>お問い合わせ</span><svg class="i chev"><use href="#i-down"/></svg></a>
+            <a class="setRow" href="/forms/collaborator"><span>協力者募集中</span><svg class="i chev"><use href="#i-down"/></svg></a>
           </div>
           <p class="setHelp">FoamSparkはSarashinaを利用するベータ機能です。Web検索は常にAIが自動判断し、このボタンは表示専用です。検索時には検索語や検索結果、確認したページ本文が検索サービスへ送信されます。質問と回答に必要な直近の会話内容は外部AIサービスへ送信されます。</p>
         </div>
@@ -2172,6 +2173,8 @@ html[data-motion="reduced"] .fsSide .fsNav .nav,html[data-motion="reduced"] .fsS
       <button type="button" class="chatSheetAction" id="chatActionRename"><svg class="i"><use href="#i-edit"/></svg><span>チャットタイトルを編集</span></button>
       <button type="button" class="chatSheetAction" id="chatActionExport"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11m-5-5 5 5 5-5M5 20h14"/></svg><span>Markdownで保存</span></button>
       <button type="button" class="chatSheetAction danger" id="chatActionDelete"><svg class="i"><use href="#i-trash"/></svg><span>チャットを削除</span></button>
+      <button type="button" class="chatSheetAction danger" id="chatActionReport"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 21V4m0 0h11l-2 4 2 4H5"/></svg><span>問題を報告</span></button>
+      <button type="button" class="chatSheetAction" id="chatActionRequest"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0-3.6 10.8c.4.4.6.9.6 1.4V16h6v-.8c0-.5.2-1 .6-1.4A6 6 0 0 0 12 3zM9.5 20h5"/></svg><span>機能リクエスト</span></button>
     </div>
     <div class="chatSheetConfirm" id="chatSheetConfirm" hidden>
       <p>このチャットを削除しますか？削除すると元に戻せません。</p>
@@ -5267,6 +5270,15 @@ async function boot(){
   else{setTimeout(function(){fsLoadHistory()},0)}
   fsStartRouter();
   if($('chatActionExport'))$('chatActionExport').addEventListener('click',fsExport);
+  if($('chatActionReport'))$('chatActionReport').addEventListener('click',function(){
+    var id=actionEntry&&actionEntry.id!=null?String(actionEntry.id):'';
+    closeChatActions(false);
+    location.href='/forms/defect'+(id?'?report='+encodeURIComponent(id):'');
+  });
+  if($('chatActionRequest'))$('chatActionRequest').addEventListener('click',function(){
+    closeChatActions(false);
+    location.href='/forms/function-request';
+  });
 }
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot);else boot();
 })();

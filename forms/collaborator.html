@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>協力者募集中 | FoamSpark</title>
+<meta name="theme-color" content="#2dabb5">
+<link rel="icon" href="/favicon.ico">
+<link rel="stylesheet" href="/forms/forms.css">
+<script src="/app/config.js"></script>
+</head>
+<body data-kind="collaborator">
+<div class="wrap">
+<div class="top"><a class="back" href="/ai">← FoamSparkに戻る</a></div>
+<h1>協力者募集中</h1>
+<p class="lead">FoamSparkの開発・デザイン・翻訳・テストなどを一緒に進めてくださる方を募集しています。できる範囲で大丈夫です。</p>
+<form id="f" novalidate>
+<div class="f"><label for="title">お名前・ハンドル名<span class="req">必須</span></label><input type="text" id="title" name="title" maxlength="80" required></div>
+<div class="f"><div class="lb">協力できること<span class="opt">複数選択できます</span></div><div class="chips"><label><input type="checkbox" name="roles" value="開発"> 開発</label><label><input type="checkbox" name="roles" value="デザイン"> デザイン</label><label><input type="checkbox" name="roles" value="翻訳"> 翻訳</label><label><input type="checkbox" name="roles" value="テスト"> テスト</label><label><input type="checkbox" name="roles" value="文章・ドキュメント"> 文章・ドキュメント</label><label><input type="checkbox" name="roles" value="その他"> その他</label></div></div>
+<div class="f"><label for="details">自己紹介・できること<span class="req">必須</span></label><textarea id="details" name="details" maxlength="2000" placeholder="得意なこと、使える技術、これまでの経験、参加したい理由など" required></textarea></div>
+<div class="f"><label for="availability">参加できる頻度<span class="opt">任意</span></label><input type="text" id="availability" name="availability" maxlength="120" placeholder="例: 週末に数時間"></div>
+<div class="f"><label for="contact">連絡先<span class="req">必須</span></label><input type="text" id="contact" name="contact" maxlength="200" placeholder="メールアドレスなど、運営から連絡できる方法" required><p class="help">採用の可否にかかわらず、連絡のためだけに使います。</p></div>
+<div class="hp" aria-hidden="true"><label>website<input type="text" name="website" tabindex="-1" autocomplete="off"></label></div>
+<button class="btn" id="send" type="submit">送信する</button>
+<p class="msg" id="msg" role="alert"></p>
+<p class="note">入力内容は運営だけが確認します。必ず参加をお願いするものではありません。</p>
+</form>
+<div class="done" id="done" hidden><h2>送信しました</h2><p>ご応募ありがとうございます。内容を確認して、運営からご連絡します。</p><a href="/ai">FoamSparkに戻る</a></div>
+</div>
+<script src="/forms/forms.js"></script>
+</body>
+</html>

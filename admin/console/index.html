@@ -17,6 +17,7 @@
 <nav class="side" id="sideNav">
   <button class="nav on" data-tab="overview">ホーム</button>
   <button class="nav" data-tab="reports">通報<span id="repBadge" class="bdg" style="display:none">0</span></button>
+  <button class="nav" data-tab="forms">報告・要望<span id="formBadge" class="bdg" style="display:none">0</span></button>
   <button class="nav" data-tab="messages">投稿</button>
   <button class="nav" data-tab="users">ユーザー</button>
   <button class="nav" data-tab="restrictions">利用制限</button>
@@ -55,6 +56,12 @@
   <div class="bar"><h3 class="pt">通報</h3><span><select id="stSel"><option value="open">未対応</option><option value="resolved">対応済み</option><option value="dismissed">却下</option></select> <button id="resolveAllBtn">未対応を全て対応済みに</button> <button id="dismissAllBtn">未対応を全て却下</button></span></div>
   <p class="lead">ユーザーからの通報です。「投稿を表示」で対象を確認でき、その場で削除や作者への制限ができます。</p>
   <div id="reports">読み込み中…</div>
+</section>
+
+<section class="panel" id="tab-forms">
+  <div class="bar"><h3 class="pt">報告・要望</h3><span><select id="formKind"><option value="">すべて</option><option value="defect">問題の報告</option><option value="function-request">機能リクエスト</option><option value="collaborator">協力者募集</option></select> <select id="formStatus"><option value="open">未対応</option><option value="resolved">対応済み</option><option value="dismissed">見送り</option></select> <button id="formRefreshBtn" class="btn-p">更新</button></span></div>
+  <p class="lead">FoamSparkの「問題を報告」「機能リクエスト」「協力者募集中」フォームから届いた内容です。問題の報告には、報告元のチャットIDが付きます。</p>
+  <div id="forms"><p class="dim">読み込み中…</p></div>
 </section>
 
 <section class="panel" id="tab-messages">

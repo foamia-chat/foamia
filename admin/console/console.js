@@ -43,6 +43,7 @@ function gotoTab(name) {
   document.querySelectorAll('.panel').forEach(function (p) { p.classList.remove('on'); });
   var panel = $('tab-' + name); if (panel) panel.classList.add('on');
   if (name === 'verification') loadVerificationRequests();
+  if (name === 'forms') loadForms();
 }
 document.querySelectorAll('[data-tab]').forEach(function (b) { b.addEventListener('click', function () { gotoTab(b.getAttribute('data-tab')); }); });
 document.querySelectorAll('[data-goto]').forEach(function (b) { b.addEventListener('click', function () { gotoTab(b.getAttribute('data-goto')); }); });
@@ -537,6 +538,46 @@ $('topCsvBtn').addEventListener('click', function () {
   download('foamia-top-authors.csv', '\ufeff' + rows.join('\n'), 'text/csv;charset=utf-8');
 });
 /* --- 認証申請の審査 (GET/POST admin/verification-requests) --- */
+/* ===== 報告・要望 (問題の報告 / 機能リクエスト / 協力者募集) ===== */
+var FORM_KIND_NAMES = { defect: '問題の報告', 'function-request': '機能リクエスト', collaborator: '協力者募集' };
+function loadForms() {
+  var el = $('forms'); if (!el) return;
+  var kind = $('formKind').value, st = $('formStatus').value;
+  api('/__ctl/admin/forms?status=' + encodeURIComponent(st) + (kind ? '&kind=' + encodeURIComponent(kind) : '')).then(function (d) {
+    var open = (d.counts.defect || 0) + (d.counts['function-request'] || 0) + (d.counts.collaborator || 0);
+    var badge = $('formBadge'); if (badge) { badge.textContent = String(open); badge.style.display = open ? 'inline-block' : 'none'; }
+    var list = d.forms || [];
+    if (!list.length) { el.innerHTML = '<div class="card"><p class="dim">該当する項目はありません。</p></div>'; return; }
+    el.innerHTML = list.map(function (f) {
+      var x = f.extra || {}, rows = '';
+      if (f.kind === 'defect') {
+        if (f.ref) rows += '<p><span class="dim">対象チャットID</span> <code>' + esc(f.ref) + '</code></p>';
+        if (x.where) rows += '<p><span class="dim">場所</span> ' + esc(x.where) + '</p>';
+        if (x.steps) rows += '<p class="dim">再現手順</p><div class="pre">' + esc(x.steps) + '</div>';
+      } else if (f.kind === 'function-request') {
+        if (x.value) rows += '<p class="dim">解決したいこと</p><div class="pre">' + esc(x.value) + '</div>';
+      } else {
+        if (x.roles && x.roles.length) rows += '<p><span class="dim">協力できること</span> ' + esc(x.roles.join('、')) + '</p>';
+        if (x.availability) rows += '<p><span class="dim">参加頻度</span> ' + esc(x.availability) + '</p>';
+      }
+      var acts = f.status === 'open'
+        ? '<button class="btn-p" data-fres="' + f.id + '|resolved">対応済みにする</button> <button data-fres="' + f.id + '|dismissed">見送り</button>'
+        : '<button data-fres="' + f.id + '|open">未対応に戻す</button>';
+      return '<article class="card"><div><span class="badge open">' + esc(FORM_KIND_NAMES[f.kind] || f.kind) + ' #' + f.id + '</span> <b>' + esc(f.title) + '</b> <span class="dim">' + fmtT(f.createdAt) + '</span></div>'
+        + '<div class="pre">' + esc(f.body) + '</div>' + rows
+        + '<p><span class="dim">連絡先</span> ' + (f.contact ? esc(f.contact) : '<span class="dim">なし</span>') + '</p>'
+        + (f.ua ? '<p class="dim" style="font-size:12px">' + esc(f.ua) + '</p>' : '')
+        + '<div class="acts">' + acts + '</div></article>';
+    }).join('');
+    el.querySelectorAll('[data-fres]').forEach(function (b) { b.addEventListener('click', function () {
+      var pp = b.getAttribute('data-fres').split('|'); b.disabled = true;
+      post('/__ctl/admin/forms/resolve', { id: Number(pp[0]), status: pp[1] }).then(function () { toast('#' + pp[0] + ' を更新しました'); loadForms(); }).catch(function (e) { b.disabled = false; alert(e.message); });
+    }); });
+  }).catch(function (e) { el.innerHTML = '<div class="card"><p>読み込めませんでした: ' + esc(e.message) + '</p></div>'; });
+}
+$('formKind').addEventListener('change', loadForms);
+$('formStatus').addEventListener('change', loadForms);
+$('formRefreshBtn').addEventListener('click', loadForms);
 function loadVerificationRequests() {
   var el = $('verificationRequests'); if (!el) return;
   el.innerHTML = '<p class="dim">申請を読み込んでいます…</p>';
@@ -637,3 +678,4 @@ document.addEventListener('keydown', function (e) {
 initTools();
 refreshAll();
 loadVerificationRequests();
+loadForms();
