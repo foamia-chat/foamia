@@ -108,12 +108,16 @@ diag.html
 faq.html
 favicon.ico
 features.html
+foamia-chat-maskable-512.png
+foamia-chat.webmanifest
 foamia-sw.js
 foamspark-192.png
 foamspark-48.png
 foamspark-512.png
 foamspark-96.png
+foamspark-maskable-512.png
 foamspark.html
+foamspark.webmanifest
 forms/collaborator.html
 forms/defect.html
 forms/forms.css

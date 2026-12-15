@@ -1,0 +1,42 @@
+{
+  "id": "/c",
+  "name": "Foamia Chat",
+  "short_name": "Foamia Chat",
+  "description": "ブラウザで使えるチャット。ルームで会話したり、Foamia AIに相談したりできます。",
+  "lang": "ja",
+  "dir": "ltr",
+  "start_url": "/c?source=pwa",
+  "scope": "/c",
+  "display": "standalone",
+  "display_override": [
+    "standalone",
+    "minimal-ui"
+  ],
+  "background_color": "#ffffff",
+  "theme_color": "#0F9D91",
+  "categories": [
+    "social",
+    "utilities"
+  ],
+  "prefer_related_applications": false,
+  "icons": [
+    {
+      "src": "/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/logo-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/foamia-chat-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

@@ -16,6 +16,11 @@
 <meta property="og:image" content="https://foamia.web.app/og.png">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#ffffff">
+<link rel="manifest" href="/foamspark.webmanifest">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="FoamSpark">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="canonical" href="https://foamia.web.app/ai">
 <link rel="apple-touch-icon" href="/foamspark-192.png" onerror="__fmAssetFb(this,'href',2)">
 <link rel="icon" type="image/png" href="/foamspark-96.png" onerror="__fmAssetFb(this,'href',2)">
@@ -443,6 +448,7 @@ body.chatActionOpen{overflow:hidden}
 .setNav{display:flex;flex-direction:column;gap:18px}
 .setNavGroup{background:var(--surface);border:1px solid var(--line2);border-radius:20px;overflow:hidden;box-shadow:var(--pill);padding:6px 0}
 .setNavLabel{font-size:12px;font-weight:600;color:var(--mut);padding:10px 18px 4px;letter-spacing:.04em}
+#pwaBox[hidden],#pwaHelp[hidden]{display:none!important}
 .setRow{display:flex;align-items:center;gap:10px;width:100%;min-height:52px;padding:12px 18px;border:0;background:none;color:var(--txt);font:inherit;font-size:16px;text-align:left;text-decoration:none;cursor:pointer;box-sizing:border-box}
 .setRow>span:first-child{flex:1;min-width:0}
 .setRow+.setRow,h3+.setRow{border-top:1px solid var(--line)}
@@ -2102,6 +2108,7 @@ html[data-motion="reduced"] .fsSide .fsNav .nav,html[data-motion="reduced"] .fsS
         </div>
         <div class="setCard setSub" data-sub="info" hidden>
           <div class="setSubHead"><button type="button" class="setBack" data-back aria-label="設定に戻る"><svg class="i"><use href="#i-down"/></svg><span>設定</span></button><h2>情報と規約</h2></div>
+          <div class="setGroup" id="pwaBox" hidden><button type="button" class="setRow" id="pwaInstall"><span>アプリとしてインストール</span></button><p class="setHelp" id="pwaHelp" hidden>Safariの共有ボタンから「ホーム画面に追加」を選ぶとアプリとして使えます。</p></div>
           <div class="setGroup">
             <a class="setRow" href="/foamspark"><span>FoamSparkについて</span><svg class="i chev"><use href="#i-down"/></svg></a>
             <a class="setRow" href="/faq"><span>よくある質問</span><svg class="i chev"><use href="#i-down"/></svg></a>
@@ -5402,6 +5409,23 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
   new MutationObserver(function(){if(ok){readTheme();if(!run)draw(performance.now(),true)}}).observe(de,{attributes:true,attributeFilter:['data-theme']});
   function boot(){new MutationObserver(sync).observe(document.body,{attributes:true,attributeFilter:['class']});sync()}
   if(document.body)boot();else addEventListener('DOMContentLoaded',boot);
+})();
+</script>
+<script id="fs-pwa">
+(function(){
+  if('serviceWorker' in navigator){addEventListener('load',function(){navigator.serviceWorker.register('/foamia-sw.js',{scope:'/'}).catch(function(){})})}
+  var box=document.getElementById('pwaBox'),btn=document.getElementById('pwaInstall'),help=document.getElementById('pwaHelp'),ev=null;
+  if(!box||!btn)return;
+  var ios=/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+  function standalone(){return (window.matchMedia&&matchMedia('(display-mode: standalone)').matches)||navigator.standalone===true}
+  function refresh(){box.hidden=standalone()||!(ev||ios)}
+  addEventListener('beforeinstallprompt',function(e){e.preventDefault();ev=e;refresh()});
+  addEventListener('appinstalled',function(){ev=null;refresh()});
+  btn.addEventListener('click',function(){
+    if(ev){var p=ev;ev=null;p.prompt();p.userChoice.finally(refresh)}
+    else if(help){help.hidden=!help.hidden}
+  });
+  refresh();
 })();
 </script>
 </body>

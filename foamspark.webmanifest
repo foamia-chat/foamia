@@ -1,0 +1,42 @@
+{
+  "id": "/ai",
+  "name": "FoamSpark",
+  "short_name": "FoamSpark",
+  "description": "FoamiaのAIアシスタント。質問、文章作成・要約・翻訳、調べものをサポートします。",
+  "lang": "ja",
+  "dir": "ltr",
+  "start_url": "/ai?source=pwa",
+  "scope": "/ai",
+  "display": "standalone",
+  "display_override": [
+    "standalone",
+    "minimal-ui"
+  ],
+  "background_color": "#ffffff",
+  "theme_color": "#ffffff",
+  "categories": [
+    "productivity",
+    "utilities"
+  ],
+  "prefer_related_applications": false,
+  "icons": [
+    {
+      "src": "/foamspark-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/foamspark-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/foamspark-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}
