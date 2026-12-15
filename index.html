@@ -567,7 +567,10 @@ body.fm-home-page a[href="/ai"]{display:inline-flex!important}
     var requested = new URLSearchParams(window.location.search).get('return');
     if (requested === '/ai' || (requested && /^\/c(?:\/|\?|$)/.test(requested) && requested.indexOf('//') !== 0)) returnPath = requested;
   } catch (_) {}
-  var entryHref = returnPath + (returnPath.indexOf('?') >= 0 ? '&' : '?') + 'foamia-entry=' + encodeURIComponent(version);
+  var __rpHashIdx = returnPath.indexOf('#');
+  var __rpBase = __rpHashIdx >= 0 ? returnPath.slice(0, __rpHashIdx) : returnPath;
+  var __rpHash = __rpHashIdx >= 0 ? returnPath.slice(__rpHashIdx) : '';
+  var entryHref = __rpBase + (__rpBase.indexOf('?') >= 0 ? '&' : '?') + 'foamia-entry=' + encodeURIComponent(version) + __rpHash;
   var dialog = document.getElementById('foamiaLegalEntryDialog');
   var cancel = document.getElementById('foamiaLegalEntryCancel');
   var accept = document.getElementById('foamiaLegalEntryAccept');

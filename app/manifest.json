@@ -1,9 +1,9 @@
 {
-  "appJsSha256": "c39a67240591fc56c5ed8397f4fdc6ad45378aebf1c9cc42f52ae1b4b487f3fa",
+  "appJsSha256": "f3e364ec93ff06368c9b459319904335686db642a43ebd81569b99e79d90a8d4",
   "appJsUrl": "/app/9.1.2.0/app.js",
   "appVersion": "9.1.2.0",
-  "generatedAt": "2026-12-13T09:10:00.000Z",
+  "generatedAt": "2026-12-14T20:03:00+09:00",
   "hosting": "firebase-static",
   "modalsUrl": "/app/9.1.2.0/modals",
-  "source": "Foamia Chat 9.1.2.0 — 放置時メモリ肥大対策: ガードWorker用Blob URL解放、blockedIds/fmReplyMap/roomMusicFailedUrls上限化、chargingFlash期限 pruning、モデル解放後のアイドル監視Interval自己停止、非表示中manifestポール停止（2026-12-13）"
+  "source": "Foamia Chat 9.1.2.2 — 名前横認証バッジ・連続投稿先頭のみ・全体非常制限モード・RTDB非常用チャット拡張 (2026-12-14)"
 }

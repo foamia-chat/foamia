@@ -3,7 +3,7 @@
   var Native = window.WebSocket, base, room, token, shown = {};
   if (!Native) return;
   window.WebSocket = new Proxy(Native, { construct: function (T, a) {
-    try { var u = new URL(a[0]); if (u.pathname === '/__chat/ws') { base = 'https://' + u.host; room = u.searchParams.get('room'); token = u.searchParams.get('token'); } } catch (e) {}
+    try { var u = new URL(a[0]); if (u.pathname.indexOf('/__chat/ws') === 0) { base = 'https://' + u.host; room = u.searchParams.get('room'); token = u.searchParams.get('token'); } } catch (e) {}
     return Reflect.construct(T, a);
   } });
   function post(path, body) {
@@ -34,6 +34,8 @@
     button(q.type === 'text' ? '送信' : 'その他', other);
     button('わからない', function () { send('unknown'); });
     button('閉じる', close);
+    var openCount = 0; Object.keys(shown).forEach(function (k) { if (shown[k] && shown[k].card) openCount++; });
+    if (openCount >= 3) { return; }
     shown[q.id] = { card: card, room: at };
     document.body.appendChild(card);
   }

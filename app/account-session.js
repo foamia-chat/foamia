@@ -24,6 +24,7 @@
     try { window.dispatchEvent(new CustomEvent('foamia:account-auth-changed', { detail: { authenticated: Boolean(currentUser || bridgeActive()) } })); } catch (_) {}
   }
   window.addEventListener('message', function (ev) {
+    if (ev.origin && ev.origin !== 'https://foamia.web.app') return;
     if (!bridgePopup || ev.source !== bridgePopup || bridgePopup.closed) return;
     var data = ev.data;
     if (!data || typeof data !== 'object') return;

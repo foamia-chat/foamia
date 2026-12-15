@@ -311,8 +311,47 @@ function renderLog() {
   $('logBody').innerHTML = list.map(function (l) { return '<tr><td>' + fmtT(l.ts) + '</td><td>' + esc(l.actor) + '</td><td>' + esc(l.action) + '</td><td>' + esc(l.detail) + '</td></tr>'; }).join('') || '<tr><td colspan="4">表示する記録がありません。</td></tr>';
 }
 
+/* ===== 全ユーザー共通の非常制限モード ===== */
+function loadEmergencyMode() {
+  var status = $('emergencyModeStatus'), toggle = $('emergencyModeToggle'), updated = $('emergencyModeUpdated');
+  if (!status || !toggle) return;
+  toggle.disabled = true; status.textContent = '状態を確認しています…';
+  api('/__ctl/admin/emergency-mode').then(function (d) {
+    if (d.available === false) {
+      status.textContent = 'WorkerのD1に接続できないため、全体設定を確認できません。';
+      toggle.textContent = '利用できません'; toggle.disabled = true; updated.textContent = '';
+      return;
+    }
+    var enabled = d.enabled === true;
+    status.textContent = enabled ? '有効：全ユーザーが非常用チャットへ切り替わっています。' : '無効：通常のFoamia Chatを利用できます。';
+    status.style.color = enabled ? '#b3261e' : '';
+    updated.textContent = d.updatedAt ? '最終変更: ' + fmtT(d.updatedAt) + (d.updatedBy ? ' / ' + d.updatedBy : '') : '手動変更履歴はありません。';
+    toggle.textContent = enabled ? '非常制限モードを無効化' : '非常制限モードを有効化';
+    toggle.disabled = false;
+    toggle.onclick = function () {
+      var next = !enabled;
+      var question = next
+        ? '全ユーザーを非常制限モードへ切り替えます。通常チャットAPIは停止されます。実行しますか？'
+        : '非常制限モードを解除し、通常チャットへ戻します。実行しますか？';
+      if (!confirm(question)) return;
+      toggle.disabled = true; toggle.textContent = '更新中…';
+      post('/__ctl/admin/emergency-mode', { enabled: next }).then(function () {
+        toast(next ? '全ユーザーの非常制限モードを有効にしました' : '非常制限モードを解除しました');
+        loadEmergencyMode();
+      }).catch(function (e) { alert(e.message); loadEmergencyMode(); });
+    };
+  }).catch(function (e) {
+    status.textContent = '状態を取得できません: ' + e.message;
+    toggle.textContent = '状態を取得できません'; toggle.disabled = true;
+    updated.textContent = '';
+  });
+}
+var emergencyRefresh = $('emergencyModeRefresh');
+if (emergencyRefresh) emergencyRefresh.addEventListener('click', loadEmergencyMode);
+
 /* ===== システム ===== */
 function loadSystem() {
+  loadEmergencyMode();
   api('/__ctl/admin/system').then(function (d) {
     $('sysCounts').innerHTML = '<div class="rankrow"><span>投稿（保存期間内）</span><b>' + d.messages + ' 件</b></div>'
       + '<div class="rankrow"><span>最古の投稿</span><b>' + fmtT(d.oldestMessage) + '</b></div>'
