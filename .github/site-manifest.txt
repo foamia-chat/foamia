@@ -119,6 +119,7 @@ forms/defect.html
 forms/forms.css
 forms/forms.js
 forms/function-request.html
+forms/index.html
 glossary.html
 guide.html
 icon-192.png
