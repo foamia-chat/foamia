@@ -13,4 +13,16 @@ Disallow: /offline
 Disallow: /blocks/addons
 Disallow: /blocks/preview
 
+User-agent: Bingbot
+Allow: /
+Disallow: /inmu-chat
+Disallow: /inmu-chat.html
+Disallow: /admin
+Disallow: /admin-console-bridge
+Disallow: /diag
+Disallow: /legacy
+Disallow: /offline
+Disallow: /blocks/addons
+Disallow: /blocks/preview
+
 Sitemap: https://foamia.web.app/sitemap.xml

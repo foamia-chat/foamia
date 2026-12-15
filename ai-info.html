@@ -3,15 +3,15 @@
 <head><script>/* アセット読込失敗フォールバック(9.1.9.5): /assets を proxy しないオリジン(Nexora等)やfoamia.pages.dev障害時でも、foamia.web.app / foamia.pages.dev から再取得する。link/img は属性差し替え、script はノード差し替えで再実行する。 */window.__fmAssetFb=function(el,prop,step){try{step=step||1;if(!el||el.dataset&&el.dataset.fbe&&Number(el.dataset.fbe)>=step)return;if(el.dataset)el.dataset.fbe=String(step);var BASES=["__REL__","https://foamia.web.app","https://foamia.pages.dev"];var base=BASES[step-1];if(!base)return;var attrName=prop==="href"?"href":"src";var raw=el.getAttribute(attrName)||"";var path=raw;try{path=new URL(raw,location.href).pathname}catch(e){}if(!path||path.charAt(0)!=="/")return;var url=base==="__REL__"?path:base+path;var next=function(){window.__fmAssetFb(el,prop,step+1)};if(prop==="src"&&el.tagName==="SCRIPT"){var n=document.createElement("script");var attrs=el.attributes;for(var i=0;i<attrs.length;i++){var a=attrs[i];if(a.name==="src"||a.name==="onerror"||a.name==="data-fbe")continue;n.setAttribute(a.name,a.value)}if(!n.hasAttribute("async")&&!n.hasAttribute("defer"))n.async=false;n.dataset.fbe=String(step);n.onerror=next;n.src=url;if(el.parentNode)el.parentNode.replaceChild(n,el);}else{el.onerror=next;el.setAttribute(attrName,url);}}catch(e){}};</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="robots" content="index,follow,max-image-preview:large">
+<meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1">
 <meta name="color-scheme" content="light dark">
-<title>FoamSpark — AIアシスタント | Foamia</title>
-<meta name="description" content="FoamSparkはFoamiaが提供するAIアシスタント。質問、文章作成・要約・翻訳、必要に応じたWeb検索、ログインユーザー向けのオートタスクをサポートします。">
+<title>FoamSpark｜無料AIチャット（登録不要・日本語対応のAIアシスタント）</title>
+<meta name="description" content="FoamSparkはブラウザで使える無料のAIチャットです。登録不要で、質問への回答、文章作成・要約・翻訳、調べものや勉強の相談まで、日本語で気軽に使えます。">
 <link rel="canonical" href="https://foamia.web.app/foamspark">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Foamia">
-<meta property="og:title" content="FoamSpark｜FoamiaのAIアシスタント">
-<meta property="og:description" content="質問も、文章づくりも、調べものも。FoamiaのAIアシスタント FoamSpark。">
+<meta property="og:title" content="FoamSpark｜無料AIチャット（登録不要・日本語対応のAIアシスタント）">
+<meta property="og:description" content="FoamSparkはブラウザで使える無料のAIチャットです。登録不要で、質問への回答、文章作成・要約・翻訳、調べものや勉強の相談まで、日本語で気軽に使えます。">
 <meta property="og:url" content="https://foamia.web.app/foamspark">
 <meta property="og:image" content="https://foamia.web.app/foamspark-512.png">
 <meta name="twitter:card" content="summary_large_image">
@@ -80,12 +80,10 @@ html[data-theme="light"] input,html[data-theme="light"] select,html[data-theme="
 @media(prefers-reduced-motion:reduce){.fm-theme-toggle,.fm-home a,.fm-spark-mock *{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
 
 </style>
-<script type="application/ld+json">
-{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://foamia.web.app/#org","name":"Foamia","url":"https://foamia.web.app/"},{"@type":"SoftwareApplication","@id":"https://foamia.web.app/foamspark#app","name":"FoamSpark","applicationCategory":"UtilitiesApplication","operatingSystem":"Web browser","url":"https://foamia.web.app/foamspark","description":"Foamiaが提供するAIアシスタント。質問、文章作成・要約・翻訳、必要に応じたWeb検索をサポートします。","publisher":{"@id":"https://foamia.web.app/#org"},"inLanguage":"ja","featureList":["日本語での質問応答","文章作成・要約・翻訳","AIによる自動Web検索","画像を使った質問（ログインが必要）","音声入力・読み上げ","ログインユーザー向けオートタスク"]}]}
-</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://foamia.web.app/#org","name":"Foamia","alternateName":["Foamia Chat","フォーミア","フォーミアチャット"],"url":"https://foamia.web.app/","logo":{"@type":"ImageObject","@id":"https://foamia.web.app/#logo","url":"https://foamia.web.app/logo-512.png","contentUrl":"https://foamia.web.app/logo-512.png","width":512,"height":512,"caption":"Foamia ロゴ"},"image":"https://foamia.web.app/logo-512.png","email":"support.stprlove@proton.me"},{"@type":"SoftwareApplication","@id":"https://foamia.web.app/foamspark#app","name":"FoamSpark","applicationCategory":"UtilitiesApplication","operatingSystem":"Web browser","url":"https://foamia.web.app/foamspark","description":"Foamiaが提供するAIアシスタント。質問、文章作成・要約・翻訳、必要に応じたWeb検索をサポートします。","publisher":{"@id":"https://foamia.web.app/#org"},"inLanguage":"ja","featureList":["日本語での質問応答","文章作成・要約・翻訳","AIによる自動Web検索","画像を使った質問（ログインが必要）","音声入力・読み上げ","ログインユーザー向けオートタスク"]}]}</script>
 <!-- Foamia GA4: shared privacy-aware event layer -->
 <script defer src="/assets/js/foamia-ga4.js"></script>
-</head>
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://foamia.web.app/#website","url":"https://foamia.web.app/","name":"Foamia","alternateName":["Foamia Chat","フォーミア","フォーミアチャット"],"inLanguage":"ja","publisher":{"@id":"https://foamia.web.app/#org"}}]}</script></head>
 <body class="fm-home-page">
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14m-6-6 6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol><symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12 4 4L19 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol><symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol><symbol id="i-spark" viewBox="0 0 24 24"><path d="m12 2 1.8 7.2L21 12l-7.2 2.8L12 22l-2.8-7.2L2 12l7.2-2.8L12 2Z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></symbol><symbol id="i-edit" viewBox="0 0 24 24"><path d="m4 16.5-.8 4.3 4.3-.8L20 7.5 16.5 4 4 16.5Z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="m14.8 5.7 3.5 3.5" fill="none" stroke="currentColor" stroke-width="1.7"/></symbol><symbol id="i-search" viewBox="0 0 24 24"><circle cx="10.8" cy="10.8" r="6.8" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m16 16 5 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol><symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 7v5l3.5 2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol></svg>
 

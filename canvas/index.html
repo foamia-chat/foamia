@@ -208,9 +208,9 @@ input, select { font: inherit; color: var(--tx0); }
   position: absolute; top: 12px; left: 12px; width: 176px; background: var(--bg2); border: 1px solid var(--line);
   border-radius: var(--r-lg); box-shadow: var(--shadow-sm); padding: 10px 12px 8px; z-index: 25; backdrop-filter: blur(6px);
 }
-#hud h5 { font-size: 10px; letter-spacing: 1.2px; color: var(--tx2); display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; cursor: pointer; }
-#hud h5 .hud-arrow { transition: transform .15s; }
-#hud.closed h5 .hud-arrow { transform: rotate(-90deg); }
+#hud h2 { font-size: 10px; letter-spacing: 1.2px; color: var(--tx2); display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; cursor: pointer; }
+#hud h2 .hud-arrow { transition: transform .15s; }
+#hud.closed h2 .hud-arrow { transform: rotate(-90deg); }
 #hudBody.closed { display: none; }
 .hud-row { display: flex; align-items: center; gap: 8px; margin: 4px 0; }
 .hud-row label { font-size: 10.5px; color: var(--tx2); width: 34px; flex: none; }
@@ -577,7 +577,7 @@ html[data-theme="studio"] #restoreBar {
 }
 html[data-theme="studio"] #brushPop { border-radius: 18px; }
 html[data-theme="studio"] #hud { border-radius: 17px; }
-html[data-theme="studio"] #hud h5 { color: #627478; }
+html[data-theme="studio"] #hud h2 { color: #627478; }
 html[data-theme="studio"] .hud-row label { color: #71858a; }
 html[data-theme="studio"] .hud-row output { color: #101719; }
 html[data-theme="studio"] #zoomPill {
@@ -1386,12 +1386,13 @@ html[data-theme="studio"] .dropdown {
 #brand .brand-mark { display: block; width: 34px; height: 31px; }
 #brand .brand-word { color: var(--acc); font-size: 12.5px; font-weight: 850; line-height: 1; letter-spacing: -.3px; }
 #brand .brand-chat { color: var(--tx2); font-size: 8.5px; font-weight: 800; line-height: 1; letter-spacing: 1.2px; }
+#brand .brand-title { display: flex; flex-direction: column; align-items: center; gap: 2px; margin: 0; font-size: inherit; }
+#brand .brand-title .brand-word, #brand .brand-title .brand-chat { display: block; text-align: center; }
 #backToChat { display: flex; align-items: center; justify-content: center; margin: 0 4px 10px; padding: 6px 2px; border: 1px solid var(--line); border-radius: 999px; color: var(--tx1); font-size: 10.5px; font-weight: 700; text-decoration: none; background: var(--bg2); }
 #backToChat:hover { background: var(--acc); border-color: var(--acc); color: var(--acc-tx); }
 </style>
-</head>
+<link rel="canonical" href="https://foamia.web.app/canvas"><meta property="og:type" content="website"><meta property="og:site_name" content="Foamia"><meta property="og:locale" content="ja_JP"><meta property="og:title" content="Foamia Canvas — お絵描き"><meta property="og:description" content="Foamia Canvas — ブラウザで使える無料のお絵描きアプリ。レイヤー・筆圧対応、自動保存、登録不要。"><meta property="og:url" content="https://foamia.web.app/canvas"><meta property="og:image" content="https://foamia.web.app/og.png"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="Foamia Canvas — お絵描き"><meta name="twitter:description" content="Foamia Canvas — ブラウザで使える無料のお絵描きアプリ。レイヤー・筆圧対応、自動保存、登録不要。"><meta name="twitter:image" content="https://foamia.web.app/og.png"><script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","name":"Foamia Canvas","description":"ブラウザで使える無料のお絵描きアプリ。","url":"https://foamia.web.app/canvas","inLanguage":"ja","isPartOf":{"@id":"https://foamia.web.app/#website"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Foamia","item":"https://foamia.web.app/"},{"@type":"ListItem","position":2,"name":"Foamia Canvas","item":"https://foamia.web.app/canvas"}]}]}</script><meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1"><script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://foamia.web.app/#org","name":"Foamia","alternateName":["Foamia Chat","フォーミア","フォーミアチャット"],"url":"https://foamia.web.app/","logo":{"@type":"ImageObject","@id":"https://foamia.web.app/#logo","url":"https://foamia.web.app/logo-512.png","contentUrl":"https://foamia.web.app/logo-512.png","width":512,"height":512,"caption":"Foamia ロゴ"},"image":"https://foamia.web.app/logo-512.png","email":"support.stprlove@proton.me"}]}</script><script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://foamia.web.app/#website","url":"https://foamia.web.app/","name":"Foamia","alternateName":["Foamia Chat","フォーミア","フォーミアチャット"],"inLanguage":"ja","publisher":{"@id":"https://foamia.web.app/#org"}}]}</script></head>
 <body>
-<h1 style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap">Foamia Canvas — ブラウザで使える無料のお絵描きアプリ</h1>
 <div id="appShell">
   <div id="leftrail">
     <div id="brand" class="brand" aria-label="Foamia Canvas">
@@ -1400,7 +1401,7 @@ html[data-theme="studio"] .dropdown {
         <g fill="url(#canvasFoamA)" stroke="#8bdcdd" stroke-width="1.4"><circle cx="28" cy="46" r="17"/><circle cx="43" cy="36" r="18"/><circle cx="57" cy="48" r="17"/><circle cx="45" cy="57" r="16"/><circle cx="26" cy="61" r="12"/><circle cx="63" cy="30" r="11"/><circle cx="74" cy="20" r="7"/><circle cx="84" cy="9" r="4"/><circle cx="77" cy="43" r="5"/><circle cx="13" cy="43" r="6"/></g>
         <g fill="#e7ffff" opacity=".7"><circle cx="38" cy="24" r="6"/><circle cx="54" cy="31" r="4"/><circle cx="21" cy="54" r="4"/><circle cx="64" cy="19" r="3"/></g>
       </svg>
-      <div class="brand-word">Foamia</div><div class="brand-chat">Canvas</div>
+      <h1 class="brand-title"><span class="brand-word">Foamia</span><span class="brand-chat">Canvas</span></h1>
     </div>
     <a id="backToChat" href="/" title="Foamia Chat に戻る">&#8592; Chat</a>
     <button class="railbtn" data-tool="brush" id="btnBrushTool" title="ブラシ（P）"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 16.5c0-3 2-4.5 4-4.5 1.7 0 2.5 1 2.5 2.2 0 1.5-1.3 2.3-3 2.3-1.4 0-2.5-.5-3.5 0z"/><path d="M9.5 12.5L15.5 4c.6-.9 2-.3 1.6.8L13.5 12z" fill="currentColor" stroke="none"/></svg><span class="k">P</span></button>
@@ -1497,7 +1498,7 @@ html[data-theme="studio"] .dropdown {
       <div id="cursorRing"></div>
     </div>
     <div id="hud" class="closed">
-      <h5 id="hudTitle"><span>ブラシ</span><span class="hud-arrow">▼</span></h5>
+      <h2 id="hudTitle"><span>ブラシ</span><span class="hud-arrow">▼</span></h2>
       <div id="hudBody" class="closed">
         <div class="hud-row"><label>サイズ</label><input type="range" class="sl" id="hudSize" min="1" max="200" value="12"><output id="hudSizeV">12</output></div>
         <div class="hud-row"><label>濃さ</label><input type="range" class="sl" id="hudOpacity" min="1" max="100" value="100"><output id="hudOpacityV">100</output></div>

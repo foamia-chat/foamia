@@ -49,40 +49,62 @@
   da.setAttribute('data-newdesign', g('f-glass-ui') === '1' ? 'on' : 'off');
 })();
 </script>
-<link rel="icon" href="/favicon.ico" sizes="48x48" onerror="__fmAssetFb(this,'href',2)"><link rel="icon" href="/logo.svg" type="image/svg+xml" sizes="any" onerror="__fmAssetFb(this,'href',2)"><link rel="icon" href="/icon-192.png" type="image/png" sizes="192x192" onerror="__fmAssetFb(this,'href',2)"><link rel="canonical" href="https://foamia.web.app/c/">
+<link rel="icon" href="/favicon.ico" sizes="48x48" onerror="__fmAssetFb(this,'href',2)"><link rel="icon" href="/logo.svg" type="image/svg+xml" sizes="any" onerror="__fmAssetFb(this,'href',2)"><link rel="icon" href="/icon-192.png" type="image/png" sizes="192x192" onerror="__fmAssetFb(this,'href',2)"><link rel="canonical" href="https://foamia.web.app/c">
 <script id="foamia-first-entry-gate">
 (function () {
+  // Bing Webmaster Guidelines（クローキング禁止）対応: クローラーと一般ユーザーで
+  // 体験を変えない。本文は全員に配信し、未同意の場合は全員に同じ同意
+  // オーバーレイを表示する（bot UA判定による免除・リダイレクトは廃止）。
   var version = '2026-12-06-v6';
   var key = 'foamia:legal-entry-version';
   var nameTag = 'foamia:legal-entry-ok:' + version;
   var url = new URL(window.location.href);
-  var confirmed = url.searchParams.get('foamia-entry') === version;
-  if (!confirmed) {
-    var stored = null;
-    try { stored = window.localStorage.getItem(key); } catch (_) {}
-    if (stored === version) return;
-    // 保存領域が使えない環境でも、同じタブで一度確認していれば案内ページへ戻さない (window.name)。
-    try { if (String(window.name || '').indexOf(nameTag) >= 0) return; } catch (_) {}
-    window.location.replace((url.search || url.hash) ? ('/?return=' + encodeURIComponent(url.pathname + url.search + url.hash)) : '/');
+  function store() {
+    try { window.localStorage.setItem(key, version); } catch (_) {}
+    var canStore = false;
+    try { canStore = window.localStorage.getItem(key) === version; } catch (_) {}
+    if (!canStore) {
+      // localStorage非対応: window.nameでタブ内の確認済み状態を保持する。
+      try {
+        var cleaned = String(window.name || '').replace(/foamia:legal-entry-ok:[A-Za-z0-9._-]+/g, '');
+        window.name = cleaned + nameTag;
+      } catch (_) {}
+    }
+    return canStore;
+  }
+  if (url.searchParams.get('foamia-entry') === version) {
+    if (store()) {
+      try {
+        url.searchParams.delete('foamia-entry');
+        window.history.replaceState(null, '', url.pathname + url.search + url.hash);
+      } catch (_) {}
+    }
     return;
   }
-  try { window.localStorage.setItem(key, version); } catch (_) {}
-  var canStore = false;
-  try { canStore = window.localStorage.getItem(key) === version; } catch (_) {}
-  if (!canStore) {
-    // localStorage非対応: window.nameでタブ内の確認済み状態を保持する。
+  try { if (window.localStorage.getItem(key) === version) return; } catch (_) {}
+  try { if (String(window.name || '').indexOf(nameTag) >= 0) return; } catch (_) {}
+  function showOverlay() {
+    var dialog = document.getElementById('foamiaLegalEntryOverlay');
+    if (!dialog) return;
+    var accept = document.getElementById('foamiaLegalEntryOverlayAccept');
+    var cancel = document.getElementById('foamiaLegalEntryOverlayCancel');
+    if (accept) accept.addEventListener('click', function () {
+      store();
+      if (dialog.close) dialog.close('accept'); else dialog.removeAttribute('open');
+    });
+    if (cancel) cancel.addEventListener('click', function () { window.location.assign('/'); });
+    // Escape等で同意なしに閉じられないようにする（選択は全員共通）。
+    dialog.addEventListener('cancel', function (event) { event.preventDefault(); });
     try {
-      var cleaned = String(window.name || '').replace(/foamia:legal-entry-ok:[A-Za-z0-9._-]+/g, '');
-      window.name = cleaned + nameTag;
-    } catch (_) {}
-  }
-  // localStorage が利用できる場合は確認用クエリをURLから除去する。
-  try {
-    if (canStore) {
-      url.searchParams.delete('foamia-entry');
-      window.history.replaceState(null, '', url.pathname + url.search + url.hash);
+      if (typeof dialog.showModal === 'function') { if (!dialog.open) dialog.showModal(); return; }
+      throw new Error('dialog unsupported');
+    } catch (_) {
+      dialog.setAttribute('open', '');
+      dialog.style.position = 'fixed'; dialog.style.inset = '0'; dialog.style.zIndex = '2147483647';
     }
-  } catch (_) {}
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', showOverlay);
+  else showOverlay();
 })();
 </script>
 <script src="/support-gate.js" onerror="__fmAssetFb(this,'src',2)"></script>
@@ -91,19 +113,19 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Color+Emoji&display=swap">
 <meta name="foamia-hosting" content="firebase-static">
-<title>Foamia Chat | 学生向けの誰でも使える匿名オープンチャット</title>
-<meta name="description" content="Foamia Chatは、アカウント登録不要で気軽に会話を楽しめるWebチャットサービスです。ルームを選ぶだけで、すぐにチャットを始められます。">
+<title>Foamia Chat｜登録不要の無料ブラウザチャット（学生・友達と話せる）</title>
+<meta name="description" content="Foamia Chatは登録不要・無料・広告なしのブラウザチャットです。学生や友達同士でルームに入ってすぐ話せます。音楽、投票、画像共有、AIアシスタントへの相談もできます。">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Foamia Chat | 学生向けの誰でも使える匿名オープンチャット">
 <meta property="og:title" content="Foamia Chat | 学生向けの誰でも使える匿名オープンチャット">
 <meta name="twitter:title" content="Foamia Chat | 学生向けの誰でも使える匿名オープンチャット">
 <meta name="twitter:description" content="登録不要。ルームを選ぶだけで、気軽に会話を始められるWebチャットサービスです。">
 <meta property="og:description" content="登録不要。ルームを選ぶだけで、気軽に会話を始められるWebチャットサービスです。">
-<meta property="og:url" content="https://foamia.web.app/c/">
+<meta property="og:url" content="https://foamia.web.app/c">
 <meta property="og:image" content="https://foamia.web.app/og.png">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"Foamia Chat | 学生向けの誰でも使える匿名オープンチャット","url":"https://foamia.web.app/c/","applicationCategory":"CommunicationApplication","operatingSystem":"All","inLanguage":"ja","description":"アカウント登録不要で参加できる無料のWebチャットサービス。ルームチャット、投票、画像・音楽共有、Foamia AIを利用できます。","offers":{"@type":"Offer","price":"0","priceCurrency":"JPY"}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","@id":"https://foamia.web.app/c#app","name":"Foamia Chat","url":"https://foamia.web.app/c","applicationCategory":"CommunicationApplication","operatingSystem":"All","inLanguage":"ja","description":"アカウント登録不要で参加できる無料のWebチャットサービス。ルームチャット、投票、画像・音楽共有、AIアシスタントへの相談ができます。","offers":{"@type":"Offer","price":"0","priceCurrency":"JPY"},"isPartOf":{"@id":"https://foamia.web.app/#website"},"publisher":{"@id":"https://foamia.web.app/#org"}}</script>
 <link rel="manifest" href="/foamia-chat.webmanifest">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -979,8 +1001,8 @@ html[data-theme="dark"] #foamiaAiPanel .ai-welcome-title,html[data-theme="midnig
 <meta name="twitter:image" content="https://foamia.web.app/og.png">
 <link rel="alternate" hreflang="ja" href="https://foamia.web.app/">
 <link rel="alternate" hreflang="x-default" href="https://foamia.web.app/">
-<style id="fm-zfix-20261215">.messages{z-index:0}.composer-wrap{z-index:20!important}.scroll-bottom-btn{z-index:21!important;bottom:calc(var(--foamia-composer-clearance,160px) + 8px)!important}.status-toast{bottom:calc(var(--foamia-composer-clearance,160px) + 8px)!important}.message:focus-within .msg-actions{opacity:1!important}.chat-img-failed{display:inline-block;padding:10px 14px;border:1px dashed var(--border);border-radius:12px;font-size:12px;opacity:.75}</style></head>
-<body>
+<style id="fm-zfix-20261215">.messages{z-index:0}.composer-wrap{z-index:20!important}.scroll-bottom-btn{z-index:21!important;bottom:calc(var(--foamia-composer-clearance,160px) + 8px)!important}.status-toast{bottom:calc(var(--foamia-composer-clearance,160px) + 8px)!important}.message:focus-within .msg-actions{opacity:1!important}.chat-img-failed{display:inline-block;padding:10px 14px;border:1px dashed var(--border);border-radius:12px;font-size:12px;opacity:.75}</style><script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://foamia.web.app/#org","name":"Foamia","alternateName":["Foamia Chat","フォーミア","フォーミアチャット"],"url":"https://foamia.web.app/","logo":{"@type":"ImageObject","@id":"https://foamia.web.app/#logo","url":"https://foamia.web.app/logo-512.png","contentUrl":"https://foamia.web.app/logo-512.png","width":512,"height":512,"caption":"Foamia ロゴ"},"image":"https://foamia.web.app/logo-512.png","email":"support.stprlove@proton.me"},{"@type":"WebSite","@id":"https://foamia.web.app/#website","url":"https://foamia.web.app/","name":"Foamia","alternateName":["Foamia Chat","フォーミア","フォーミアチャット"],"inLanguage":"ja","publisher":{"@id":"https://foamia.web.app/#org"}}]}</script></head>
+<body><h1 style="position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0">Foamia Chat｜無料ブラウザチャット</h1>
 <svg aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" style="width:0;height:0;position:absolute;overflow:hidden"><defs><linearGradient id="spark-gradient" x1="0%" y1="0%" x2="100%" y2="100%"><stop stop-color="var(--foamia-ai-spark-stop1,#6f9b91)"></stop><stop offset="20%" stop-color="var(--foamia-ai-spark-stop2,#8099a0)"></stop><stop offset="100%" stop-color="var(--foamia-ai-spark-stop3,#938ba2)"></stop></linearGradient></defs></svg>
 <div id="fmBootLoading" role="status" aria-live="polite" aria-label="Foamia Chat 接続準備中">
   <div class="fm-boot-card">
@@ -2290,5 +2312,17 @@ button.fm-switch.fm-switch-host{display:none!important;}
 #fmBetaGlassCard .fm-beta-card-actions{display:flex;gap:8px;}
 </style>
 <script id="fm-pwa">if('serviceWorker' in navigator){addEventListener('load',function(){navigator.serviceWorker.register('/foamia-sw.js',{scope:'/'}).catch(function(){})})}</script>
+<dialog id="foamiaLegalEntryOverlay" aria-labelledby="foamiaLegalEntryOverlayTitle" style="border:0;border-radius:20px;padding:0;max-width:min(520px,calc(100vw - 32px));width:100%;color:#102321;background:#fff;box-shadow:0 24px 64px rgba(16,35,33,.28)">
+  <div style="padding:28px;font-family:system-ui,-apple-system,'Noto Sans JP',sans-serif;line-height:1.75">
+    <h2 id="foamiaLegalEntryOverlayTitle" style="margin:0 0 12px;font-size:20px">利用規約・プライバシーポリシーをご確認ください。</h2>
+    <p style="margin:0 0 12px">サービスを利用する前に、利用条件と情報の取り扱いをご確認ください。</p>
+    <p style="margin:0 0 16px">投稿は安全確認のため端末内・サーバー側で自動確認され、通報対応等のために運営が内容を確認することがあります（利用規約 第4条・第8条）。「確認しました」を押すと、これらに同意したものとして扱います。</p>
+    <p style="margin:0 0 20px"><a href="/terms" target="_blank" rel="noopener noreferrer">利用規約を読む</a>　<a href="/privacy" target="_blank" rel="noopener noreferrer">プライバシーポリシーを読む</a></p>
+    <div style="display:flex;gap:12px;justify-content:flex-end;flex-wrap:wrap">
+      <button type="button" id="foamiaLegalEntryOverlayCancel" style="padding:10px 18px;border-radius:999px;border:1px solid #b8d5d1;background:#fff;color:#102321;cursor:pointer">キャンセル</button>
+      <button type="button" id="foamiaLegalEntryOverlayAccept" style="padding:10px 18px;border-radius:999px;border:0;background:#0f9d91;color:#fff;font-weight:700;cursor:pointer">確認しました</button>
+    </div>
+  </div>
+</dialog>
 </body>
 </html>

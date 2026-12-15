@@ -4,14 +4,14 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="google-site-verification" content="9zYdEHJqRKNwYRGl9w4p4BKclTz-jobQefkbRPF9ds4" />
-<title>FoamSpark — AIアシスタント | Foamia</title>
-<meta name="description" content="FoamSparkはFoamiaの日本語対応AIアシスタント。質問、文章作成・要約・翻訳、必要に応じたWeb検索をサポートします。">
+<title>FoamSpark｜無料AIチャットで質問・要約・翻訳（登録不要）</title>
+<meta name="description" content="FoamSparkは登録不要で使える無料AIチャットです。質問、文章作成・要約・翻訳、調べものや勉強の相談をブラウザからすぐ始められます。">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="FoamSpark | Foamia">
-<meta property="og:title" content="FoamSpark — AIアシスタント | Foamia">
-<meta name="twitter:title" content="FoamSpark — AIアシスタント | Foamia">
-<meta name="twitter:description" content="質問も、文章づくりも、調べものも。FoamiaのAIアシスタント FoamSpark。">
-<meta property="og:description" content="質問も、文章づくりも、調べものも。FoamiaのAIアシスタント FoamSpark。">
+<meta property="og:title" content="FoamSpark｜無料AIチャットで質問・要約・翻訳（登録不要）">
+<meta name="twitter:title" content="FoamSpark｜無料AIチャットで質問・要約・翻訳（登録不要）">
+<meta name="twitter:description" content="FoamSparkは登録不要で使える無料AIチャットです。質問、文章作成・要約・翻訳、調べものや勉強の相談をブラウザからすぐ始められます。">
+<meta property="og:description" content="FoamSparkは登録不要で使える無料AIチャットです。質問、文章作成・要約・翻訳、調べものや勉強の相談をブラウザからすぐ始められます。">
 <meta property="og:url" content="https://foamia.web.app/ai">
 <meta property="og:image" content="https://foamia.web.app/og.png">
 <meta name="twitter:card" content="summary_large_image">
@@ -27,35 +27,59 @@
 <script src="/support-gate.js" onerror="__fmAssetFb(this,'src',2)"></script>
 <script id="foamia-first-entry-gate">
 (function () {
+  // Bing Webmaster Guidelines（クローキング禁止）対応: クローラーと一般ユーザーで
+  // 体験を変えない。本文は全員に配信し、未同意の場合は全員に同じ同意
+  // オーバーレイを表示する（bot UA判定による免除・リダイレクトは廃止）。
   var version = '2026-12-06-v6';
   var key = 'foamia:legal-entry-version';
   var nameTag = 'foamia:legal-entry-ok:' + version;
   var url = new URL(window.location.href);
-  var confirmed = url.searchParams.get('foamia-entry') === version;
-  if (!confirmed) {
-    var stored = null;
-    try { stored = window.localStorage.getItem(key); } catch (_) {}
-    if (stored === version) return;
-    // 保存領域が使えない環境でも、同じタブで一度確認していれば案内ページへ戻さない (window.name)。
-    try { if (String(window.name || '').indexOf(nameTag) >= 0) return; } catch (_) {}
-    window.location.replace('/?return=%2Fai');
+  function store() {
+    try { window.localStorage.setItem(key, version); } catch (_) {}
+    var canStore = false;
+    try { canStore = window.localStorage.getItem(key) === version; } catch (_) {}
+    if (!canStore) {
+      // localStorage非対応: window.nameでタブ内の確認済み状態を保持する。
+      try {
+        var cleaned = String(window.name || '').replace(/foamia:legal-entry-ok:[A-Za-z0-9._-]+/g, '');
+        window.name = cleaned + nameTag;
+      } catch (_) {}
+    }
+    return canStore;
+  }
+  if (url.searchParams.get('foamia-entry') === version) {
+    if (store()) {
+      try {
+        url.searchParams.delete('foamia-entry');
+        window.history.replaceState(null, '', url.pathname + url.search + url.hash);
+      } catch (_) {}
+    }
     return;
   }
-  try { window.localStorage.setItem(key, version); } catch (_) {}
-  var canStore = false;
-  try { canStore = window.localStorage.getItem(key) === version; } catch (_) {}
-  if (!canStore) {
+  try { if (window.localStorage.getItem(key) === version) return; } catch (_) {}
+  try { if (String(window.name || '').indexOf(nameTag) >= 0) return; } catch (_) {}
+  function showOverlay() {
+    var dialog = document.getElementById('foamiaLegalEntryOverlay');
+    if (!dialog) return;
+    var accept = document.getElementById('foamiaLegalEntryOverlayAccept');
+    var cancel = document.getElementById('foamiaLegalEntryOverlayCancel');
+    if (accept) accept.addEventListener('click', function () {
+      store();
+      if (dialog.close) dialog.close('accept'); else dialog.removeAttribute('open');
+    });
+    if (cancel) cancel.addEventListener('click', function () { window.location.assign('/'); });
+    // Escape等で同意なしに閉じられないようにする（選択は全員共通）。
+    dialog.addEventListener('cancel', function (event) { event.preventDefault(); });
     try {
-      var cleaned = String(window.name || '').replace(/foamia:legal-entry-ok:[A-Za-z0-9._-]+/g, '');
-      window.name = cleaned + nameTag;
-    } catch (_) {}
-  }
-  try {
-    if (canStore) {
-      url.searchParams.delete('foamia-entry');
-      window.history.replaceState(null, '', url.pathname + url.search + url.hash);
+      if (typeof dialog.showModal === 'function') { if (!dialog.open) dialog.showModal(); return; }
+      throw new Error('dialog unsupported');
+    } catch (_) {
+      dialog.setAttribute('open', '');
+      dialog.style.position = 'fixed'; dialog.style.inset = '0'; dialog.style.zIndex = '2147483647';
     }
-  } catch (_) {}
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', showOverlay);
+  else showOverlay();
 })();
 </script>
 <script id="fm-ai-boot-pref">
@@ -1913,7 +1937,7 @@ html[data-motion="reduced"] .fsSide .fsNav .nav,html[data-motion="reduced"] .fsS
 .pyDownload:hover{background:var(--hover)}
 @media(max-width:640px){.pyFileChip{max-width:100%}.pyFileChip .pyFileMeta{max-width:52vw}}
 </style>
-</head>
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","@id":"https://foamia.web.app/ai#app","name":"FoamSpark","description":"FoamiaのAIアシスタント。質問、文章作成・要約・翻訳、調べものをサポートします。","url":"https://foamia.web.app/ai","inLanguage":"ja","isPartOf":{"@id":"https://foamia.web.app/#website"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Foamia","item":"https://foamia.web.app/"},{"@type":"ListItem","position":2,"name":"FoamSpark","item":"https://foamia.web.app/ai"}]}]}</script><meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1"><script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://foamia.web.app/#org","name":"Foamia","alternateName":["Foamia Chat","フォーミア","フォーミアチャット"],"url":"https://foamia.web.app/","logo":{"@type":"ImageObject","@id":"https://foamia.web.app/#logo","url":"https://foamia.web.app/logo-512.png","contentUrl":"https://foamia.web.app/logo-512.png","width":512,"height":512,"caption":"Foamia ロゴ"},"image":"https://foamia.web.app/logo-512.png","email":"support.stprlove@proton.me"}]}</script><script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://foamia.web.app/#website","url":"https://foamia.web.app/","name":"Foamia","alternateName":["Foamia Chat","フォーミア","フォーミアチャット"],"inLanguage":"ja","publisher":{"@id":"https://foamia.web.app/#org"}}]}</script></head>
 <body class="isHome">
 <div id="fmMaintenanceScreen" role="alert" aria-live="assertive" aria-hidden="true"><div class="fm-maintenance-inner"><p id="fmMaintH1" class="fm-maint-title" role="heading" aria-level="2" style="font-size:1.6em;font-weight:700;margin:.4em 0">メンテナンス中</p><p id="fmMaintP">Foamiaは毎日 1:00〜4:00ごろ（日本時間）の間、メンテナンスのためご利用いただけません。終了後に自動で再接続します。</p><button type="button" onclick="location.reload()" id="fmMaintBtn">再読み込み</button></div></div>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
@@ -1990,7 +2014,7 @@ html[data-motion="reduced"] .fsSide .fsNav .nav,html[data-motion="reduced"] .fsS
         <button class="icb menuOnly" id="menuBtn" type="button" aria-label="メインメニュー" aria-expanded="false" aria-controls="side"><svg class="i"><use href="#i-menu"/></svg></button>
         <button class="lvlBtn topModelBtn" id="topModelBtn" type="button" aria-label="回答モデルを選択" aria-haspopup="true" aria-expanded="false"><span class="brandName">FoamSpark</span><span class="tierName" id="topTierName">Auto</span><svg class="i"><use href="#i-down"/></svg></button>
         <div class="modelWrapTop" style="position:relative">
-          <h1 class="fsTitle" id="fsTitle"></h1>
+          <div class="fsTitle" id="fsTitle"></div>
         </div>
       </div>
       <div class="r">
@@ -2002,7 +2026,7 @@ html[data-motion="reduced"] .fsSide .fsNav .nav,html[data-motion="reduced"] .fsS
     <div class="content">
       <section class="home" id="home">
         
-        <h1 class="greet" id="greet"></h1>
+        <h1 class="greet" id="greet">FoamSpark</h1>
         
       </section>
       <section class="feed" id="feed">
@@ -2154,7 +2178,7 @@ html[data-motion="reduced"] .fsSide .fsNav .nav,html[data-motion="reduced"] .fsS
       </section>
       <footer class="dock" id="dock">
         <form class="box" id="form" autocomplete="off">
-          <div class="attachChip" id="attachChip" role="group" aria-label="添付画像" hidden><img id="attachImg" alt=""><span id="attachName">画像を添付しました</span><button type="button" class="rm" id="attachRemove" aria-label="添付を取り外す"><svg class="i"><use href="#i-close"/></svg></button></div>
+          <div class="attachChip" id="attachChip" role="group" aria-label="添付画像" hidden><img id="attachImg" alt="添付画像のプレビュー"><span id="attachName">画像を添付しました</span><button type="button" class="rm" id="attachRemove" aria-label="添付を取り外す"><svg class="i"><use href="#i-close"/></svg></button></div>
           <div id="fileRow" role="group" aria-label="添付ファイル" hidden></div>
           <button class="icb" id="plusBtn" type="button" aria-label="ファイルをアップロード" title="画像・テキスト・CSV・zipなどをアップロード"><svg class="i" id="plusIcon"><use href="#i-plus"/></svg></button>
           <span class="fsChips" id="fsChips"></span>
@@ -3228,7 +3252,7 @@ function renderFeed(sticky){
       if(Array.isArray(m.images)&&m.images.length){
         m.images.forEach(function(u){
           if(typeof u==='string'&&/^data:image\//.test(u)){
-            var im=document.createElement('img');im.src=u;im.alt='';im.loading='lazy';ub.appendChild(im);
+            var im=document.createElement('img');im.src=u;im.alt='投稿された画像';im.loading='lazy';ub.appendChild(im);
           }
         });
       }
@@ -3270,21 +3294,21 @@ function renderFeed(sticky){
       });
       /* 失敗表示も回答と同じ「左にマーク・右に本文」の2列に収める（以前は文言と再試行ボタンが別の列に入り、文言が縦に潰れていた） */
       var avF=document.createElement('div');avF.className='avA';avF.setAttribute('aria-hidden','true');
-      avF.innerHTML='<img src="/foamspark-96.png" alt="" width="28" height="28">';
+      avF.innerHTML='<img src="/foamspark-96.png" alt="FoamSparkのロゴ" width="28" height="28">';
       var fb=document.createElement('div');fb.className='failBox';fb.appendChild(st);fb.appendChild(rt);
       row.appendChild(avF);row.appendChild(fb);
       rows.appendChild(row);return;
     }else{
       if(m._thinking){
         var av=document.createElement('div');av.className='avA think';av.setAttribute('aria-hidden','true');
-        av.innerHTML='<img src="/foamspark-96.png" alt="" width="28" height="28">';
+        av.innerHTML='<img src="/foamspark-96.png" alt="FoamSparkのロゴ" width="28" height="28">';
         row.appendChild(av);
         var bub=document.createElement('div');bub.className='bub';
         /* 生成中の表示はフィード末尾のgenRow一つだけに統一する。 */
         return;
       }
       var av2=document.createElement('div');av2.className='avA'+(m._live?' think':'');av2.setAttribute('aria-hidden','true');
-      av2.innerHTML='<img src="/foamspark-96.png" alt="" width="28" height="28">';
+      av2.innerHTML='<img src="/foamspark-96.png" alt="FoamSparkのロゴ" width="28" height="28">';
       row.appendChild(av2);
       var body=document.createElement('div');
       body.className='bub'+(m._live?' bubLive':'');
@@ -3415,7 +3439,7 @@ function clearAttachments(){
   attachmentGeneration++;attachmentProcessing=false;attachments=[];
   /* 9.1.9.18: 端末内Python用の添付ファイルも片付ける */
   fileAtts=[];pyRenderFileChips();
-  if(attachImg){attachImg.removeAttribute('src');attachImg.alt=''}
+  if(attachImg){attachImg.removeAttribute('src');attachImg.alt='添付画像のプレビュー'}
   var attachName=$('attachName');if(attachName)attachName.textContent='画像を添付しました';
   if(attachChip){attachChip.hidden=true;attachChip.removeAttribute('title');attachChip.removeAttribute('aria-label')}
   syncComposer();
@@ -4287,11 +4311,11 @@ function renderAcct(){
   var signed=signedIn();
   var name=displayName(),initial=avatarInitial();
   var av1=$('accAv'),nm=$('accName'),al=$('accLink');
-  if(av1){av1.textContent='';if(acctProfile.avatar){var im=document.createElement('img');im.src=acctProfile.avatar;im.alt='';av1.appendChild(im)}else av1.textContent=initial}
+  if(av1){av1.textContent='';if(acctProfile.avatar){var im=document.createElement('img');im.src=acctProfile.avatar;im.alt='アカウントのアバター画像';av1.appendChild(im)}else av1.textContent=initial}
   if(nm)nm.textContent=name;
   if(al)al.textContent=signed?'ログイン中':'ログイン';
   var setAvatar=$('setAvatar'),setName=$('setName'),setPlan=$('setPlan');
-  if(setAvatar){setAvatar.textContent='';if(acctProfile.avatar){var im2=document.createElement('img');im2.src=acctProfile.avatar;im2.alt='';setAvatar.appendChild(im2)}else setAvatar.textContent=initial}
+  if(setAvatar){setAvatar.textContent='';if(acctProfile.avatar){var im2=document.createElement('img');im2.src=acctProfile.avatar;im2.alt='アカウントのアバター画像';setAvatar.appendChild(im2)}else setAvatar.textContent=initial}
   if(setName)setName.textContent=name;
   if(setPlan)setPlan.textContent=signed?'ログイン済み':'ゲストとして利用中';
   var state=$('acctState');
@@ -5428,5 +5452,17 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
   refresh();
 })();
 </script>
+<dialog id="foamiaLegalEntryOverlay" aria-labelledby="foamiaLegalEntryOverlayTitle" style="border:0;border-radius:20px;padding:0;max-width:min(520px,calc(100vw - 32px));width:100%;color:#102321;background:#fff;box-shadow:0 24px 64px rgba(16,35,33,.28)">
+  <div style="padding:28px;font-family:system-ui,-apple-system,'Noto Sans JP',sans-serif;line-height:1.75">
+    <h2 id="foamiaLegalEntryOverlayTitle" style="margin:0 0 12px;font-size:20px">利用規約・プライバシーポリシーをご確認ください。</h2>
+    <p style="margin:0 0 12px">サービスを利用する前に、利用条件と情報の取り扱いをご確認ください。</p>
+    <p style="margin:0 0 16px">投稿は安全確認のため端末内・サーバー側で自動確認され、通報対応等のために運営が内容を確認することがあります（利用規約 第4条・第8条）。「確認しました」を押すと、これらに同意したものとして扱います。</p>
+    <p style="margin:0 0 20px"><a href="/terms" target="_blank" rel="noopener noreferrer">利用規約を読む</a>　<a href="/privacy" target="_blank" rel="noopener noreferrer">プライバシーポリシーを読む</a></p>
+    <div style="display:flex;gap:12px;justify-content:flex-end;flex-wrap:wrap">
+      <button type="button" id="foamiaLegalEntryOverlayCancel" style="padding:10px 18px;border-radius:999px;border:1px solid #b8d5d1;background:#fff;color:#102321;cursor:pointer">キャンセル</button>
+      <button type="button" id="foamiaLegalEntryOverlayAccept" style="padding:10px 18px;border-radius:999px;border:0;background:#0f9d91;color:#fff;font-weight:700;cursor:pointer">確認しました</button>
+    </div>
+  </div>
+</dialog>
 </body>
 </html>
