@@ -13,16 +13,31 @@ function toast(msg) { var t = $('toast'); t.textContent = msg; t.classList.add('
   if (m) { try { sessionStorage.setItem('fc-admin-session', m[1]); localStorage.removeItem('fc-admin-session'); } catch (e) {} try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {} } else { try { localStorage.removeItem('fc-admin-session'); } catch (e) {} }
 })();
 function adminToken() { try { return sessionStorage.getItem('fc-admin-session') || ''; } catch (e) { return ''; } }
+var API_TIMEOUT_MS = 15000; /* 9.1.9.164: 確認APIが返らないとき画面が固まらないよう上限を付ける */
 function api(path, opt) {
   var o = Object.assign({ credentials: 'include' }, opt || {});
+  var timeoutMs = Number(o.timeoutMs) > 0 ? Number(o.timeoutMs) : API_TIMEOUT_MS;
+  delete o.timeoutMs;
   var tk = adminToken();
   if (tk) { o.headers = Object.assign({}, o.headers || {}, { Authorization: 'Bearer ' + tk }); }
+  var ctrl = null, timer = 0, timedOut = false;
+  if (typeof AbortController !== 'undefined' && !o.signal) {
+    ctrl = new AbortController();
+    o.signal = ctrl.signal;
+    timer = setTimeout(function () { timedOut = true; try { ctrl.abort(); } catch (e) {} }, timeoutMs);
+  }
+  function done() { if (timer) { clearTimeout(timer); timer = 0; } }
   return fetch(API + path, o).then(function (r) {
     return r.json().catch(function () { return {}; }).then(function (d) {
-      if (r.status === 401) { try { sessionStorage.removeItem('fc-admin-session'); } catch (e) {} location.replace('/admin'); throw new Error('ログインが必要です'); }
-      if (!r.ok || d.ok === false) throw new Error(d.error || ('HTTP ' + r.status));
+      done();
+      if (r.status === 401) { try { sessionStorage.removeItem('fc-admin-session'); } catch (e) {} var err = new Error('ログインが必要です'); err.status = 401; throw err; }
+      if (!r.ok || d.ok === false) { var e2 = new Error(d.error || ('HTTP ' + r.status)); e2.status = r.status; throw e2; }
       return d;
     });
+  }).catch(function (e) {
+    done();
+    if (timedOut || (e && e.name === 'AbortError')) { var te = new Error('確認がタイムアウトしました。通信状態を確認して再試行してください。'); te.timeout = true; throw te; }
+    throw e;
   });
 }
 function post(path, obj) { return api(path, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(obj || {}) }); }
@@ -54,9 +69,24 @@ if (window.parent !== window) { ['https://foamia.web.app', 'https://foamia-chat.
 
 /* ===== ホーム ===== */
 var gatePassed = false;
+var gateWatchdog = 0;
+function showGateError(msg) {
+  if (gatePassed) return;
+  var g = $('gate'); if (!g) return;
+  g.classList.remove('hide');
+  var m = $('gateMsg'); if (m) m.textContent = msg || 'ログインを確認できませんでした。';
+  var a = $('gateActions'); if (a) a.hidden = false;
+}
+function armGateWatchdog() {
+  clearTimeout(gateWatchdog);
+  gateWatchdog = setTimeout(function () {
+    if (!gatePassed) showGateError('ログインの確認に時間がかかっています。再試行するか、ログイン画面から入り直してください。');
+  }, API_TIMEOUT_MS + 3000);
+}
 function loadOverview() {
+  if (!gatePassed) armGateWatchdog();
   return api('/__ctl/admin/overview').then(function (d) {
-    gatePassed = true; var g = $('gate'); if (g) g.classList.add('hide'); var mn = $('moderatorsNav'); if (mn) mn.hidden = false; /* モデレーター権限はadminログイン時のみ表示 */
+    gatePassed = true; clearTimeout(gateWatchdog); var g = $('gate'); if (g) g.classList.add('hide'); var mn = $('moderatorsNav'); if (mn) mn.hidden = false; /* モデレーター権限はadminログイン時のみ表示 */
     if (d.adminName) $('whoName').textContent = d.adminName + ' さん';
     $('statPosts').textContent = d.totalMessages;
     $('statOnline').textContent = d.totalOnline;
@@ -73,7 +103,12 @@ function loadOverview() {
     $('health').innerHTML = healthHtml; $('sysHealth').innerHTML = healthHtml;
     S.rooms = d.rooms; renderRooms(); renderRank();
   }).catch(function (e) {
-    if (!gatePassed) { location.replace('/admin'); return; }
+    if (!gatePassed) {
+      /* 401はログイン画面へ。それ以外（タイムアウト・5xx・通信断）は固まらせず再試行できる画面にする */
+      if (e && e.status === 401) { location.replace('/admin'); return; }
+      showGateError('ログインを確認できませんでした（' + e.message + '）。再試行するか、ログイン画面から入り直してください。');
+      return;
+    }
     toast('概要の読み込みに失敗: ' + e.message);
   });
 }
@@ -808,7 +843,6 @@ function renderModerators() {
         .catch(function (e) { if (err) err.textContent = e.message; });
     }, 300);
   });
-})();
   var filter = $('modFilter');
   if (filter) filter.addEventListener('input', renderModerators);
 })();
