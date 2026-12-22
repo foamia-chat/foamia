@@ -1,10 +1,10 @@
 {
-  "appJsSha256": "77b8a715ac272726448e4245fd77c4dc9ed51c52226361e02944286824dd3564",
+  "appJsSha256": "dd69ad473a6d6995baeaaaac0a258d812224c38a376395ee7c778a5e75c81475",
   "appJsUrl": "/app/9.1.2.0/app.js",
   "appVersion": "9.1.2.0",
-  "generatedAt": "2026-12-22T19:45:59+09:00",
+  "generatedAt": "2026-12-22T20:19:33+09:00",
   "hosting": "firebase-static",
   "modalsUrl": "/app/9.1.2.0/modals",
-  "source": "FoamSpark / Foamia Chat 9.1.9.156",
-  "modalsSha256": "ca8e34c3fa7329b75a7bc38115deb44e5ff0033b364c7a6324bd64f1dc09b846"
+  "source": "FoamSpark / Foamia Chat 9.1.9.157",
+  "modalsSha256": "a998bee295d2fc3e511fddf9305af12f97645df5cb457ca8ad7c9e42719aefa2"
 }

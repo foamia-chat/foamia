@@ -157,7 +157,7 @@ const fmIsAccountSignedIn=()=>Boolean(window.__foamiaAccountSession&&typeof wind
 const fmWaitAccountSignedIn=async()=>{if(fmIsAccountSignedIn())return true;const api=window.__foamiaAccountSession;if(api&&typeof api.isAuthKnown==='function'&&api.isAuthKnown())return false;try{await Promise.race([Promise.resolve(window.__foamiaAccountSessionReady),new Promise(r=>setTimeout(r,8000))])}catch{}return fmIsAccountSignedIn()};
 window.__foamiaChatIdentity={getToken:()=>u};
 const fmIsLockdown=()=>"1"===c("f-lockdown-mode","0");
-window.__foamiaSecurity=Object.freeze({isLockdown:fmIsLockdown,setLockdown(on){const v=!!on;l("f-lockdown-mode",v?"1":"0");if(v){x.safeLink=!0;x.faceBlur=!0;x.notifyHideBody=!0;x.aiHistoryOff=!0;x.shareTyping=!1;l("f-safelink","1");l("f-faceblur","1");l("f-notify-nobody","1");l("f-ai-hist-off","1");l("f-typing","0")}return v},getReport(){return{version:"9.1.9.156",lockdown:fmIsLockdown(),pinAlgo:String(x.pinHash||"").startsWith("pbkdf2-hkdf-v2:")?"pbkdf2-hkdf-v2 (600k + AES-GCM-256)":"legacy-or-none",vaultSealed:Boolean(c("f-locked-vault","")||c("f-locked-state","")),bidiSanitizer:!0,p2p:typeof P2P!=="undefined"&&P2P.getSecurityReport?P2P.getSecurityReport():null}}});
+window.__foamiaSecurity=Object.freeze({isLockdown:fmIsLockdown,setLockdown(on){const v=!!on;l("f-lockdown-mode",v?"1":"0");if(v){x.safeLink=!0;x.faceBlur=!0;x.notifyHideBody=!0;x.aiHistoryOff=!0;x.shareTyping=!1;l("f-safelink","1");l("f-faceblur","1");l("f-notify-nobody","1");l("f-ai-hist-off","1");l("f-typing","0")}return v},getReport(){return{version:"9.1.9.157",lockdown:fmIsLockdown(),pinAlgo:String(x.pinHash||"").startsWith("pbkdf2-hkdf-v2:")?"pbkdf2-hkdf-v2 (600k + AES-GCM-256)":"legacy-or-none",vaultSealed:Boolean(c("f-locked-vault","")||c("f-locked-state","")),bidiSanitizer:!0,p2p:typeof P2P!=="undefined"&&P2P.getSecurityReport?P2P.getSecurityReport():null}}});
 const fmStripBidi=v=>String(v==null?"":v).replace(/[\u200B-\u200F\u202A-\u202E\u2060-\u206F\uFEFF\x00-\x08\x0B\x0C\x0E-\x1F\x7F]/g,"");
 const fmSafeCssUrl=raw=>{try{const s=String(raw==null?"":raw).trim();if(!s||/[\x00-\x1F\x7F]/.test(s))return"";const u=new URL(s);if(u.protocol!=="https:")return"";return'url("'+u.href.replace(/["'()\\\s<>{}]/g,ch=>"%"+ch.charCodeAt(0).toString(16).toUpperCase().padStart(2,"0"))+'")'}catch{return""}};
 const fmActivateMaintenance=()=>{window.__FOAMIA_MAINTENANCE__=true;try{if(typeof window.__fmShowMaintenance==='function')window.__fmShowMaintenance()}catch{}};
@@ -1238,7 +1238,7 @@ a("enterModeBtn").textContent=x.sendOnEnter?T_("entSend"):T_("ctrlSend"),a("typi
 a("notifyToggleBtn").textContent=x.notify?T_("on"):T_("off"),fmSw("notifyToggleBtn",x.notify),a("safeLinkBtn").textContent=x.safeLink?T_("confirm"):T_("directOpen"),a("faceBlurBtn").textContent=x.faceBlur?T_("blurOn"):T_("off"),fmSw("faceBlurBtn",x.faceBlur),
 a("rightClickReplyBtn")&&(a("rightClickReplyBtn").textContent=x.rightClickReply?T_("on"):T_("off")),fmSw("rightClickReplyBtn",x.rightClickReply),a("clefGuardBtn")&&(a("clefGuardBtn").textContent=x.clefGuard?T_("on"):T_("off")),fmSw("clefGuardBtn",x.clefGuard),a("streamerModeBtn")&&(a("streamerModeBtn").textContent=x.streamerMode?T_("on"):T_("off")),fmSw("streamerModeBtn",x.streamerMode),a("hideRetractedBtn")&&(a("hideRetractedBtn").textContent=x.hideRetracted?T_("on"):T_("off")),fmSw("hideRetractedBtn",x.hideRetracted),a("errorDebugBtn")&&(a("errorDebugBtn").textContent=x.errorDebug?T_("on"):T_("off")),fmSw("errorDebugBtn",x.errorDebug),a("a11yMotionBtn")&&(a("a11yMotionBtn").textContent=x.reduceMotion?T_("on"):T_("off")),fmSw("a11yMotionBtn",x.reduceMotion),a("a11yContrastBtn")&&(a("a11yContrastBtn").textContent=x.a11yContrast?T_("on"):T_("off")),fmSw("a11yContrastBtn",x.a11yContrast),a("a11yBoldBtn")&&(a("a11yBoldBtn").textContent=x.a11yBold?T_("on"):T_("off")),fmSw("a11yBoldBtn",x.a11yBold),a("a11yUnderlineBtn")&&(a("a11yUnderlineBtn").textContent=x.a11yUnderline?T_("on"):T_("off")),fmSw("a11yUnderlineBtn",x.a11yUnderline),a("a11yBigTouchBtn")&&(a("a11yBigTouchBtn").textContent=x.a11yBigTouch?T_("on"):T_("off")),fmSw("a11yBigTouchBtn",x.a11yBigTouch),a("a11ySpacingBtn")&&(a("a11ySpacingBtn").textContent=x.a11ySpacing?T_("on"):T_("off")),fmSw("a11ySpacingBtn",x.a11ySpacing),a("a11yFocusBtn")&&(a("a11yFocusBtn").textContent=x.a11yFocus?T_("on"):T_("off")),fmSw("a11yFocusBtn",x.a11yFocus),a("a11yZoomSelect")&&(a("a11yZoomSelect").value=String(x.a11yZoom)),a("privacyStreamerBtn")&&(a("privacyStreamerBtn").textContent=x.streamerMode?T_("on"):T_("off")),fmSw("privacyStreamerBtn",x.streamerMode),a("privacyTypingBtn")&&(a("privacyTypingBtn").textContent=x.shareTyping?T_("show"):T_("hide")),fmSw("privacyTypingBtn",x.shareTyping),a("privacyAiHistoryBtn")&&(a("privacyAiHistoryBtn").textContent=x.aiHistoryOff?T_("aiHistBtnDontSave"):T_("aiHistBtnSave")),fmSw("privacyAiHistoryBtn",x.aiHistoryOff),a("privacyNotifyBtn")&&(a("privacyNotifyBtn").textContent=x.notifyHideBody?T_("notifyBodyHide"):T_("notifyBodyShow")),fmSw("privacyNotifyBtn",x.notifyHideBody),a("privacyStealthBtn")&&(a("privacyStealthBtn").textContent="stealth"===b?T_("stealthBtnOn"):T_("stealthBtnOff")),fmSw("privacyStealthBtn","stealth"===b),
 a("newDesignBtn")&&(a("newDesignBtn").textContent=x.newDesign?T_("on"):T_("off"),fmSw("newDesignBtn",x.newDesign)),a("guardNanoBtn")&&(a("guardNanoBtn").textContent=fmGuardNanoMode()?T_("on"):T_("off"),fmSw("guardNanoBtn",fmGuardNanoMode())),a("autoLockSelect")&&(a("autoLockSelect").value=String(x.autoLockMin||0)),
-document.querySelectorAll("#myPublicUserId, .message-meta").forEach((e=>e.classList.toggle("streamer-blur",!!x.streamerMode))),a("appVersionLabel").textContent=e+"（9.1.9.156）",fmSwitchA11y(),fmNewDesignApply(),applyLang()}function xt(e){const t=e||x.sound
+document.querySelectorAll("#myPublicUserId, .message-meta").forEach((e=>e.classList.toggle("streamer-blur",!!x.streamerMode))),a("appVersionLabel").textContent=e+"（9.1.9.157）",fmSwitchA11y(),fmNewDesignApply(),applyLang()}function xt(e){const t=e||x.sound
 ;if(fmSuppressNotifySound())return;if(fmAudioUnlocked&&"off"!==t&&!M.includes(q))try{const e=window.AudioContext||window.webkitAudioContext;if(!e)return;Oe||(Oe=new e),"suspended"===Oe.state&&Oe.resume()
 ;const n=Oe.createOscillator(),a=Oe.createGain(),o=Oe.currentTime;"bell"===t?(n.type="triangle",n.frequency.setValueAtTime(880,o),
 n.frequency.exponentialRampToValueAtTime(660,o+.18)):"chime"===t?(n.type="sine",n.frequency.setValueAtTime(523,o),n.frequency.setValueAtTime(659,o+.08)):"ping"===t?(n.type="sine",
@@ -2482,11 +2482,107 @@ async function Gn(e){
 try{if(crypto.randomUUID)return crypto.randomUUID()}catch{}return"m_"+Date.now().toString(36)+"_"+Math.random().toString(36).slice(2,10)}function Kn(e,t){
 return e&&t&&!e.deleted&&e.id===t.clientMsgId&&(!e.imageUrl&&t.imageUrl&&(e.imageUrl=t.imageUrl),!e.meta&&t.meta&&(e.meta=t.meta)),e}/* 9.1.9.16: @Sarashina は投稿した本人の画面が /__chat/sarashina を呼んで返信させる（Worker Cron 廃止）。本人の AI 利用枠が使われる。 */
 const __fmSaiRe=/[@＠]sarashina(?![A-Za-z0-9_])/i,__fmSaiAsked=new Set;
-/* 9.1.9.155: @なしでもAIを呼ぶ投稿を自動検知（サーバー側 sarashinaAutoCall と同じ判定・保守的） */
-const __fmSaiAutoCall=/(?:^|[^A-Za-z0-9_])(?:AI|ＡＩ|エーアイ|sarashina|さらしな|サラシナ|foamspark|フォームスパーク|フォアムスパーク)(?![A-Za-z0-9_])/i;
-const __fmSaiAutoAsk=/(教えて|答えて|聞きたい|聞かせて|質問|調べて|検索して|翻訳して|要約して|計算して|考えて|作って|書いて|どう思う|おすすめ|って何|ってなに|とは[？?]|ですか|ますか|でしょうか|できる[？?]|してほしい|してください|お願い)/;
-const __fmSaiAutoExclude=/(AI|ＡＩ|エーアイ|sarashina|さらしな|サラシナ|foamspark)[^。！？!?\n]{0,16}(じゃない|ではない|じゃね|聞くな|呼ぶな|うるさい|黙れ|に聞いた|に教えてもらった|が言ってた|の話|について話|ってすごい|って便利|って怖い|が教えてくれた|に質問した|に翻訳してもらった|おすすめの[^。！？!?\n]{0,10}行って|質問しないで|質問するのやめて|質問しようと思う|質問コーナー|に詳しい人)/i;
-function __fmSarashinaAutoCall(text){const t=String(text||"").trim();if(t.length<4||t.length>500)return false;if(__fmSaiRe.test(t))return false;if(/@(everyone|all)(?![A-Za-z0-9_])/i.test(t))return false;if(/[@＠][A-Za-z0-9_぀-ヿ一-鿿]{1,20}/.test(t))return false;if(!__fmSaiAutoCall.test(t))return false;if(__fmSaiAutoExclude.test(t))return false;if(/(教えてもらった|聞いた話|と言っていた|だそうです|らしいよ|らしいね|教えてくれた|質問した|ありがとう)/.test(t))return false;if(/^[>＞「『]/.test(t)||/って言ってた|と言ってた/.test(t))return false;if(/^(みんな|誰か|だれか)[、,]/.test(t))return false;if(/^(?!AI|ＡＩ|エーアイ|sarashina|さらしな|サラシナ|foamspark|ねえ|ねぇ)[^、。！？!?\s]{1,12}[、,][^。！？!?\n]*(AI|ＡＩ|エーアイ|sarashina|さらしな|サラシナ|foamspark)/i.test(t))return false;if(__fmSaiAutoAsk.test(t))return true;return /^(?:ねえ|ねぇ)?\s*(AI|ＡＩ|エーアイ|sarashina|さらしな|サラシナ|foamspark)(?:さん|ちゃん|くん)?\s*[、,：:\s][^。！？!?\n]{0,40}[？?]\s*$/i.test(t)}
+/* 9.1.9.157: @なしでもAIを呼ぶ投稿を自動検知（サーバー側 sarashinaAutoCall と同じ判定） */
+const __fmSaiAutoStrong='(?:sarashina|さらしな|サラシナ|사라시나|foamspark|foam spark|폼스파크|フォームスパーク|フォアムスパーク|ai|エーアイ|えーあい)';
+const __fmSaiAutoWeak='(?:チャットai|生成ai|aiアシスタント|人工知能|チャットボット|ボット|ロボット|foamia|フォアミア|bot|robot|アシスタント|assistant|ia|ki)';
+const __fmSaiAutoCallName='(?:'+__fmSaiAutoStrong+'|'+__fmSaiAutoWeak+')';
+const __fmSaiAutoHonorific='(?:ー+|〜+|~+)?(?:さん|ちゃん|くん|君|さま|様|先生|先輩|-(?:san|chan|kun))?';
+const __fmSaiAutoLatinAfter='(?![a-z0-9_])';
+function __fmSaiAutoRx(s,flags='i'){return new RegExp(s,flags)}
+const __fmSaiAutoAskStrong=/(教えて|答えて|回答して|聞きたい|聞かせて|質問(?:です|したい|させて|してもいい|いいですか)?|相談(?:です|したい|に乗って)?|調べて|検索して|探して|見つけて|翻訳して|英訳して|和訳して|訳して|要約して|まとめて|計算して|解いて|考えて|作って|作成して|生成して|書いて|描いて|直して|修正して|添削して|チェックして|確認して|比較して|比べて|選んで|決めて|おすすめ(?:して|教えて|ください|は|を)?|提案して|アイデア(?:を)?(?:出して|ください|ちょうだい)|例(?:を)?(?:出して|教えて|ください)|説明して|解説して|紹介して|案内して|手伝って|助けて|占って|占いして|診断して|調査して|リサーチして|分析して|慰めて|励まして|褒めて|笑わせて|短くして|長くして|簡単にして|詳しくして|言い直して|読み上げて|答え合わせして|採点して|校正して|箇条書きにして|表にして|返事して|反応して|やって|教えろ|答えろ|よろしく|ヘルプ|help(?![a-z])|sos|しりとりしよう|遊ぼう|話そう|雑談しよう|ゲームしよう|クイズ(?:を)?出して|なぞなぞ(?:を)?出して|ダジャレ(?:を)?言って|案(?:を)?出して|ヒント(?:を)?(?:くれ|ちょうだい|ください)|相談乗って|話聞いて|判断して|評価して|レビューして|言い換えて|変換して|どうすれば|どうやって|どうしたら|どう思う|お願い|頼む|頼みたい|ください|ちょうだい|してほしい|してもらえる|してくれる|来て|出てきて|呼んで|聞いて|見て|話して|しゃべって|喋って|歌って|遊んで|相手して|待って|tell me|explain|translate|summari[sz]e|write|create|make|help me|please|can you|could you|would you|recommend|suggest|answer|solve|calculate|check|fix|compare|show me|give me|list|describe|define|dime|explica|traduce|resume|recomienda|puedes|por favor|dis-moi|explique|traduis|résume|recommande|peux-tu|s'il te plaît|sag mir|erkläre|übersetze|fasse zusammen|empfiehl|kannst du|bitte|알려줘|설명해줘|번역해줘|요약해줘|추천해줘|도와줘|请问|告诉我|解释|翻译|总结|推荐|tolong|jelaskan|terjemahkan|ringkas|rekomendasikan|me diga|explica|traduz|resume|recomenda|pode|por favor|помоги|tulungan|giúp|ช่วย|นี่คืออะไร|मदद|这是什么意思|翻译一下|帮我)/i;
+const __fmSaiAutoAskBroad=/(教えて|答えて|聞きたい|聞かせて|質問|相談|調べて|検索して|探して|翻訳|要約|まとめて|計算|考えて|作って|書いて|描いて|直して|修正|チェック|確認|比較|選んで|おすすめ|提案|アイデア|説明|解説|紹介|案内|手伝って|助けて|占って|占いして|診断して|調査して|リサーチして|分析して|慰めて|励まして|褒めて|笑わせて|短くして|長くして|簡単にして|詳しくして|言い直して|読み上げて|答え合わせして|採点して|校正して|箇条書きにして|表にして|返事して|反応して|やって|教えろ|答えろ|よろしく|ヘルプ|help(?![a-z])|sos|しりとりしよう|遊ぼう|話そう|雑談しよう|ゲームしよう|クイズ(?:を)?出して|なぞなぞ(?:を)?出して|ダジャレ(?:を)?言って|案(?:を)?出して|ヒント(?:を)?(?:くれ|ちょうだい|ください)|相談乗って|話聞いて|判断|評価|レビュー|言い換え|変換|読み方|意味|使い方|やり方|方法|違い|理由|原因|どう|どっち|どちら|どれ|どんな|何|なに|なん|いつ|どこ|だれ|誰|なぜ|いくら|いくつ|できる|可能|知ってる|知っています|わかる|分かります|ありますか|いますか|本当|ですか|ますか|でしょうか|だろうか|かな|お願い|頼む|ください|ちょうだい|してほしい|来て|出てきて|呼んで|聞いて|見て|話して|待って|こんにちは|おはよう|こんばんは|やっほー|久しぶり|元気|いる|聞こえる|知りたい|気になる|疑問|よろしく|ヘルプ|help(?![a-z])|sos|返事して|反応して|hello|hi|hey|分からない|わからない|意味不明|意見|正解|ヒント|設定方法|直し方|解き方|what|why|how|when|where|who|which|whose|whom|can|could|would|please|tell|explain|translate|summari[sz]e|recommend|suggest|help|qué|cómo|por qué|cuándo|dónde|quién|cuál|puedes|quoi|comment|pourquoi|quand|où|qui|quel|peux|was|wie|warum|wann|wo|wer|welche|kannst|뭐|왜|어떻게|언제|어디|누구|어떤|什么|为什么|怎么|什么时候|哪里|谁|哪个|apa|bagaimana|kenapa|kapan|di mana|siapa|mana|o que|como|por que|quando|onde|quem|qual)/i;
+const __fmSaiAutoExcludeHard=/(教えてくれる人|質問ある人|人(?:いる|いますか|募集|いませんか)|(?:おすすめ|人気|話題|最新|注目)の(?:ai|sarashina|さらしな|foamspark)|おすすめの[^。！？!?\n]{0,12}(?:行って|行った|買って|買った|聞いて|聞いた|見て|見た)|おすすめ(?:された|してもらった)|答えないで|返事しないで|答えなくていい|反応しなくていい|来なくていい|呼んでない|聞いてない|ほしくない|くれない(?![？?]\s*$)|くれなかった|聞くな|呼ぶな|呼ばないで|質問しないで|質問するのやめて|黙れ|黙って|うるさい|邪魔|いらない|不要|じゃない|ではない|じゃねえ|じゃなく|質問コーナー|に詳しい人|について話|の話をしよう|ってすごい|って便利|って怖い|ってやばい|てくれる(?:かな|かも|はず|よね|でしょ|んだ|といい)|てくれればいいのに|てくれたらいいのに|ばいいじゃん|(?:ai|sarashina|さらしな|foamspark)の質問に答えて|(?:ai|sarashina|さらしな|foamspark)が質問して|って呼んでいい|(?:ai|sarashina|さらしな|foamspark)について[^。！？!?\n]{0,20}(?:どう思う|教えて|話)|(?:ai|sarashina|さらしな|foamspark)は[^。！？!?\n]{0,16}できる[？?]|(?:ai|sarashina|さらしな|foamspark)の[^。！？!?\n]{0,12}おすすめ[？?]|(?:ai|sarashina|さらしな|foamspark)(?:モデル|開発|研究|技術|機能|ニュース|時代|社会|規制|業界|市場|企業|会社|サービス|ツール|アプリ)[^。！？!?\n]{0,12}(?:教えて|答えて|翻訳して|作って)|(?:ai|sarashina|さらしな|foamspark)が(?:好き|嫌い)|ありがとう|感謝|お疲れ|さようなら|バイバイ|don't ask|do not ask|stop answering|shut up|no preguntes|ne demande pas|frag nicht)/i;
+const __fmSaiAutoExcludePastPlan=/(てくれた(?![ら])|てもらった(?![ら])|ていただいた|された|って聞かれた|って頼まれた|って言われた|って書いてあった|って聞いた|てくれるらしい|てくれるって|に聞いた(?![い])|に質問した(?![い])|に相談した(?![い])|に頼んだ(?![い])|教えてもらった|翻訳してもらった|要約してもらった|作ってもらった|(?:ai|sarashina|さらしな|foamspark)が(?:言ってた|答えた|作った)|(?:ai|sarashina|さらしな|foamspark)によると|(?:ai|sarashina|さらしな|foamspark)の(?:回答|返事)|に聞く予定|に質問する予定|質問する予定|質問するつもり|教えてもらう予定|に聞こうと思う|に質問しようと思う|に質問しようかな|に質問してみよう|に質問してみる|に質問してみた|に聞いてみる|に聞いてくる|(?:明日|来週|今度)[^。！？!?\n]{0,16}(?:に質問する|に聞く|教えてもらう)|みんなで[^。！？!?\n]{0,16}質問しよう|聞いた話|と言っていた|だそうです|らしいよ|らしいね|i asked|ai told me|asked ai|pregunté|j'ai demandé|ich habe.*gefragt)/i;
+function __fmSaiAutoHasCall(s,strongOnly=false){return __fmSaiAutoRx('(?:^|[^a-z0-9_])'+(strongOnly?__fmSaiAutoStrong:__fmSaiAutoCallName)+__fmSaiAutoHonorific+__fmSaiAutoLatinAfter).test(s)}
+function __fmSaiAutoVocative(s){
+ const greet='(?:ねえねえ|ねえ|ねぇ|ねー|おーい|もしもし|ちょっと|すみません|ごめん|やっほー|hey|hi|hello|please|hola|salut|bonjour|hallo|oi|olá|halo|hai|안녕|你好|您好)';
+ const after='(?:[,、:：!！\\-\\s]|$)'; const verbAfter='(?:お願い|頼む|助けて|聞いて|教えて|答えて|質問|相談|翻訳|要約|作って|考えて|please|por favor|bitte|tolong)';
+ if(__fmSaiAutoRx('^\\s*(?:'+greet+'[,、!！\\s]*)?@?'+__fmSaiAutoCallName+__fmSaiAutoHonorific+after).test(s))return true;
+ if(__fmSaiAutoRx('^\\s*(?:'+greet+'[,、!！\\s]*)?@?'+__fmSaiAutoStrong+__fmSaiAutoHonorific+verbAfter).test(s))return true;
+ if(__fmSaiAutoRx('^\\s*(?:'+greet+'[,、!！\\s]*)?@?'+__fmSaiAutoWeak+'(?:さん|ちゃん|くん|君|さま|様|先生|先輩)'+verbAfter).test(s))return true;
+ if(__fmSaiAutoRx('(?:^|[,、\\s])'+greet+'[,、!！\\s]*@?'+__fmSaiAutoCallName+__fmSaiAutoHonorific+after).test(s))return true;
+ if(__fmSaiAutoRx('(?:^|[,、\\s])'+greet+'[,、!！\\s]*@?'+__fmSaiAutoStrong+__fmSaiAutoHonorific+verbAfter).test(s))return true;
+ if(__fmSaiAutoRx('^\\s*@?'+__fmSaiAutoStrong+__fmSaiAutoHonorific+'(?:は|が)\\s*[^。！？!?\\n]{0,30}(?:どう思う|答え|教えて|できる|わかる|知ってる|\\?)').test(s))return true;
+ if(__fmSaiAutoRx('(?:教えて|答えて|お願い|頼む|助けて|聞いて|翻訳して|要約して|作って|考えて|please|tell me|explain)[^。！？!?\\n]{0,40}[,、]\\s*@?'+__fmSaiAutoCallName+__fmSaiAutoHonorific+'\\s*[.!！?？]*\\s*$').test(s))return true;
+ if(__fmSaiAutoRx('(?:教えて|答えて|お願い|頼む|助けて|翻訳して|要約して|作って|考えて)@?'+__fmSaiAutoStrong+__fmSaiAutoHonorific+'\\s*[.!！?？]*\\s*$').test(s))return true;
+ return false;
+}
+function __fmSaiAutoDirected(s){
+ return __fmSaiAutoRx('(?:^|[^a-z0-9_])@?'+__fmSaiAutoCallName+__fmSaiAutoHonorific+'(?:に|へ|宛てに|宛に|への|宛ての)?\\s*(?:質問|聞きたい|聞かせてほしい|お願い|相談|頼みたい|依頼|答えてほしい|教えてほしい|翻訳してほしい|要約してほしい|作ってほしい|考えてほしい|手伝ってほしい)').test(s)
+ || __fmSaiAutoRx('(?:^|[^a-z0-9_])@?'+__fmSaiAutoStrong+__fmSaiAutoHonorific+'(?:を呼んで|を呼び出して|来て|出てきて)').test(s)
+ || __fmSaiAutoRx('(?:^|[^a-z0-9_])@?'+__fmSaiAutoStrong+__fmSaiAutoHonorific+'(?:なら分かる|ならわかる|的には|の意見は|の答えは|に聞くけど|に質問だけど)').test(s)
+ || __fmSaiAutoRx('(?:^|[^a-z0-9_])@?'+__fmSaiAutoStrong+__fmSaiAutoHonorific+'(?:を使って|で)\\s*[^。！？!?\\n]{0,30}(?:教えて|翻訳して|要約して|作って|考えて|調べて|検索して|書いて|描いて|直して|まとめて)').test(s);
+}
+function __fmSaiAutoDefinition(s){
+ const DEF='(?:'+__fmSaiAutoStrong+'|チャットai|生成ai|aiアシスタント|人工知能|チャットボット)';
+ return __fmSaiAutoRx('(?:^|[^a-z0-9_])@?'+DEF+__fmSaiAutoHonorific+'(?:(?:って|とは|は)?\\s*(?:何|なに|なん|何者|どういう(?:こと|もの|仕組み)|意味|仕組み)(?:です|だ|なの|ですか)?|とは|って)\\s*[？?]*\\s*$').test(s)
+ || __fmSaiAutoRx('\\b(?:what is|what does|how does)\\s+'+__fmSaiAutoStrong+'\\b[^?\\n]{0,30}\\?\\s*$').test(s)
+ || __fmSaiAutoRx('(?:^|[^a-z0-9_])@?'+DEF+__fmSaiAutoHonorific+'(?:の|って)?\\s*(?:意味|使い方|やり方|仕組み)(?:を|は)?\\s*(?:教えて|知りたい|聞きたい)').test(s);
+}
+function __fmSaiAutoHumanAddressed(s){
+ if(__fmSaiAutoRx('(?:教えて|答えて|お願い|頼む|助けて|聞いて|翻訳して|要約して|作って|考えて|please|tell me|explain)[,、\\s]@?'+__fmSaiAutoCallName+__fmSaiAutoHonorific+'\\s*[.!！?？]*\\s*$').test(s))return false;
+ if(__fmSaiAutoRx('^\\s*(?:ねえねえ|ねえ|ねぇ|hey|hi|hello)[,、\\s]*(?!@?'+__fmSaiAutoCallName+')[^、。！？!?\\s]{1,16}[,、][^。！？!?\\n]*@?'+__fmSaiAutoCallName+__fmSaiAutoHonorific+__fmSaiAutoLatinAfter).test(s))return true;
+ if(/(?:みんな|皆さん|みなさん|everyone|guys)\s*[？?！!]*\s*$/.test(s)&&!/^\s*@?(?:ai|sarashina|さらしな|foamspark)/i.test(s))return true;
+ if(/^\s*(?:ねえねえ|ねえ|ねぇ|hey|hi|hello|hola|salut|bonjour|hallo)?[,、!！\s]*(みんな|皆さん|みなさん|誰か|だれか|詳しい人|有識者|everyone|somebody|someone|guys|todos|alguien|tout le monde|quelqu'un|alle|jemand)(?:[,、!！\s]|(?=(?:ai|sarashina|さらしな|foamspark|ボット|教えて|答えて|翻訳して|要約して|作って|考えて|調べて|天気|何|なに|どう|なぜ|いつ|どこ|誰|どれ|どっち)))/i.test(s))return true;
+ const fillers='(?:ねえ|ねぇ|ねー|おーい|もしもし|ちょっと|すみません|ごめん|やっほー|そういえば|ところで|じゃあ|では|えっと|あの|今日は|お願い|教えて|答えて|助けて|聞いて|翻訳して|要約して|作って|考えて|hey|hi|hello|hola|salut|bonjour|hallo|oi|halo|hai|please|tell me|explain)';
+ if(__fmSaiAutoRx('^\\s*(?!@?'+__fmSaiAutoCallName+'|'+fillers+')[^、。！？!?\\s]{1,16}[,、]\\s*(?:'+fillers+'[,、\\s]*)?@?'+__fmSaiAutoCallName+__fmSaiAutoHonorific+__fmSaiAutoLatinAfter).test(s))return true;
+ if(__fmSaiAutoRx('^\\s*(?!@?'+__fmSaiAutoCallName+'|'+fillers+')[^、。！？!?\\s]{1,16}[,、][^。！？!?\\n]*[,、\\s]@?'+__fmSaiAutoCallName+__fmSaiAutoHonorific+__fmSaiAutoLatinAfter).test(s))return true;
+ if(/^\s*(あなた|君|お前|you|tú|tu|du)\b[^。！？!?\n]{0,30}(?:教えて|聞いて|質問|tell|ask)/i.test(s)&&!__fmSaiAutoVocative(s))return true;
+ return false;
+}
+function __fmSaiAutoSegmentCall(raw){
+ const s=raw.trim(); if(s.length<3)return false;
+ if(!__fmSaiAutoHasCall(s))return false;
+ if(__fmSaiAutoHumanAddressed(s))return false;
+ const voc=__fmSaiAutoVocative(s), dir=__fmSaiAutoDirected(s), def=__fmSaiAutoDefinition(s);
+ if(__fmSaiAutoRx('^\\s*@?'+__fmSaiAutoCallName+__fmSaiAutoHonorific+'\\s+(?:is|was|are|were|has|have|helped|told|answered|created|translated)\\b').test(s))return false;
+ if(__fmSaiAutoExcludeHard.test(s)){ const thanksRenewed=/(?:ありがとう|そうじゃない|じゃないけど|いらないけど|不要だけど)[^。！？!?\n]{0,30}(?:次は|教えて|答えて|翻訳して|要約して|作って|考えて|どう|何|なに|なぜ|いつ|どこ|誰|どれ|どっち)/.test(s); if(!thanksRenewed)return false; }
+ const pastMatch=s.match(__fmSaiAutoExcludePastPlan);
+ if(pastMatch){
+   const afterPast=s.slice(pastMatch.index+pastMatch[0].length);
+   const renewed=/(?:けど|けれど|が、|ので|から|でも|しかし|次は|もう一度|[,、])[^。！？!?\n]{0,40}(?:教えて|答えて|翻訳して|要約して|作って|考えて|調べて|どう思う|お願い|質問です)/.test(afterPast);
+   const renewedCall=__fmSaiAutoRx('[,、]\\s*@?'+__fmSaiAutoCallName+__fmSaiAutoHonorific+'[,、:：!！\\s]').test(s); if(!((voc||renewedCall)&&renewed))return false;
+ }
+ const aizuchi=__fmSaiAutoRx('^\\s*(?:ねえ|ねぇ|ちょっと)?[,、\\s]*@?'+__fmSaiAutoCallName+__fmSaiAutoHonorific+'[,、:：\\s]+(?:いい|ほんと|本当|マジ|なるほど|そうなの|そう|うん|え|あれ|へえ|ふーん)?\\s*[？?]\\s*$').test(s);
+ const question=!aizuchi&&(/[？?]\s*$/.test(s)||/(ですか|ますか|でしょうか|だろうか|かな|か)\s*[？?]?\s*$/.test(s));
+ const shortNoun=__fmSaiAutoRx('^\\s*(?:ねえ|ねぇ|ちょっと)?[,、\\s]*@?'+__fmSaiAutoCallName+__fmSaiAutoHonorific+'[,、:：\\s]+(?:天気|翻訳|要約|答え|正解|ヒント|意味|読み方|使い方|やり方|設定方法|直し方|解き方|おすすめ|ニュース|時刻|時間|日付|計算|例|理由|原因|違い|方法|相談|意見|曲|映画|本|ゲーム|何|なに|なにこれ|これなに|なんで|どう|どこ|いつ|だれ|誰|どれ|いくつ|いくら|どっち|分からない|わからない|意味不明|本当|元気|いる|聞こえる|ヘルプ|help|sos)(?:は|が|を)?\\s*[？?！!]*\\s*$').test(s);
+ const pureCall=__fmSaiAutoRx('^\\s*(?:ねえねえ|ねえ|ねぇ|ねー|おーい|もしもし|hey|hi|hello|hola|salut|bonjour|hallo|oi|halo|hai)?[,、!！\\s]*@?'+__fmSaiAutoCallName+__fmSaiAutoHonorific+'\\s*[.!！?？]*\\s*$').test(s);
+ if(pureCall)return true;
+ if(voc&&(__fmSaiAutoAskStrong.test(s)||__fmSaiAutoAskBroad.test(s)||question||shortNoun))return true;
+ if(dir)return true;
+ if(def)return true;
+ if(__fmSaiAutoHasCall(s,true)&&__fmSaiAutoAskStrong.test(s)){
+   const callAt=s.search(__fmSaiAutoRx('(?:^|[^a-z0-9_])@?'+__fmSaiAutoStrong+__fmSaiAutoHonorific+__fmSaiAutoLatinAfter));
+   const askAt=s.search(__fmSaiAutoAskStrong);
+   if(callAt>=0&&askAt>callAt&&askAt-callAt<=90)return true;
+ }
+ return false;
+}
+function __fmSarashinaAutoCall(text){
+ let t=String(text||'').normalize('NFKC').trim();
+ if(t.length<3||t.length>500)return false;
+ if(/@sarashina(?![a-z0-9_])/i.test(t))return false;
+ // コード・URL・引用・引用符の中の呼びかけは、呼びかけとして数えない
+ t=t.replace(/```[\s\S]*?```/g,' ').replace(/`[^`\n]*`/g,' ')
+    .replace(/https?:\/\/\S+/gi,' ')
+    .replace(/^>.*$/gm,' ')
+    .replace(/「[^」\n]*」/g,' ').replace(/『[^』\n]*』/g,' ')
+    .replace(/“[^”\n]*”/g,' ').replace(/"[^"\n]*"/g,' ');
+ // @AI等の許可した呼びかけ以外に@メンションがあれば人間宛てとして扱う
+ const allowedAt=__fmSaiAutoRx('@'+__fmSaiAutoCallName+__fmSaiAutoHonorific+__fmSaiAutoLatinAfter,'gi');
+ const withoutAllowed=t.replace(allowedAt,' $& ');
+ if(/@[a-z0-9_぀-ヿ一-鿿]{1,24}/i.test(withoutAllowed.replace(allowedAt,'')))return false;
+ if(/(?:って|と)(?:聞かれた|頼まれた|言われた|書いてあった|聞いた|言ってた|言っていた)/.test(t)&&!/(?:けど|でも|しかし)[^。！？!?\n]{0,40}(?:教えて|答えて|翻訳して|要約して|作って|考えて|お願い)/.test(t))return false;
+ const segments=t.match(/[^。！？!?\n]+[。！？!?]?/g)||[];
+ if(segments.some(__fmSaiAutoSegmentCall))return true;
+ // 「ねえAI。天気は？」「AI、質問です。翻訳して」のように呼びかけ文＋次文の依頼
+ for(let i=0;i+1<segments.length;i++){
+   const a=segments[i].trim(), b=segments[i+1].trim();
+   const opener=__fmSaiAutoRx('^\\s*(?:ねえねえ|ねえ|ねぇ|おーい|もしもし|hey|hi|hello)?[,、!！\\s]*@?'+__fmSaiAutoCallName+__fmSaiAutoHonorific+'(?:[,、:：!！\\s]+(?:質問(?:です)?|相談(?:です)?|お願い|聞いて|助けて|ありがとう|こんにちは|おはよう|こんばんは|やっほー))?\\s*[。！？!?]*\\s*$').test(a);
+   if(opener&&!__fmSaiAutoHumanAddressed(b)&&!__fmSaiAutoExcludeHard.test(b)&&!__fmSaiAutoExcludePastPlan.test(b)&&(__fmSaiAutoAskStrong.test(b)||__fmSaiAutoAskBroad.test(b)||/[？?]\s*$/.test(b)))return true;
+ }
+ return false;
+}
 function __fmSarashinaAfterSend(e,t){try{
 const text=String((e&&e.text)||(t&&t.text)||""),rid=String((e&&(e.replyToId||(e.replyTo&&e.replyTo.id)))||(t&&t.replyToId)||"");
 if(!e||!(__fmSaiRe.test(text)||rid.startsWith("sai_")||(!rid&&__fmSarashinaAutoCall(text))))return;
