@@ -102,7 +102,7 @@ var TIERS = [
   { id: 0, label: "一般", name: "一般ユーザー", cls: "none", desc: "モデレーター権限はありません。通報の内容は表示されません。" },
   { id: 1, label: "Tier 1", name: "Tier 1 モデレーター", cls: "t1", desc: "通報の確認と一次対応。対応済み・却下・エスカレーション・担当・メモができます。" },
   { id: 2, label: "Tier 2", name: "Tier 2 モデレーター", cls: "t2", desc: "Tier 1の操作に加えて、投稿の削除と1時間以内のミュートができます。" },
-  { id: 3, label: "Tier 3", name: "Tier 3 モデレーター", cls: "t3", desc: "Tier 2の操作に加えて、長期ミュート・ブロック・制限の解除ができます。" },
+  { id: 3, label: "Tier 3", name: "Tier 3 モデレーター", cls: "t3", desc: "Tier 2の操作に加えて、長期ミュート・ブロック・制限解除、一括削除・投稿検索・NGワード編集・非常/リニューアル切替・お知らせなど日常運用の重い操作ができます。" },
   { id: 810, label: "Tier 810", name: "アドミン（Tier 810）", cls: "t810", desc: "全権限。Tierの付与・剥奪と管理設定はadmin管理コンソールから行います。/adminからログインしたときだけ表示されます。" }
 ];
 var PERM_GROUPS = [
@@ -117,9 +117,18 @@ var PERM_GROUPS = [
     { op: "ミュート（1時間まで）", sub: "5分・1時間の投稿制限", min: 2 },
     { op: "ミュート（1時間を超える）", sub: "1日・7日の投稿制限", min: 3 },
     { op: "ブロック", sub: "無期限の利用制限", min: 3 },
-    { op: "制限の解除", sub: "ミュート・ブロックの取り消し", min: 3 } ] },
+    { op: "制限の解除", sub: "ミュート・ブロックの取り消し", min: 3 },
+    { op: "同一作者の投稿を一括削除", sub: "荒らし投稿をまとめてシステム削除", min: 3 },
+    { op: "投稿検索・ユーザー検索", sub: "キーワード/作者/公開IDで調査、所在確認", min: 3 },
+    { op: "利用制限の一覧", sub: "ミュート・ブロック中の全ユーザーを確認して解除", min: 3 } ] },
   { group: "運営", perms: [
-    { op: "メンバー一覧・操作ログの閲覧", sub: "モデレーター一覧と対応の記録", min: 1 },
+    { op: "メンバー一覧・操作ログの閲覧", sub: "モデレーター一覧と対応の記録（Tier 3は最新1000件）", min: 1 },
+    { op: "通報の全件寄り閲覧・一括対応", sub: "最新300件の閲覧と未対応の一括対応済み/却下", min: 3 },
+    { op: "NGワードの編集", sub: "禁止ワード一覧の追加・削除", min: 3 },
+    { op: "ピン留めの設定・解除", sub: "ルームの固定表示", min: 3 },
+    { op: "ルーム設定", sub: "名前・トピック・スローモード・自動削除", min: 3 },
+    { op: "非常制限・リニューアル表示の切替", sub: "荒らしや障害時の全体切替", min: 3 },
+    { op: "お知らせ投稿", sub: "Foamia 運営としてルーム/全ルームへ投稿", min: 3 },
     { op: "Tierの付与・剥奪", sub: "admin管理コンソールからだけ行えます", min: 810 },
     { op: "管理設定・すべてのログ", sub: "メンテナンスや監査を含む管理操作", min: 810 } ] }
 ];
@@ -142,6 +151,15 @@ var ACTION_LABELS = {
   "restriction.mute": "ユーザーをミュートしました",
   "restriction.block": "ユーザーをブロックしました",
   "restriction.clear": "ユーザーの制限を解除しました",
+  "message.deleteByAuthor": "同一作者の投稿を一括削除しました",
+  "ngwords.update": "NGワードを更新しました",
+  "room.pin": "投稿をピン留めしました",
+  "room.unpin": "ピン留めを解除しました",
+  "room.update": "ルーム設定を変更しました",
+  "report.resolveAll": "未対応の通報を一括対応しました",
+  "emergency.mode": "非常制限モードを切り替えました",
+  "renewal.mode": "リニューアル表示を切り替えました",
+  "announce": "お知らせを投稿しました",
   "tier.grant": "Tierを付与しました",
   "tier.revoke": "Tierを剥奪しました"
 };
@@ -150,6 +168,7 @@ function logKind(action) {
   if (action.indexOf("message.") === 0) return "投稿削除";
   if (action.indexOf("restriction.") === 0) return "制限";
   if (action.indexOf("tier.") === 0) return "Tier変更";
+  if (/^(ngwords|room|emergency|renewal|announce)\./.test(action) || action === "announce") return "運営";
   return "その他";
 }
 
@@ -676,6 +695,7 @@ function loadReports() {
   });
 }
 function renderReports() {
+  var ra = document.getElementById("resolveAllBtn"); if (ra) ra.hidden = !can(3);
   var tabs = document.getElementById("reportTabs");
   if (tabs) {
     tabs.innerHTML = RP_TABS.map(function (t) {
@@ -693,7 +713,7 @@ function renderReports() {
   });
   var cnt = document.getElementById("reportCount");
   if (cnt) {
-    cnt.textContent = (rp.reports.length >= 100 ? "最新100件中 " : rp.reports.length + "件中 ")
+    cnt.textContent = (rp.reports.length >= 100 ? "最新" + rp.reports.length + "件中 " : rp.reports.length + "件中 ")
       + list.length + "件を表示（未対応 " + openBadgeCount + "件）"
       + (rp.q ? " ・ 「" + rp.q + "」で検索中" : "");
   }
@@ -825,8 +845,15 @@ function renderDetail() {
     + actionBtn("ミュート（1時間）", 2, "outline", "mute-60", { disabled: !msg, disabledReason: "対象投稿がありません" })
     + actionBtn("ミュート（1日）", 3, "outline", "mute-1440", { disabled: !msg, disabledReason: "対象投稿がありません" })
     + actionBtn("ミュート（7日）", 3, "outline", "mute-10080", { disabled: !msg, disabledReason: "対象投稿がありません" })
+    + actionBtn("ミュート（30日）", 3, "outline", "mute-43200", { disabled: !msg, disabledReason: "対象投稿がありません" })
     + actionBtn("ブロック", 3, "danger-tonal", "block", { disabled: !msg, disabledReason: "対象投稿がありません" })
     + actionBtn("制限を解除", 3, "outline", "clear", { disabled: !msg, disabledReason: "対象投稿がありません" })
+    + "</div>"
+    + '<p class="section-label" style="margin-top:22px">Tier 3 の重い操作</p><div class="actions">'
+    + actionBtn("同一作者の投稿を一括削除", 3, "danger-tonal", "delete-by-author", { disabled: !msg, disabledReason: "対象投稿がありません" })
+    + actionBtn("この投稿をピン留め", 3, "outline", "pin-post", { disabled: !msg || msg.deleted, disabledReason: msg ? "対象投稿は削除済みです" : "対象投稿がありません" })
+    + actionBtn("ピン留めを解除", 3, "outline", "unpin-post")
+    + actionBtn("所在を確認", 3, "outline", "lookup-user", { disabled: !msg, disabledReason: "対象投稿がありません" })
     + "</div></section>";
   var side = document.getElementById("detailSide");
   if (side) {
@@ -871,6 +898,8 @@ var DETAIL_CONFIRMS = {
   "delete-post": ["投稿を削除しますか？", "対象の投稿は「システムにより削除されました」と表示されます。", "削除する"],
   "mute-1440": ["1日ミュートしますか？", "対象ユーザーは1日間投稿できなくなります。", "ミュートする"],
   "mute-10080": ["7日ミュートしますか？", "対象ユーザーは7日間投稿できなくなります。", "ミュートする"],
+  "mute-43200": ["30日ミュートしますか？", "対象ユーザーは30日間投稿できなくなります。", "ミュートする"],
+  "delete-by-author": ["同一作者の投稿を一括削除しますか？", "この作者の投稿（最大200件）がシステム削除として表示されます。元に戻せません。", "一括削除する"],
   "block": ["ブロックしますか？", "対象ユーザーは無期限で利用できなくなります。制限回避など重い場合の措置です。", "ブロックする"],
   "dismiss": ["通報を却下しますか？", "対応不要として通報を閉じます。あとから未対応に戻せます。", "却下する"]
 };
@@ -897,6 +926,27 @@ function doDetailAction(act) {
   if (act === "delete-post") {
     api("/__ctl/mod/messages/delete", { roomId: r.roomId, messageId: r.messageId })
       .then(function () { return done("投稿を削除しました"); }).catch(fail);
+    return;
+  }
+  if (act === "delete-by-author") {
+    api("/__ctl/mod/messages/delete-by-author", { authorId: msg.authorId, roomId: "" })
+      .then(function (d) { return done((d.deleted || 0) + "件の投稿を一括削除しました"); }).catch(fail);
+    return;
+  }
+  if (act === "pin-post" || act === "unpin-post") {
+    api("/__ctl/mod/rooms/pin", { roomId: r.roomId, messageId: r.messageId, action: act === "pin-post" ? "pin" : "unpin" })
+      .then(function () { return done(act === "pin-post" ? "ピン留めしました" : "ピン留めを解除しました"); }).catch(fail);
+    return;
+  }
+  if (act === "lookup-user") {
+    api("/__ctl/mod/users/lookup", { authorId: msg.authorId }).then(function (d) {
+      loadbar(false);
+      var f = (d.found || [])[0];
+      var places = f && f.places && f.places.length
+        ? f.places.map(function (pl) { return pl.room + "（" + relTime(pl.lastSeen) + "）"; }).join("、")
+        : "直近5分以内の所在はありません";
+      snack("所在: " + places);
+    }).catch(fail);
     return;
   }
   if (act.indexOf("mute-") === 0 || act === "block" || act === "clear") {
@@ -1139,6 +1189,7 @@ function renderSettings() {
       }).join("")
       + '<p class="sub" style="margin-top:14px">テーマはこの端末のブラウザにだけ保存されます。</p>';
   }
+  renderSettingsOps();
   var links = document.getElementById("settingsLinks");
   if (links) {
     links.innerHTML = [
@@ -1151,6 +1202,160 @@ function renderSettings() {
         + '<span class="grow"><span class="t" style="display:block">' + l[2] + '</span><span class="d" style="display:block">' + l[3] + "</span></span>"
         + icon(IC.chevR, 20) + "</a>";
     }).join("");
+  }
+}
+
+
+/* ---------- 設定: Tier 3 運用 ---------- */
+var opsState = { modes: null, restrictions: null, words: null, search: null };
+function opsInput(id, label, ph, val) {
+  return '<label style="display:block;margin-top:10px"><span class="section-label">' + label + '</span>'
+    + '<input type="text" id="' + id + '" placeholder="' + esc(ph || "") + '" value="' + esc(val || "") + '" '
+    + 'style="width:100%;box-sizing:border-box;margin-top:6px;padding:10px 12px;border:1px solid var(--outline);border-radius:12px;background:var(--surface);color:inherit"></label>';
+}
+function renderSettingsOps() {
+  var card = document.getElementById("settingsOpsCard");
+  var el = document.getElementById("settingsOps");
+  if (!card || !el) return;
+  if (!can(3)) { card.hidden = true; el.innerHTML = ""; return; }
+  card.hidden = false;
+  var m = opsState.modes;
+  var modeBtn = function (key, label, on) {
+    return '<button type="button" class="btn ' + (on ? "danger-tonal" : "outline") + ' small" data-ops="mode-' + key + '" data-on="' + (on ? "1" : "0") + '">'
+      + label + "：" + (m ? (on ? "オン（押すとオフ）" : "オフ（押すとオン）") : "読み込み中…") + "</button>";
+  };
+  var restr = opsState.restrictions;
+  var restrHtml = restr == null ? '<p class="sub">読み込み中…</p>'
+    : !restr.length ? '<p class="sub">有効なミュート・ブロックはありません。</p>'
+    : restr.map(function (r) {
+        return '<div class="row" style="display:flex;gap:8px;align-items:center;margin-top:8px">'
+          + '<span class="chip">' + (r.type === "block" ? "ブロック" : "ミュート") + "</span>"
+          + '<span class="grow" style="flex:1;min-width:0">公開ID ' + esc(fmtPublicId(r.publicId))
+          + (r.type === "block" ? " ・ 無期限" : " ・ " + esc(fmtDateTime(r.until)) + "まで") + "</span>"
+          + '<button type="button" class="btn outline small" data-ops="clear-restr" data-author="' + esc(r.authorId) + '">解除</button></div>';
+      }).join("");
+  var searchHtml = "";
+  if (opsState.search) {
+    searchHtml = opsState.search.length ? opsState.search.map(function (mm) {
+      return '<div class="ctx" style="margin-top:8px"><div class="who">' + esc(mm.name || "名前なし")
+        + "<span>" + esc(mm.room) + " ・ " + esc(fmtDateTime(mm.ts)) + "</span></div>"
+        + (mm.deleted ? "削除された投稿" : esc(mm.text || "（本文なし）"))
+        + (mm.deleted ? "" : ' <button type="button" class="btn outline small" data-ops="del-msg" data-room="' + esc(mm.room) + '" data-id="' + esc(mm.id) + '">削除</button>')
+        + "</div>";
+    }).join("") : '<p class="sub" style="margin-top:8px">見つかりませんでした。</p>';
+  }
+  el.innerHTML =
+    '<p class="section-label">全体の切替</p><div class="actions" style="margin-top:8px">'
+    + modeBtn("emergency", "非常制限モード", !!(m && m.emergency && m.emergency.enabled))
+    + modeBtn("renewal", "リニューアル表示", !!(m && m.renewal && m.renewal.enabled))
+    + "</div>"
+    + '<p class="section-label" style="margin-top:22px">利用制限の一覧</p><div id="opsRestrictions">' + restrHtml + "</div>"
+    + '<p class="section-label" style="margin-top:22px">NGワード（1行に1件）</p>'
+    + '<textarea id="opsNgwords" rows="6" style="width:100%;box-sizing:border-box;margin-top:8px;padding:10px 12px;border:1px solid var(--outline);border-radius:12px;background:var(--surface);color:inherit" placeholder="読み込み中…">'
+    + esc(opsState.words == null ? "" : opsState.words.join("\n")) + "</textarea>"
+    + '<div class="actions" style="margin-top:10px"><button type="button" class="btn tonal small" data-ops="save-ngwords">NGワードを保存</button></div>'
+    + '<p class="section-label" style="margin-top:22px">お知らせ投稿（Foamia 運営）</p>'
+    + opsInput("opsAnnounceRoom", "配信先ルームID（空欄で全ルーム）", "例: general")
+    + '<textarea id="opsAnnounceText" rows="3" maxlength="600" style="width:100%;box-sizing:border-box;margin-top:10px;padding:10px 12px;border:1px solid var(--outline);border-radius:12px;background:var(--surface);color:inherit" placeholder="お知らせ本文（600文字まで）"></textarea>'
+    + '<div class="actions" style="margin-top:10px"><button type="button" class="btn tonal small" data-ops="announce">お知らせを投稿</button></div>'
+    + '<p class="section-label" style="margin-top:22px">投稿検索</p>'
+    + opsInput("opsSearchQ", "キーワード", "本文に含まれる言葉")
+    + opsInput("opsSearchAuthor", "作者ID", "u_…（任意）")
+    + opsInput("opsSearchRoom", "ルームID", "任意")
+    + '<div class="actions" style="margin-top:10px"><button type="button" class="btn tonal small" data-ops="search">検索</button></div>'
+    + '<div id="opsSearchResults">' + searchHtml + "</div>"
+    + '<p class="section-label" style="margin-top:22px">ルーム設定（カスタムルーム）</p>'
+    + opsInput("opsRoomId", "ルームID", "")
+    + opsInput("opsRoomSlow", "スローモード（秒、0で解除）", "例: 30")
+    + opsInput("opsRoomTopic", "トピック（空欄なら変更なし）", "")
+    + '<div class="actions" style="margin-top:10px"><button type="button" class="btn tonal small" data-ops="room-update">ルーム設定を保存</button></div>';
+  if (!opsState.modes) api("/__ctl/mod/modes", { action: "get" }).then(function (d) { opsState.modes = d; renderSettingsOps(); }).catch(function () {});
+  if (opsState.restrictions == null) api("/__ctl/mod/restrictions", {}).then(function (d) { opsState.restrictions = d.restrictions || []; renderSettingsOps(); }).catch(function () { opsState.restrictions = []; });
+  if (opsState.words == null) api("/__ctl/mod/ngwords", { action: "get" }).then(function (d) { opsState.words = d.words || []; renderSettingsOps(); }).catch(function () { opsState.words = []; });
+}
+function opsAction(act, el) {
+  var val = function (id) { var e = document.getElementById(id); return e ? e.value.trim() : ""; };
+  var fail = function (e) { loadbar(false); snack("操作に失敗しました: " + e.message); };
+  if (act === "mode-emergency" || act === "mode-renewal") {
+    var key = act === "mode-emergency" ? "emergency" : "renewal";
+    var next = el.getAttribute("data-on") !== "1";
+    var label = key === "emergency" ? "非常制限モード" : "リニューアル表示";
+    confirmDialog(label + "を" + (next ? "オン" : "オフ") + "にしますか？",
+      "全ユーザーに影響します。", function () {
+        loadbar(true);
+        var body = { action: "set" }; body[key] = next;
+        api("/__ctl/mod/modes", body).then(function () {
+          opsState.modes = null; loadbar(false); snack(label + "を" + (next ? "オン" : "オフ") + "にしました"); renderSettingsOps();
+        }).catch(fail);
+      }, next ? "オンにする" : "オフにする");
+    return;
+  }
+  if (act === "clear-restr") {
+    loadbar(true);
+    api("/__ctl/mod/restrictions/set", { authorId: el.getAttribute("data-author"), kind: "clear" }).then(function () {
+      opsState.restrictions = null; loadbar(false); snack("制限を解除しました"); renderSettingsOps();
+    }).catch(fail);
+    return;
+  }
+  if (act === "save-ngwords") {
+    var words = val("opsNgwords").split(/\n/).map(function (w) { return w.trim(); }).filter(Boolean);
+    confirmDialog("NGワードを保存しますか？", words.length + "件で全置換します。", function () {
+      loadbar(true);
+      api("/__ctl/mod/ngwords", { action: "set", words: words }).then(function (d) {
+        opsState.words = words; loadbar(false); snack("NGワードを" + d.count + "件で保存しました");
+      }).catch(fail);
+    }, "保存する");
+    return;
+  }
+  if (act === "announce") {
+    var text = val("opsAnnounceText"), room = val("opsAnnounceRoom");
+    if (!text) { snack("お知らせ本文を入力してください"); return; }
+    confirmDialog("お知らせを投稿しますか？", room ? "ルーム " + room + " へ投稿します。" : "全ルームへ投稿します。", function () {
+      loadbar(true);
+      api("/__ctl/mod/announce", room ? { text: text, roomId: room } : { text: text, target: "all" }).then(function (d) {
+        loadbar(false); snack(d.sent + "ルームへお知らせを投稿しました");
+        var t = document.getElementById("opsAnnounceText"); if (t) t.value = "";
+      }).catch(fail);
+    }, "投稿する");
+    return;
+  }
+  if (act === "search") {
+    loadbar(true);
+    api("/__ctl/mod/messages/search", { q: val("opsSearchQ"), author: val("opsSearchAuthor"), room: val("opsSearchRoom"), limit: 50 }).then(function (d) {
+      opsState.search = d.messages || []; loadbar(false); renderSettingsOps();
+    }).catch(fail);
+    return;
+  }
+  if (act === "del-msg") {
+    confirmDialog("投稿を削除しますか？", "システム削除として表示されます。", function () {
+      loadbar(true);
+      api("/__ctl/mod/messages/delete", { roomId: el.getAttribute("data-room"), messageId: el.getAttribute("data-id") }).then(function () {
+        loadbar(false); snack("投稿を削除しました"); opsAction("search", el);
+      }).catch(fail);
+    }, "削除する");
+    return;
+  }
+  if (act === "room-update") {
+    var id = val("opsRoomId");
+    if (!id) { snack("ルームIDを入力してください"); return; }
+    var body = { id: id };
+    var slow = val("opsRoomSlow"); if (slow !== "") body.slowModeSec = Number(slow) || 0;
+    var topic = val("opsRoomTopic"); if (topic !== "") body.topic = topic;
+    loadbar(true);
+    api("/__ctl/mod/rooms/update", body).then(function () { loadbar(false); snack("ルーム設定を保存しました"); }).catch(fail);
+    return;
+  }
+  if (act === "resolve-all" || act === "dismiss-all") {
+    var status = act === "resolve-all" ? "resolved" : "dismissed";
+    confirmDialog("未対応の通報を一括で" + (status === "resolved" ? "対応済み" : "却下") + "にしますか？",
+      "未対応の通報がすべて対象です。", function () {
+        loadbar(true);
+        api("/__ctl/mod/reports/resolve-all", { status: status }).then(function (d) {
+          snack(d.updated + "件を一括で" + (status === "resolved" ? "対応済み" : "却下") + "にしました");
+          return loadReports();
+        }).then(function () { loadbar(false); }).catch(fail);
+      }, "実行する");
+    return;
   }
 }
 
@@ -1264,7 +1469,7 @@ document.addEventListener("click", function (ev) {
     var sug = document.getElementById("suggest");
     if (sug) sug.classList.remove("show");
   }
-  var t = ev.target.closest("[data-retry],[data-refresh],[data-tab],[data-roster-tier],[data-log-kind],[data-pick],[data-bulk],[data-act],[data-theme-mode],#exportCsv");
+  var t = ev.target.closest("[data-retry],[data-refresh],[data-tab],[data-roster-tier],[data-log-kind],[data-pick],[data-bulk],[data-act],[data-ops],[data-theme-mode],#exportCsv");
   if (!t) return;
   if (t.hasAttribute("data-retry")) { loadbar(true); location.reload(); return; }
   if (t.hasAttribute("data-refresh")) {
@@ -1275,6 +1480,7 @@ document.addEventListener("click", function (ev) {
   }
   if (t.id === "exportCsv") { exportLogsCsv(); return; }
   if (t.hasAttribute("data-bulk")) { bulkAction(t.getAttribute("data-bulk")); return; }
+  if (t.hasAttribute("data-ops")) { if (!t.disabled) opsAction(t.getAttribute("data-ops"), t); return; }
   if (t.hasAttribute("data-tab")) { rp.tab = t.getAttribute("data-tab"); renderReports(); return; }
   if (t.hasAttribute("data-roster-tier")) { mb.filter = t.getAttribute("data-roster-tier"); renderMembers(); return; }
   if (t.hasAttribute("data-log-kind")) { lg.filter = t.getAttribute("data-log-kind"); renderLogs(); return; }
