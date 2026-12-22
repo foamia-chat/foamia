@@ -1,6 +1,7 @@
 /* Foamia モデレーター (/dash) — 実データ連携
    サーバーAPI: Worker の /__ctl/mod/* (POST JSON)。
-   認証: チャットのログイン証明 (localStorage の proof + clientToken) を body に同梱し、
+   認証: Foamiaアカウントのログイン証明を body に同梱し (本家は Firebase ログインから取得、
+   ミラーは localStorage の bridge-session 証明)、
    adminセッションは Cookie (credentials:'include') と、コンソールと同じ
    sessionStorage の Bearer トークンで送る。
    - Tier 810 は /admin ログイン時 (me.admin) のみ表示する。通常表示では一切出さない。
@@ -24,35 +25,141 @@ var API = (typeof window.FOAMIA_CHAT_WORKER_BASE === "string" && window.FOAMIA_C
   }
 })();
 function adminToken() { try { return sessionStorage.getItem("fc-admin-session") || ""; } catch (e) { return ""; } }
-function chatAuth() {
-  var proof = "", clientToken = "";
+/* ログイン証明の取得 (9.1.9.165)。
+   本家 (foamia.web.app) のチャットログインは Firebase Auth で、証明はチャット画面の
+   メモリ内にしか無い。localStorage の foamia-bridge-session はミラーでポップアップ
+   経由で受け取った証明の保存先なので、本家では空のままになり、Tierを付けても
+   /dash に入れなかった。/dash 自身が Firebase のログイン状態から証明を取得する。
+   ミラーでは bridge-session の証明をそのまま使う。 */
+function clientToken() {
+  var t = "";
+  try { t = localStorage.getItem("foamia-secret-token") || ""; } catch (e) {}
+  if (/^tk_[a-f0-9]{48}$/.test(t)) return t;
+  try {
+    var bytes = new Uint8Array(24);
+    crypto.getRandomValues(bytes);
+    t = "tk_" + Array.prototype.map.call(bytes, function (b) { return ("0" + b.toString(16)).slice(-2); }).join("");
+    localStorage.setItem("foamia-secret-token", t);
+  } catch (e) { t = ""; }
+  return t;
+}
+function bridgeProof(token) {
   try {
     var s = JSON.parse(localStorage.getItem("foamia-bridge-session") || "null");
-    if (s && typeof s.proof === "string") proof = s.proof;
+    if (s && s.device === token && typeof s.proof === "string" && s.proof && s.proof.length <= 4096
+      && Number(s.expiresAt) > Date.now() + 30000) return { proof: s.proof, expiresAt: Number(s.expiresAt) };
   } catch (e) {}
-  try { clientToken = localStorage.getItem("foamia-secret-token") || ""; } catch (e) {}
-  return { proof: proof, clientToken: clientToken };
+  return null;
 }
-function api(path, obj) {
-  var body = Object.assign({}, obj || {}, chatAuth());
-  var headers = { "Content-Type": "application/json" };
-  var tk = adminToken();
-  if (tk) headers.Authorization = "Bearer " + tk;
-  return fetch(API + path, {
-    method: "POST", credentials: "include", headers: headers, body: JSON.stringify(body)
-  }).then(function (r) {
-    return r.json().catch(function () { return {}; }).then(function (d) {
-      if (!r.ok || d.ok === false) {
-        var err = new Error(d.error || ("HTTP " + r.status));
-        err.status = r.status; err.code = d.code || "";
-        throw err;
-      }
-      return d;
+var authCache = null;      /* {proof, expiresAt} */
+var authInflight = null;
+var authState = "";        /* "" | "not_logged_in" | "auth_error" */
+function firebaseProof(token) {
+  var cfg = window.FOAMIA_ACCOUNTS_FIREBASE_CONFIG || {};
+  if (!(cfg.apiKey && cfg.projectId && cfg.appId)) return Promise.resolve(null);
+  return Promise.all([
+    import("https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js"),
+    import("https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js")
+  ]).then(function (mods) {
+    var app = mods[0].getApps().length ? mods[0].getApp() : mods[0].initializeApp(cfg);
+    var auth = mods[1].getAuth(app);
+    return new Promise(function (resolve) {
+      var done = false;
+      var timer = setTimeout(function () { if (!done) { done = true; resolve(auth.currentUser || null); } }, 8000);
+      var unsub = mods[1].onAuthStateChanged(auth, function (user) {
+        if (done) return;
+        done = true;
+        clearTimeout(timer);
+        try { unsub(); } catch (e) {}
+        resolve(user || null);
+      }, function () {
+        if (done) return;
+        done = true;
+        clearTimeout(timer);
+        resolve(null);
+      });
     });
+  }).then(function (user) {
+    if (!user) { authState = "not_logged_in"; return null; }
+    return user.getIdToken().then(function (idToken) {
+      var headers = { "Content-Type": "application/json", "Authorization": "Bearer " + idToken };
+      try {
+        var dev = localStorage.getItem("foamia-account-device");
+        if (/^[a-f0-9]{64}$/.test(dev || "")) headers["X-Foamia-Device"] = dev;
+      } catch (e) {}
+      return fetch(API + "/__account/chat-session", {
+        method: "POST", headers: headers, body: JSON.stringify({ clientToken: token }),
+        cache: "no-store", credentials: "omit", referrerPolicy: "no-referrer"
+      });
+    }).then(function (r) {
+      return r.json().catch(function () { return null; }).then(function (d) {
+        if (!r.ok || !d || !d.ok || !d.chatSession || !d.chatSession.token) {
+          authState = "auth_error";
+          return null;
+        }
+        authState = "";
+        return { proof: String(d.chatSession.token), expiresAt: Number(d.chatSession.expiresAt) || (Date.now() + 3600000) };
+      });
+    });
+  }).catch(function () { authState = "auth_error"; return null; });
+}
+function ensureAuth(force) {
+  var token = clientToken();
+  if (!force && authCache && authCache.expiresAt > Date.now() + 60000) {
+    return Promise.resolve({ proof: authCache.proof, clientToken: token });
+  }
+  if (authInflight) return authInflight;
+  var bridge = bridgeProof(token);
+  if (bridge && !force) {
+    authCache = bridge;
+    return Promise.resolve({ proof: bridge.proof, clientToken: token });
+  }
+  authInflight = firebaseProof(token).then(function (got) {
+    authInflight = null;
+    if (got) { authCache = got; return { proof: got.proof, clientToken: token }; }
+    if (bridge) { authCache = bridge; return { proof: bridge.proof, clientToken: token }; }
+    return { proof: "", clientToken: token };
   }, function () {
-    var err = new Error("サーバーに接続できませんでした。通信環境を確認してください。");
-    err.network = true;
-    throw err;
+    authInflight = null;
+    return { proof: bridge ? bridge.proof : "", clientToken: token };
+  });
+  return authInflight;
+}
+function api(path, obj, retried) {
+  return ensureAuth(false).then(function (auth) {
+    var body = Object.assign({}, obj || {}, auth);
+    var headers = { "Content-Type": "application/json" };
+    var tk = adminToken();
+    if (tk) headers.Authorization = "Bearer " + tk;
+    return fetch(API + path, {
+      method: "POST", credentials: "include", headers: headers, body: JSON.stringify(body)
+    }).then(function (r) {
+      return r.json().catch(function () { return {}; }).then(function (d) {
+        /* 保存証明が古くて弾かれた場合は、証明を取り直して1回だけ再試行する */
+        if (!retried && auth.proof && (d.invalidProof || d.code === "moderator_required")) {
+          authCache = null;
+          return ensureAuth(true).then(function (fresh) {
+            if (fresh.proof && fresh.proof !== auth.proof) return api(path, obj, true);
+            if (!r.ok || d.ok === false) {
+              var err0 = new Error(d.error || ("HTTP " + r.status));
+              err0.status = r.status; err0.code = d.code || "";
+              throw err0;
+            }
+            return d;
+          });
+        }
+        if (!r.ok || d.ok === false) {
+          var err = new Error(d.error || ("HTTP " + r.status));
+          err.status = r.status; err.code = d.code || "";
+          throw err;
+        }
+        return d;
+      });
+    }, function () {
+      var err = new Error("サーバーに接続できませんでした。通信環境を確認してください。");
+      err.network = true;
+      throw err;
+    });
   });
 }
 
@@ -603,12 +710,31 @@ function visibleLogs(list) {
 
 /* ---------- ロック画面 / エラー画面 ---------- */
 function lockedHtml() {
+  var reason = (me && me.reason) || "";
+  var detail = "";
+  if (reason === "no_tier") {
+    detail = '<p class="lead" style="margin-top:14px">ログイン中：<b>' + esc(me.name || "（表示名未設定）") + "</b>"
+      + (me.publicId ? "（公開ID " + esc(me.publicId) + "）" : "")
+      + "<br>このアカウントにはまだTierが付いていません。運営に付与を依頼してください。</p>";
+  } else if (reason === "restricted") {
+    detail = '<p class="lead" style="margin-top:14px">ログイン中：<b>' + esc(me.name || "（表示名未設定）") + "</b>"
+      + "<br>利用制限（ミュート・ブロック）中はモデレーター権限を使えません。制限が終わってから開いてください。</p>";
+  } else if (reason === "invalid_proof" || reason === "no_account") {
+    detail = '<p class="lead" style="margin-top:14px">ログイン状態を確認できませんでした。チャットでログインし直してから、この画面を再読み込みしてください。</p>';
+  } else if (authState === "not_logged_in" || reason === "no_proof") {
+    detail = '<p class="lead" style="margin-top:14px">このブラウザではFoamiaアカウントにログインしていません。<br>チャットでログインしてから、この画面を再読み込みしてください。</p>';
+  } else if (authState === "auth_error") {
+    detail = '<p class="lead" style="margin-top:14px">ログイン確認でエラーになりました。通信環境を確認して再読み込みしてください。</p>';
+  } else {
+    detail = '<p class="lead" style="margin-top:14px">モデレーターの方は、チャットでログインしてから開いてください。<br>運営の方は /admin からログインしてください。</p>';
+  }
   return '<section class="card locked-card"><div class="locked-ic">' + icon(IC.admin, 30) + "</div>"
     + "<h1>モデレーター専用です</h1>"
     + '<p class="lead">通報の内容は、Tier 1以上のモデレーターだけが確認できます。<br>一般ユーザーには表示されません。</p>'
-    + '<p class="lead" style="margin-top:14px">モデレーターの方は、チャットでログインしてから開いてください。<br>運営の方は /admin からログインしてください。</p>'
+    + detail
     + '<div class="actions" style="margin-top:24px;justify-content:center">'
     + '<a class="btn filled" href="/c">チャットでログインする</a>'
+    + '<button type="button" class="btn outline" data-reload="1">再読み込み</button>'
     + '<a class="btn outline" href="/admin">/adminからログイン</a>'
     + '<a class="btn text" href="' + BASE + '/permissions">権限を見る</a></div></section>';
 }
@@ -1420,7 +1546,7 @@ function init() {
   loadbar(true);
   if (main) main.innerHTML = skeletonHtml(4);
   api("/__ctl/mod/me").then(function (d) {
-    me = { tier: Number(d.tier) || 0, admin: !!d.admin, accountId: d.accountId || "", name: d.name || "", publicId: d.publicId || "" };
+    me = { tier: Number(d.tier) || 0, admin: !!d.admin, accountId: d.accountId || "", name: d.name || "", publicId: d.publicId || "", reason: d.reason || "", restricted: !!d.restricted };
     /* Tier 810 は adminログイン時だけ。万一 admin でないのに 810 が来ても表示しない */
     if (me.tier >= 810 && !me.admin) me.tier = 3;
     renderChrome(PAGE);
@@ -1444,6 +1570,10 @@ function init() {
     loadbar(false);
   });
 }
+document.addEventListener("click", function (ev) {
+  var b = ev.target && ev.target.closest ? ev.target.closest("[data-reload]") : null;
+  if (b) location.reload();
+});
 function bindPageInputs() {
   var reportSearch = document.getElementById("reportSearch");
   if (reportSearch) {
