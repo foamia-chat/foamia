@@ -1,4 +1,4 @@
-/* Foamia Chat 9.1.9.150 — Worker直結がフィルタリング等で失敗したときだけGAS経由で中継する。
+/* Foamia Chat 9.1.9.151 — Worker直結がフィルタリング等で失敗したときだけGAS経由で中継する。
  * 通常時は一切介入しない(直接fetchの結果をそのまま返す)。
  * - GAS版(script.google.com配信): google.script.run.foamiaWorkerRelay(Batch) でCode.gs→UrlFetchApp→Worker。
  * - Firebase版: config.js の FOAMIA_GAS_RELAY_URL(GASウェブアプリexec URL)が設定されている場合のみ中継する。

@@ -743,6 +743,8 @@
         try { if (env.document && env.document.defaultView && env.document.defaultView.__fmBootUI) env.document.defaultView.__fmBootUI.setStage(44, BT('layout', '画面の構成を確認しています…')); } catch (e) {}
         var jsUrl = m.appJsUrl || '/app/' + m.appVersion + '/app.js';
         var modalUrl = m.modalsUrl || '/app/' + m.appVersion + '/modals';
+        /* 9.1.9.151: manifest のURLは同一オリジンの /app/<版>/ 配下だけ許可する */
+        if (!/^\/app\/[0-9.]+\//.test(jsUrl) || !/^\/app\/[0-9.]+\//.test(modalUrl)) throw errors.make('アプリ構成 (manifest.json) のURLが不正です');
         /* 404 がキャッシュに残っている端末向け: 失敗時はキャッシュ回避パラメータで1回だけ再試行する */
         function fetchBust(url, ms, what) {
           return fetchText(url, ms, what).catch(function () { return fetchText(url + '&r=' + Date.now(), ms, what); });
@@ -757,17 +759,19 @@
     function finish(m, parts, bust) {
       try { if (env.document && env.document.defaultView && env.document.defaultView.__fmBootUI) env.document.defaultView.__fmBootUI.setStage(51, BT('expand', 'チャット画面を展開しています…')); } catch (e) {}
       var result = { modalsHtml: parts[1], appVersion: String(m.appVersion || release.appVersion), appJs: parts[0] };
-      if (!m.appJsSha256) return result;
+      if (!m.appJsSha256 && !m.modalsSha256) return result;
       /* 総合監査 2026-12-11: 改竄検知を fail-closed に。manifest の SHA-256 と一致しない app.js は
        * 実行しない (拒否は起動リトライ・キャッシュ回避再取得・最終的にエラー画面へ流れる)。 */
-      return ids.digestHex(parts[0]).then(function (hex) {
-        if (String(hex).toLowerCase() === String(m.appJsSha256).toLowerCase()) return result;
+      return Promise.all([ids.digestHex(parts[0]), ids.digestHex(parts[1])]).then(function (hexes) {
+        var jsOk = !m.appJsSha256 || String(hexes[0]).toLowerCase() === String(m.appJsSha256).toLowerCase();
+        var modalsOk = !m.modalsSha256 || String(hexes[1]).toLowerCase() === String(m.modalsSha256).toLowerCase();
+        if (jsOk && modalsOk) return result;
         /* 9.1.9.25: デプロイ直後は manifest と app.js の配信タイミングが
            ずれて整合性不一致になり、最初の読み込みだけエラーになって
            再リロードで治ることがあった。不一致時はキャッシュを避けて
            manifest から取り直しを1回だけ自動で行う。 */
         if (!bust) return slow(true);
-        throw new Error('app.js integrity check failed (SHA-256 mismatch)');
+        throw new Error('app bundle integrity check failed (SHA-256 mismatch)');
       });
     }
     function withTimeout(p, ms) {
