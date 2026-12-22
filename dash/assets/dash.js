@@ -100,7 +100,7 @@ var NAV = [
 ];
 var TIERS = [
   { id: 0, label: "一般", name: "一般ユーザー", cls: "none", desc: "モデレーター権限はありません。通報の内容は表示されません。" },
-  { id: 1, label: "Tier 1", name: "Tier 1 モデレーター", cls: "t1", desc: "通報の確認と一次対応。対応済み・却下・エスカレーション・担当・メモができます。" },
+  { id: 1, label: "Tier 1", name: "Tier 1 モデレーター", cls: "t1", desc: "通報の確認と一次対応。対応済み・エスカレーション・担当・メモができます。却下や他者の対応を覆す操作はTier 2以上です。" },
   { id: 2, label: "Tier 2", name: "Tier 2 モデレーター", cls: "t2", desc: "Tier 1の操作に加えて、投稿の削除と1時間以内のミュートができます。" },
   { id: 3, label: "Tier 3", name: "Tier 3 モデレーター", cls: "t3", desc: "Tier 2の操作に加えて、長期ミュート・ブロック・制限解除、一括削除・投稿検索・NGワード編集・非常/リニューアル切替・お知らせなど日常運用の重い操作ができます。" },
   { id: 810, label: "Tier 810", name: "アドミン（Tier 810）", cls: "t810", desc: "全権限。Tierの付与・剥奪と管理設定はadmin管理コンソールから行います。/adminからログインしたときだけ表示されます。" }
@@ -108,7 +108,8 @@ var TIERS = [
 var PERM_GROUPS = [
   { group: "通報対応", perms: [
     { op: "通報の確認", sub: "通報キュー・対象投稿・前後の文脈・投稿者の履歴の閲覧", min: 1 },
-    { op: "対応済み／却下／未対応に戻す", sub: "一次対応の記録", min: 1 },
+    { op: "対応済みにする", sub: "一次対応の記録", min: 1 },
+    { op: "却下／未対応に戻す", sub: "他者の対応を覆す操作", min: 2 },
     { op: "エスカレーション", sub: "上位Tierへの引き継ぎ", min: 1 },
     { op: "担当の割り当て", sub: "自分が担当する／担当を外す", min: 1 },
     { op: "対応メモ", sub: "通報ごとの内部メモ（一般には表示されません）", min: 1 } ] },
@@ -163,6 +164,11 @@ var ACTION_LABELS = {
   "tier.grant": "Tierを付与しました",
   "tier.revoke": "Tierを剥奪しました"
 };
+function logLabel(action) {
+  if (ACTION_LABELS[action]) return ACTION_LABELS[action];
+  if (action.indexOf("admin.") === 0) return "管理コンソール操作（" + action.slice(6) + "）";
+  return action;
+}
 function logKind(action) {
   if (action.indexOf("report.") === 0) return "通報対応";
   if (action.indexOf("message.") === 0) return "投稿削除";
@@ -576,7 +582,7 @@ function logRowsHtml(list) {
   var dotCls = { "通報対応": "blue", "制限": "red", "Tier変更": "purple", "投稿削除": "green" };
   return list.map(function (l) {
     var kind = logKind(String(l.action || ""));
-    var label = ACTION_LABELS[l.action] || String(l.action || "");
+    var label = logLabel(String(l.action || ""));
     var target = String(l.target || "");
     var targetDisp = /^u_[a-f0-9]{20}$/.test(target) ? target.slice(0, 10) + "…" : target;
     var detail = String(l.detail || "");
@@ -833,9 +839,9 @@ function renderDetail() {
     + '<p class="section-label" style="margin-top:16px">通報の状態</p><div class="actions">'
     + (isMine(r) ? actionBtn("担当を外す", 1, "outline", "unassign") : actionBtn("自分が担当する", 1, "tonal", "assign"))
     + (r.status !== "done" ? actionBtn("対応済みにする", 1, "tonal", "resolve") : "")
-    + (r.rawStatus !== "dismissed" ? actionBtn("却下する", 1, "outline", "dismiss") : "")
-    + (r.status === "done" ? actionBtn("未対応に戻す", 1, "outline", "reopen") : "")
-    + (r.escalated ? actionBtn("エスカレーションを解除", 1, "outline", "deescalate")
+    + (r.rawStatus !== "dismissed" ? actionBtn("却下する", 2, "outline", "dismiss") : "")
+    + (r.status === "done" ? actionBtn("未対応に戻す", 2, "outline", "reopen") : "")
+    + (r.escalated ? actionBtn("エスカレーションを解除", 2, "outline", "deescalate")
                    : actionBtn("エスカレーション", 1, "outline", "escalate"))
     + "</div>"
     + '<p class="section-label" style="margin-top:22px">投稿・ユーザーへの措置</p><div class="actions">'
@@ -864,7 +870,14 @@ function renderDetail() {
       else if (h.muteUntil && h.muteUntil > Date.now()) restriction = "ミュート中（" + fmtTime(h.muteUntil) + "まで）";
       else restriction = "なし";
     }
-    side.innerHTML =
+    var rv = detail.review;
+    var reviewHtml = rv
+      ? '<section class="card"><h2>AI通報審査</h2><div class="kv-rows" style="margin-top:8px">'
+        + infoRow("判定", { none: "問題なし", delete: "投稿削除", mute: "削除＋ミュート", escalate: "管理者対応", ask: "確認中" }[rv.decision] || (rv.status === "done" ? "完了" : "審査中"))
+        + (rv.note ? infoRow("根拠", rv.note) : "")
+        + "</div></section>"
+      : "";
+    side.innerHTML = reviewHtml +
       '<section class="card"><h2>対象ユーザーの履歴</h2>'
       + (h
         ? '<div class="kv" style="margin-top:16px">'
@@ -964,9 +977,15 @@ function doDetailAction(act) {
     resolve: "対応済みにしました", dismiss: "却下しました", reopen: "未対応に戻しました",
     escalate: "エスカレーションしました", deescalate: "エスカレーションを解除しました"
   };
-  var inverses = { assign: "unassign", unassign: "assign", resolve: "reopen", dismiss: "reopen",
-                   reopen: "resolve", escalate: "deescalate", deescalate: "escalate" };
-  reportAction(r.id, act).then(function () { return done(labels[act] || "更新しました", inverses[act]); }).catch(fail);
+  /* 元に戻すは操作前の状態へ戻す。戻せない場合（他者の担当を上書き等）は出さない (L1)。 */
+  var inverse = null;
+  if (act === "assign" && !r.assigneeAccountId) inverse = "unassign";
+  else if (act === "unassign" && isMine(r)) inverse = "assign";
+  else if (act === "resolve" || act === "dismiss") inverse = "reopen";
+  else if (act === "reopen") inverse = r.rawStatus === "dismissed" ? "dismiss" : "resolve";
+  else if (act === "escalate") inverse = "deescalate";
+  else if (act === "deescalate") inverse = "escalate";
+  reportAction(r.id, act).then(function () { return done(labels[act] || "更新しました", inverse); }).catch(fail);
 }
 
 /* ---------- メンバー ---------- */
@@ -997,11 +1016,11 @@ function renderMembers() {
   });
   var body = document.getElementById("memberRows");
   if (body) body.innerHTML = list.map(function (p) {
-    var you = me && me.accountId && p.accountId === me.accountId;
+    var you = !!p.self || (me && me.accountId && p.accountId === me.accountId);
     return "<tr><td><div class=\"cell-person\"><span class=\"ava\" style=\"background:" + avaColor(p.accountId || p.name) + "\">"
       + esc(initial(p.name)) + "</span>"
       + '<span><span class="name">' + esc(p.name) + (you ? ' <span class="chip st-check">あなた</span>' : "") + "</span>"
-      + '<span class="meta" style="display:block">' + esc(p.accountId) + "</span></span></div></td>"
+      + (p.accountId ? '<span class="meta" style="display:block">' + esc(p.accountId) + "</span>" : "") + "</span></div></td>"
       + "<td>" + badge(Number(p.tier)) + "</td>"
       + "<td>" + esc(p.grantedAt ? fmtDateTime(p.grantedAt).slice(0, 10) : "—") + "</td>"
       + '<td class="c">' + (Number(p.handled) || 0) + "件</td></tr>";
@@ -1034,7 +1053,7 @@ function filteredLogs() {
   return lg.logs.filter(function (l) {
     if (lg.filter !== "すべて" && logKind(String(l.action || "")) !== lg.filter) return false;
     if (q) {
-      var hay = (String(l.actor || "") + " " + (ACTION_LABELS[l.action] || l.action || "") + " "
+      var hay = (String(l.actor || "") + " " + logLabel(String(l.action || "")) + " "
         + String(l.target || "") + " " + String(l.detail || "")).toLowerCase();
       if (hay.indexOf(q) < 0) return false;
     }
@@ -1069,7 +1088,7 @@ function exportLogsCsv() {
   var lines = ["日時,実行者,Tier,操作,対象,詳細"];
   list.forEach(function (l) {
     lines.push([fmtDateTime(l.ts), l.actor || "", Number(l.actor_tier) || "",
-      ACTION_LABELS[l.action] || l.action || "", l.target || "", l.detail || ""].map(cell).join(","));
+      logLabel(String(l.action || "")), l.target || "", l.detail || ""].map(cell).join(","));
   });
   var blob = new Blob(["\uFEFF" + lines.join("\r\n")], { type: "text/csv;charset=utf-8" });
   var a = document.createElement("a");
