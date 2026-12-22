@@ -1,10 +1,10 @@
 <!DOCTYPE html>
 <html lang="ja" data-foamia-ai-standalone="true" data-theme="light" data-boot-theme="light">
 <head><script id="fm-error-debug">/* 9.1.9.153 エラーデバッグ: システムエラー（構文エラー・初期化失敗・未捕捉例外）を既定でサーバーへ送信し、修正に使う。設定「エラーデバッグ」で止められる（localStorage f-error-debug=0）。投稿内容・個人情報・トークンは送らない。ロック中は送らない。 */
-(function(){try{if(window.__fmErrorDebug)return;var VER='9.1.9.154',END='https://foamia-ai.stpr.workers.dev/__ctl/error-debug/report',seen={},sentCount=0,queue=[],timer=0;
+(function(){try{if(window.__fmErrorDebug)return;var VER='9.1.9.156',END='https://foamia-ai.stpr.workers.dev/__ctl/error-debug/report',seen={},sentCount=0,queue=[],timer=0;
 function enabled(){try{return localStorage.getItem('f-error-debug')!=='0'}catch(e){return false}}
 function locked(){try{var o=document.getElementById('lockOverlay');if(o&&o.classList.contains('open'))return true;return Boolean(window.__fmLockBoot&&!window.__FOAMIA_BOOTED__)}catch(e){return false}}
-function clean(s,max){s=String(s==null?'':s).slice(0,20000);s=s.replace(/https?:\/\/[^\s'")]+/g,function(u){try{var x=new URL(u);return x.origin+x.pathname}catch(e){return '[url]'}});s=s.replace(/[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/g,'[mail]');s=s.replace(/\beyJ[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+/g,'[jwt]');s=s.replace(/\b(Bearer|Basic)\s+[A-Za-z0-9._~+\/=\-]+/gi,'$1 [redacted]');s=s.replace(/(["']?[A-Za-z0-9_-]*(?:token|password|passwd|pwd|secret|authorization|api[_-]?key|cookie|session|proof|credential|private[_-]?key|recovery[_-]?phrase)[A-Za-z0-9_-]*["']?\s*(?:[:=]|%3[da])\s*)(?:"[^"]*"|'[^']*'|[^\s,;}\]]+)/gi,'$1[redacted]');s=s.replace(/\b(pin|otp)\s*[:=]\s*(?:"[^"]*"|'[^']*'|[^\s,;]+)/gi,'$1=[redacted]');s=s.replace(/\b(password|passwd|pwd|secret|api[_-]?key|access[_-]?token|refresh[_-]?token|id[_-]?token|custom[_-]?token)\s+(?:"[^"]*"|'[^']*'|[^\s,;]+)/gi,'$1 [redacted]');s=s.replace(/\btk_[A-Fa-f0-9]{16,}\b/g,'[token]');s=s.replace(/[A-Fa-f0-9]{32,}/g,'[hex]');s=s.replace(/[A-Za-z0-9+/=_-]{40,}/g,'[long]');return s.slice(0,max||500)}
+function clean(s,max){s=String(s==null?'':s).slice(0,Math.max(max||500,1000));s=s.replace(/https?:\/\/[^\s'")]+/g,function(u){try{var x=new URL(u);return x.origin+x.pathname}catch(e){return '[url]'}});s=s.replace(/[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/g,'[mail]');s=s.replace(/\beyJ[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+/g,'[jwt]');s=s.replace(/\b(Bearer|Basic)\s+[A-Za-z0-9._~+\/=\-]+/gi,'$1 [redacted]');s=s.replace(/(["']?[A-Za-z0-9_-]*(?:token|password|passwd|pwd|secret|authorization|api[_-]?key|cookie|session|proof|credential|private[_-]?key|recovery[_-]?phrase)[A-Za-z0-9_-]*["']?\s*(?:[:=]|%3[da])\s*)(?:"[^"]*"|'[^']*'|[^\s,;}\]]+)/gi,'$1[redacted]');s=s.replace(/\b(pin|otp)\s*[:=]\s*(?:"[^"]*"|'[^']*'|[^\s,;]+)/gi,'$1=[redacted]');s=s.replace(/\b(password|passwd|pwd|secret|api[_-]?key|access[_-]?token|refresh[_-]?token|id[_-]?token|custom[_-]?token)\s+(?:"[^"]*"|'[^']*'|[^\s,;]+)/gi,'$1 [redacted]');s=s.replace(/\btk_[A-Fa-f0-9]{16,}\b/g,'[token]');s=s.replace(/[A-Fa-f0-9]{32,}/g,'[hex]');s=s.replace(/[A-Za-z0-9+/=_-]{40,}/g,'[long]');return s.slice(0,max||500)}
 function ignore(msg){return /ResizeObserver loop|Script error\.?$|AbortError|The user aborted|Failed to fetch|Load failed|NetworkError|net::ERR_|cancelled|canceled/i.test(msg)}
 function flush(){timer=0;if(!queue.length)return;if(!enabled()||locked()){queue=[];return}var items=queue;queue=[];items.forEach(function(p){try{var body=JSON.stringify(p);if(navigator.sendBeacon&&navigator.sendBeacon(END,new Blob([body],{type:'text/plain'})))return;fetch(END,{method:'POST',mode:'no-cors',keepalive:true,credentials:'omit',headers:{'Content-Type':'text/plain'},body:body}).catch(function(){})}catch(e){}})}
 function report(kind,err,fallbackMsg){try{if(!enabled()||locked()||sentCount>=5)return;var msg=clean((err&&err.message)||fallbackMsg||String(err||''),500);if(!msg||ignore(msg))return;var stack=clean((err&&err.stack)||'',4000);var key=kind+'|'+msg+'|'+stack.split('\n')[1];if(seen[key])return;seen[key]=1;sentCount++;queue.push({kind:kind,message:msg,stack:stack,page:String(location.pathname||'/').slice(0,120),version:VER,ua:String(navigator.userAgent||'').slice(0,200),lang:String(navigator.language||'').slice(0,20),ts:Date.now()});if(!timer)timer=setTimeout(flush,1500)}catch(e){}}
@@ -127,6 +127,22 @@ window.__fmErrorDebug={report:function(e){report('error',e,e&&e.message)},enable
   de.setAttribute('data-a11y-zoom', zoom);
   de.setAttribute('data-a11y-spacing', get('f-spacing') === '1' ? 'on' : 'off');
   de.setAttribute('data-a11y-focus', get('f-focus') === '1' ? 'on' : 'off');
+})();
+</script>
+<script id="fm-ai-embed-sync">
+/* 9.1.9.155: チャット内「FoamSpark」埋め込み時、親画面でテーマを変えたら追随する。
+   同一オリジンなので localStorage の storage イベントで受け取る。 */
+(function(){
+  var darkThemes=['dark','midnight','cyber','nord','crimson','espresso','wine','neon','terminal','oled','aurora','abyss','charcoal','navy-night','forest-night','plum-night','bordeaux','mocha-night','graphite','indigo-night','cyberpunk','vampire','obsidian','ink-blue','moss-dark','sepia-dark','hacker','neon-tokyo','starless','velvet','smoke','ocean-dark','sunset-dark','aurora-night','thunder','kon','sumi','game','yokai','hc-yellow','hc-cyan','hc-magenta'];
+  window.addEventListener('storage',function(e){
+    if(!e||e.key!=='f-theme')return;
+    var v=String(e.newValue||'').trim();
+    if(v==='auto'){v=(window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches)?'dark':'light'}
+    else if(v!=='light'&&v!=='dark'){v=darkThemes.indexOf(v)>=0?'dark':'light'}
+    document.documentElement.setAttribute('data-theme',v);
+    document.documentElement.setAttribute('data-boot-theme',v);
+    try{document.documentElement.style.colorScheme=v==='dark'?'dark':'light'}catch(_e){}
+  });
 })();
 </script>
 <style>
@@ -3034,7 +3050,8 @@ function inlineMarkdown(value,sources,messageIndex){
   });
   text=text.replace(/\bhttps?:\/\/(?:(?!&(?:quot|#39|lt|gt);)[^\s<>\u3000-\u303F\uFF00-\uFFEF\u0001])+/gi,function(raw){
     var trimmed=raw.replace(/[.,!?;:，。！？、）】\]]+$/g,'');
-    while(trimmed.slice(-1)===')'&&((trimmed.match(/\)/g)||[]).length>(trimmed.match(/\(/g)||[]).length))trimmed=trimmed.slice(0,-1).replace(/[.,!?;:]+$/g,'');
+    var _opens=(trimmed.match(/\(/g)||[]).length,_closes=(trimmed.match(/\)/g)||[]).length;
+    while(trimmed.slice(-1)===')'&&_closes>_opens){trimmed=trimmed.slice(0,-1).replace(/[.,!?;:]+$/g,'');_closes--}
     if(!trimmed)return raw;
     var safe='';
     try{var u=new URL(unesc(trimmed));if((u.protocol==='https:'||u.protocol==='http:')&&!u.username&&!u.password)safe=esc(u.href)}catch(e){}
@@ -3191,7 +3208,7 @@ function md(text,codeStore,sources,messageIndex){
     }
     return out;
   };
-  var html=parseBlocks(lines).join('');
+  var html=parseBlocks(lines,0).join('');
   return html.replace(/\u0000B(\d+)\u0000/g,function(_,rawIndex){
     var index=Number(rawIndex),b=blocks[index];
     if(!b)return '';
