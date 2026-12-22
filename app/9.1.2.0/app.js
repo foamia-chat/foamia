@@ -104,7 +104,7 @@ autoLockMin:Number(c("f-autolock","0"))||0,
 lang:c("f-lang","ja"),
 clefGuard:"1"===c("f-clef-guard","1")
 },L=d("f-bookmarks",[]),k=d("f-fav-rooms",[]).filter((e=>"string"==typeof e)).slice(0,100),C=d("f-recent-rooms",[]).filter((e=>"string"==typeof e)).slice(0,20),S="all",M=d("f-muted-rooms",[]).filter((e=>"string"==typeof e)).slice(0,100),I=d("f-snippets",["了解です！","ありがとうございます","確認します（{date} {time}）"]),A=d("f-ngwords",[]),N=d("f-muted-authors",[]).filter((e=>"string"==typeof e)).slice(0,200),T="",R=d("f-outbox",[]),B=d("f-failed-outbox",[]),P=d("f-drafts",{}),$=d("f-memos-3",["","",""]),D=0,_=[],F="",q="default",U=new Map,O=[],j=d("f-room-visitors",{})
-;const W=new Map,H=new Map;function z(e,t,n){if(!e)return;t&&H.set(e,t);const a=t||H.get(e)||"";U.forEach((t=>{t&&t.authorId===e&&(a&&(t.senderName=a),void 0!==n&&(t.senderAvatar=n))})),
+;const W=new Map,H=new Map;function z(e,t,n){if(!e)return;if(t){H.delete(e),H.set(e,t);if(H.size>500){const fk=H.keys().next().value;fk!==e&&H.delete(fk)}}const a=t||H.get(e)||"";U.forEach((t=>{t&&t.authorId===e&&(a&&(t.senderName=a),void 0!==n&&(t.senderAvatar=n))})),
 document.querySelectorAll(`.message[data-author="${CSS.escape(e)}"]`).forEach((e=>{if(a){const t=e.querySelector(".message-meta");if(t){const badge=t.querySelector(":scope > .admin-badge");t.replaceChildren(document.createTextNode(a));badge&&t.appendChild(badge)}}if(void 0!==n){
 const t=e.querySelector(".msg-avatar");if(t){const curImg=t.querySelector("img");if(n&&at(n)&&curImg&&curImg.getAttribute("src")===n)return;const e=t.querySelector(".avatar-online-dot");if(t.replaceChildren(),n&&at(n)){const e=document.createElement("img");e.src=n,e.alt="",e.loading="lazy",e.decoding="async",
 t.appendChild(e)}else t.appendChild(document.createTextNode(st(a||"ゲスト")));e&&t.appendChild(e)}}}))}
@@ -120,7 +120,7 @@ function fmSuppressNotifySound(){return fmIsAppleDevice()&&fmAnyMediaPlaying()}
 window.fmSuppressNotifySound=fmSuppressNotifySound;const nt=e=>Boolean(e&&(f&&e.authorId===f||h&&e.authorId===h||fmOwnAuthorAliases.has(String(e.authorId||"")))),at=e=>/^data:image\/(?:png|jpeg|webp|gif);base64,[A-Za-z0-9+/=]+$/.test(e)||/^https:\/\/(?:drive\.google\.com\/uc\?export=view&id=|lh3\.googleusercontent\.com\/d\/)[a-zA-Z0-9_-]+$/.test(e)||/^https:\/\/(?:foamia\.web\.app|foamia\.pages\.dev|foamia\.vercel\.app|foamia-chat\.github\.io)\/assets\/sarashina-bot\.png$/.test(e),ot=(e=6e3)=>{
 Ke=Date.now()+e,Ze=0,te||(clearTimeout(ee),ee=setTimeout(pn,80))},st=e=>Array.from(String(e||"ゲスト").trim())[0]||"G";function rt(){const e=a("myPublicUserId");e&&(e.textContent=g||T_("loadingNow")),
 document.querySelectorAll(".profile-trigger").forEach((e=>{if(y&&at(y)){const cur=e.querySelector("img");if(cur&&cur.getAttribute("src")===y)return;e.replaceChildren();const t=document.createElement("img");t.src=y,t.loading="lazy",t.decoding="async",t.alt=v||"プロフィール画像",e.appendChild(t)}else{e.replaceChildren();
-const t=document.createElement("span");t.className="avatar-art",v&&"ゲスト"!==v?t.textContent=st(v):t.appendChild(fmSvg("bubbles",25)),e.appendChild(t)}}))}function it(e,t,a,o,s){if(!e||!t)return;if(Date.now()-o>n)return;j[e]||(j[e]={});const r=j[e][t],pid=/^\d{12}$/.test(String(s||""))?String(s):"",nm=String(a||"ゲスト").slice(0,20);if(!r){j[e][t]={name:nm,publicId:pid,lastSeen:o};return}if(o>r.lastSeen)r.lastSeen=o;if(nm!==r.name)r.name=nm;if(pid&&pid!==r.publicId)r.publicId=pid}
+const t=document.createElement("span");t.className="avatar-art",v&&"ゲスト"!==v?t.textContent=st(v):t.appendChild(fmSvg("bubbles",25)),e.appendChild(t)}}))}function it(e,t,a,o,s){if(!e||!t)return;const ts=Number(o)||0;if(!ts||Date.now()-ts>n)return;j[e]||(j[e]={});const r=j[e][t],pid=/^\d{12}$/.test(String(s||""))?String(s):"",nm=a?String(a).slice(0,20):"";if(!r){j[e][t]={name:nm||"ゲスト",publicId:pid,lastSeen:ts};return}const prevSeen=Number(r.lastSeen)||0;if(ts>prevSeen){r.lastSeen=ts;if(nm&&nm!==r.name)r.name=nm;if(pid&&pid!==r.publicId)r.publicId=pid}else if(ts===prevSeen){if(nm&&(!r.name||r.name==="ゲスト")&&nm!=="ゲスト")r.name=nm;if(pid&&!r.publicId)r.publicId=pid}}
 /* 非常制限モードへの引き継ぎ。通常履歴は閲覧専用として渡し、他人の投稿者IDを偽装しない。 */
 window.__fmGetEmergencySnapshot=function(){
   const safeAvatar=value=>{const valueText=String(value||"");return valueText.length<=30000&&at(valueText)?valueText:"";};
@@ -157,7 +157,7 @@ const fmIsAccountSignedIn=()=>Boolean(window.__foamiaAccountSession&&typeof wind
 const fmWaitAccountSignedIn=async()=>{if(fmIsAccountSignedIn())return true;const api=window.__foamiaAccountSession;if(api&&typeof api.isAuthKnown==='function'&&api.isAuthKnown())return false;try{await Promise.race([Promise.resolve(window.__foamiaAccountSessionReady),new Promise(r=>setTimeout(r,8000))])}catch{}return fmIsAccountSignedIn()};
 window.__foamiaChatIdentity={getToken:()=>u};
 const fmIsLockdown=()=>"1"===c("f-lockdown-mode","0");
-window.__foamiaSecurity=Object.freeze({isLockdown:fmIsLockdown,setLockdown(on){const v=!!on;l("f-lockdown-mode",v?"1":"0");if(v){x.safeLink=!0;x.faceBlur=!0;x.notifyHideBody=!0;x.aiHistoryOff=!0;x.shareTyping=!1;l("f-safelink","1");l("f-faceblur","1");l("f-notify-nobody","1");l("f-ai-hist-off","1");l("f-typing","0")}return v},getReport(){return{version:"9.1.9.153",lockdown:fmIsLockdown(),pinAlgo:String(x.pinHash||"").startsWith("pbkdf2-hkdf-v2:")?"pbkdf2-hkdf-v2 (600k + AES-GCM-256)":"legacy-or-none",vaultSealed:Boolean(c("f-locked-vault","")||c("f-locked-state","")),bidiSanitizer:!0,p2p:typeof P2P!=="undefined"&&P2P.getSecurityReport?P2P.getSecurityReport():null}}});
+window.__foamiaSecurity=Object.freeze({isLockdown:fmIsLockdown,setLockdown(on){const v=!!on;l("f-lockdown-mode",v?"1":"0");if(v){x.safeLink=!0;x.faceBlur=!0;x.notifyHideBody=!0;x.aiHistoryOff=!0;x.shareTyping=!1;l("f-safelink","1");l("f-faceblur","1");l("f-notify-nobody","1");l("f-ai-hist-off","1");l("f-typing","0")}return v},getReport(){return{version:"9.1.9.154",lockdown:fmIsLockdown(),pinAlgo:String(x.pinHash||"").startsWith("pbkdf2-hkdf-v2:")?"pbkdf2-hkdf-v2 (600k + AES-GCM-256)":"legacy-or-none",vaultSealed:Boolean(c("f-locked-vault","")||c("f-locked-state","")),bidiSanitizer:!0,p2p:typeof P2P!=="undefined"&&P2P.getSecurityReport?P2P.getSecurityReport():null}}});
 const fmStripBidi=v=>String(v==null?"":v).replace(/[\u200B-\u200F\u202A-\u202E\u2060-\u206F\uFEFF\x00-\x08\x0B\x0C\x0E-\x1F\x7F]/g,"");
 const fmSafeCssUrl=raw=>{try{const s=String(raw==null?"":raw).trim();if(!s||/[\x00-\x1F\x7F]/.test(s))return"";const u=new URL(s);if(u.protocol!=="https:")return"";return'url("'+u.href.replace(/["'()\\\s<>{}]/g,ch=>"%"+ch.charCodeAt(0).toString(16).toUpperCase().padStart(2,"0"))+'")'}catch{return""}};
 const fmActivateMaintenance=()=>{window.__FOAMIA_MAINTENANCE__=true;try{if(typeof window.__fmShowMaintenance==='function')window.__fmShowMaintenance()}catch{}};
@@ -278,7 +278,7 @@ const lt=(e,...t)=>ct(15e3,e,...t),dt=(e,...t)=>ct(25e3,e,...t),mt=new Map,ut=ne
 /* WebRTC peer transport. GAS is only the short-lived signaling/authentication fallback;
    accepted message records are still confirmed by the server and stored in Sheets. */
 const fmChat=(()=>{
-  const WORKER_BASE=(typeof window.FOAMIA_CHAT_WORKER_BASE==="string"&&window.FOAMIA_CHAT_WORKER_BASE)?window.FOAMIA_CHAT_WORKER_BASE:"https://foamia-ai.stpr.workers.dev";
+  const WORKER_BASE=(()=>{try{const u=new URL(window.FOAMIA_CHAT_WORKER_BASE);return u.origin==="https://foamia-ai.stpr.workers.dev"?"https://foamia-ai.stpr.workers.dev":"https://foamia-ai.stpr.workers.dev"}catch(e){return"https://foamia-ai.stpr.workers.dev"}})();
   const FOAMIA_CLIENT_VERSION="9.1.2.0";
   const wsPending=new Map(), pendingSignals=[], importingRooms=new Set();
   let ws=null, wsRoom="", wsAttempt=0, wsReconnectTimer=0, wsPingTimer=0, tier="ws", lastD1ProbeAt=0, wsLastPong=0, d1ProbeMs=5000, wsIdentityReady=!1, wsAuthLastSent=0, d1NetDownAt=0, wsAuthRejected=0;
@@ -674,6 +674,9 @@ window.addEventListener("foamia:account-auth-changed",ev=>{
      一度失敗してから再判定になっていた。 */
   fmClearImageGuardTokenCache();
   fmAccountAuthEpoch++;
+  /* 取り消し跡の非表示はログイン中のみ有効。ログイン/ログアウト切替に
+     再読み込みなしで追随させる（表示中メッセージを再描画）。 */
+  if(x.hideRetracted){try{U.forEach((msg,id)=>{const n=document.querySelector(`.message[data-id="${CSS.escape(id)}"]`);if(n)Yt(n,msg)})}catch{}}
   if(te)fmSyncNeedsAuthRefresh=!0;
   fmChat.clearRestriction();fmChat.closeWs();fmChat.connectWs(q);
   if(typeof pn==="function")setTimeout(()=>pn(),150);
@@ -1225,15 +1228,17 @@ function Et(){
     if (button) button.setAttribute("aria-pressed", String(pressed));
   }
 
-const t=document.documentElement;t.setAttribute("data-theme",x.theme),t.setAttribute("data-font",x.font),t.setAttribute("data-family",x.family),t.setAttribute("data-density",x.density),
-t.setAttribute("data-shape",x.shape),t.setAttribute("data-motion",x.reduceMotion?"reduced":"full"),t.setAttribute("data-contrast",x.a11yContrast?"high":"normal"),t.setAttribute("data-boldtext",x.a11yBold?"on":"off"),t.setAttribute("data-underline",x.a11yUnderline?"on":"off"),t.setAttribute("data-bigtouch",x.a11yBigTouch?"on":"off"),a("chatStage").classList.toggle("pattern",x.pattern),a("themeSelect").value=x.theme,
+const fmThemeResolved=x.theme==="auto"?((window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches)?"dark":"light"):x.theme;
+  if(x.theme==="auto"&&!window.__fmAutoThemeMq){try{window.__fmAutoThemeMq=window.matchMedia("(prefers-color-scheme: dark)");if(window.__fmAutoThemeMq.addEventListener)window.__fmAutoThemeMq.addEventListener("change",()=>{if(x.theme==="auto")Et()})}catch{}}
+const t=document.documentElement;t.setAttribute("data-theme",fmThemeResolved),t.setAttribute("data-font",x.font),t.setAttribute("data-family",x.family),t.setAttribute("data-density",x.density),
+t.setAttribute("data-shape",x.shape),t.setAttribute("data-motion",x.reduceMotion?"reduced":"full"),t.setAttribute("data-contrast",x.a11yContrast?"high":"normal"),t.setAttribute("data-boldtext",x.a11yBold?"on":"off"),t.setAttribute("data-underline",x.a11yUnderline?"on":"off"),t.setAttribute("data-bigtouch",x.a11yBigTouch?"on":"off"),a("chatStage").classList.toggle("pattern",x.pattern),a("themeSelect").value=fmThemeResolved,
 a("familySelect").value=x.family,a("fontSelect").value=x.font,a("densitySelect").value=x.density,a("shapeSelect").value=x.shape,a("timeFmtSelect").value=x.timeFmt,
 a("syncIntervalSelect").value=String(x.syncMs),a("soundSelect").value=x.sound,a("patternBtn").textContent=x.pattern?T_("patOn"):T_("patOff"),fmSw("patternBtn",x.pattern),a("motionBtn").textContent=x.reduceMotion?T_("motRed"):T_("motFull"),fmSw("motionBtn",x.reduceMotion),
 a("enterModeBtn").textContent=x.sendOnEnter?T_("entSend"):T_("ctrlSend"),a("typingShareBtn").textContent=x.shareTyping?T_("show"):T_("hide"),fmSw("typingShareBtn",x.shareTyping),a("ttsAutoBtn").textContent=x.ttsAuto?T_("ttsOn"):T_("off"),fmSw("ttsAutoBtn",x.ttsAuto),
 a("notifyToggleBtn").textContent=x.notify?T_("on"):T_("off"),fmSw("notifyToggleBtn",x.notify),a("safeLinkBtn").textContent=x.safeLink?T_("confirm"):T_("directOpen"),a("faceBlurBtn").textContent=x.faceBlur?T_("blurOn"):T_("off"),fmSw("faceBlurBtn",x.faceBlur),
 a("rightClickReplyBtn")&&(a("rightClickReplyBtn").textContent=x.rightClickReply?T_("on"):T_("off")),fmSw("rightClickReplyBtn",x.rightClickReply),a("clefGuardBtn")&&(a("clefGuardBtn").textContent=x.clefGuard?T_("on"):T_("off")),fmSw("clefGuardBtn",x.clefGuard),a("streamerModeBtn")&&(a("streamerModeBtn").textContent=x.streamerMode?T_("on"):T_("off")),fmSw("streamerModeBtn",x.streamerMode),a("hideRetractedBtn")&&(a("hideRetractedBtn").textContent=x.hideRetracted?T_("on"):T_("off")),fmSw("hideRetractedBtn",x.hideRetracted),a("errorDebugBtn")&&(a("errorDebugBtn").textContent=x.errorDebug?T_("on"):T_("off")),fmSw("errorDebugBtn",x.errorDebug),a("a11yMotionBtn")&&(a("a11yMotionBtn").textContent=x.reduceMotion?T_("on"):T_("off")),fmSw("a11yMotionBtn",x.reduceMotion),a("a11yContrastBtn")&&(a("a11yContrastBtn").textContent=x.a11yContrast?T_("on"):T_("off")),fmSw("a11yContrastBtn",x.a11yContrast),a("a11yBoldBtn")&&(a("a11yBoldBtn").textContent=x.a11yBold?T_("on"):T_("off")),fmSw("a11yBoldBtn",x.a11yBold),a("a11yUnderlineBtn")&&(a("a11yUnderlineBtn").textContent=x.a11yUnderline?T_("on"):T_("off")),fmSw("a11yUnderlineBtn",x.a11yUnderline),a("a11yBigTouchBtn")&&(a("a11yBigTouchBtn").textContent=x.a11yBigTouch?T_("on"):T_("off")),fmSw("a11yBigTouchBtn",x.a11yBigTouch),a("a11ySpacingBtn")&&(a("a11ySpacingBtn").textContent=x.a11ySpacing?T_("on"):T_("off")),fmSw("a11ySpacingBtn",x.a11ySpacing),a("a11yFocusBtn")&&(a("a11yFocusBtn").textContent=x.a11yFocus?T_("on"):T_("off")),fmSw("a11yFocusBtn",x.a11yFocus),a("a11yZoomSelect")&&(a("a11yZoomSelect").value=String(x.a11yZoom)),a("privacyStreamerBtn")&&(a("privacyStreamerBtn").textContent=x.streamerMode?T_("on"):T_("off")),fmSw("privacyStreamerBtn",x.streamerMode),a("privacyTypingBtn")&&(a("privacyTypingBtn").textContent=x.shareTyping?T_("show"):T_("hide")),fmSw("privacyTypingBtn",x.shareTyping),a("privacyAiHistoryBtn")&&(a("privacyAiHistoryBtn").textContent=x.aiHistoryOff?T_("aiHistBtnDontSave"):T_("aiHistBtnSave")),fmSw("privacyAiHistoryBtn",x.aiHistoryOff),a("privacyNotifyBtn")&&(a("privacyNotifyBtn").textContent=x.notifyHideBody?T_("notifyBodyHide"):T_("notifyBodyShow")),fmSw("privacyNotifyBtn",x.notifyHideBody),a("privacyStealthBtn")&&(a("privacyStealthBtn").textContent="stealth"===b?T_("stealthBtnOn"):T_("stealthBtnOff")),fmSw("privacyStealthBtn","stealth"===b),
 a("newDesignBtn")&&(a("newDesignBtn").textContent=x.newDesign?T_("on"):T_("off"),fmSw("newDesignBtn",x.newDesign)),a("guardNanoBtn")&&(a("guardNanoBtn").textContent=fmGuardNanoMode()?T_("on"):T_("off"),fmSw("guardNanoBtn",fmGuardNanoMode())),a("autoLockSelect")&&(a("autoLockSelect").value=String(x.autoLockMin||0)),
-document.querySelectorAll("#myPublicUserId, .message-meta").forEach((e=>e.classList.toggle("streamer-blur",!!x.streamerMode))),a("appVersionLabel").textContent=e+"（9.1.9.153）",fmSwitchA11y(),fmNewDesignApply(),applyLang()}function xt(e){const t=e||x.sound
+document.querySelectorAll("#myPublicUserId, .message-meta").forEach((e=>e.classList.toggle("streamer-blur",!!x.streamerMode))),a("appVersionLabel").textContent=e+"（9.1.9.154）",fmSwitchA11y(),fmNewDesignApply(),applyLang()}function xt(e){const t=e||x.sound
 ;if(fmSuppressNotifySound())return;if(fmAudioUnlocked&&"off"!==t&&!M.includes(q))try{const e=window.AudioContext||window.webkitAudioContext;if(!e)return;Oe||(Oe=new e),"suspended"===Oe.state&&Oe.resume()
 ;const n=Oe.createOscillator(),a=Oe.createGain(),o=Oe.currentTime;"bell"===t?(n.type="triangle",n.frequency.setValueAtTime(880,o),
 n.frequency.exponentialRampToValueAtTime(660,o+.18)):"chime"===t?(n.type="sine",n.frequency.setValueAtTime(523,o),n.frequency.setValueAtTime(659,o+.08)):"ping"===t?(n.type="sine",
@@ -1727,7 +1732,7 @@ async function fmCallSarashinaImageGuard(items,generation,options){
  const controller=new AbortController();fmImageGuardAbortController=controller;
  const heartbeat=setInterval(()=>{if(generation===Be)stop.note("Sarashina 3.2v nano thinking（低）で画像を判定中…")},15000);
  try{
-  const base=(typeof window.FOAMIA_CHAT_WORKER_BASE==="string"&&window.FOAMIA_CHAT_WORKER_BASE)||"https://foamia-ai.stpr.workers.dev";
+  const base=(()=>{try{const u=new URL(window.FOAMIA_CHAT_WORKER_BASE);return u.origin==="https://foamia-ai.stpr.workers.dev"?"https://foamia-ai.stpr.workers.dev":"https://foamia-ai.stpr.workers.dev"}catch(e){return"https://foamia-ai.stpr.workers.dev"}})();
   const body={clientToken:u,images:fetchItems.map(item=>({dataUrl:item.dataUrl}))};if(options&&options.force){body.force=true;try{missIndexes.forEach(index=>fmImageGuardTokenCache.delete(cacheKeys[index]));fmSaveImageGuardTokenCache()}catch{}}
   const accountApi=window.__foamiaAccountSession;
   if(accountApi&&typeof accountApi.getChatSession==="function"){
@@ -1833,7 +1838,7 @@ async function fmConvertImageIfNeeded(file){const type=await fmSniffImageType(fi
 function Vt(e,t,n){if(!n)return void e.appendChild(document.createTextNode(t));const a=t.toLowerCase(),o=n.toLowerCase();let s,r=0;for(;-1!==(s=a.indexOf(o,r));){
 s>r&&e.appendChild(document.createTextNode(t.slice(r,s)));const n=document.createElement("mark");n.textContent=t.slice(s,s+o.length),e.appendChild(n),r=s+o.length}
 r<t.length&&e.appendChild(document.createTextNode(t.slice(r)))}function fmUrlRe(){return "https?:\\/\\/[A-Za-z0-9\\-._~:/?#\\[\\]@!$&()*+,;=%]+"}
-function fmTrimUrl(u){let tail="";while(u.length>8){const c=u.slice(-1);if(/[.,;:!?'*]/.test(c)){tail=c+tail;u=u.slice(0,-1);continue}if(c===")"&&(u.match(/\)/g)||[]).length>(u.match(/\(/g)||[]).length){tail=c+tail;u=u.slice(0,-1);continue}if(c==="]"&&(u.match(/\]/g)||[]).length>(u.match(/\[/g)||[]).length){tail=c+tail;u=u.slice(0,-1);continue}break}return [u,tail]}
+function fmTrimUrl(u){let tail="";while(u.length>8){const c=u.slice(-1);if(/[.,;:!?'*。、！？：；」』】〉》…]/.test(c)){tail=c+tail;u=u.slice(0,-1);continue}if(c===")"&&(u.match(/\)/g)||[]).length>(u.match(/\(/g)||[]).length){tail=c+tail;u=u.slice(0,-1);continue}if(c==="]"&&(u.match(/\]/g)||[]).length>(u.match(/\[/g)||[]).length){tail=c+tail;u=u.slice(0,-1);continue}break}return [u,tail]}
 function fmKnownNames(){const s=new Set(["everyone","all"]);try{v&&s.add(String(v));(O||[]).forEach(u=>u&&u.name&&s.add(String(u.name)));U.forEach(m=>m&&m.senderName&&s.add(String(m.senderName)))}catch{}return [...s].filter(n=>n&&n.length<=20).sort((p,q)=>q.length-p.length)}
 function fmMentionsMe(text){const body=String(text||"");if(/@(?:everyone|all)(?![A-Za-z0-9_])/i.test(body))return true;const me=String(v||"").trim();if(!me)return false;const low=body.toLowerCase(),meL=me.toLowerCase(),known=fmKnownNames().filter(n=>n.length>me.length&&n.toLowerCase().startsWith(meL));let i=-1;while((i=low.indexOf("@",i+1))>=0){const rest=low.slice(i+1);if(!rest.startsWith(meL))continue;const nx=body.charAt(i+1+me.length);if(/[A-Za-z0-9_]$/.test(me)&&/[A-Za-z0-9_]/.test(nx))continue;if(known.some(n=>rest.startsWith(n.toLowerCase())))continue;return true}return false}
 function Jt(e,t,n){
@@ -2010,9 +2015,39 @@ let maxPos=-1;seq.forEach(n=>{if(pos.has(n)&&pos.get(n)>maxPos)maxPos=pos.get(n)
 const endRef=maxPos>=0?kids[maxPos].nextSibling:inner.firstChild;
 const mv=(n,r)=>{if(typeof inner.moveBefore==="function"&&n.parentNode===inner&&n.isConnected){try{inner.moveBefore(n,r);return}catch(_e){}}inner.insertBefore(n,r)};
 for(let i=seq.length-1;i>=0;i--){const node=seq[i];if(keep.has(node))continue;mv(node,i===seq.length-1?endRef:seq[i+1])}}inner.dataset.lastDate=lastKey;if(window.__fmBadgeApply)window.__fmBadgeApply()}const blockedIds=new Set,Ua=new Map;function fmMsgEnterOk(){try{return document.documentElement.dataset.motion!=="reduced"&&!(window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches)}catch{return!0}}function an(e,t=!1,n=null,o=!1,s=!1,fmEnter=!1){if(!e||!e.id||blockedIds.has(e.id))return!1;if(typeof fmStripBidi==="function"){if(typeof e.senderName==="string")e.senderName=fmStripBidi(e.senderName);if(typeof e.text==="string")e.text=fmStripBidi(e.text)}
-;if(e.authorId){/* 9.1.9.153: 古い投稿の再配信（リアクション・編集・過去読込）で最新の名前・アイコンを戻さない */const fmProfileTs=window.__fmProfileTs||(window.__fmProfileTs=new Map),fmStale=(Number(e.timestamp)||0)<(fmProfileTs.get(e.authorId)||0);fmStale||e._optimistic||e._fromP2P||fmProfileTs.set(e.authorId,Number(e.timestamp)||0);if(e.senderAvatar){if((!fmStale||!W.has(e.authorId))&&(r=e.authorId,i=e.senderAvatar,r&&i&&at(i))){const t=W.get(r)!==i;W.delete(r),W.set(r,i),
-W.size>50&&W.delete(W.keys().next().value),t&&z(r,fmStale?void 0:e.senderName,i)}e.senderAvatar=""}e.senderName&&(!fmStale||!H.has(e.authorId))&&H.get(e.authorId)!==e.senderName&&z(e.authorId,e.senderName,void 0)
-;const t=O.find((t=>t.id===e.authorId));it(e.roomId||q,e.authorId,e.senderName,e.timestamp,t&&t.publicId)}var r,i;const c=U.get(e.id);if(c){if(!e._fromP2P&&!c._fromP2P&&!c._optimistic&&Number(c.updatedAt)>0&&Number(e.updatedAt)<Number(c.updatedAt))return!1;if(!e._fromP2P||c._fromP2P||c._optimistic){
+;if(e.authorId){/* 9.1.9.154: 古い投稿の再配信（リアクション・編集・過去読込）で最新の名前・アイコンを戻さない。
+   - 同一timestampで既存プロフィールと異なる値は適用しない（先勝ち。次の新しい投稿で反映される）。
+   - W/Hから退避された作者でも、古い投稿の名前・アイコンは再適用しない。
+   - アイコン削除: 省略(avatarRef)はサーバーが復元して届くため、厳密に新しい投稿で
+     senderAvatarが明示的に空なら削除として全投稿へ伝播する（P2P・削除済み投稿は除く）。 */
+const fmProfileTs=window.__fmProfileTs||(window.__fmProfileTs=new Map);
+const fmTs=Number(e.timestamp)||0,fmPrevTs=fmProfileTs.get(e.authorId)||0;
+const fmStale=fmTs<fmPrevTs,fmSameTs=fmTs>0&&fmTs===fmPrevTs;
+const fmNameDiff=Boolean(e.senderName&&H.has(e.authorId)&&H.get(e.authorId)!==e.senderName);
+const fmAvatarDiff=Boolean(e.senderAvatar&&W.has(e.authorId)&&W.get(e.authorId)!==e.senderAvatar);
+const fmApplyProfile=!fmStale&&!(fmSameTs&&(fmNameDiff||fmAvatarDiff));
+if(!fmStale&&!e._optimistic&&!e._fromP2P&&fmTs>=fmPrevTs){
+  fmProfileTs.delete(e.authorId);fmProfileTs.set(e.authorId,fmTs);
+  while(fmProfileTs.size>500){const fk=fmProfileTs.keys().next().value;if(fk===e.authorId)break;fmProfileTs.delete(fk)}
+}
+let fmAvatarChanged=false,fmAvatarDeleted=false;
+if(e.senderAvatar){
+  if(fmApplyProfile&&at(e.senderAvatar)){
+    fmAvatarChanged=W.get(e.authorId)!==e.senderAvatar;
+    W.delete(e.authorId);W.set(e.authorId,e.senderAvatar);
+    if(W.size>50){const wk=W.keys().next().value;if(wk!==e.authorId)W.delete(wk)}
+  }
+  e.senderAvatar="";
+}else if(typeof e.senderAvatar==="string"&&!e._fromP2P&&!e.deleted&&fmTs>fmPrevTs&&W.has(e.authorId)){
+  W.delete(e.authorId);fmAvatarDeleted=true;
+}
+const fmApplyName=Boolean(e.senderName&&fmApplyProfile&&H.get(e.authorId)!==e.senderName);
+if(fmApplyName||fmAvatarChanged||fmAvatarDeleted){
+  z(e.authorId,fmApplyName?e.senderName:void 0,fmAvatarDeleted?"":fmAvatarChanged?W.get(e.authorId):void 0);
+}
+/* 古い投稿そのものの表示も最新の名前へ寄せる（新規ノードのmetaが旧名にならないように） */
+if((fmStale||(fmSameTs&&fmNameDiff))&&H.has(e.authorId))e.senderName=H.get(e.authorId);
+const t=O.find((t=>t.id===e.authorId));it(e.roomId||q,e.authorId,e.senderName,e.timestamp,t&&t.publicId)}var r,i;const c=U.get(e.id);if(c){if(!e._fromP2P&&!c._fromP2P&&!c._optimistic&&Number(c.updatedAt)>0&&Number(e.updatedAt)<Number(c.updatedAt))return!1;if(!e._fromP2P||c._fromP2P||c._optimistic){
 if(String(c.updatedAt)===String(e.updatedAt)&&c.deleted===e.deleted&&!c._optimistic&&!c._fromP2P)return!1}else if(!(Number(e.updatedAt)>Number(c.updatedAt)))return!1;U.set(e.id,e),fmTrackReply(e)
 ;const t=document.querySelector(`.message[data-id="${CSS.escape(e.id)}"]`);return !e._fromP2P&&!e._optimistic&&P2P.confirm(e.id),t&&(o||t.classList.remove("optimistic"),Yt(t,e,o)),!1}if(!t&&!o&&!e._fromP2P){if(e.deleted)return!1
 ;if(!(window.__fmIsMine&&window.__fmIsMine(e.authorId))&&(fmPrunedIds.has(e.id)||(Xe&&Number(e.timestamp)<=Xe&&Number(e.updatedAt||0)<=Z)))return!1}const l=a("messages"),d=a("messagesInner"),m=G&&!G.deleted&&!e.deleted&&G.authorId===e.authorId&&e.timestamp-G.timestamp<12e4&&G.dateKey===Xt(e.timestamp);G={
@@ -2462,7 +2497,7 @@ try{const el=document.querySelector('.message[data-id="'+CSS.escape(pendingId)+'
 const pendingTimer=setTimeout(showPending,1000);
 const watchTimer=setInterval(()=>{try{if(U.has("sai_"+id)){done=true;clearTimeout(pendingTimer);clearInterval(watchTimer);removePending()}}catch{}},500);
 const finish=()=>{done=true;clearTimeout(pendingTimer);clearInterval(watchTimer);removePending()};
-(async()=>{const base=(typeof window.FOAMIA_CHAT_WORKER_BASE==="string"&&window.FOAMIA_CHAT_WORKER_BASE)||"https://foamia-ai.stpr.workers.dev";
+(async()=>{const base=(()=>{try{const u=new URL(window.FOAMIA_CHAT_WORKER_BASE);return u.origin==="https://foamia-ai.stpr.workers.dev"?"https://foamia-ai.stpr.workers.dev":"https://foamia-ai.stpr.workers.dev"}catch(e){return"https://foamia-ai.stpr.workers.dev"}})();
 const body={roomId,messageId:id,clientToken:String(e.clientToken||(e.presence&&e.presence.token)||"")};
 try{const api=window.__foamiaAccountSession;if(api&&typeof api.getChatSession==="function"){
 let st=0;const s=await Promise.race([(async()=>{await Promise.resolve(window.__foamiaAccountSessionReady);return api.getChatSession(body.clientToken)})(),new Promise(r=>{st=setTimeout(()=>r(null),5000)})]).finally(()=>{if(st)clearTimeout(st)});
@@ -2812,7 +2847,7 @@ a("clefGuardBtn")&&a("clefGuardBtn").addEventListener("click",(()=>{x.clefGuard=
 x.faceBlur&&!await It(T_("faceBlurTitle"),T_("faceBlurBody"),T_("faceBlurOk"),!0)||(x.faceBlur=!x.faceBlur,l("f-faceblur",x.faceBlur?"1":"0"),Et())})),
 a("newDesignBtn")&&a("newDesignBtn").addEventListener("click",(()=>{if(!x.newDesign){x.newDesign=!0,l("f-glass-ui","1"),Et(),fmNewDesignLoad()}else if(window.__fmGlassReady&&window.FoamiaGlass){try{window.FoamiaGlass.showBetaOffConfirm()}catch(_e){window.__fmNewDesignOff()}}else{window.__fmNewDesignOff()}})),window.__fmNewDesignOff=()=>{x.newDesign=!1,l("f-glass-ui","0"),Et(),fmNewDesignUnload()},a("guardNanoBtn")&&a("guardNanoBtn").addEventListener("click",(()=>{const on=!fmGuardNanoMode();l("f-guard-nano-v2",on?"1":"0");Et()})),a("notifyToggleBtn").addEventListener("click",(async()=>{
 if(!("Notification"in window)){gt("このブラウザーは通知に対応していません。");return}if(!x.notify){let permission=Notification.permission;if(permission!=="granted")permission=await Notification.requestPermission();if(permission!=="granted"){gt(permission==="denied"?"ブラウザー設定で通知を許可してください。":"通知は有効になりませんでした。");return}try{await fmRegisterNotificationWorker()}catch(err){gt("通知サービスを登録できませんでした: "+err.message);return}x.notify=true}else{x.notify=false}l("f-notify",x.notify?"1":"0");Et()})),
-a("adminOpenBtn").addEventListener("click",(function(){a("settingsModal").classList.remove("open");const t=((typeof window.FOAMIA_CHAT_WORKER_BASE==="string"&&window.FOAMIA_CHAT_WORKER_BASE)?window.FOAMIA_CHAT_WORKER_BASE:"https://foamia-ai.stpr.workers.dev")+"/__ctl/console"
+a("adminOpenBtn").addEventListener("click",(function(){a("settingsModal").classList.remove("open");const t=((()=>{try{const u=new URL(window.FOAMIA_CHAT_WORKER_BASE);return u.origin==="https://foamia-ai.stpr.workers.dev"?"https://foamia-ai.stpr.workers.dev":"https://foamia-ai.stpr.workers.dev"}catch(e){return"https://foamia-ai.stpr.workers.dev"}})())+"/__ctl/console"
 ;const n=a("adminFrame");clearTimeout(_e),_e=0,Fe&&(window.removeEventListener("message",Fe),Fe=null);const o=t;$e="",a("adminOpenTabLink").href=o,
 a("adminOpenTabLink").textContent="別タブで開く",n.src=o,a("adminFrameModal").classList.add("open"),clearTimeout(De),De=setTimeout((()=>{$e||(a("adminOpenTabLink").textContent=T_("iframeFallbackOpen"),
 gt(T_("adminIframeFail")))}),9e3)})),a("openTermsBtn").addEventListener("click",(()=>xa("terms"))),a("openPrivacyBtn").addEventListener("click",(()=>xa("privacy"))),
@@ -3017,9 +3052,12 @@ function $a(){if(g||Ba||!u||fmIsAccountSignedIn())return;Ba=!0;let e=0;const own
   const kind=restriction.kind==="evasion"?"evasion":"restriction";
   const until=Number(restriction.mutedUntil)||0;
   const mins=until> Date.now()?Math.max(1,Math.ceil((until-Date.now())/60000)):(Number(restriction.durationMin)||0);
-  window.__fmStatusScreen.show(kind,{reason:restriction.reason||"",durationText:kind==="evasion"?"無期限":(mins?mins+"分間":"5分間"),appealUrl:restriction.appealUrl||""});
+  /* 9.1.9.154: durationMin 0・期限なしは無期限。「5分間」と表示せず自動再読み込みもしない */
+  const indefinite=kind==="evasion"||(!until&&!mins);
+  window.__fmStatusScreen.show(kind,{reason:restriction.reason||"",durationText:indefinite?"無期限":mins+"分間",durationMin:indefinite?0:mins,indefinite:indefinite,appealUrl:restriction.appealUrl||""});
   /* 制限が終わったら自動で戻れるよう、期限に再読み込みする（無期限は対象外） */
-  if(kind!=="evasion"&&until>Date.now()&&until-Date.now()<86400000){clearTimeout(window.__fmRestrictionReloadTimer);window.__fmRestrictionReloadTimer=setTimeout(()=>{try{location.reload()}catch{}},until-Date.now()+800)}
+  clearTimeout(window.__fmRestrictionReloadTimer);
+  if(!indefinite&&until>Date.now()&&until-Date.now()<86400000){window.__fmRestrictionReloadTimer=setTimeout(()=>{try{location.reload()}catch{}},until-Date.now()+800)}
   document.title=(kind==="evasion"?"制限回避行為が検出されました":"利用制限が有効になりました")+" · Foamia Chat";
   return true;
  }catch{return false}
@@ -4102,13 +4140,15 @@ const FM_OPTGROUP_LABELS={
   "zh-TW":{"ライト":"淺色","ダーク":"深色","パステル":"粉彩","ビビッド":"鮮豔","自然・季節":"自然與季節","和風":"和風","レトロ・ネタ":"復古與趣味"}
 };
 function applyOptionLang(){
-  const lang=(x&&x.lang)||"ja";const maps=FM_OPTION_LABELS[lang];if(!maps)return;
+  const lang=(x&&x.lang)||"ja";const maps=FM_OPTION_LABELS[lang]||{};
   const groups={family:"familySelect",font:"fontSelect",density:"densitySelect",shape:"shapeSelect",sound:"soundSelect",sync:"syncIntervalSelect",theme:"themeSelect"};
   for(const g in groups){
-    const sel=document.getElementById(groups[g]);const m=maps[g];if(!sel||!m)continue;
-    sel.querySelectorAll("option").forEach(op=>{const v=op.getAttribute("value");if(m[v])op.textContent=m[v]});
-    const og=FM_OPTGROUP_LABELS[lang];
-    if(og)sel.querySelectorAll("optgroup").forEach(gr=>{const orig=gr.dataset.origLabel||(gr.dataset.origLabel=gr.getAttribute("label")||"");if(og[orig])gr.setAttribute("label",og[orig])});
+    const sel=document.getElementById(groups[g]);const m=maps[g]||{};if(!sel)continue;
+    /* 原文（日本語）ラベルを初回に控え、対応表の無い言語（ja/ko/es/de/fr等）や
+       対応表に無い選択肢では前言語のまま残さず原文へ戻す。 */
+    sel.querySelectorAll("option").forEach(op=>{const v=op.getAttribute("value");if(op.dataset.origLabel==null)op.dataset.origLabel=op.textContent;op.textContent=m[v]||op.dataset.origLabel});
+    const og=FM_OPTGROUP_LABELS[lang]||{};
+    sel.querySelectorAll("optgroup").forEach(gr=>{const orig=gr.dataset.origLabel||(gr.dataset.origLabel=gr.getAttribute("label")||"");gr.setAttribute("label",og[orig]||orig)});
   }
 }
 const EMB_TABS=["code","url","weather","map","wiki","book"];
@@ -4142,15 +4182,61 @@ function fmSpotifyHeight(embedUrl){
   return /\/embed\/track\//.test(String(embedUrl||""))?152:352;
 }
 function fmSpotifyFrame(embedUrl,height){
-  const fr=document.createElement("iframe");
-  fr.src=embedUrl;
-  fr.title="Spotify";
-  fr.loading="lazy";
-  fr.allowFullscreen=true;
-  fr.allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture";
-  fr.sandbox="allow-forms allow-popups allow-popups-to-escape-sandbox allow-same-origin allow-scripts allow-storage-access-by-user-activation allow-top-navigation-by-user-activation";
-  fr.style.cssText="width:100%;height:"+(height>=120&&height<=500?height:fmSpotifyHeight(embedUrl))+"px;border:0;border-radius:12px;display:block";
-  return fr;
+  /* 9.1.9.154: Apple Music公式embedと同じ失敗表示にする。背面にエラー＋リンク＋
+     再読み込みを置き、読み込めない時だけ見せる。説明文には提供元名を出さない。 */
+  const h=height>=120&&height<=500?height:fmSpotifyHeight(embedUrl);
+  const outer=embMk("div","fm-music-frame");
+  outer.style.cssText="position:relative;width:100%;height:"+h+"px";
+  let curStop=null,wasConnected=false;
+  const build=()=>{
+    if(curStop)curStop();
+    outer.replaceChildren();
+    const back=embMk("div","fm-am-back");
+    back.style.cssText="position:absolute;inset:0;display:flex;flex-direction:column;gap:8px;align-items:center;justify-content:center;text-align:center;padding:12px;box-sizing:border-box;color:var(--muted);font-size:13px;visibility:hidden";
+    back.appendChild(embMk("div",null,T_("amEmbedError")));
+    const row=embMk("div");
+    row.style.cssText="display:flex;gap:14px;align-items:center;flex-wrap:wrap;justify-content:center";
+    const link=embMk("a","emb-link",T_("openExt"));
+    link.href=String(embedUrl).replace("/embed/","/");
+    link.target="_blank";link.rel="noopener noreferrer";
+    const retry=embMk("button","emb-link",T_("amEmbedRetry"));
+    retry.type="button";
+    retry.style.cssText="background:none;border:0;padding:0;cursor:pointer;color:inherit;text-decoration:underline;font:inherit";
+    retry.addEventListener("click",build);
+    row.append(link,retry);
+    back.appendChild(row);
+    const fr=document.createElement("iframe");
+    fr.src=embedUrl;
+    fr.title=String(T_("openExt")||"").trim();
+    fr.loading="lazy";
+    fr.allowFullscreen=true;
+    fr.allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture";
+    fr.sandbox="allow-forms allow-popups allow-popups-to-escape-sandbox allow-same-origin allow-scripts allow-storage-access-by-user-activation allow-top-navigation-by-user-activation";
+    fr.style.cssText="position:absolute;inset:0;width:100%;height:100%;border:0;border-radius:12px;background:transparent;display:block;overflow:hidden";
+    outer.append(back,fr);
+    let loaded=false,t1=0,t2=0,io=null;
+    const stop=()=>{if(t1)clearTimeout(t1);if(t2)clearTimeout(t2);t1=t2=0;if(io){io.disconnect();io=null}if(curStop===stop)curStop=null};
+    curStop=stop;
+    fr.addEventListener("load",()=>{loaded=true;stop();back.remove()});
+    const detached=()=>wasConnected&&!outer.isConnected;
+    const arm=()=>{
+      if(loaded||t1)return;
+      t1=setTimeout(()=>{if(detached()){stop();return}if(!loaded)back.style.visibility="visible"},6000);
+      t2=setTimeout(()=>{
+        if(detached()){stop();return}
+        if(loaded)return;
+        stop();
+        back.style.visibility="visible";
+        fr.remove();
+      },14000);
+    };
+    if(typeof IntersectionObserver==="function"){
+      io=new IntersectionObserver(es=>{if(es.some(e=>e.isIntersecting)){wasConnected=outer.isConnected===true;arm();if(io){io.disconnect();io=null}}else if(detached())stop()},{rootMargin:"200px"});
+      io.observe(outer);
+    }else arm();
+  };
+  build();
+  return outer;
 }
 function embMk(tag,cls,txt){const el=document.createElement(tag);cls&&(el.className=cls);txt!=null&&(el.textContent=txt);return el}
 function embFmtSec(sec){if(!isFinite(sec)||sec<0)return"0:00";const s=Math.floor(sec),m=Math.floor(s/60),r=s%60;return m+":"+(r<10?"0":"")+r}
@@ -4160,14 +4246,34 @@ function embFmtSec(sec){if(!isFinite(sec)||sec<0)return"0:00";const s=Math.floor
    URLが無い/変換できない場合のみタイトル+Apple Musicリンクの最小フォールバック。 */
 function fmAppleEmbedUrl(raw){
   try{
-    const u=new URL(String(raw||""));
+    const u=new URL(String(raw||"").trim());
     if(u.protocol!=="https:")return "";
     const h=u.hostname.toLowerCase();
     if(h!=="music.apple.com"&&h!=="embed.music.apple.com"&&h!=="itunes.apple.com")return "";
-    /* 9.1.9.138: ラジオ(station)は「曲を紹介する」対象外のため埋め込まない */
-    if(!/^\/(?:[a-z]{2}\/)?(album|song|artist|playlist|music-video)\//.test(u.pathname))return "";
-    if(!/^\/[A-Za-z0-9\-._~%!$&'()*+,;=:@\/]+$/.test(u.pathname))return "";
-    return "https://embed.music.apple.com"+u.pathname+u.search;
+    /* 9.1.9.138: ラジオ(station)は「曲を紹介する」対象外のため埋め込まない。
+       9.1.9.154: IDなし・余分なパスは拒否し、国コードの大文字は小文字へ吸収する。
+       クエリは曲指定の i と言語 l だけを保持し、追跡用パラメータ等は落とす。 */
+    const seg=u.pathname.split("/").filter(Boolean);
+    let country="";
+    if(seg.length&&/^[A-Za-z]{2}$/.test(seg[0])&&/^(album|song|artist|playlist|music-video)$/.test(seg[1]||"")){
+      country=seg.shift().toLowerCase();
+    }
+    const type=seg.shift();
+    if(!/^(album|song|artist|playlist|music-video)$/.test(type||""))return "";
+    if(seg.length<1||seg.length>2)return "";
+    let id=seg[seg.length-1];
+    if(type!=="playlist"&&/^id\d+$/.test(id))id=id.slice(2); /* 旧iTunes形式 */
+    const idOk=type==="playlist"?/^pl\.[A-Za-z0-9_-]+$/.test(id):/^\d+$/.test(id);
+    if(!idOk)return "";
+    seg[seg.length-1]=id;
+    if(seg.length===2&&!/^[A-Za-z0-9\-._~%!$&'()*+,;=:@]+$/.test(seg[0]))return "";
+    const q=new URLSearchParams();
+    const trackId=u.searchParams.get("i");
+    if(trackId&&/^\d+$/.test(trackId))q.set("i",trackId);
+    const lang=u.searchParams.get("l");
+    if(lang&&/^[A-Za-z]{2}(?:-[A-Za-z]{2})?$/.test(lang))q.set("l",lang.toLowerCase());
+    const qs=q.toString();
+    return "https://embed.music.apple.com/"+(country?country+"/":"")+type+"/"+seg.join("/")+(qs?"?"+qs:"");
   }catch{return ""}
 }
 /* 9.1.9.144: 公式embedが取得できない環境（Apple Musicが規制・遮断されている等）で
@@ -4204,10 +4310,17 @@ function fmAmEmbedFrame(embedUrl,opt){
      16:9で入れると端末によりiframe内にスクロールバーが出て下部が切れる。
      公式寸法640x360で描画し、カード幅に合わせて縮小表示して収める。 */
   outer.style.cssText="position:relative;width:100%;"+(opt.aspect?"aspect-ratio:16 / 9;overflow:hidden;border-radius:12px;":"height:"+(opt.height||175)+"px;");
-  let curFr=null;
-  const fitMv=()=>{if(!opt.aspect||!curFr)return;const w=outer.clientWidth;if(w>0)curFr.style.transform="scale("+(w/640)+")"};
-  if(opt.aspect&&typeof ResizeObserver==="function")new ResizeObserver(fitMv).observe(outer);
+  let curFr=null,curStop=null,ro=null,wasConnected=false;
+  const fitMv=()=>{
+    /* 9.1.9.154: 一度表示された後にDOMから外れたら監視を解除する（削除・ルーム切替での残留防止） */
+    if(wasConnected&&!outer.isConnected){if(ro){ro.disconnect();ro=null}if(curStop)curStop();return}
+    if(!opt.aspect||!curFr)return;
+    const w=outer.clientWidth;
+    if(w>0){wasConnected=true;curFr.style.transform="scale("+(w/640)+")"}
+  };
+  if(opt.aspect&&typeof ResizeObserver==="function"){ro=new ResizeObserver(fitMv);ro.observe(outer)}
   const build=()=>{
+    if(curStop)curStop(); /* 再読み込み時は旧iframeのタイマー/IOを先に解除する */
     outer.replaceChildren();
     /* 9.1.9.144: 背面に「エラーが発生しました」だけを置く。通常時は公式embedが
        上に重なって見えず、読み込めない時だけ背面が見える。 */
@@ -4241,12 +4354,15 @@ function fmAmEmbedFrame(embedUrl,opt){
     fitMv();
     if(opt.aspect&&typeof requestAnimationFrame==="function")requestAnimationFrame(fitMv);
     let loaded=false,t1=0,t2=0,io=null;
-    const stop=()=>{if(t1)clearTimeout(t1);if(t2)clearTimeout(t2);t1=t2=0;if(io){io.disconnect();io=null}};
+    const stop=()=>{if(t1)clearTimeout(t1);if(t2)clearTimeout(t2);t1=t2=0;if(io){io.disconnect();io=null}if(curStop===stop)curStop=null};
+    curStop=stop;
     fr.addEventListener("load",()=>{loaded=true;stop();back.remove()});
+    const detached=()=>wasConnected&&!outer.isConnected;
     const arm=()=>{
       if(loaded||t1)return;
-      t1=setTimeout(()=>{if(!loaded)back.style.visibility="visible"},6000);
+      t1=setTimeout(()=>{if(detached()){stop();if(ro){ro.disconnect();ro=null}return}if(!loaded)back.style.visibility="visible"},6000);
       t2=setTimeout(()=>{
+        if(detached()){stop();if(ro){ro.disconnect();ro=null}return}
         if(loaded)return;
         stop();
         back.style.visibility="visible";
@@ -4254,7 +4370,7 @@ function fmAmEmbedFrame(embedUrl,opt){
       },14000);
     };
     if(typeof IntersectionObserver==="function"){
-      io=new IntersectionObserver(es=>{if(es.some(e=>e.isIntersecting)){arm();if(io){io.disconnect();io=null}}},{rootMargin:"200px"});
+      io=new IntersectionObserver(es=>{if(es.some(e=>e.isIntersecting)){wasConnected=outer.isConnected===true;arm();if(io){io.disconnect();io=null}}else if(detached()){stop();if(ro){ro.disconnect();ro=null}}},{rootMargin:"200px"});
       io.observe(outer);
     }else arm();
   };
@@ -4318,8 +4434,13 @@ const my=++embSeq,R=a("embRes");
 if(k==="music"){
   /* 9.1.9.146: Apple Musicのiframe埋め込みコードや、文章中のURL貼り付けでも
      紹介できるようにする（従来は検索語として扱われ見つからなかった）。 */
-  const urlInText=qv.match(/https?:\/\/[^\s<>"']+/);
-  const amUrl=fmAppleEmbedUrl(qv)||(urlInText?fmAppleEmbedUrl(fmTrimUrl(urlInText[0])[0]):"");
+  /* 9.1.9.154: 文章中のURLは先頭だけでなく全件から音楽URLを探す。
+     URL直後に日本語が続く貼り付け（…/123を聴いて）にも備え、非ASCII以降を切った候補も試す。 */
+  const urlInText=qv.match(/https?:\/\/[^\s<>"']+/g);
+  const urlCands=[];
+  (urlInText||[]).forEach(raw=>{const t=fmTrimUrl(raw)[0];urlCands.push(t);const cut=t.split(/[^\x00-\x7F]/)[0];if(cut&&cut!==t)urlCands.push(fmTrimUrl(cut)[0])});
+  let amUrl=fmAppleEmbedUrl(qv)||(urlInText?fmAppleEmbedUrl(fmTrimUrl(urlInText[0])[0]):"");
+  if(!amUrl)for(const cand of urlCands){amUrl=fmAppleEmbedUrl(cand);if(amUrl)break}
   if(amUrl){
     const seg=new URL(amUrl).pathname.split("/").filter(Boolean);
     const ti=seg.findIndex(x=>["album","song","artist","playlist","music-video"].includes(x));
@@ -4331,7 +4452,14 @@ if(k==="music"){
     const P0=a("embPrev");if(P0){P0.replaceChildren(muPrev(embCard({kind:"music",card:card})));try{P0.scrollIntoView({block:"nearest",behavior:"smooth"})}catch{}}
     return;
   }
-  const spMeta=embParse(qv)||(urlInText?embParse(fmTrimUrl(urlInText[0])[0]):null);
+  let spMeta=embParse(qv)||(urlInText?embParse(fmTrimUrl(urlInText[0])[0]):null);
+  if(!(spMeta&&(spMeta.provider==="spotify"||spMeta.provider==="apple_music"))){
+    for(const cand of urlCands){const m2=embParse(cand);if(m2&&(m2.provider==="spotify"||m2.provider==="apple_music")){spMeta=m2;break}}
+  }
+  if(!(spMeta&&(spMeta.provider==="spotify"||spMeta.provider==="apple_music"))){
+    const uriInText=qv.match(/spotify:(?:track|album|playlist|artist):[A-Za-z0-9]{10,64}/);
+    if(uriInText)spMeta=embParse(uriInText[0]);
+  }
   if(spMeta&&(spMeta.provider==="spotify"||spMeta.provider==="apple_music")){
     embSel={kind:"music",key:spMeta.provider+":"+spMeta.src,embedMeta:spMeta};embSyncShare();
     const R0=a("embRes");if(R0)R0.replaceChildren();
@@ -4764,7 +4892,7 @@ async function fmItunesFetch(path){
    const ctl=new AbortController(),tm=setTimeout(()=>ctl.abort(),8000);
    try{const r=await fetch("https://itunes.apple.com/"+path.replace("media=music&",""),{signal:ctl.signal});if(r.ok)return await r.json();throw new Error("itunes "+r.status)}finally{clearTimeout(tm)}
   }catch(e){
-   const u2=(window.FOAMIA_CHAT_WORKER_BASE||"https://foamia-ai.stpr.workers.dev")+"/__public/itunes?op="+path.replace("?","&");
+   const u2=(()=>{try{const u=new URL(window.FOAMIA_CHAT_WORKER_BASE);return u.origin==="https://foamia-ai.stpr.workers.dev"?"https://foamia-ai.stpr.workers.dev":"https://foamia-ai.stpr.workers.dev"}catch(e){return"https://foamia-ai.stpr.workers.dev"}})()+"/__public/itunes?op="+path.replace("?","&");
    const ctl2=new AbortController(),tm2=setTimeout(()=>ctl2.abort(),10000);
    try{const r2=await fetch(u2,{signal:ctl2.signal});if(!r2.ok){/* 9.1.9.138: Workerの日本語エラー(レート制限等)をそのまま案内する */let m="";try{m=String((await r2.json()).error||"")}catch{}throw new Error(m||"itunes proxy "+r2.status)}return await r2.json()}finally{clearTimeout(tm2)}
   }
@@ -4993,7 +5121,7 @@ window.addEventListener("pagehide",()=>{try{P2P.reset()}catch{}});;(()=>{try{if(
 /* ===== Foamia AI Beta / Sarashina Controller (v7.29.0 client, UI 8.3.30) ===== */
 ;(()=>{
 "use strict";
-const AI_WORKER_BASE=(typeof window.FOAMIA_CHAT_WORKER_BASE==="string"&&window.FOAMIA_CHAT_WORKER_BASE)?window.FOAMIA_CHAT_WORKER_BASE:"https://foamia-ai.stpr.workers.dev";
+const AI_WORKER_BASE=(()=>{try{const u=new URL(window.FOAMIA_CHAT_WORKER_BASE);return u.origin==="https://foamia-ai.stpr.workers.dev"?"https://foamia-ai.stpr.workers.dev":"https://foamia-ai.stpr.workers.dev"}catch(e){return"https://foamia-ai.stpr.workers.dev"}})();
 const aiPanel=a("foamiaAiPanel"),aiBtn=a("toggleAiPanelBtn"),aiBtnMobile=a("toggleAiPanelMobileBtn"),aiLaunchers=[aiBtn,aiBtnMobile].filter(Boolean),aiClose=a("aiCloseBtn"),aiNew=a("aiNewChatBtn"),aiMenuBtn=a("aiMenuBtn"),aiMenu=a("aiPanelMenu"),aiHistoryBtn=a("aiHistoryBtn"),aiHistoryMenu=a("aiHistoryMenu"),aiHistoryList=a("aiHistoryList"),aiHistoryClearBtn=a("aiHistoryClearBtn"),aiSidebarHistoryList=a("aiSidebarHistoryList"),aiSidebarUsage=a("aiSidebarUsage"),aiSidebarNewBtn=a("aiSidebarNewBtn"),aiSidebarClearBtn=a("aiSidebarClearBtn"); /* 8.3.48: /ai サイドバー用の履歴リスト・利用状況・各操作ボタン */
 const aiTitle=a("aiPanelTitle"),aiBody=a("aiPanelBody"),aiWelcome=a("aiWelcomeView"),aiMsgsEl=a("aiMessagesView"),aiGenRow=a("aiGeneratingRow"),aiGenLbl=a("aiGeneratingLabel"),aiGenIcon=a("aiGeneratingIcon"),aiStopBtn=a("aiStopGenerationBtn");
 const aiCrowded=a("aiCrowdedView"),aiCrowdedDesc=a("aiCrowdedDesc"),aiCrowdedRetry=a("aiCrowdedRetryBtn");
@@ -6978,7 +7106,7 @@ function fmInitInmuWorld4(){
 /* ==== 管理者バッジ: 明示的な接続 + 管理者アカウント所有者チェック ==== */
 (function(){
   'use strict';
-  var API=(typeof window.FOAMIA_CHAT_WORKER_BASE==="string"&&window.FOAMIA_CHAT_WORKER_BASE)?window.FOAMIA_CHAT_WORKER_BASE:"https://foamia-ai.stpr.workers.dev";
+  var API=(()=>{try{const u=new URL(window.FOAMIA_CHAT_WORKER_BASE);return u.origin==="https://foamia-ai.stpr.workers.dev"?"https://foamia-ai.stpr.workers.dev":"https://foamia-ai.stpr.workers.dev"}catch(e){return"https://foamia-ai.stpr.workers.dev"}})();
   window.__fmBadgeSet=new Set();
   window.__fmMarkMap=new Map();
   window.__fmBadgeEl=function(kind){
@@ -7086,7 +7214,7 @@ function fmInitInmuWorld4(){
     try{localStorage.setItem(BADGE_CACHE_KEY,JSON.stringify({savedAt:Date.now(),authors:authors,marks:marks}));}catch(e){}
   }
   function fetchBadges(force){
-    if(badgePending)return badgePending;
+    if(badgePending)return force?badgePending.then(function(){return fetchBadges(true);},function(){return fetchBadges(true);}):badgePending;
     if(!force&&(document.hidden||navigator.onLine===false||Date.now()-badgeFetchedAt<600000))return;
     badgePending=fetch(API+'/__ctl/badges',{cache:'no-store',credentials:'omit',redirect:'error'})
       .then(function(r){if(!r.ok)throw new Error('badge list unavailable');return r.json();})
@@ -7159,7 +7287,7 @@ function fmInitInmuWorld4(){
           connect.addEventListener('click',function(){
             connect.disabled=true;connect.textContent='接続中…';
             adminRequest('admin/badge/link',{clientToken:clientToken,show:true}).then(function(){
-              linked=true;show=true;fetchBadges();render();
+              linked=true;show=true;fetchBadges(true);render();
             }).catch(function(error){connect.disabled=false;connect.textContent='このIDを接続';sub.textContent=error.message;});
           });controls.appendChild(connect);return;
         }
@@ -7168,14 +7296,14 @@ function fmInitInmuWorld4(){
         toggle.setAttribute('aria-pressed',show?'true':'false');
         toggle.addEventListener('click',function(){
           var next=!show;toggle.disabled=true;
-          adminRequest('admin/badge/link',{clientToken:clientToken,show:next}).then(function(){show=next;fetchBadges();render();})
+          adminRequest('admin/badge/link',{clientToken:clientToken,show:next}).then(function(){show=next;fetchBadges(true);render();})
             .catch(function(error){toggle.disabled=false;sub.textContent=error.message;});
         });
         var unlink=createButton('接続解除',true);
         unlink.addEventListener('click',function(){
           if(!window.confirm('このチャットIDと管理者アカウントの接続を解除しますか？'))return;
           unlink.disabled=true;
-          adminRequest('admin/badge/unlink',{clientToken:clientToken}).then(function(){linked=false;show=false;fetchBadges();render();})
+          adminRequest('admin/badge/unlink',{clientToken:clientToken}).then(function(){linked=false;show=false;fetchBadges(true);render();})
             .catch(function(error){unlink.disabled=false;sub.textContent=error.message;});
         });
         controls.append(toggle,unlink);

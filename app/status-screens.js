@@ -67,6 +67,16 @@
     }
   };
 
+  // href は同一オリジンの絶対パスか https のみ。//evil.example のような
+  // プロトコル相対URL・バックスラッシュ・空白/制御文字混じりは "/" へ落とす。
+  function safeHref(href) {
+    var h = String(href == null ? "" : href).trim();
+    if (!h || /[\s\u0000-\u001f\u007f\\]/.test(h)) return "/";
+    if (/^https:\/\//i.test(h)) return h;
+    if (h.charAt(0) === "/" && h.charAt(1) !== "/") return h;
+    return "/";
+  }
+
   function build(kind, opts) {
     opts = opts || {};
     var def = SCREENS[kind] || SCREENS.maintenance;
@@ -93,8 +103,10 @@
       def.bodyParts.forEach(function (part) {
         if (typeof part === "string") { p.appendChild(d.createTextNode(part)); return; }
         var strong = d.createElement("strong");
+        // duration 0 / durationMin 0 / indefinite は無期限。既定の「5分間」に落とさない。
+        var indefinite = opts.indefinite === true || opts.duration === 0 || opts.durationMin === 0;
         strong.textContent = part.strong === "duration"
-          ? (opts.durationText || def.durationText || "5分間")
+          ? (indefinite ? "無期限" : (opts.durationText || def.durationText || "5分間"))
           : part.strong;
         p.appendChild(strong);
       });
@@ -116,7 +128,7 @@
       btn.className = "fm-status-btn";
       btn.textContent = buttonText;
       var href = opts.appealUrl && kind === "evasion" ? opts.appealUrl : (opts.buttonHref || def.buttonHref || "/");
-      btn.href = /^https:\/\//i.test(href) || href.charAt(0) === "/" ? href : "/";
+      btn.href = safeHref(href);
       if (/^https:\/\//i.test(btn.href)) { btn.target = "_blank"; btn.rel = "noopener noreferrer"; }
       main.appendChild(btn);
     }
@@ -151,5 +163,5 @@
     return el;
   }
 
-  w.__fmStatusScreen = { build: build, show: show, screens: SCREENS };
+  w.__fmStatusScreen = { build: build, show: show, screens: SCREENS, safeHref: safeHref };
 })(window, document);

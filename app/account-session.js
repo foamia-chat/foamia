@@ -7,7 +7,7 @@
 (function () {
   'use strict';
   var embedded = (function () { try { return window.self !== window.top; } catch (_) { return true; } })();
-  var currentUser = null, cachedSession = null, bridgePopup = null, bridgeSession = null, redirectingToLogin = false;
+  var currentUser = null, cachedSession = null, bridgePopup = null, bridgeSession = null, redirectingToLogin = false, expiryHandled = false, bridgeExpiredAtBoot = false;
   var resolveInitial = null;
   var ready = new Promise(function (resolve) { resolveInitial = resolve; });
   window.__foamiaAccountSessionReady = ready;
@@ -23,6 +23,25 @@
   function bridgePublish() {
     try { window.dispatchEvent(new CustomEvent('foamia:account-auth-changed', { detail: { authenticated: Boolean(currentUser || bridgeActive()) } })); } catch (_) {}
   }
+  function bridgeWatchExpiry() {
+    try {
+      clearTimeout(window.__fmBridgeExpiryTimer);
+      var ms = bridgeSession ? bridgeSession.expiresAt - Date.now() : 0;
+      if (ms > 0 && ms < 2147483000) window.__fmBridgeExpiryTimer = setTimeout(function () {
+        if (bridgeSession && !bridgeActive()) { if (currentUser) bridgePublish(); else redirectToAccountLogin('bridge_expired', true); }
+      }, ms + 50);
+    } catch (_) {}
+  }
+  /* ミラーで受け取った接続証明は再読み込み後も復元する（期限内・端末一致・上限内のみ）。
+     期限切れ・上限超過の保存証明は破棄し、復元結果が未ログインなら期限切れ通知する。 */
+  try {
+    var savedBridge = JSON.parse(localStorage.getItem('foamia-bridge-session') || 'null');
+    if (savedBridge && savedBridge.device && savedBridge.device === deviceToken() && typeof savedBridge.proof === 'string' && savedBridge.proof && savedBridge.proof.length <= 4096) {
+      if (savedBridge.expiresAt > Date.now() && savedBridge.expiresAt <= Date.now() + 11100000) bridgeSession = { device: savedBridge.device, proof: savedBridge.proof, authorId: String(savedBridge.authorId || ''), expiresAt: savedBridge.expiresAt };
+      else { bridgeExpiredAtBoot = true; localStorage.removeItem('foamia-bridge-session'); }
+    }
+  } catch (_) {}
+  if (bridgeSession) { bridgePublish(); bridgeWatchExpiry(); }
   window.addEventListener('message', function (ev) {
     if (ev.origin !== 'https://foamia.web.app') return;
     if (!bridgePopup || ev.source !== bridgePopup || bridgePopup.closed) return;
@@ -37,9 +56,13 @@
     }
     var device = deviceToken();
     if (data.type === 'foamia-gas-account-session' && device && data.deviceToken === device && typeof data.proof === 'string' && data.proof.length > 0 && data.proof.length <= 4096) {
-      bridgeSession = { device: device, proof: data.proof, authorId: String(data.authorId || ''), expiresAt: Number(data.expiresAt) || Date.now() + 150000 };
+      bridgeSession = { device: device, proof: data.proof, authorId: String(data.authorId || ''), expiresAt: Math.min(Number(data.expiresAt) || Date.now() + 150000, Date.now() + 11100000) };
+      try { localStorage.setItem('foamia-bridge-session', JSON.stringify(bridgeSession)); } catch (_) {}
       window.__foamiaAuthKnown = true;
       bridgePublish();
+      expiryHandled = false;
+      window.__fmAuthExpiredPending = false;
+      bridgeWatchExpiry();
     }
   });
   window.__foamiaOpenAccountBridge = function () {
@@ -53,18 +76,23 @@
   };
 
   function accountBase() {
-    return (typeof window.FOAMIA_CHAT_WORKER_BASE === 'string' && window.FOAMIA_CHAT_WORKER_BASE) ? window.FOAMIA_CHAT_WORKER_BASE : 'https://foamia-ai.stpr.workers.dev';
+    try { var u = new URL(window.FOAMIA_CHAT_WORKER_BASE); return u.origin === 'https://foamia-ai.stpr.workers.dev' ? u.origin : 'https://foamia-ai.stpr.workers.dev'; } catch (_) { return 'https://foamia-ai.stpr.workers.dev'; }
   }
   function isFirebaseSessionExpired(error) {
     return /auth\/(user-token-expired|id-token-revoked|invalid-user-token|user-disabled|user-not-found|invalid-credential)/.test(String(error && error.code || ''));
   }
-  function redirectToAccountLogin(reason) {
-    if (redirectingToLogin) return;
+  function redirectToAccountLogin(reason, confirmedInvalid) {
+    if (redirectingToLogin || expiryHandled) return;
+    if (!confirmedInvalid && !currentUser && !bridgeSession) return;
+    expiryHandled = true;
     redirectingToLogin = true;
     cachedSession = null;
+    bridgeSession = null;
+    try { clearTimeout(window.__fmBridgeExpiryTimer); localStorage.removeItem('foamia-bridge-session'); } catch (_) {}
+    window.__fmAuthExpiredPending = true;
     window.dispatchEvent(new CustomEvent('foamia:account-auth-changed', { detail: { authenticated: false, expired: true } }));
     var url = 'https://foamia.web.app/accounts/?session_expired=1';
-    if (embedded || !window.__foamiaAuthSignOut) {
+    if (embedded || !window.__foamiaAuthSignOut || location.origin !== 'https://foamia.web.app') {
       redirectingToLogin = false;
       if (!window.__foamiaOpenAccountBridge()) { try { window.open(url, '_blank', 'noopener,noreferrer'); } catch (_) {} }
       return;
@@ -109,7 +137,7 @@
           response = await requestChatSession(idToken);
         }
       } catch (requestError) {
-        if (isFirebaseSessionExpired(requestError) && owner === currentUser) await redirectToAccountLogin(requestError);
+        if (isFirebaseSessionExpired(requestError) && (owner === currentUser || !currentUser)) await redirectToAccountLogin(requestError, true);
         throw Object.assign(new Error('Foamia Accountの認証サーバーに接続できません。通信を確認して再試行してください。'), { code: 'account_network', httpStatus: 0, cause: requestError });
       }
       var data = await response.json().catch(function () { return null; });
@@ -134,18 +162,53 @@
   ]).then(function (mods) {
     var appMod = mods[0], authMod = mods[1];
     var app = appMod.getApps().length ? appMod.getApp() : appMod.initializeApp(cfg);
+    /* getAuth より前に保存済みログインがあったかを読む。あったのに復元が null なら
+       SDK が無効セッションを破棄した期限切れとして1回だけ通知する。 */
+    var fmLockBoot = false;
+    try { fmLockBoot = Boolean(localStorage.getItem('f-pin')); } catch (_) {}
+    var persistedAtBoot = (function () {
+      var key = 'firebase:authUser:' + cfg.apiKey + ':' + app.name;
+      try { if (localStorage.getItem(key) || sessionStorage.getItem(key)) return Promise.resolve(true); } catch (_) {}
+      return new Promise(function (resolve) {
+        try {
+          var req = indexedDB.open('firebaseLocalStorageDb');
+          req.onupgradeneeded = function () { try { req.transaction.abort(); } catch (_) {} };
+          req.onerror = req.onblocked = function () { resolve(false); };
+          req.onsuccess = function () {
+            var db = req.result;
+            try {
+              var get = db.transaction('firebaseLocalStorage', 'readonly').objectStore('firebaseLocalStorage').get(key);
+              get.onsuccess = function () { resolve(Boolean(get.result)); db.close(); };
+              get.onerror = function () { resolve(false); db.close(); };
+            } catch (_) { db.close(); resolve(false); }
+          };
+        } catch (_) { resolve(false); }
+      });
+    })();
     var auth = authMod.getAuth(app);
     window.__foamiaAuthSignOut = function () { return authMod.signOut(auth); };
     authMod.onAuthStateChanged(auth, function (user) {
+      var isRestore = Boolean(resolveInitial);
       currentUser = user || null;
       window.__foamiaAuthKnown = true;
       cachedSession = null;
+      if (currentUser) { expiryHandled = false; window.__fmAuthExpiredPending = false; }
       if (resolveInitial) { resolveInitial(currentUser); resolveInitial = null; }
       bridgePublish();
+      if (!user && isRestore && !fmLockBoot && bridgeExpiredAtBoot && !bridgeActive()) redirectToAccountLogin('bridge_expired', true);
+      else if (!user && isRestore && !fmLockBoot) persistedAtBoot.then(function (had) {
+        if (had && !currentUser && !auth.currentUser && !bridgeActive()) redirectToAccountLogin('session_invalid_on_restore', true);
+      }).catch(function () {});
+    }, function (error) {
+      window.__foamiaAuthKnown = true;
+      if (resolveInitial) { resolveInitial(null); resolveInitial = null; }
+      if (auth.currentUser && isFirebaseSessionExpired(error)) redirectToAccountLogin(error);
+      else bridgePublish();
     });
   }).catch(function () {
     window.__foamiaAuthKnown = true;
     if (resolveInitial) { resolveInitial(null); resolveInitial = null; }
     bridgePublish();
+    if (bridgeExpiredAtBoot && !bridgeActive()) redirectToAccountLogin('bridge_expired', true);
   });
 })();

@@ -2,7 +2,7 @@
 (function () {
   'use strict';
   if (window.__fmLoginPopup) return; window.__fmLoginPopup = true;
-  var WORKER = window.FOAMIA_CHAT_WORKER_BASE || 'https://foamia-ai.stpr.workers.dev';
+  var WORKER = (function () { try { var u = new URL(window.FOAMIA_CHAT_WORKER_BASE); return u.origin === 'https://foamia-ai.stpr.workers.dev' ? u.origin : 'https://foamia-ai.stpr.workers.dev'; } catch (_) { return 'https://foamia-ai.stpr.workers.dev'; } })();
   var mode = 'login';
   function nonce() {
     var a = new Uint8Array(32); crypto.getRandomValues(a);

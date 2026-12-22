@@ -1,4 +1,4 @@
-/* Foamia Chat 9.1.9.153 — Worker直結がフィルタリング等で失敗したときだけGAS経由で中継する。
+/* Foamia Chat 9.1.9.154 — Worker直結がフィルタリング等で失敗したときだけGAS経由で中継する。
  * 通常時は一切介入しない(直接fetchの結果をそのまま返す)。
  * - GAS版(script.google.com配信): google.script.run.foamiaWorkerRelay(Batch) でCode.gs→UrlFetchApp→Worker。
  * - Firebase版: config.js の FOAMIA_GAS_RELAY_URL(GASウェブアプリexec URL)が設定されている場合のみ中継する。
@@ -51,8 +51,8 @@
   var directDownUntil = 0;
   try {
     var storedDown = Number(g.localStorage && g.localStorage.getItem(DIRECT_DOWN_KEY)) || 0;
-    /* 直近に直結不可だった場合だけ保持する(古い記録で中継に張り付かない) */
-    if (storedDown > Date.now() - 600000) directDownUntil = storedDown;
+    /* 直近に直結不可だった場合だけ保持する(古い記録・遠未来の記録で中継に張り付かない) */
+    if (storedDown > Date.now() - 600000 && storedDown <= Date.now() + DIRECT_DOWN_MS) directDownUntil = storedDown;
   } catch (e) {}
   var directProbing = false;
   var DIRECT_CONFIRM_MS = 4000;
@@ -105,6 +105,7 @@
   /* 直結復旧の確認は利用者の通信を止めずに裏側で行う。
    * 期限切れのたびに実通信で直結を試すと、その1件が失敗して接続エラー表示に戻るため。 */
   function probeDirect() {
+    if (directDownUntil > Date.now() + DIRECT_DOWN_MS + 60000) { directDownUntil = 0; persistDirectDown(); }
     if (directProbing || Date.now() < directDownUntil) return;
     directProbing = true;
     var done = function (ok) {
@@ -278,7 +279,9 @@
       form.action = g.FOAMIA_GAS_RELAY_URL;
       form.target = nonce;
       form.style.display = 'none';
-      [['transport', 'iframe'], ['nonce', nonce], ['payload', JSON.stringify(payloadObj)]].forEach(function (pair) {
+      var payloadWithOrigin = Object.assign({}, payloadObj);
+      try { if (g.location && g.location.origin) payloadWithOrigin.parentOrigin = String(g.location.origin); } catch (e) {}
+      [['transport', 'iframe'], ['nonce', nonce], ['payload', JSON.stringify(payloadWithOrigin)]].forEach(function (pair) {
         var input = doc.createElement('input');
         input.type = 'hidden'; input.name = pair[0]; input.value = pair[1];
         form.appendChild(input);
@@ -468,10 +471,16 @@
     for (var i = 0; i < CACHE_TTL.length; i++) if (CACHE_TTL[i][0].test(path)) return CACHE_TTL[i][1];
     return 0;
   }
+  /* 同一GETの一本化・短時間キャッシュは認証情報が違う応答を混ぜないようキーを分ける */
+  function getKeyOf(req) {
+    var h = req.headers || {};
+    return req.path + '\n' + (h.authorization || '') + '\n' + (h['x-foamia-device'] || '') + '\n' + (req.token || '');
+  }
   function relay(req, signal) {
     var ttl = req.method === 'GET' ? cacheTtlOf(req.path) : 0;
+    var cacheKey = ttl ? getKeyOf(req) : '';
     if (ttl) {
-      var hit = responseCache[req.path];
+      var hit = responseCache[cacheKey];
       if (hit && Date.now() - hit.at < ttl) return Promise.resolve(toResponse(hit.result));
     }
     /* ポーリング系は呼び出し側の12秒タイムアウトで打ち切らない。GAS中継は
@@ -482,7 +491,7 @@
     return send.then(function (res) {
       if (res.status === 200) {
         return res.clone().text().then(function (text) {
-          responseCache[req.path] = { at: Date.now(), result: { status: 200, body: text } };
+          responseCache[cacheKey] = { at: Date.now(), result: { status: 200, body: text } };
           return res;
         }).catch(function () { return res; });
       }
@@ -500,6 +509,20 @@
     }
     var body = bodyTextOf(opts);
     if (body === null && method !== 'GET') return nativeFetch(input, opts);
+    /* fetch(new Request(url, {method:'POST', body})) 形式では本文がRequest側にあり
+       opts.bodyが無い。そのまま中継すると空本文になるため、cloneから本文を読む。
+       読めない場合(FormData等)は直結へ落とす。 */
+    if ((body === '' || body == null) && method !== 'GET' && !(opts && opts.body != null)
+        && input && typeof input === 'object' && typeof input.clone === 'function' && typeof input.text === 'function') {
+      var cloned;
+      try { cloned = input.clone(); } catch (e) { return nativeFetch(input, opts); }
+      return cloned.text().then(function (text) {
+        return dispatchRelay(input, opts, u, method, text);
+      }, function () { return nativeFetch(input, opts); });
+    }
+    return dispatchRelay(input, opts, u, method, body);
+  };
+  function dispatchRelay(input, opts, u, method, body) {
     var signal = (opts && opts.signal) || (input && input.signal) || null;
     var req = {
       path: u.pathname + u.search, method: method, body: body || '',
@@ -508,7 +531,7 @@
     };
     var goRelay = function (ignoreSignal) {
       if (method === 'GET') {
-        var key = req.path;
+        var key = getKeyOf(req);
         if (inflightGet[key]) return inflightGet[key].then(function (r) { return r.clone(); });
         var p = relay(req, ignoreSignal ? null : signal);
         inflightGet[key] = p;
@@ -518,6 +541,7 @@
       }
       return relay(req, ignoreSignal ? null : signal);
     };
+    if (directDownUntil > Date.now() + DIRECT_DOWN_MS + 60000) { directDownUntil = 0; persistDirectDown(); }
     if (Date.now() < directDownUntil) return goRelay();
     if (directDownUntil > 0) {
       /* 直結不可の期限が切れた直後: 実通信で試さず中継し、復旧確認は裏側プローブに任せる */

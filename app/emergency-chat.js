@@ -9,7 +9,11 @@
   var DB_URL = String(cfg.databaseURL || 'https://foamia-chat-default-rtdb.asia-southeast1.firebasedatabase.app').replace(/\/$/, '');
   var WORKER = window.FOAMIA_CHAT_WORKER_BASE || 'https://foamia-ai.stpr.workers.dev';
   var forced = /[?&]emergency=1/.test(location.search);
-  var failStreak = 0, active = false, globalMode = false, modeSource = '', uid = '', idToken = '', refreshToken = '', streamAbort = null, modeTimer = 0, streamRetryTimer = 0;
+  var failStreak = 0, lastFailAt = 0, active = false, globalMode = false, modeSource = '', uid = '', idToken = '', refreshToken = '', streamAbort = null, modeTimer = 0, streamRetryTimer = 0;
+  /* 復旧確認は60秒おき。自動移行直後にmaintenanceが正常でも即exitして
+     再読み込み→再移行を繰り返さないよう、最低滞在＋連続した正常確認を要求する。 */
+  var RECOVERY_POLL_MS = 60000, MIN_STAY_MS = 60000, HEALTHY_STREAK_NEEDED = 2, FAIL_WINDOW_MS = 60000;
+  var enteredAt = 0, healthyStreak = 0;
   var currentRoom = 'default', roomMessages = new Map(), ui = null, replyTarget = null, handoff = null, signInPromise = null, authRetryAt = 0;
   var HANDOFF_KEY = 'f-emergency-handoff-v1';
   var REACTIONS = { like: '👍', heart: '❤️', laugh: '😂', fire: '🔥' };
@@ -121,18 +125,26 @@
           res.clone().json().then(function (d) { if (d && d.emergencyMode) { globalMode = true; enter('admin'); } else noteFailure(); }).catch(function () { noteFailure(); });
           return;
         }
-        if (res.status !== 429 && res.status < 500) return;
+        /* 429/5xx以外はWorkerへ到達している。連続失敗として数え続けずリセットする */
+        if (res.status !== 429 && res.status < 500) { failStreak = 0; return; }
         res.clone().text().then(function (t) {
           var appError = false;
           try { var j = JSON.parse(t); appError = !!(j && (j.code || j.error)); } catch (_) {}
-          if (!appError) noteFailure();
+          if (appError) failStreak = 0; else noteFailure();
         }, function (e) { if (e && e.name !== 'AbortError' && navigator.onLine !== false) noteFailure(); });
       }, function (e) { if (e && e.name !== 'AbortError' && navigator.onLine !== false) noteFailure(); });
     }
     return p;
   };
   function fmLockedNow() { try { return Boolean(window.__fmLocked === true || localStorage.getItem('f-locked-state') || (localStorage.getItem('f-pin') && window.__fmLocked !== false)); } catch (_) { return Boolean(window.__fmLocked); } }
-  function noteFailure() { if (fmLockedNow()) return; if (!active && ++failStreak >= 4) enter('automatic'); }
+  function noteFailure() {
+    if (fmLockedNow() || active) return;
+    var now = Date.now();
+    /* 時間の離れた失敗を積み上げない。直近の窓の中での連続失敗だけを数える */
+    if (now - lastFailAt > FAIL_WINDOW_MS) failStreak = 0;
+    lastFailAt = now;
+    if (++failStreak >= 4) enter('automatic');
+  }
 
   function el(tag, cls, text) {
     var e = document.createElement(tag);
@@ -437,33 +449,47 @@
   async function pollMode() {
     try {
       var r = await origFetch(WORKER + '/__chat/maintenance', { cache: 'no-store', credentials: 'omit' });
-      if (!r.ok) return;
-      var d = await r.json(); if (!d || d.ok !== true) return;
+      if (!r.ok) { healthyStreak = 0; return; }
+      var d = await r.json(); if (!d || d.ok !== true) { healthyStreak = 0; return; }
       globalMode = d.emergencyMode === true;
       if (globalMode && !active) { enter('admin'); return; }
-      if (active && !forced && !globalMode && d.maintenance !== true) exit();
-    } catch (_) {}
+      if (!active || forced) return;
+      if (globalMode || d.maintenance === true) { healthyStreak = 0; return; }
+      /* 正常確認。管理者切替の解除は管理者の判断を尊重して1回で戻るが、
+         自動移行は最低滞在を過ぎて連続で正常を確認できたときだけ戻る。 */
+      healthyStreak++;
+      var stayed = Date.now() - enteredAt;
+      if (modeSource === 'admin') { if (stayed >= MIN_STAY_MS) exit(); return; }
+      if (stayed >= MIN_STAY_MS && healthyStreak >= HEALTHY_STREAK_NEEDED) exit();
+    } catch (_) { healthyStreak = 0; }
   }
   function enter(source) { if (fmLockedNow()) return;
     if (active || !DB_URL) return;
-    active = true; modeSource = source || 'automatic'; var carried = captureHandoff(); currentRoom = safeRoom((carried && carried.roomId) || roomFromUrl());
+    active = true; modeSource = source || 'automatic'; enteredAt = Date.now(); healthyStreak = 0; var carried = captureHandoff(); currentRoom = safeRoom((carried && carried.roomId) || roomFromUrl());
     var recent = [];
     try { recent = JSON.parse(lsGet('f-recent-rooms', '[]')); if (!Array.isArray(recent)) recent = []; } catch (_) {}
     if (!carried && currentRoom === 'default' && recent.length && !new URLSearchParams(location.search).has('room')) currentRoom = safeRoom(recent[0]);
     captureHandoff(); buildUi();
     signIn().then(startStream).catch(function () { showNote('非常用サーバーに接続できませんでした。ネットワークを確認してください。'); });
     var captureCount = 0; var handoffTimer = setInterval(function () { captureHandoff(); if (++captureCount >= 8 || !active) clearInterval(handoffTimer); }, 1500);
-    if (!modeTimer) modeTimer = setInterval(pollMode, 12000);
+    /* 非常モード中は60秒おきの復旧確認へ切り替える（通常監視の12秒間隔のままにしない） */
+    clearInterval(modeTimer); modeTimer = setInterval(pollMode, RECOVERY_POLL_MS);
   }
   function exit() {
     if (!active) return;
-    active = false; failStreak = 0; clearInterval(modeTimer); clearTimeout(streamRetryTimer);
+    active = false; failStreak = 0; lastFailAt = 0; healthyStreak = 0; enteredAt = 0;
+    clearInterval(modeTimer); modeTimer = 0; clearTimeout(streamRetryTimer);
     if (streamAbort) { try { streamAbort.abort(); } catch (_) {} streamAbort = null; }
     if (ui) { ui.root.remove(); ui = null; }
+    /* 再読み込みが効かない環境でも通常監視を再開し、再入場できるようにする。
+       modeTimerを0に戻さないと enter/startModeMonitor がpollを再開できなかった。 */
+    startModeMonitor();
     location.reload();
   }
   function startModeMonitor() { pollMode(); if (!modeTimer) modeTimer = setInterval(pollMode, 12000); }
-  window.__fmEmergency = { enter: function () { enter('manual-test'); }, exit: exit, isActive: function () { return active; }, switchRoom: switchRoom };
+  window.__fmEmergency = { enter: function () { enter('manual-test'); }, exit: exit, isActive: function () { return active; }, switchRoom: switchRoom,
+    _pollMode: pollMode, _noteFailure: noteFailure,
+    _state: function () { return { active: active, modeSource: modeSource, failStreak: failStreak, healthyStreak: healthyStreak, enteredAt: enteredAt, polling: Boolean(modeTimer) }; } };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { if (forced) enter('forced'); else startModeMonitor(); });
   else { if (forced) enter('forced'); else startModeMonitor(); }
 })();

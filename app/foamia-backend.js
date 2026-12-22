@@ -744,7 +744,7 @@
         var jsUrl = m.appJsUrl || '/app/' + m.appVersion + '/app.js';
         var modalUrl = m.modalsUrl || '/app/' + m.appVersion + '/modals';
         /* 9.1.9.151: manifest のURLは同一オリジンの /app/<版>/ 配下だけ許可する */
-        if (!/^\/app\/[0-9.]+\//.test(jsUrl) || !/^\/app\/[0-9.]+\//.test(modalUrl)) throw errors.make('アプリ構成 (manifest.json) のURLが不正です');
+        if (!/^\/app\/[0-9]+(?:\.[0-9]+)+(?:\/[A-Za-z0-9][A-Za-z0-9._-]*)+$/.test(jsUrl) || !/^\/app\/[0-9]+(?:\.[0-9]+)+(?:\/[A-Za-z0-9][A-Za-z0-9._-]*)+$/.test(modalUrl)) throw errors.make('アプリ構成 (manifest.json) のURLが不正です');
         /* 404 がキャッシュに残っている端末向け: 失敗時はキャッシュ回避パラメータで1回だけ再試行する */
         function fetchBust(url, ms, what) {
           return fetchText(url, ms, what).catch(function () { return fetchText(url + '&r=' + Date.now(), ms, what); });
@@ -1165,10 +1165,11 @@
       var entity = mode === 'album' ? 'album' : mode === 'artist' ? 'musicArtist' : mode === 'mv' ? 'musicVideo' : 'song';
       return itunes('search?media=music&limit=15&country=JP&lang=ja_jp&entity=' + entity + '&term=' + enc(q)).then(function (d) {
         var items = (d.results || []).map(function (r) {
-          if (mode === 'album') return { kind: 'album', key: 'album:' + r.collectionId, title: r.collectionName, sub: r.artistName, img: art(r.artworkUrl100, 300) };
-          if (mode === 'artist') return { kind: 'artist', key: 'artist:' + r.artistId, title: r.artistName, sub: r.primaryGenreName || '', img: '' };
-          if (mode === 'mv') return { kind: 'mv', key: 'mv:' + r.trackId, title: r.trackName, sub: r.artistName + (r.collectionName ? ' \u00b7 ' + r.collectionName : ''), img: art(r.artworkUrl100, 300) };
-          return { kind: 'song', key: 'song:' + r.trackId, title: r.trackName, sub: r.artistName + (r.collectionName ? ' \u00b7 ' + r.collectionName : ''), img: art(r.artworkUrl100, 300) };
+          /* artistName欠落時に "undefined" と表示しない */
+          if (mode === 'album') return { kind: 'album', key: 'album:' + r.collectionId, title: r.collectionName || '', sub: r.artistName || '', img: art(r.artworkUrl100, 300) };
+          if (mode === 'artist') return { kind: 'artist', key: 'artist:' + r.artistId, title: r.artistName || '', sub: r.primaryGenreName || '', img: '' };
+          if (mode === 'mv') return { kind: 'mv', key: 'mv:' + r.trackId, title: r.trackName || '', sub: [r.artistName, r.collectionName].filter(Boolean).join(' \u00b7 '), img: art(r.artworkUrl100, 300) };
+          return { kind: 'song', key: 'song:' + r.trackId, title: r.trackName || '', sub: [r.artistName, r.collectionName].filter(Boolean).join(' \u00b7 '), img: art(r.artworkUrl100, 300) };
         }).filter(function (x) { return !/:undefined$/.test(x.key); });
         if (mode !== 'artist') return items;
         var ids = items.map(function (it) { return it.key.slice('artist:'.length); });
@@ -1193,7 +1194,7 @@
           var r = (d.results || [])[0];
           if (!r) throw new Error('曲が見つかりませんでした');
           /* MVは公式embedのみで表示する。previewUrl(mp4)は使わない。 */
-          var songCard = { musicType: type === 'mv' ? 'music-video' : 'song', title: r.trackName, sub: r.artistName, lines: [r.collectionName].filter(Boolean), img: art(r.artworkUrl100, 600), url: https(r.trackViewUrl), src: 'Apple Music' };
+          var songCard = { musicType: type === 'mv' ? 'music-video' : 'song', title: r.trackName || '', sub: r.artistName || '', lines: [r.collectionName].filter(Boolean), img: art(r.artworkUrl100, 600), url: https(r.trackViewUrl), src: 'Apple Music' };
           if (type === 'song') songCard.audio = https(r.previewUrl);
           if (r.collectionName) songCard.albumName = r.collectionName;
           songCard.albumUrl = https(r.collectionViewUrl); songCard.artistUrl = https(r.artistViewUrl); /* 9.1.9.56: OSの再生中表示にアルバム名 */
@@ -1217,16 +1218,16 @@
         }).filter(function (t) { return t.audio; });
         var cover = art(head.artworkUrl100 || (songs[0] && songs[0].artworkUrl100), 600);
         if (type === 'album') {
-          return { musicType: 'album', title: head.collectionName, sub: head.artistName, lines: [(head.trackCount || tracks.length) + ' 曲', head.releaseDate ? String(head.releaseDate).slice(0, 4) + ' 年' : ''].filter(Boolean), img: cover, tracks: tracks, audio: tracks[0] && tracks[0].audio || '', url: https(head.collectionViewUrl), artistUrl: https(head.artistViewUrl), src: 'Apple Music' };
+          return { musicType: 'album', title: head.collectionName || '', sub: head.artistName || '', lines: [(head.trackCount || tracks.length) + ' 曲', head.releaseDate ? String(head.releaseDate).slice(0, 4) + ' 年' : ''].filter(Boolean), img: cover, tracks: tracks, audio: tracks[0] && tracks[0].audio || '', url: https(head.collectionViewUrl), artistUrl: https(head.artistViewUrl), src: 'Apple Music' };
         }
         var ownSongs = res.filter(function (r) { return r.wrapperType === 'track' && String(r.artistId) === id; });
         var own = ownSongs[0];
-        var jaName = (own && own.artistName) || head.artistName;
+        var jaName = (own && own.artistName) || head.artistName || '';
         return Promise.all([artistJaInfo([id]), wikiArtist(jaName, head.artistName)]).then(function (pair) {
           var info = pair[0][id] || {}, wiki = pair[1];
           var name = info.name || jaName;
           var latestSongArt = pickArtistArt([], ownSongs);
-          var lines = (wiki ? wiki.lines : []).concat(['人気曲のプレビュー']);
+          var lines = wiki ? wiki.lines : [];
           var card = { musicType: 'artist', title: name, sub: head.primaryGenreName || '', lines: lines, img: info.img600 || latestSongArt.img600 || cover, tracks: tracks, audio: tracks[0] && tracks[0].audio || '', url: https(head.artistLinkUrl || head.artistViewUrl), src: 'Apple Music' };
           if (wiki) { card.desc = wiki.desc; card.wikiUrl = wiki.url; }
           if (info.albumName) card.albumName = info.albumName;
