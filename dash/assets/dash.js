@@ -692,10 +692,11 @@ var RP_TABS = [
   { id: "esc", label: "エスカレーション中" }, { id: "done", label: "対応済み" }
 ];
 function loadReports() {
-  return api("/__ctl/mod/reports", { status: "all", q: rp.q }).then(function (d) {
+  /* 状態別に取得する。最新N件だけだと古い未対応がキューから消える (M8)。 */
+  return api("/__ctl/mod/reports", { status: rp.tab, q: rp.q }).then(function (d) {
     rp.reports = d.reports || [];
     rp.loaded = true;
-    openBadgeCount = rp.reports.filter(function (r) { return r.status === "open"; }).length;
+    if (rp.tab === "open") openBadgeCount = rp.reports.length;
     renderChrome(PAGE);
     renderReports();
   });
@@ -705,13 +706,12 @@ function renderReports() {
   var tabs = document.getElementById("reportTabs");
   if (tabs) {
     tabs.innerHTML = RP_TABS.map(function (t) {
-      var c = t.id === "all" ? rp.reports.length
-        : rp.reports.filter(function (r) { return r.status === t.id; }).length;
+      var c = t.id === rp.tab ? rp.reports.length : "";
       return '<button type="button" role="tab" data-tab="' + t.id + '" aria-selected="' + (rp.tab === t.id) + '">'
         + t.label + '<span class="n">' + c + "</span></button>";
     }).join("");
   }
-  var list = rp.reports.filter(function (r) { return rp.tab === "all" || r.status === rp.tab; });
+  var list = rp.reports.slice();
   list = list.slice().sort(function (a, b) {
     if (rp.sort === "count") return (b.reportCount || 0) - (a.reportCount || 0) || b.createdAt - a.createdAt;
     if (rp.sort === "old") return a.createdAt - b.createdAt;
@@ -744,6 +744,12 @@ function reportAction(id, action, note) {
 function bulkAction(act) {
   var ids = Object.keys(rp.picked).filter(function (k) { return rp.picked[k]; });
   if (!ids.length) return;
+  var prior = {};
+  rp.reports.forEach(function (r) { prior[r.id] = r; });
+  var undoIds = ids.filter(function (id) {
+    var r = prior[id];
+    return act === "done" ? (r && r.status !== "done") : (r && !r.assignee);
+  });
   var action = act === "done" ? "resolve" : "assign";
   var inverse = act === "done" ? "reopen" : "unassign";
   loadbar(true);
@@ -759,7 +765,7 @@ function bulkAction(act) {
     snack(ids.length + "件を" + (act === "done" ? "対応済みにしました" : "担当に割り当てました"), function () {
       loadbar(true);
       var back = Promise.resolve();
-      ids.forEach(function (id) {
+      undoIds.forEach(function (id) {
         back = back.then(function () { return reportAction(id, inverse); });
       });
       back.then(loadReports).then(function () { loadbar(false); snack("元に戻しました"); })
@@ -814,7 +820,7 @@ function renderDetail() {
     + (r.details ? '<div class="context" style="margin-top:16px"><div class="ctx"><div class="who">通報の詳細</div>' + esc(r.details) + "</div></div>" : "")
     + "</div>"
     + '<section class="card"><h2>対象の投稿と前後の文脈</h2>'
-    + '<p class="sub">対象投稿の前後10分間の投稿です。</p>'
+    + '<p class="sub">対象投稿の前後10件の投稿です。</p>'
     + '<div class="context" style="margin-top:16px">'
     + (detail.context && detail.context.length
       ? detail.context.map(function (c) {
@@ -1500,7 +1506,7 @@ document.addEventListener("click", function (ev) {
   if (t.id === "exportCsv") { exportLogsCsv(); return; }
   if (t.hasAttribute("data-bulk")) { bulkAction(t.getAttribute("data-bulk")); return; }
   if (t.hasAttribute("data-ops")) { if (!t.disabled) opsAction(t.getAttribute("data-ops"), t); return; }
-  if (t.hasAttribute("data-tab")) { rp.tab = t.getAttribute("data-tab"); renderReports(); return; }
+  if (t.hasAttribute("data-tab")) { rp.tab = t.getAttribute("data-tab"); loadReports().catch(function (e) { snack("読み込みに失敗しました: " + e.message); }); return; }
   if (t.hasAttribute("data-roster-tier")) { mb.filter = t.getAttribute("data-roster-tier"); renderMembers(); return; }
   if (t.hasAttribute("data-log-kind")) { lg.filter = t.getAttribute("data-log-kind"); renderLogs(); return; }
   if (t.hasAttribute("data-theme-mode")) {
