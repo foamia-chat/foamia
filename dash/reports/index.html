@@ -22,7 +22,7 @@
 <div class="page-head"><div class="grow">
 <nav class="crumbs" aria-label="パンくず"><a href="/dash">モデレーター</a><span class="sep">›</span><span>通報</span></nav>
 <h1>通報キュー</h1>
-<p class="lead">エスカレーション中のものと、新しい通報から順に対応してください。</p>
+<p class="lead">優先度（エスカレーション・通報数・放置時間）の高いものから順に対応してください。キーボードは j / k で移動、x で選択、? で一覧です。</p>
 </div><div class="page-actions">
 <button class="btn outline" type="button" data-ops="resolve-all" id="resolveAllBtn" hidden>未対応を一括対応済み（Tier 3）</button>
 <button class="btn outline" type="button" data-refresh="1">更新</button>
@@ -33,8 +33,13 @@
 <div class="filter-chips" id="reportFilterChips" aria-label="担当で絞り込み"></div>
 <label class="mini-search"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M15.5 14h-.79l-.28-.27a6.5 6.5 0 1 0-.7.7l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0A4.5 4.5 0 1 1 14 9.5 4.5 4.5 0 0 1 9.5 14z"/></svg>
 <input type="search" id="reportSearch" placeholder="理由・詳細・ルーム・番号で検索" aria-label="通報を検索"></label>
+<label class="select-wrap">理由
+<select id="reportReason" aria-label="通報の理由で絞り込み">
+<option value="">理由: すべて</option>
+</select></label>
 <label class="select-wrap">並び替え
 <select id="reportSort" aria-label="通報の並び替え">
+<option value="priority" selected>優先度順</option>
 <option value="new">新しい順</option><option value="old">古い順（放置防止）</option>
 <option value="count">同じ投稿への通報が多い順</option>
 </select></label></div>
@@ -45,7 +50,9 @@
 <button type="button" data-bulk="assign">自分が担当する</button>
 <button type="button" data-bulk="unassign">担当を外す</button>
 <button type="button" data-bulk="escalate">エスカレーション</button>
-<button type="button" data-bulk="done">対応済みにする</button></div>
+<button type="button" data-bulk="done">対応済みにする</button>
+<button type="button" data-bulk="dismiss">却下する（Tier 2）</button>
+<button type="button" data-bulk="reopen">未対応に戻す（Tier 2）</button></div>
 </section>
 
 <footer class="page-foot">Foamia モデレーター（/dash）<br><a href="/c">チャットへ戻る</a> ・ <a href="/dash/permissions">権限について</a></footer>
