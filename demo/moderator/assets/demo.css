@@ -555,3 +555,115 @@ main>*:nth-child(6){animation-delay:.25s}
   .loadbar i,.spinner,.spinner circle,.skel{animation:none!important}
   ::view-transition-old(root),::view-transition-new(root){animation:none!important}
 }
+
+/* ---------- 磨き込み (2026-12-22) ---------- */
+body{font-family:Roboto,"Noto Sans JP","Hiragino Kaku Gothic ProN","Hiragino Sans",-apple-system,sans-serif;font-size:14px;line-height:1.5}
+:root{--radius-card:20px;--radius-md:16px;--shadow:0 1px 2px rgba(60,64,67,.16),0 1px 3px 1px rgba(60,64,67,.1)}
+button:focus-visible,a:focus-visible,[tabindex]:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--primary);outline-offset:2px}
+.topbar{padding:8px 20px;gap:12px}
+.logo{gap:12px;padding:4px 10px 4px 2px}
+.logo-mark{width:36px;height:36px;background:transparent;color:var(--primary)}
+.logo-mark svg{width:26px;height:26px}
+.logo .wordmark{font-size:19px;font-weight:500;letter-spacing:0}
+.logo .wordmark small{font-size:10.5px;letter-spacing:.8px;text-transform:uppercase;margin-top:1px}
+.searchbar .field{height:46px;box-shadow:none;background:var(--container)}
+.searchbar:focus-within .field{box-shadow:0 1px 6px rgba(32,33,36,.18)}
+.searchbar input{font-size:15px}
+.searchbar kbd{border-color:var(--outline-soft);background:var(--card);color:var(--on-variant)}
+.icon-btn{width:40px;height:40px}
+.icon-btn svg{width:21px;height:21px}
+.avatar{box-shadow:none}
+.layout{gap:24px;padding:8px 24px 64px;max-width:1440px}
+.drawer{width:240px;gap:1px}
+.drawer a{height:44px;padding:0 16px;gap:14px;font-weight:500}
+.drawer a svg{width:20px;height:20px}
+.drawer a.active{font-weight:600}
+.drawer .drawer-label{margin:22px 16px 6px;font-size:11px;letter-spacing:.8px;text-transform:uppercase}
+main{gap:16px}
+.crumbs{font-size:12.5px;margin-left:-8px}
+.page-head h1{font-size:28px;font-weight:500;letter-spacing:0;margin:0 0 4px}
+.page-head .lead{font-size:14px;line-height:1.6}
+.demo-note{background:transparent;color:var(--on-variant);border:1px solid var(--outline-soft);
+  border-radius:12px;padding:9px 14px;font-size:12.5px;align-items:center}
+.card{padding:24px;border-radius:20px}
+.card h2{font-size:19px;font-weight:500}
+.card .sub{font-size:13.5px;line-height:1.6}
+.stats{gap:12px;margin-top:18px}
+.stat{background:var(--surface-low);border-radius:16px;padding:16px;gap:2px;min-height:132px}
+.stat .ic{width:32px;height:32px;margin-bottom:8px}
+.stat .ic svg{width:18px;height:18px}
+.stat .num{font-size:28px;font-weight:500}
+.stat .lbl{font-size:13px}
+.stat .delta{font-size:12px;margin-top:2px}
+.stat .delta b{font-weight:600}
+.bars{height:132px;gap:16px}
+.bars .bar{width:min(30px,72%);border-radius:6px 6px 2px 2px}
+.current-tier{border-radius:16px;padding:14px 18px}
+.badge{padding:2px 10px 2px 7px;font-size:11.5px}
+.badge svg{width:13px;height:13px}
+.chip{border-radius:8px;padding:3px 9px;font-size:12px}
+.chip.sev-high{background:var(--error-container);border-color:transparent;color:var(--on-error-container)}
+.chip.warn{background:var(--amber-container);border-color:transparent;color:var(--on-amber-container)}
+.chip.danger{background:var(--error-container);border-color:transparent;color:var(--on-error-container)}
+.tabs button{padding:12px 16px 10px}
+.fchip{border-radius:8px;padding:6px 12px}
+.btn{padding:9px 18px;font-weight:500}
+.btn.small{padding:7px 14px}
+.report{border-radius:16px;padding:18px;gap:10px}
+.report .body{border-radius:12px;padding:12px 14px}
+.report .pick{top:16px;right:16px;background:var(--card);border-radius:6px}
+.grid{gap:14px}
+.detail-target .ava{width:48px;height:48px;font-size:18px}
+.context .ctx{border-radius:12px}
+.kv .cell{border-radius:12px}
+.tier-card{border-radius:16px;padding:20px}
+.chat{border-radius:16px;padding:20px}
+.data th,.data td{padding:12px 14px}
+.tier-select button{padding:6px 12px;font-size:12.5px}
+.menu,.suggest{border-radius:16px}
+.dialog .box{border-radius:24px}
+.snackbar,.bulkbar{border-radius:12px}
+.loadbar{height:3px}
+.loadbar i{box-shadow:none;background:#1a73e8}
+main>*{animation-duration:.38s}
+@keyframes rise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.reveal{transform:translateY(10px)}
+html[data-theme="dark"] .stat .ic.blue{background:#0b305f;color:#a8c7fa}
+html[data-theme="dark"] .stat .ic.red{background:#5f1410;color:#f2b8b5}
+html[data-theme="dark"] .stat .ic.green{background:#0d3d1e;color:#6dd58c}
+html[data-theme="dark"] .stat .ic.amber{background:#4a3800;color:#fdd663}
+html[data-theme="dark"] .stat .ic.purple{background:#3c3550;color:#d0bcff}
+html[data-theme="dark"] .stat .ic.sky{background:#003a5c;color:#7fc4f8}
+html[data-theme="dark"] .searchbar .field{background:var(--container)}
+html[data-theme="dark"] .demo-note{border-color:var(--outline-soft)}
+@media (max-width:1020px){
+  .layout{padding:4px 16px 104px}
+  .drawer{border-radius:0 20px 20px 0}
+  .bottomnav{padding:8px 4px calc(8px + env(safe-area-inset-bottom))}
+  .bottomnav a{min-width:56px;font-size:11px;gap:3px}
+  .bottomnav a .pill{width:52px;height:30px}
+  .bottomnav a svg{width:21px;height:21px}
+}
+@media (max-width:760px){
+  .topbar{padding:6px 10px;gap:2px}
+  .logo{gap:8px;padding:4px 6px 4px 0;flex:1;min-width:0}
+  .logo .wordmark{font-size:17px;overflow:hidden;text-overflow:ellipsis}
+  .logo .wordmark span{display:none}
+  .top-actions{gap:0}
+  .top-actions .menu-wrap:has(#appsBtn){display:none}
+  .icon-btn{width:38px;height:38px}
+  .avatar-btn{width:38px;height:38px;margin-left:2px}
+  .layout{padding-left:14px;padding-right:14px}
+  .card{padding:20px 16px;border-radius:18px}
+  .page-head h1{font-size:24px}
+  .page-actions{padding-top:2px}
+  .stats{grid-template-columns:1fr 1fr}
+  .stat{min-height:118px}
+  .demo-note{font-size:12px}
+}
+.spec-note{background:var(--surface-low);color:var(--on-variant);border-radius:12px;padding:12px 16px;font-size:13px}
+html[data-theme="dark"] .drawer a.active{background:#0b305f;color:#d3e3fd}
+html[data-theme="dark"] .drawer a .count,html[data-theme="dark"] .bottomnav .count{background:#f2b8b5;color:#601410}
+html[data-theme="dark"] .spec-note{background:var(--surface-low);color:var(--on-variant)}
+.progress{height:6px}
+.stat .delta{white-space:normal}

@@ -7,7 +7,7 @@ var BASE="/demo/moderator";
 var SHIELD='<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 1 3 5v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V5l-9-4z"/></svg>';
 var CHECK='<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M9 16.17 4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg>';
 var LOCK='<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M18 8h-1V6a5 5 0 0 0-10 0v2H6a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V10a2 2 0 0 0-2-2zm-6 9a2 2 0 1 1 2-2 2 2 0 0 1-2 2zm3.1-9H8.9V6a3.1 3.1 0 0 1 6.2 0v2z"/></svg>';
-var VERIFIED='<span class="verified" title="認証マーク（デモ）"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 1.7 14.5 4l3.3-.5 1 3.2 3 1.5-1.3 3.1 1.3 3.1-3 1.5-1 3.2-3.3-.5L12 22.3 9.5 20l-3.3.5-1-3.2-3-1.5L3.5 12.7 2.2 9.6l3-1.5 1-3.2 3.3.5z"/><path d="m10.6 15.6-2.7-2.7 1.1-1.1 1.6 1.6 4.4-4.4 1.1 1.1z" fill="#fff"/></svg></span>';
+var VERIFIED='<span class="verified" title="認証マーク"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 1.7 14.5 4l3.3-.5 1 3.2 3 1.5-1.3 3.1 1.3 3.1-3 1.5-1 3.2-3.3-.5L12 22.3 9.5 20l-3.3.5-1-3.2-3-1.5L3.5 12.7 2.2 9.6l3-1.5 1-3.2 3.3.5z"/><path d="m10.6 15.6-2.7-2.7 1.1-1.1 1.6 1.6 4.4-4.4 1.1 1.1z" fill="#fff"/></svg></span>';
 function icon(path,size){return '<svg width="'+(size||22)+'" height="'+(size||22)+'" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="'+path+'"/></svg>';}
 var IC={
  menu:"M3 18h18v-2H3v2zm0-5h18v-2H3v2zm0-7v2h18V6H3z",
@@ -18,7 +18,7 @@ var IC={
  help:"M12 2a10 10 0 1 0 10 10A10 10 0 0 0 12 2zm1 17h-2v-2h2zm2.07-7.75-.9.92A3.99 3.99 0 0 0 13 15h-2v-.5a3.5 3.5 0 0 1 1.17-2.83l1.24-1.26A1.996 1.996 0 1 0 10 9H8a4 4 0 1 1 8 0 3.21 3.21 0 0 1-.93 2.25z",
  dash:"M3 13h8V3H3v10zm0 8h8v-6H3v6zm10 0h8V11h-8v10zm0-18v6h8V3h-8z",
  flag:"M14.4 6 14 4H5v17h2v-7h5.6l.4 2h7V6h-5.6z",
- people:"M16 11a4 4 0 1 0-4-4 4 4 0 0 0 4 4zm-8 0a4 4 0 1 0-1.34-7.76A6 6 0 0 1 8 7a6 6 0 0 1-1.34 3.76A4 4 0 0 0 8 11zm8 2c-2.67 0-8 1.34-8 4v3h16v-3c0-2.66-5.33-4-8-4zm-10.36.41C4.41 13.78 0 15.06 0 17v3h6v-3a5.2 5.2 0 0 1 1.64-3.59z",
+ people:"M16 11a4 4 0 1 0-4-4 4 4 0 0 0 4 4zm-8 0a4 4 0 1 0-1.34-7.76A6 6 0 0 1 8 7a6 6 0 0 1-1.34 3.76A4 4 0 0 0 8 11zm8 2c-2.67 0-8 1.34-8 4v3h16v-3c0-2.66-5.33-4-8-4z",
  shield:"M12 1 3 5v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V5l-9-4zm-2 16-4-4 1.41-1.41L10 14.17l6.59-6.59L18 9l-8 8z",
  history:"M13 3a9 9 0 1 0 9 9h-2a7 7 0 1 1-7-7v3l5-4-5-4v3zm-1 5v5l4.28 2.54.72-1.21-3.5-2.08V8H12z",
  settings:"M19.14 12.94a7.07 7.07 0 0 0 0-1.88l2.03-1.58-1.93-3.34-2.4.96a7.03 7.03 0 0 0-1.62-.94L14.85 3h-3.7l-.37 2.6a7.03 7.03 0 0 0-1.62.94l-2.4-.96-1.93 3.34 2.03 1.58a7.07 7.07 0 0 0 0 1.88l-2.03 1.58 1.93 3.34 2.4-.96c.49.38 1.03.7 1.62.94l.37 2.6h3.7l.37-2.6c.59-.24 1.13-.56 1.62-.94l2.4.96 1.93-3.34-2.03-1.58zM12 15.6A3.6 3.6 0 1 1 15.6 12 3.6 3.6 0 0 1 12 15.6z",
@@ -209,7 +209,7 @@ function closeDialog(){
   var s=document.getElementById("scrim");if(s)s.classList.remove("show");
 }
 function addLog(kind,what){
-  LOGS.unshift({who:"あなた（デモ）",tier:state.tier,kind:kind,what:what,when:"いま",demo:true});
+  LOGS.unshift({who:"あなた",tier:state.tier,kind:kind,what:what,when:"いま",demo:true});
   save();
 }
 
@@ -253,29 +253,29 @@ function chromeHtml(page){
   +'<a class="logo" href="'+BASE+'"><span class="logo-mark">'+icon(IC.shield)+'</span>'
   +'<span class="wordmark">Foamia <span>モデレーター</span><small>UI DEMO</small></span></a>'
   +'<div class="searchbar" id="searchbar"><label class="field">'+icon(IC.search,20)
-  +'<input type="search" id="globalSearch" placeholder="通報・メンバー・操作ログを検索（デモ）" aria-label="検索（デモ）" autocomplete="off">'
+  +'<input type="search" id="globalSearch" placeholder="通報、メンバー、操作ログを検索" aria-label="検索" autocomplete="off">'
   +'<kbd aria-hidden="true">/</kbd>'
   +'<button class="clear-btn" type="button" id="searchClear" aria-label="検索をクリア">'+icon(IC.close,18)+'</button>'
   +'</label><div class="suggest" id="suggest" role="listbox"></div></div>'
   +'<div class="top-actions">'
-  +'<button class="icon-btn" type="button" id="themeBtn" aria-label="ダークモード切り替え（デモ）"></button>'
-  +'<button class="icon-btn" type="button" aria-label="通知（デモ）" data-demo="未対応の通報が '+open+' 件あります（デモ）">'
+  +'<button class="icon-btn" type="button" id="themeBtn" aria-label="テーマを切り替え"></button>'
+  +'<button class="icon-btn" type="button" aria-label="通知" data-demo="未対応の通報が '+open+' 件あります">'
   +icon(IC.bell)+(open?'<span class="dot"></span>':"")+'</button>'
   +'<div class="menu-wrap"><button class="icon-btn" type="button" id="appsBtn" aria-label="Foamiaアプリ" aria-haspopup="true" aria-expanded="false">'+icon(IC.apps)+'</button>'
   +'<div class="menu" id="appsMenu" role="menu"><div class="apps-grid">'+apps+'</div></div></div>'
-  +'<div class="menu-wrap"><button class="avatar-btn" type="button" id="accountBtn" aria-label="アカウント（デモ）" aria-haspopup="true" aria-expanded="false"><span class="avatar">す</span></button>'
+  +'<div class="menu-wrap"><button class="avatar-btn" type="button" id="accountBtn" aria-label="アカウント" aria-haspopup="true" aria-expanded="false"><span class="avatar">す</span></button>'
   +'<div class="menu account-card" id="accountMenu" role="menu">'
   +'<div class="big-ava">す</div><div class="ac-name">すとばなな</div>'
-  +'<div class="ac-mail">デモアカウント</div>'
+  +'<div class="ac-mail">sutobanana</div>'
   +'<div class="ac-tier" id="accountTier"></div>'
-  +'<div class="menu-label" style="text-align:left">表示するTier（デモ）</div>'
+  +'<div class="menu-label" style="text-align:left">表示するTier</div>'
   +'<div class="segmented small" id="accountTierSwitch" role="group" aria-label="表示するTierを切り替え" style="display:flex"></div>'
   +'<div class="setting-row" style="border:0;padding:16px 2px 4px;text-align:left">'
-  +'<div class="grow"><div class="t" style="font-size:14px">/adminログイン状態（デモ）</div>'
+  +'<div class="grow"><div class="t" style="font-size:14px">/admin ログイン状態</div>'
   +'<div class="d">オンのときだけ Tier 810 が表示されます</div></div>'
-  +'<button class="switch" type="button" id="adminSwitch" role="switch" aria-checked="'+state.admin+'" aria-label="/adminログイン状態（デモ）"></button></div>'
+  +'<button class="switch" type="button" id="adminSwitch" role="switch" aria-checked="'+state.admin+'" aria-label="/admin ログイン状態"></button></div>'
   +'<div class="ac-actions"><a class="btn outline small" href="'+BASE+'/settings">'+icon(IC.settings,16)+'設定</a>'
-  +'<button class="btn outline small" type="button" data-demo="デモではログアウトしません">ログアウト</button></div>'
+  +'<button class="btn outline small" type="button" data-demo="デモのため、ログアウトしません">ログアウト</button></div>'
   +'</div></div>'
   +'</div></header>'
   +'<div class="scrim" id="drawerScrim"></div>';
@@ -290,9 +290,8 @@ function drawerHtml(page){
     +'<div class="drawer-label">制度</div>'
     +'<a href="'+BASE+'/permissions">'+icon(IC.shield)+'Tier 1 / 2 / 3</a>'
     +(state.admin?'<a href="'+BASE+'/permissions">'+icon(IC.admin)+'Tier 810（アドミン）</a>':"")
-    +'<div class="drawer-note"><b>UIデモです。</b><br>本番の権限・判定には組み込まれていません。'
-    +(state.admin?'<br><span class="admin-pill">/adminログイン中（デモ）</span>':"")
-    +'</div></nav>';
+    +(state.admin?'<div style="padding:12px 16px"><span class="admin-pill">/admin ログイン中</span></div>':"")
+    +'</nav>';
 }
 function bottomHtml(page){
   var open=openCount();
@@ -308,7 +307,7 @@ function overlaysHtml(){
   +'<div class="box"><div class="dlg-ic">'+icon(IC.warn,26)+'</div>'
   +'<h3 id="dialogTitle"></h3><p id="dialogText"></p>'
   +'<div class="row"><button type="button" class="btn text" id="dialogCancel">キャンセル</button>'
-  +'<button type="button" class="btn filled" id="dialogOk">実行する（デモ）</button></div></div></div>'
+  +'<button type="button" class="btn filled" id="dialogOk">実行する</button></div></div></div>'
   +'<div class="snackbar" id="snackbar" role="status" aria-live="polite"><span id="snackText"></span>'
   +'<button type="button" id="snackUndo" hidden>元に戻す</button></div>';
 }
@@ -332,8 +331,8 @@ function setAdmin(on){
   state.admin=!!on;
   if(!state.admin&&state.tier>=810)state.tier=3;
   save();
-  snack(on?"/adminログイン状態にしました。Tier 810 が表示されます（デモ）"
-          :"/admin未ログイン状態にしました。Tier 810 は表示されません（デモ）");
+  snack(on?"/adminログイン状態にしました。Tier 810 が表示されます"
+          :"/admin未ログイン状態にしました。Tier 810 は表示されません");
   setTimeout(function(){location.reload();},650);
 }
 
@@ -392,7 +391,7 @@ function renderStats(){
   var stats=[
    {ic:"red",icon:IC.flag,num:open,lbl:"未対応の通報",href:BASE+"/reports",delta:"<b class='bad'>重要度 高 "+REPORTS.filter(function(r){return r.status==='open'&&r.sev===3;}).length+"件</b> を含む"},
    {ic:"purple",icon:IC.esc,num:REPORTS.filter(function(r){return r.status==="esc";}).length,lbl:"エスカレーション中",href:BASE+"/reports",delta:"上位Tierの対応待ち"},
-   {ic:"green",icon:IC.done,num:REPORTS.filter(function(r){return r.status==="done";}).length,lbl:"対応済み（表示中）",href:BASE+"/reports",delta:"今日の対応 <b>9件</b>"},
+   {ic:"green",icon:IC.done,num:REPORTS.filter(function(r){return r.status==="done";}).length,lbl:"対応済み",href:BASE+"/reports",delta:"今日の対応 <b>9件</b>"},
    {ic:"amber",icon:IC.block,num:7,lbl:"制限中のユーザー",href:BASE+"/logs",delta:"ミュート 5人 ・ ブロック 2人"},
    {ic:"blue",icon:IC.people,num:PEOPLE.filter(function(p){return p.tier>0;}).length,lbl:"モデレーター",href:BASE+"/members",delta:state.admin?("Tier 810 が "+PEOPLE.filter(function(p){return p.tier===810;}).length+"人"):"Tier 1〜3 で対応中"},
    {ic:"sky",icon:IC.clock,num:"18分",lbl:"平均の初動",href:BASE+"/logs",delta:"昨日より <b>6分短縮</b>"}
@@ -484,7 +483,7 @@ function renderBulk(){
 function bulkAction(act){
   var ids=Object.keys(rp.picked).filter(function(k){return rp.picked[k];});
   if(!ids.length)return;
-  if(!can(1)){snack("Tier 1以上で使えます（デモ）");return;}
+  if(!can(1)){snack("Tier 1以上で使えます");return;}
   var prev={};
   ids.forEach(function(id){
     var r=REPORTS.filter(function(x){return x.id===id;})[0];
@@ -494,15 +493,15 @@ function bulkAction(act){
       state.reportOverrides[id]={status:r.status,assignee:r.assignee};}
   });
   rp.picked={};save();renderReports();
-  snack(ids.length+"件を"+(act==="done"?"対応済みにしました":"担当に割り当てました")+"（デモ）",function(){
+  snack(ids.length+"件を"+(act==="done"?"対応済みにしました":"担当に割り当てました")+"",function(){
     ids.forEach(function(id){
       var r=REPORTS.filter(function(x){return x.id===id;})[0];
       if(r&&prev[id]){r.status=prev[id].status;r.assignee=prev[id].assignee;
         state.reportOverrides[id]=prev[id];}
     });
-    save();renderReports();snack("元に戻しました（デモ）");
+    save();renderReports();snack("元に戻しました");
   });
-  addLog("対応","通報 "+ids.length+"件をまとめて"+(act==="done"?"対応済み":"担当割り当て")+"（デモ操作）");
+  addLog("対応","通報 "+ids.length+"件をまとめて"+(act==="done"?"対応済み":"担当割り当て")+"");
 }
 
 /* ---------- 通報詳細 ---------- */
@@ -512,7 +511,7 @@ function currentReport(){
 }
 function renderDetail(){
   var r=currentReport();
-  document.title="通報 "+r.id+" | Foamia モデレーター（デモ）";
+  document.title="通報 "+r.id+" | Foamia モデレーター";
   var crumb=document.getElementById("crumbId");if(crumb)crumb.textContent=r.id;
   var idx=REPORTS.indexOf(r);
   var prev=REPORTS[idx-1],next=REPORTS[idx+1];
@@ -537,8 +536,8 @@ function renderDetail(){
     +'</div></section>'
     +'<section class="card"><h2>通報の内容</h2><div class="context" style="margin-top:16px"><div class="ctx">'+esc(r.body)
     +'<div style="color:var(--on-variant);font-size:12.5px;margin-top:8px">通報理由：'+esc(r.reasons.join("・"))+'</div></div></div>'
-    +'<div class="text-field" style="margin-top:18px"><label for="noteArea">対応メモ（内部用・デモ）</label>'
-    +'<textarea id="noteArea" rows="3" placeholder="対応方針や引き継ぎを書く（デモでは保存されません）" '+(can(1)?"":"disabled")+'></textarea></div></section>'
+    +'<div class="text-field" style="margin-top:18px"><label for="noteArea">対応メモ</label>'
+    +'<textarea id="noteArea" rows="3" placeholder="対応方針や引き継ぎを入力" '+(can(1)?"":"disabled")+'></textarea></div></section>'
     +'<section class="card"><h2>対応</h2><p class="sub" style="margin-bottom:18px">いまは '+esc(tierOf(state.tier).name)+' として表示中です。押せない操作は上位Tierが必要です。</p>'
     +'<div class="actions">'
     +actionBtn("自分が担当する",1,"tonal","assign")
@@ -579,12 +578,12 @@ function doReportAction(act){
   if(act==="delete"||act==="mute"||act==="mute-long"||act==="block")r.status="done";
   state.reportOverrides[r.id]={status:r.status,assignee:r.assignee};
   save();renderDetail();
-  snack(labels[act]+"（デモ）",function(){
+  snack(labels[act]+"",function(){
     r.status=prev.status;r.assignee=prev.assignee;
     state.reportOverrides[r.id]=prev;save();renderDetail();
-    snack("元に戻しました（デモ）");
+    snack("元に戻しました");
   });
-  addLog(kinds[act],r.target+" への対応："+labels[act]+"（"+r.id+"・デモ操作）");
+  addLog(kinds[act],r.target+" への対応："+labels[act]+"（"+r.id+"）");
 }
 
 /* ---------- メンバー ---------- */
@@ -622,7 +621,7 @@ function renderMembers(){
       +'<td>'+(badge(p.tier)||'<span class="chip">非表示</span>')+'</td>'
       +'<td>'+esc(p.active)+'</td>'
       +'<td class="c">'+(p.tier>0?p.handled+"件":"—")+'</td>'
-      +'<td><div class="tier-select" role="group" aria-label="'+esc(p.name)+'のTierを変更（デモ）">'
+      +'<td><div class="tier-select" role="group" aria-label="'+esc(p.name)+'のTierを変更">'
       +visibleTiers().map(function(t){
         return '<button type="button" data-person="'+i+'" data-set-tier="'+t.id+'" aria-pressed="'+(p.tier===t.id)+'"'
           +(can(810)?"":" disabled")+'>'+(t.id===0?"なし":t.label)+'</button>';
@@ -655,20 +654,20 @@ function setPersonTier(i,id){
   var apply=function(){
     var prevTier=p.tier,prevMeta=p.meta;
     p.tier=id;
-    p.meta=id===0?"一般ユーザー":"アカウント付与 ・ いま（デモ）";
+    p.meta=id===0?"一般ユーザー":"アカウント付与 ・ いま";
     state.peopleTiers[p.name]=id;save();renderMembers();
-    snack(p.name+" を "+(id===0?"一般ユーザー":"Tier "+id)+" にしました（デモ）",function(){
+    snack(p.name+" を "+(id===0?"一般ユーザー":"Tier "+id)+" にしました",function(){
       p.tier=prevTier;p.meta=prevMeta;state.peopleTiers[p.name]=prevTier;save();renderMembers();
-      snack("元に戻しました（デモ）");
+      snack("元に戻しました");
     });
-    addLog("Tier変更",p.name+" のTierを "+(id===0?"剥奪":"Tier "+id+" に変更")+"（デモ操作）");
+    addLog("Tier変更",p.name+" のTierを "+(id===0?"剥奪":"Tier "+id+" に変更")+"");
   };
   if(id===810){
     confirmDialog("Tier 810（アドミン）を付与しますか？",
       p.name+" は全権限を持ち、Tierの付与・剥奪や管理設定もできるようになります。Tier 810 は /adminからログインしたとき限定で表示されます。（デモでは実際には付与されません）",apply);
   }else if(p.tier===810&&id===0){
     confirmDialog("アドミン権限を剥奪しますか？",
-      p.name+" のアドミン権限を剥奪します。Slack／Discord参加による管理者は、参加をやめるまで管理者のままです。（デモ）",apply);
+      p.name+" のアドミン権限を剥奪します。Slack／Discord参加による管理者は、参加をやめるまで管理者のままです。",apply);
   }else apply();
 }
 
@@ -818,10 +817,8 @@ function renderSettings(){
   }
   var admin=document.getElementById("settingsAdmin");
   if(admin)admin.innerHTML=
-    '<div class="spec-note">'+icon(IC.admin,22)+'<div><b>本番仕様：Tier 810 は /admin からログインしたとき限定で表示されます。</b>'
-    +'通常表示（admin未ログイン）では、Tier 810 のバッジ・選択肢・権限表の列は見えません。'
-    +'デモでは下のスイッチで adminログイン状態を切り替えて確認できます。</div></div>'
-    +switchRow("setAdmin",IC.shield,"/adminログイン状態（デモ）","オンのときだけ Tier 810 が表示されます",state.admin);
+    ''
+    +switchRow("setAdmin",IC.shield,"/admin ログイン状態","オンのときだけ Tier 810 が表示されます",state.admin);
   bindSettings();
 }
 function bindSettings(){
@@ -830,7 +827,7 @@ function bindSettings(){
     el.addEventListener("click",function(){
       state.settings[key]=!state.settings[key];save();
       el.setAttribute("aria-checked",String(state.settings[key]));
-      snack(label+"を"+(state.settings[key]?"オン":"オフ")+"にしました（デモ）");
+      snack(label+"を"+(state.settings[key]?"オン":"オフ")+"にしました");
     });
   }
   bindSwitch("setNotify","notify","新しい通報の通知");
@@ -848,14 +845,14 @@ function bindSettings(){
   document.querySelectorAll("[data-theme-mode]").forEach(function(b){
     b.addEventListener("click",function(){
       state.settings.theme=b.getAttribute("data-theme-mode");save();applyTheme();renderSettings();
-      snack("テーマを変更しました（デモ）");
+      snack("テーマを変更しました");
     });
   });
   document.querySelectorAll("[data-badge-pattern]").forEach(function(b){
     b.addEventListener("click",function(){
       state.settings.badgePattern=b.getAttribute("data-badge-pattern");
       state.pattern=state.settings.badgePattern;save();renderSettings();
-      snack("バッジ表示を変更しました（デモ）");
+      snack("バッジ表示を変更しました");
     });
   });
 }
@@ -932,7 +929,7 @@ function initChrome(){
     var dark=document.documentElement.getAttribute("data-theme")!=="dark";
     state.settings.theme=dark?"dark":"light";save();applyTheme();
     if(PAGE==="settings")renderSettings();
-    snack(dark?"ダークモードにしました（デモ）":"ライトモードにしました（デモ）");
+    snack(dark?"ダークモードにしました":"ライトモードにしました");
   });
   var adminSw=document.getElementById("adminSwitch");
   if(adminSw)adminSw.addEventListener("click",function(){setAdmin(!state.admin);});
@@ -1003,7 +1000,7 @@ function initEvents(){
     if(t.hasAttribute("data-bulk")){bulkAction(t.getAttribute("data-bulk"));return;}
     if(t.hasAttribute("data-set-current")){
       setCurrentTier(Number(t.getAttribute("data-set-current")));
-      snack(tierOf(state.tier).name+" の見え方に切り替えました（デモ）");
+      snack(tierOf(state.tier).name+" の見え方に切り替えました");
       return;
     }
     if(t.hasAttribute("data-cat")){rp.cat=t.getAttribute("data-cat");renderReports();return;}
@@ -1019,7 +1016,7 @@ function initEvents(){
       var act=t.getAttribute("data-act");
       var confirmText=t.getAttribute("data-confirm");
       if(confirmText){
-        confirmDialog("実行しますか？（デモ）",confirmText+" 実際の措置は行われません。",function(){doReportAction(act);});
+        confirmDialog("実行しますか？",confirmText+" 実際の措置は行われません。",function(){doReportAction(act);});
       }else doReportAction(act);
       return;
     }
@@ -1049,7 +1046,7 @@ function initEvents(){
     if(ev.key==="/"&&!/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)){
       ev.preventDefault();
       var s=document.getElementById("globalSearch");
-      if(s)s.focus();else snack("検索は画面上部から使えます（デモ）");
+      if(s)s.focus();else snack("検索は画面上部から使えます");
     }
   });
   /* リップル */

@@ -4,10 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
-<title>権限 | Foamia モデレーター（デモ）</title>
+<title>権限 | Foamia モデレーター</title>
 <meta name="description" content="Foamiaモデレーター制度UIデモの権限ページです。Tier 1 / 2 / 3 の権限マトリクスと、チャットでのバッジ表示パターンを確認できます。">
 <meta name="theme-color" content="#f0f4f9">
 <link rel="icon" href="/foamia-favicon.ico" sizes="48x48">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/demo/moderator/assets/demo.css">
 <script>try{var s=JSON.parse(sessionStorage.getItem("fmModDemoV2")||"{}");var m=(s.settings||{}).theme||"system";var d=m==="dark"||(m==="system"&&matchMedia("(prefers-color-scheme: dark)").matches);document.documentElement.setAttribute("data-theme",d?"dark":"light");}catch(e){}</script>
 </head>
@@ -17,14 +18,13 @@
 <div id="chromeDrawer"></div>
 <main>
 
-<div class="demo-note" role="note"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2 1 21h22L12 2zm1 14h-2v2h2v-2zm0-6h-2v5h2v-5z"/></svg><div><b>UIデモです。</b>本番の権限・判定には組み込まれていません。ボタンを押しても実際のミュート・削除・付与は行われず、この画面の中だけで表示が変わります。</div></div>
+<div class="demo-note" role="note">UIデモです。実際の措置は行われません。</div>
 <div class="page-head"><div class="grow">
 <nav class="crumbs" aria-label="パンくず"><a href="/demo/moderator">モデレーター</a><span class="sep">›</span><span>権限</span></nav>
 <h1>権限</h1>
-<p class="lead">Tierを切り替えると、そのTierで見える画面・押せる操作が変わります。権限の割り当ては案です。</p>
+<p class="lead">Tierごとにできる操作の一覧です。</p>
 </div></div>
-<div class="spec-note"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 1 3 5v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V5l-9-4z"/></svg>
-<div><b>本番仕様：Tier 810（アドミン）は /admin からログインしたとき限定で表示されます。</b>通常表示では Tier 810 のカード・バッジ・権限表の列は見えません。デモでは右上のアカウント、または設定ページのスイッチで adminログイン状態を切り替えて確認できます。</div></div>
+<div class="spec-note">Tier 810 は、/admin からログインしたときのみ表示されます。</div>
 <section class="card"><h2>モデレーター制度</h2>
 <p class="sub">Tierごとの役割です。</p>
 <div class="tier-cards" id="tierCards"></div></section>
