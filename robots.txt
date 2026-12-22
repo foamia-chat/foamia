@@ -13,6 +13,7 @@ Disallow: /offline
 Disallow: /blocks/addons
 Disallow: /blocks/preview
 Disallow: /py-sandbox
+Disallow: /demo
 
 User-agent: Bingbot
 Allow: /
@@ -26,5 +27,6 @@ Disallow: /offline
 Disallow: /blocks/addons
 Disallow: /blocks/preview
 Disallow: /py-sandbox
+Disallow: /demo
 
 Sitemap: https://foamia.web.app/sitemap.xml

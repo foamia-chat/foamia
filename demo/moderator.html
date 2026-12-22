@@ -1,0 +1,490 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>モデレーター UI デモ | Foamia</title>
+<meta name="description" content="Foamiaモデレーター制度（Tier 1 / 2 / 3 / 810）のUIデモページです。本番の権限には組み込まれていません。">
+<meta name="theme-color" content="#f0f4f9">
+<link rel="icon" href="/foamia-favicon.ico" sizes="48x48">
+<style>
+:root{
+  --surface:#f0f4f9; --surface-low:#f8fafd; --card:#ffffff;
+  --on-surface:#1f1f1f; --on-variant:#444746; --outline:#c4c7c5; --outline-soft:#e1e5ea;
+  --primary:#0b57d0; --primary-container:#d3e3fd; --on-primary-container:#041e49;
+  --secondary-container:#c2e7ff; --on-secondary-container:#001d35;
+  --tertiary-container:#e9defc; --on-tertiary-container:#1d192b;
+  --error:#b3261e; --error-container:#f9dedc; --on-error-container:#410e0b;
+  --green:#146c2e; --green-container:#c4eed0; --on-green-container:#072711;
+  --amber:#7a5901; --amber-container:#feefc3; --on-amber-container:#261900;
+  --shadow:0 1px 2px rgba(60,64,67,.18),0 2px 6px 2px rgba(60,64,67,.12);
+  --shadow-lg:0 4px 8px 3px rgba(60,64,67,.12),0 1px 3px rgba(60,64,67,.24);
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--surface);color:var(--on-surface);
+  font-family:"Google Sans","Google Sans Text",Roboto,"Noto Sans JP","Hiragino Sans",-apple-system,sans-serif;
+  -webkit-font-smoothing:antialiased}
+button{font:inherit;cursor:pointer;border:0;background:none;color:inherit}
+button:focus-visible,a:focus-visible,[tabindex]:focus-visible{outline:3px solid var(--primary-container);outline-offset:2px}
+svg{display:block;flex:none}
+
+/* ---------- Top app bar (recent Google style) ---------- */
+.topbar{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:16px;
+  padding:10px 20px;background:var(--surface)}
+.logo{display:flex;align-items:center;gap:12px;min-width:0}
+.logo-mark{width:40px;height:40px;border-radius:50%;background:var(--primary-container);
+  color:var(--on-primary-container);display:grid;place-items:center}
+.logo h1{font-size:20px;font-weight:500;margin:0;letter-spacing:.1px;white-space:nowrap}
+.logo h1 span{color:var(--on-variant);font-weight:400}
+.searchbar{flex:1;max-width:640px;margin:0 auto;display:flex;align-items:center;gap:12px;
+  background:var(--surface-low);border-radius:999px;padding:0 20px;height:48px;color:var(--on-variant);
+  box-shadow:0 1px 1px rgba(60,64,67,.12)}
+.searchbar input{flex:1;border:0;background:none;font:inherit;font-size:15px;color:var(--on-surface);outline:none;min-width:0}
+.top-actions{display:flex;align-items:center;gap:8px;margin-left:auto}
+.icon-btn{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;color:var(--on-variant)}
+.icon-btn:hover{background:rgba(68,71,70,.09)}
+.avatar{width:36px;height:36px;border-radius:50%;background:var(--primary);color:#fff;
+  display:grid;place-items:center;font-size:15px;font-weight:500}
+
+/* ---------- Layout: nav rail + content ---------- */
+.layout{display:flex;gap:8px;max-width:1440px;margin:0 auto;padding:0 16px 48px}
+.rail{width:88px;flex:none;display:flex;flex-direction:column;align-items:center;gap:6px;padding-top:8px}
+.rail a{display:flex;flex-direction:column;align-items:center;gap:5px;width:76px;padding:4px 0 6px;
+  color:var(--on-variant);text-decoration:none;font-size:12px;font-weight:500;border-radius:16px}
+.rail a .pill{width:56px;height:32px;border-radius:999px;display:grid;place-items:center;transition:background .18s}
+.rail a:hover .pill{background:rgba(68,71,70,.09)}
+.rail a.active{color:var(--on-surface)}
+.rail a.active .pill{background:var(--secondary-container);color:var(--on-secondary-container)}
+main{flex:1;min-width:0;display:flex;flex-direction:column;gap:20px;padding-top:8px}
+.card{background:var(--card);border-radius:28px;padding:28px}
+.card h2{margin:0 0 6px;font-size:22px;font-weight:500}
+.card .sub{margin:0;color:var(--on-variant);font-size:14px;line-height:1.65}
+.demo-note{display:flex;gap:12px;align-items:flex-start;background:var(--amber-container);
+  color:var(--on-amber-container);border-radius:24px;padding:16px 20px;font-size:14px;line-height:1.65}
+.demo-note b{font-weight:600}
+
+/* ---------- Tier switcher: segmented buttons ---------- */
+.segmented{display:inline-flex;flex-wrap:wrap;background:var(--surface-low);
+  border:1px solid var(--outline);border-radius:999px;padding:0;overflow:hidden;margin-top:20px}
+.segmented button{padding:10px 20px;font-size:14px;font-weight:500;color:var(--on-variant);
+  display:flex;align-items:center;gap:8px;border-right:1px solid var(--outline);transition:background .15s}
+.segmented button:last-child{border-right:0}
+.segmented button:hover{background:rgba(68,71,70,.07)}
+.segmented button[aria-pressed="true"]{background:var(--secondary-container);color:var(--on-secondary-container)}
+.segmented .check{display:none}
+.segmented button[aria-pressed="true"] .check{display:block}
+.current-tier{display:flex;flex-wrap:wrap;align-items:center;gap:14px;margin-top:22px;
+  background:var(--surface-low);border-radius:24px;padding:18px 22px}
+.current-tier .who{font-size:15px}
+.current-tier .who b{font-weight:600}
+.current-tier .desc{color:var(--on-variant);font-size:13.5px;line-height:1.6;flex:1;min-width:220px}
+
+/* ---------- Tier badges ---------- */
+.badge{display:inline-flex;align-items:center;gap:5px;border-radius:999px;
+  padding:3px 11px 3px 8px;font-size:12px;font-weight:600;letter-spacing:.2px;vertical-align:middle;white-space:nowrap}
+.badge svg{width:14px;height:14px}
+.badge.t1{background:var(--green-container);color:var(--on-green-container)}
+.badge.t2{background:var(--primary-container);color:var(--on-primary-container)}
+.badge.t3{background:var(--tertiary-container);color:var(--on-tertiary-container)}
+.badge.t810{background:linear-gradient(100deg,#f9dedc,#feefc3);color:#5f2120}
+.badge.none{background:#e9eef6;color:var(--on-variant)}
+.badge.big{font-size:14px;padding:6px 16px 6px 12px}
+.badge.big svg{width:17px;height:17px}
+
+/* ---------- Permission matrix ---------- */
+.matrix-wrap{overflow-x:auto;margin-top:18px}
+table.matrix{border-collapse:separate;border-spacing:0;width:100%;min-width:640px;font-size:14px}
+.matrix th,.matrix td{padding:13px 16px;text-align:left;border-bottom:1px solid var(--outline-soft)}
+.matrix thead th{font-weight:600;color:var(--on-variant);font-size:13px}
+.matrix tbody tr:last-child td{border-bottom:0}
+.matrix td.c,.matrix th.c{text-align:center;width:104px}
+.matrix tr.hl td{background:var(--surface-low)}
+.matrix .yes{color:var(--green);display:inline-grid;place-items:center}
+.matrix .no{color:var(--outline);display:inline-grid;place-items:center}
+.matrix .op{font-weight:500}
+.matrix .op small{display:block;color:var(--on-variant);font-weight:400;font-size:12.5px;margin-top:2px}
+
+/* ---------- Report queue ---------- */
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:16px;margin-top:20px}
+.report{background:var(--surface-low);border-radius:24px;padding:20px;display:flex;flex-direction:column;gap:12px}
+.report .head{display:flex;align-items:center;gap:10px}
+.report .head .ava{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;
+  font-weight:600;font-size:15px;color:#fff;flex:none}
+.report .name{font-weight:600;font-size:14.5px}
+.report .meta{color:var(--on-variant);font-size:12.5px}
+.chip{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--outline);
+  border-radius:8px;padding:4px 10px;font-size:12.5px;font-weight:500;color:var(--on-variant);width:fit-content}
+.chip.warn{border-color:#e8c468;background:#fef7e0;color:#7a5901}
+.chip.danger{border-color:#f2b8b5;background:#fce8e6;color:#a50e0e}
+.report .body{font-size:14px;line-height:1.65;background:#fff;border-radius:16px;padding:14px 16px}
+.report .reason{font-size:13px;color:var(--on-variant);line-height:1.6}
+.actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:auto}
+.btn{display:inline-flex;align-items:center;gap:7px;border-radius:999px;padding:9px 18px;
+  font-size:13.5px;font-weight:600;transition:background .15s,box-shadow .15s}
+.btn svg{width:16px;height:16px}
+.btn.filled{background:var(--primary);color:#fff}
+.btn.filled:hover{box-shadow:var(--shadow)}
+.btn.tonal{background:var(--secondary-container);color:var(--on-secondary-container)}
+.btn.tonal:hover{box-shadow:var(--shadow)}
+.btn.outline{border:1px solid var(--outline);color:var(--primary)}
+.btn.outline:hover{background:rgba(11,87,208,.06)}
+.btn.danger-tonal{background:var(--error-container);color:var(--on-error-container)}
+.btn[disabled]{background:#e9eef6;color:#9aa0a6;cursor:not-allowed;box-shadow:none;border-color:transparent}
+.lock-note{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--on-variant)}
+.lock-note svg{width:14px;height:14px}
+
+/* ---------- Chat preview ---------- */
+.chat{background:var(--surface-low);border-radius:24px;padding:22px;margin-top:20px;
+  display:flex;flex-direction:column;gap:18px}
+.msg{display:flex;gap:12px}
+.msg .ava{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;
+  font-weight:600;font-size:15px;color:#fff;flex:none}
+.msg .line{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.msg .name{font-weight:600;font-size:14.5px}
+.msg .time{color:var(--on-variant);font-size:12px}
+.msg .text{font-size:14.5px;line-height:1.65;margin-top:3px}
+.msg.system .text{color:var(--on-variant);font-size:13.5px}
+
+/* ---------- Roster ---------- */
+.roster{display:flex;flex-direction:column;margin-top:8px}
+.person{display:flex;align-items:center;gap:14px;padding:16px 4px;border-bottom:1px solid var(--outline-soft);flex-wrap:wrap}
+.person:last-child{border-bottom:0}
+.person .ava{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;
+  font-weight:600;color:#fff;flex:none}
+.person .info{flex:1;min-width:160px}
+.person .name{font-weight:600;font-size:15px;display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+.person .meta{color:var(--on-variant);font-size:12.5px;margin-top:2px}
+.tier-select{display:flex;gap:6px;flex-wrap:wrap}
+.tier-select button{border:1px solid var(--outline);border-radius:999px;padding:7px 14px;
+  font-size:13px;font-weight:600;color:var(--on-variant)}
+.tier-select button:hover{background:rgba(68,71,70,.07)}
+.tier-select button[aria-pressed="true"]{background:var(--primary);border-color:var(--primary);color:#fff}
+.tier-select button[disabled]{opacity:.45;cursor:not-allowed}
+
+/* ---------- Audit log ---------- */
+.log{display:flex;flex-direction:column;margin-top:8px}
+.log-row{display:flex;gap:14px;padding:14px 4px;border-bottom:1px solid var(--outline-soft);align-items:flex-start}
+.log-row:last-child{border-bottom:0}
+.log-row .dot{width:36px;height:36px;border-radius:50%;background:var(--surface-low);
+  display:grid;place-items:center;color:var(--on-variant);flex:none}
+.log-row .what{font-size:14px;line-height:1.6}
+.log-row .when{color:var(--on-variant);font-size:12.5px;margin-top:1px}
+
+/* ---------- Snackbar ---------- */
+.snackbar{position:fixed;left:50%;bottom:28px;transform:translate(-50%,90px);z-index:50;
+  background:#303030;color:#e8eaed;border-radius:14px;padding:14px 20px;font-size:14px;
+  box-shadow:var(--shadow-lg);transition:transform .28s cubic-bezier(.2,0,0,1);max-width:min(92vw,560px)}
+.snackbar.show{transform:translate(-50%,0)}
+footer{color:var(--on-variant);font-size:12.5px;text-align:center;padding:8px 16px 0;line-height:1.7}
+
+@media (max-width:760px){
+  .rail{display:none}
+  .searchbar{display:none}
+  .layout{padding:0 12px 40px}
+  .card{padding:22px 18px;border-radius:24px}
+  .segmented{display:flex;width:100%}
+  .segmented button{flex:1;justify-content:center;padding:10px 6px}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="logo">
+    <div class="logo-mark" aria-hidden="true">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M12 1 3 5v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V5l-9-4zm-2 16-4-4 1.41-1.41L10 14.17l6.59-6.59L18 9l-8 8z"/></svg>
+    </div>
+    <h1>Foamia <span>モデレーター</span></h1>
+  </div>
+  <label class="searchbar">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M15.5 14h-.79l-.28-.27a6.5 6.5 0 1 0-.7.7l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0A4.5 4.5 0 1 1 14 9.5 4.5 4.5 0 0 1 9.5 14z"/></svg>
+    <input type="search" placeholder="通報・ユーザー・操作ログを検索（デモ）" aria-label="検索（デモ）">
+  </label>
+  <div class="top-actions">
+    <button class="icon-btn" type="button" aria-label="ヘルプ（デモ）" data-demo="ヘルプはデモでは開きません">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 1 0 10 10A10 10 0 0 0 12 2zm1 17h-2v-2h2zm2.07-7.75-.9.92A3.99 3.99 0 0 0 13 15h-2v-.5a3.5 3.5 0 0 1 1.17-2.83l1.24-1.26A1.996 1.996 0 1 0 10 9H8a4 4 0 1 1 8 0 3.21 3.21 0 0 1-.93 2.25z"/></svg>
+    </button>
+    <div class="avatar" aria-hidden="true">す</div>
+  </div>
+</header>
+
+<div class="layout">
+  <nav class="rail" aria-label="モデレーター">
+    <a href="#overview" class="active"><span class="pill"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M3 13h8V3H3v10zm0 8h8v-6H3v6zm10 0h8V11h-8v10zm0-18v6h8V3h-8z"/></svg></span>概要</a>
+    <a href="#reports"><span class="pill"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M14.4 6 14 4H5v17h2v-7h5.6l.4 2h7V6h-5.6z"/></svg></span>通報</a>
+    <a href="#chat"><span class="pill"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M20 2H4a2 2 0 0 0-2 2v18l4-4h14a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2z"/></svg></span>表示</a>
+    <a href="#roster"><span class="pill"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M16 11a4 4 0 1 0-4-4 4 4 0 0 0 4 4zm-8 0a4 4 0 1 0-1.34-7.76A6 6 0 0 1 8 7a6 6 0 0 1-1.34 3.76A4 4 0 0 0 8 11zm8 2c-2.67 0-8 1.34-8 4v3h16v-3c0-2.66-5.33-4-8-4zm-10.36.41C4.41 13.78 0 15.06 0 17v3h6v-3a5.2 5.2 0 0 1 1.64-3.59z" transform="translate(0 0)"/></svg></span>メンバー</a>
+    <a href="#log"><span class="pill"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M13 3a9 9 0 1 0 9 9h-2a7 7 0 1 1-7-7v3l5-4-5-4v3zm-1 5v5l4.28 2.54.72-1.21-3.5-2.08V8H12z"/></svg></span>ログ</a>
+  </nav>
+
+  <main>
+    <div class="demo-note" role="note">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2 1 21h22L12 2zm1 14h-2v2h2v-2zm0-6h-2v5h2v-5z"/></svg>
+      <div><b>UIデモです。</b>本番の権限・判定には組み込まれていません。ボタンを押しても実際のミュート・削除・付与は行われず、この画面の中だけで表示が変わります。</div>
+    </div>
+
+    <section class="card" id="overview">
+      <h2>モデレーター制度</h2>
+      <p class="sub">Tierを切り替えると、そのTierで見える画面・押せる操作が変わります。権限の割り当ては案です。</p>
+
+      <div class="segmented" role="group" aria-label="表示するTierを切り替え" id="tierSwitch"></div>
+
+      <div class="current-tier">
+        <span id="currentBadge"></span>
+        <div class="who"><b id="currentName"></b></div>
+        <div class="desc" id="currentDesc"></div>
+      </div>
+
+      <div class="matrix-wrap">
+        <table class="matrix" aria-label="Tierごとの権限">
+          <thead><tr id="matrixHead"></tr></thead>
+          <tbody id="matrixBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="card" id="reports">
+      <h2>通報キュー</h2>
+      <p class="sub">Tierによって押せるボタンが変わります。押せない操作は理由付きで無効化されます。</p>
+      <div class="grid" id="reportGrid"></div>
+    </section>
+
+    <section class="card" id="chat">
+      <h2>チャットでの表示</h2>
+      <p class="sub">名前の横にTierバッジが付きます。認証マークとは別に、モデレーターであることが分かる表示です。</p>
+      <div class="chat" id="chatPreview"></div>
+    </section>
+
+    <section class="card" id="roster">
+      <h2>モデレーター一覧</h2>
+      <p class="sub">Tierの付与・変更・剥奪はアドミン（Tier 810）だけができます。Slack／Discord参加による既存管理者はTier 810として扱います。</p>
+      <div class="roster" id="rosterList"></div>
+    </section>
+
+    <section class="card" id="log">
+      <h2>操作ログ</h2>
+      <p class="sub">誰が・いつ・何をしたかを記録します。デモ操作もここに追記されます。</p>
+      <div class="log" id="logList"></div>
+    </section>
+
+    <footer>Foamia モデレーター UI デモ（/demo/moderator）<br>本番組み込みは確認後です。</footer>
+  </main>
+</div>
+
+<div class="snackbar" id="snackbar" role="status" aria-live="polite"></div>
+
+<script>
+"use strict";
+var SHIELD='<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 1 3 5v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V5l-9-4z"/></svg>';
+var CHECK='<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M9 16.17 4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg>';
+var LOCK='<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M18 8h-1V6a5 5 0 0 0-10 0v2H6a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V10a2 2 0 0 0-2-2zm-6 9a2 2 0 1 1 2-2 2 2 0 0 1-2 2zm3.1-9H8.9V6a3.1 3.1 0 0 1 6.2 0v2z"/></svg>';
+
+var TIERS=[
+ {id:0,   label:"一般",        name:"一般ユーザー",       cls:"none", desc:"モデレーター権限なし。通報キューや管理操作は見えません。"},
+ {id:1,   label:"Tier 1",      name:"Tier 1 モデレーター", cls:"t1",   desc:"通報の確認と一次対応。対応済み・エスカレーションができます。"},
+ {id:2,   label:"Tier 2",      name:"Tier 2 モデレーター", cls:"t2",   desc:"投稿削除と短時間ミュートまで対応できます。"},
+ {id:3,   label:"Tier 3",      name:"Tier 3 モデレーター", cls:"t3",   desc:"ブロック・長期制限と制限解除まで対応できます。"},
+ {id:810, label:"Tier 810",    name:"アドミン（Tier 810）",cls:"t810", desc:"全権限。Tierの付与・剥奪、管理設定、すべてのログ閲覧ができます。"}
+];
+var PERMS=[
+ {op:"通報の確認",        sub:"通報キュー・対象投稿の閲覧",        min:1},
+ {op:"対応済み／エスカレーション", sub:"一次対応の記録、上位Tierへの引き継ぎ", min:1},
+ {op:"投稿の削除",        sub:"システム削除として表示",              min:2},
+ {op:"ミュート",          sub:"短時間の投稿制限",                    min:2},
+ {op:"ブロック／長期制限", sub:"無期限を含む重い制限",               min:3},
+ {op:"制限の解除",        sub:"ミュート・ブロックの取り消し",        min:3},
+ {op:"Tierの付与・剥奪",  sub:"モデレーターの任命と解任",            min:810},
+ {op:"管理設定・全ログ",  sub:"メンテナンス、エラー対応、監査ログ",  min:810}
+];
+var REPORTS=[
+ {name:"あかり", color:"#e8710a", meta:"general ・ 12分前", chip:"warn", chipText:"荒らしの疑い",
+  body:"同じ文を何回も貼ってる人がいます。ルームが流れちゃって会話できないです。",
+  reason:"通報理由：連投・スパム（通報 3件）"},
+ {name:"そら", color:"#9334e6", meta:"study ・ 34分前", chip:"danger", chipText:"不適切な画像",
+  body:"画像が安全確認で止まったあとも、名前を変えて投稿を続けているみたいです。",
+  reason:"通報理由：不適切画像・制限回避の疑い（通報 5件）"},
+ {name:"みなと", color:"#188038", meta:"game ・ 1時間前", chip:"", chipText:"なりすまし",
+  body:"運営っぽい名前で「パスワードを教えて」と言ってる人がいました。",
+  reason:"通報理由：なりすまし・個人情報の聞き出し（通報 2件）"}
+];
+var PEOPLE=[
+ {name:"すとばなな", color:"#0b57d0", tier:810, meta:"Slack参加による管理者"},
+ {name:"ふぉあみあ", color:"#e8710a", tier:810, meta:"Slack参加による管理者"},
+ {name:"れん",       color:"#188038", tier:3,   meta:"アカウント付与 ・ 2026-12-20"},
+ {name:"ゆき",       color:"#9334e6", tier:2,   meta:"アカウント付与 ・ 2026-12-18"},
+ {name:"はる",       color:"#b3261e", tier:1,   meta:"アカウント付与 ・ 2026-12-15"},
+ {name:"かい",       color:"#5f6368", tier:0,   meta:"一般ユーザー"}
+];
+var CHAT=[
+ {name:"はる", color:"#b3261e", tier:1, time:"21:02", text:"通報ありがとうございます。確認しますね。"},
+ {name:"ゆき", color:"#9334e6", tier:2, time:"21:03", text:"連投の投稿は削除しました。少し様子を見ます。"},
+ {name:"れん", color:"#188038", tier:3, time:"21:05", text:"制限回避が続いたのでブロックしました。異議があればフォームからどうぞ。"},
+ {name:"すとばなな", color:"#0b57d0", tier:810, time:"21:06", text:"対応ありがとう。ログは管理側で確認できるようにしてあります。"},
+ {name:"かい", color:"#5f6368", tier:0, time:"21:07", text:"ありがとうございます！助かりました。"}
+];
+var LOGS=[
+ {who:"れん", tier:3, what:"ユーザーをブロック（制限回避）", when:"2026-12-22 21:05"},
+ {who:"ゆき", tier:2, what:"投稿を削除（連投）", when:"2026-12-22 21:03"},
+ {who:"はる", tier:1, what:"通報をTier 2へエスカレーション", when:"2026-12-22 21:02"},
+ {who:"すとばなな", tier:810, what:"はる に Tier 1 を付与", when:"2026-12-15 19:40"}
+];
+
+var current=810;
+function tierOf(id){for(var i=0;i<TIERS.length;i++)if(TIERS[i].id===id)return TIERS[i];return TIERS[0];}
+function can(min){return current>=min;}
+function badge(id,big){
+  var t=tierOf(id);
+  if(id===0)return '<span class="badge none'+(big?" big":"")+'">一般</span>';
+  return '<span class="badge '+t.cls+(big?" big":"")+'">'+SHIELD+(id===810?"Tier 810":t.label)+'</span>';
+}
+function esc(s){return String(s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
+var snackTimer=null;
+function snack(msg){
+  var el=document.getElementById("snackbar");
+  el.textContent=msg;el.classList.add("show");
+  clearTimeout(snackTimer);
+  snackTimer=setTimeout(function(){el.classList.remove("show");},3400);
+}
+function addLog(what){
+  LOGS.unshift({who:"あなた（デモ）",tier:current,what:what,when:"いま"});
+  renderLog();
+}
+
+function renderSwitch(){
+  var html="";
+  TIERS.forEach(function(t){
+    html+='<button type="button" data-tier="'+t.id+'" aria-pressed="'+(current===t.id)+'">'
+      +'<span class="check">'+CHECK+'</span>'+esc(t.label)+'</button>';
+  });
+  document.getElementById("tierSwitch").innerHTML=html;
+}
+function renderCurrent(){
+  var t=tierOf(current);
+  document.getElementById("currentBadge").innerHTML=badge(current,true);
+  document.getElementById("currentName").textContent=t.name+" として表示中";
+  document.getElementById("currentDesc").textContent=t.desc;
+}
+function renderMatrix(){
+  var head='<th>操作</th>';
+  TIERS.slice(1).forEach(function(t){
+    head+='<th class="c">'+badge(t.id)+'</th>';
+  });
+  document.getElementById("matrixHead").innerHTML=head;
+  var html="";
+  PERMS.forEach(function(p){
+    html+='<tr'+(can(p.min)?' class="hl"':"")+'>'
+      +'<td><span class="op">'+esc(p.op)+'<small>'+esc(p.sub)+'</small></span></td>';
+    TIERS.slice(1).forEach(function(t){
+      html+='<td class="c">'+(t.id>=p.min
+        ?'<span class="yes" aria-label="可能">'+CHECK+'</span>'
+        :'<span class="no" aria-label="不可">—</span>')+'</td>';
+    });
+    html+="</tr>";
+  });
+  document.getElementById("matrixBody").innerHTML=html;
+}
+function actionBtn(label,min,cls,act){
+  var ok=can(min);
+  return '<button type="button" class="btn '+cls+'" data-act="'+esc(act)+'" data-min="'+min+'"'
+    +(ok?"":" disabled")+' aria-disabled="'+(!ok)+'">'+esc(label)+'</button>';
+}
+function renderReports(){
+  var html="";
+  REPORTS.forEach(function(r,i){
+    html+='<article class="report">'
+      +'<div class="head"><div class="ava" style="background:'+r.color+'">'+esc(r.name[0])+'</div>'
+      +'<div><div class="name">'+esc(r.name)+'</div><div class="meta">'+esc(r.meta)+'</div></div></div>'
+      +'<span class="chip '+r.chip+'">'+esc(r.chipText)+'</span>'
+      +'<div class="body">'+esc(r.body)+'</div>'
+      +'<div class="reason">'+esc(r.reason)+'</div>'
+      +'<div class="actions">'
+      +actionBtn("対応済みにする",1,"tonal","通報を対応済みにしました（デモ）")
+      +actionBtn("エスカレーション",1,"outline","上位Tierへエスカレーションしました（デモ）")
+      +actionBtn("投稿を削除",2,"outline","投稿を削除しました（デモ）")
+      +actionBtn("ミュート",2,"outline","ミュートしました（デモ）")
+      +actionBtn("ブロック",3,"danger-tonal","ブロックしました（デモ）")
+      +'</div>';
+    if(!can(3)){
+      var need=current<1?"Tier 1":(current<2?"Tier 2":"Tier 3");
+      html+='<div class="lock-note">'+LOCK+'<span>'+need+'以上で使える操作があります</span></div>';
+    }
+    html+="</article>";
+  });
+  document.getElementById("reportGrid").innerHTML=html;
+}
+function renderChat(){
+  var html="";
+  CHAT.forEach(function(m){
+    html+='<div class="msg"><div class="ava" style="background:'+m.color+'">'+esc(m.name[0])+'</div>'
+      +'<div><div class="line"><span class="name">'+esc(m.name)+'</span>'
+      +(m.tier?badge(m.tier):"")
+      +'<span class="time">'+esc(m.time)+'</span></div>'
+      +'<div class="text">'+esc(m.text)+'</div></div></div>';
+  });
+  document.getElementById("chatPreview").innerHTML=html;
+}
+function renderRoster(){
+  var html="";
+  PEOPLE.forEach(function(p,i){
+    html+='<div class="person"><div class="ava" style="background:'+p.color+'">'+esc(p.name[0])+'</div>'
+      +'<div class="info"><div class="name">'+esc(p.name)+(p.tier?badge(p.tier):badge(0))+'</div>'
+      +'<div class="meta">'+esc(p.meta)+'</div></div>'
+      +'<div class="tier-select" role="group" aria-label="'+esc(p.name)+'のTierを変更（デモ）">';
+    [0,1,2,3,810].forEach(function(id){
+      html+='<button type="button" data-person="'+i+'" data-set-tier="'+id+'" aria-pressed="'+(p.tier===id)+'"'
+        +(can(810)?"":" disabled")+'>'+(id===0?"なし":"Tier "+id)+'</button>';
+    });
+    html+="</div></div>";
+  });
+  if(!can(810)){
+    html+='<div class="lock-note" style="padding-top:14px">'+LOCK+'<span>Tierの付与・剥奪はアドミン（Tier 810）だけができます</span></div>';
+  }
+  document.getElementById("rosterList").innerHTML=html;
+}
+function renderLog(){
+  var html="";
+  LOGS.forEach(function(l){
+    html+='<div class="log-row"><div class="dot">'+SHIELD.replace("<svg",'<svg width="18" height="18"')+'</div>'
+      +'<div><div class="what"><b>'+esc(l.who)+'</b> '+(l.tier?badge(l.tier):"")+' '+esc(l.what)+'</div>'
+      +'<div class="when">'+esc(l.when)+'</div></div></div>';
+  });
+  document.getElementById("logList").innerHTML=html;
+}
+function renderAll(){
+  renderSwitch();renderCurrent();renderMatrix();renderReports();renderChat();renderRoster();renderLog();
+}
+document.addEventListener("click",function(ev){
+  var t=ev.target.closest("[data-tier],[data-act],[data-set-tier],[data-demo]");
+  if(!t)return;
+  if(t.hasAttribute("data-demo")){snack(t.getAttribute("data-demo"));return;}
+  if(t.hasAttribute("data-tier")){
+    current=Number(t.getAttribute("data-tier"));
+    renderAll();
+    snack(tierOf(current).name+" の見え方に切り替えました（デモ）");
+    return;
+  }
+  if(t.hasAttribute("data-act")){
+    if(t.disabled)return;
+    snack(t.getAttribute("data-act"));
+    addLog(t.textContent.trim()+"（デモ操作）");
+    return;
+  }
+  if(t.hasAttribute("data-set-tier")){
+    if(t.disabled)return;
+    var p=PEOPLE[Number(t.getAttribute("data-person"))];
+    var id=Number(t.getAttribute("data-set-tier"));
+    if(p.tier===id)return;
+    p.tier=id;
+    p.meta=id===0?"一般ユーザー":"アカウント付与 ・ いま（デモ）";
+    renderRoster();
+    snack(p.name+" を "+(id===0?"一般ユーザー":"Tier "+id)+" にしました（デモ）");
+    addLog(p.name+" のTierを "+(id===0?"剥奪":"Tier "+id+" に変更")+"（デモ操作）");
+  }
+});
+renderAll();
+</script>
+</body>
+</html>

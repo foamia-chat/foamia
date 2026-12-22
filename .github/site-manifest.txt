@@ -144,6 +144,7 @@ changelog.html
 contact.html
 cookies.html
 credits.html
+demo/moderator.html
 diag.html
 faq.html
 favicon.ico
