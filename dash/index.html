@@ -7,6 +7,7 @@
 <title>概要 | Foamia モデレーター</title>
 <meta name="description" content="Foamiaモデレーターの概要ページです。未対応の通報と最近の対応状況を確認できます。モデレーター専用です。">
 <meta name="theme-color" content="#f0f4f9">
+<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#131314">
 <link rel="icon" href="/foamia-favicon.ico" sizes="48x48">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/dash/assets/dash.css">
@@ -41,6 +42,14 @@
 <p class="sub">モデレーターの対応の記録です。</p></div>
 <a class="btn text small" href="/dash/logs">すべて見る</a></div>
 <div class="log" id="recentActivity"></div></section>
+</div>
+<div class="grid-2eq">
+<section class="card"><h2>対応の統計</h2>
+<p class="sub">直近7日間の対応状況です。</p>
+<div id="statsCardBody"><p class="sub" style="margin-top:12px">読み込み中…</p></div></section>
+<section class="card"><h2>ルームの状況</h2>
+<p class="sub">未対応の通報が多い順です。</p>
+<div id="roomsCardBody"><p class="sub" style="margin-top:12px">読み込み中…</p></div></section>
 </div>
 <section class="card"><div class="card-head"><div class="grow"><h2>優先対応</h2>
 <p class="sub">エスカレーション中の通報と、未対応の新しい通報です。</p></div>

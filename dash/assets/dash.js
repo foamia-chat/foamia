@@ -25,7 +25,7 @@ var API = (typeof window.FOAMIA_CHAT_WORKER_BASE === "string" && window.FOAMIA_C
   }
 })();
 function adminToken() { try { return sessionStorage.getItem("fc-admin-session") || ""; } catch (e) { return ""; } }
-/* ログイン証明の取得 (9.1.9.165)。
+/* ログイン証明の取得 (9.1.9.166)。
    本家 (foamia.web.app) のチャットログインは Firebase Auth で、証明はチャット画面の
    メモリ内にしか無い。localStorage の foamia-bridge-session はミラーでポップアップ
    経由で受け取った証明の保存先なので、本家では空のままになり、Tierを付けても
@@ -219,6 +219,8 @@ var PERM_GROUPS = [
     { op: "却下／未対応に戻す", sub: "他者の対応を覆す操作", min: 2 },
     { op: "エスカレーション", sub: "上位Tierへの引き継ぎ", min: 1 },
     { op: "担当の割り当て", sub: "自分が担当する／担当を外す", min: 1 },
+    { op: "自分の担当・担当なしの絞り込み", sub: "通報キューを担当状況で絞り込む", min: 1 },
+    { op: "一括担当・エスカレーション", sub: "選択した通報をまとめて担当／エスカレーション／対応済み", min: 1 },
     { op: "対応メモ", sub: "通報ごとの内部メモ（一般には表示されません）", min: 1 } ] },
   { group: "投稿・ユーザーへの措置", perms: [
     { op: "投稿の削除", sub: "システム削除として表示されます", min: 2 },
@@ -228,9 +230,13 @@ var PERM_GROUPS = [
     { op: "制限の解除", sub: "ミュート・ブロックの取り消し", min: 3 },
     { op: "同一作者の投稿を一括削除", sub: "荒らし投稿をまとめてシステム削除", min: 3 },
     { op: "投稿検索・ユーザー検索", sub: "キーワード/作者/公開IDで調査、所在確認", min: 3 },
-    { op: "利用制限の一覧", sub: "ミュート・ブロック中の全ユーザーを確認して解除", min: 3 } ] },
+    { op: "ユーザー詳細の閲覧", sub: "対象ユーザーの投稿・通報・措置の履歴と所在（公開ID検索も）", min: 2 },
+    { op: "利用制限の一覧", sub: "ミュート・ブロック中のユーザーを確認（解除はTier 3）", min: 2 } ] },
   { group: "運営", perms: [
     { op: "メンバー一覧・操作ログの閲覧", sub: "モデレーター一覧と対応の記録（Tier 3は最新1000件）", min: 1 },
+    { op: "対応の統計・ルームの状況", sub: "概要ページの平均対応時間・理由別集計とルーム別の未対応数", min: 1 },
+    { op: "定型文の利用・キーワード監視の確認", sub: "定型文をメモへ挿入／コピー、監視ワードの24時間ヒット数", min: 1 },
+    { op: "定型文・キーワード監視の編集", sub: "定型文と監視ワードの追加・編集・削除", min: 3 },
     { op: "通報の全件寄り閲覧・一括対応", sub: "最新300件の閲覧と未対応の一括対応済み/却下", min: 3 },
     { op: "NGワードの編集", sub: "禁止ワード一覧の追加・削除", min: 3 },
     { op: "ピン留めの設定・解除", sub: "ルームの固定表示", min: 3 },
@@ -255,6 +261,19 @@ var ACTION_LABELS = {
   "report.assign": "通報の担当になりました",
   "report.unassign": "通報の担当を外れました",
   "report.note": "対応メモを更新しました",
+  "report.bulk.assign": "通報を一括で担当に割り当てました",
+  "report.bulk.unassign": "通報の担当を一括で外しました",
+  "report.bulk.escalate": "通報を一括でエスカレーションしました",
+  "report.bulk.resolve": "通報を一括で対応済みにしました",
+  "template.set": "定型文を保存しました",
+  "template.create": "定型文を追加しました",
+  "template.update": "定型文を更新しました",
+  "template.delete": "定型文を削除しました",
+  "watch.add": "キーワード監視を追加しました",
+  "watch.set": "キーワード監視を更新しました",
+  "watch.create": "キーワード監視を追加しました",
+  "watch.update": "キーワード監視を更新しました",
+  "watch.delete": "キーワード監視を削除しました",
   "message.delete": "投稿を削除しました",
   "restriction.mute": "ユーザーをミュートしました",
   "restriction.block": "ユーザーをブロックしました",
@@ -281,7 +300,7 @@ function logKind(action) {
   if (action.indexOf("message.") === 0) return "投稿削除";
   if (action.indexOf("restriction.") === 0) return "制限";
   if (action.indexOf("tier.") === 0) return "Tier変更";
-  if (/^(ngwords|room|emergency|renewal|announce)\./.test(action) || action === "announce") return "運営";
+  if (/^(ngwords|room|emergency|renewal|announce|template|watch)\./.test(action) || action === "announce") return "運営";
   return "その他";
 }
 
@@ -808,18 +827,103 @@ function loadOverview() {
         + '<div class="desc">' + esc(tierOf(myTier()).desc) + "</div>"
         + '<a class="btn tonal small" href="' + BASE + '/permissions">権限を見る</a></div>';
     }
+    /* 統計・ルーム状況は別API。失敗しても概要全体は落とさずカード内に表示する */
+    loadOverviewStats();
+    loadOverviewRooms();
+  });
+}
+function miniErrorHtml(message) {
+  return '<p class="mini-error">' + esc(message) + "</p>";
+}
+function fmtHours(h) {
+  if (h == null || isNaN(Number(h))) return "—";
+  var v = Number(h);
+  if (v < 1) return Math.max(1, Math.round(v * 60)) + "分";
+  return (Math.round(v * 10) / 10) + "時間";
+}
+function rankRowsHtml(items, unit) {
+  /* items: [{label, n, badgeHtml}] 上位順にそのまま表示する */
+  if (!items.length) return '<p class="sub" style="margin-top:8px">まだデータがありません。</p>';
+  var max = Math.max(1, Math.max.apply(null, items.map(function (x) { return Number(x.n) || 0; })));
+  return '<div class="rank-list">' + items.map(function (x) {
+    var n = Number(x.n) || 0;
+    return '<div class="rank-row"><span class="rank-label">' + esc(x.label)
+      + (x.badgeHtml ? " " + x.badgeHtml : "") + "</span>"
+      + '<span class="rank-bar"><i style="width:' + Math.round(n / max * 100) + '%"></i></span>'
+      + '<span class="rank-n">' + n + (unit || "件") + "</span></div>";
+  }).join("") + "</div>";
+}
+function loadOverviewStats() {
+  var el = document.getElementById("statsCardBody");
+  if (!el || !can(1)) return;
+  api("/__ctl/mod/stats", { days: 7 }).then(function (d) {
+    var days = Number(d.days) || 7;
+    var byReason = (d.byReason || []).slice(0, 5).map(function (x) {
+      return { label: x.reason || "理由なし", n: x.n };
+    });
+    var byRoom = (d.byRoom || []).slice(0, 5).map(function (x) {
+      return { label: x.roomId || "—", n: x.n };
+    });
+    var members = (d.members || []).slice(0, 8).map(function (x) {
+      return { label: x.name || "—", n: x.handled, badgeHtml: Number(x.tier) > 0 ? badge(Number(x.tier)) : "" };
+    });
+    el.innerHTML =
+      '<div class="kv" style="margin-top:16px">'
+      + '<div class="cell"><div class="v">' + esc(fmtHours(d.avgResolutionHours)) + '</div><div class="k">平均対応時間</div></div>'
+      + '<div class="cell"><div class="v">' + (Number(d.resolved) || 0) + '</div><div class="k">対応済み（直近' + days + '日）</div></div>'
+      + '<div class="cell"><div class="v">' + (Number(d.dismissed) || 0) + '</div><div class="k">却下（直近' + days + '日）</div></div></div>'
+      + '<p class="section-label" style="margin-top:22px">理由別（上位）</p>' + rankRowsHtml(byReason)
+      + '<p class="section-label" style="margin-top:22px">ルーム別（上位）</p>' + rankRowsHtml(byRoom)
+      + '<p class="section-label" style="margin-top:22px">メンバー別対応件数</p>' + rankRowsHtml(members);
+  }).catch(function () {
+    el.innerHTML = miniErrorHtml("統計を読み込めませんでした。更新ボタンで再試行してください。");
+  });
+}
+function loadOverviewRooms() {
+  var el = document.getElementById("roomsCardBody");
+  if (!el || !can(1)) return;
+  api("/__ctl/mod/rooms", {}).then(function (d) {
+    var rooms = (d.rooms || []).slice().sort(function (a, b) {
+      return (Number(b.openReports) || 0) - (Number(a.openReports) || 0)
+        || (Number(b.messages24h) || 0) - (Number(a.messages24h) || 0);
+    });
+    if (!rooms.length) {
+      el.innerHTML = '<p class="sub" style="margin-top:12px">ルームがありません。</p>';
+      return;
+    }
+    el.innerHTML = '<div class="room-list">' + rooms.slice(0, 30).map(function (r) {
+      var open = Number(r.openReports) || 0;
+      return '<div class="room-row' + (open > 0 ? " room-hot" : "") + '">'
+        + '<div class="room-main"><span class="room-name">' + esc(r.name || r.id || "—") + "</span>"
+        + (r.name && r.id && r.name !== r.id ? '<span class="room-id">' + esc(r.id) + "</span>" : "")
+        + (r.topic ? '<span class="room-topic">' + esc(r.topic) + "</span>" : "")
+        + "</div>"
+        + '<span class="chip' + (open > 0 ? " danger" : "") + '">未対応 ' + open + "件</span>"
+        + '<span class="room-meta">24時間で ' + (Number(r.messages24h) || 0) + "件の投稿</span>"
+        + '<span class="room-meta">最終投稿 ' + (r.lastMessageAt ? esc(relTime(r.lastMessageAt)) : "—") + "</span>"
+        + (Number(r.slowModeSec) > 0 ? '<span class="chip">スローモード ' + Number(r.slowModeSec) + "秒</span>" : "")
+        + "</div>";
+    }).join("") + "</div>"
+      + (rooms.length > 30 ? '<p class="sub" style="margin-top:10px">未対応が多い順に30ルームまで表示しています（全' + rooms.length + "ルーム）。</p>" : "");
+  }).catch(function () {
+    el.innerHTML = miniErrorHtml("ルームの状況を読み込めませんでした。更新ボタンで再試行してください。");
   });
 }
 
 /* ---------- 通報一覧 ---------- */
-var rp = { tab: "all", q: "", sort: "new", picked: {}, reports: [], loaded: false };
+var rp = { tab: "all", q: "", sort: "new", filter: "", picked: {}, reports: [], loaded: false };
+var RP_FILTERS = [
+  { id: "", label: "すべて" }, { id: "mine", label: "自分の担当" }, { id: "unassigned", label: "担当なし" }
+];
 var RP_TABS = [
   { id: "all", label: "すべて" }, { id: "open", label: "未対応" }, { id: "check", label: "確認中" },
   { id: "esc", label: "エスカレーション中" }, { id: "done", label: "対応済み" }
 ];
 function loadReports() {
   /* 状態別に取得する。最新N件だけだと古い未対応がキューから消える (M8)。 */
-  return api("/__ctl/mod/reports", { status: rp.tab, q: rp.q }).then(function (d) {
+  var body = { status: rp.tab, q: rp.q };
+  if (rp.filter === "mine" || rp.filter === "unassigned") body.filter = rp.filter;
+  return api("/__ctl/mod/reports", body).then(function (d) {
     rp.reports = d.reports || [];
     rp.loaded = true;
     if (rp.tab === "open") openBadgeCount = rp.reports.length;
@@ -829,6 +933,14 @@ function loadReports() {
 }
 function renderReports() {
   var ra = document.getElementById("resolveAllBtn"); if (ra) ra.hidden = !can(3);
+  var chips = document.getElementById("reportFilterChips");
+  if (chips) {
+    chips.innerHTML = RP_FILTERS.map(function (f) {
+      return '<button type="button" class="fchip" data-rp-filter="' + f.id + '" aria-pressed="' + (rp.filter === f.id) + '">'
+        + '<span class="check">' + CHECK.replace('width="18" height="18"', 'width="15" height="15"') + "</span>"
+        + f.label + "</button>";
+    }).join("");
+  }
   var tabs = document.getElementById("reportTabs");
   if (tabs) {
     tabs.innerHTML = RP_TABS.map(function (t) {
@@ -847,6 +959,7 @@ function renderReports() {
   if (cnt) {
     cnt.textContent = (rp.reports.length >= 100 ? "最新" + rp.reports.length + "件中 " : rp.reports.length + "件中 ")
       + list.length + "件を表示（未対応 " + openBadgeCount + "件）"
+      + (rp.filter === "mine" ? " ・ 自分の担当のみ" : rp.filter === "unassigned" ? " ・ 担当なしのみ" : "")
       + (rp.q ? " ・ 「" + rp.q + "」で検索中" : "");
   }
   var grid = document.getElementById("reportGrid");
@@ -854,6 +967,8 @@ function renderReports() {
   var empty = document.getElementById("reportEmpty");
   if (empty) empty.innerHTML = list.length ? ""
     : emptyHtml(rp.q ? "「" + esc(rp.q) + "」に合う通報はありません。<br>検索語を変えてみてください。"
+                      : rp.filter === "mine" ? "自分が担当している通報はありません。"
+                      : rp.filter === "unassigned" ? "担当の付いていない通報はありません。"
                       : "この状態の通報はありません。");
   renderBulk();
 }
@@ -870,33 +985,40 @@ function reportAction(id, action, note) {
 function bulkAction(act) {
   var ids = Object.keys(rp.picked).filter(function (k) { return rp.picked[k]; });
   if (!ids.length) return;
+  var action = { assign: "assign", unassign: "unassign", escalate: "escalate", done: "resolve" }[act];
+  if (!action) return;
+  var labels = {
+    assign: "担当に割り当てました", unassign: "担当を外しました",
+    escalate: "エスカレーションしました", resolve: "対応済みにしました"
+  };
+  /* 元に戻せるのは担当の付け外しだけ（bulk APIに reopen / deescalate は無い）。
+     一括undoは元状態が変わる分だけ戻す。 */
   var prior = {};
   rp.reports.forEach(function (r) { prior[r.id] = r; });
   var undoIds = ids.filter(function (id) {
     var r = prior[id];
-    return act === "done" ? (r && r.status !== "done") : (r && !r.assignee);
+    if (!r) return false;
+    if (act === "assign") return !r.assignee;
+    if (act === "unassign") return isMine(r);
+    return false;
   });
-  var action = act === "done" ? "resolve" : "assign";
-  var inverse = act === "done" ? "reopen" : "unassign";
+  var inverse = act === "assign" ? "unassign" : act === "unassign" ? "assign" : "";
   loadbar(true);
-  var chain = Promise.resolve();
-  ids.forEach(function (id) {
-    chain = chain.then(function () { return reportAction(id, action); });
-  });
-  chain.then(function () {
+  api("/__ctl/mod/reports/bulk-action", { ids: ids.map(Number), action: action }).then(function (d) {
     rp.picked = {};
-    return loadReports();
-  }).then(function () {
+    return loadReports().then(function () { return d; });
+  }).then(function (d) {
     loadbar(false);
-    snack(ids.length + "件を" + (act === "done" ? "対応済みにしました" : "担当に割り当てました"), function () {
+    var updated = Number(d.updated) || 0, skipped = Number(d.skipped) || 0;
+    var msg = updated + "件を" + labels[action]
+      + (skipped ? "（" + skipped + "件は対象外でした）" : "");
+    snack(msg, inverse && undoIds.length && updated ? function () {
       loadbar(true);
-      var back = Promise.resolve();
-      undoIds.forEach(function (id) {
-        back = back.then(function () { return reportAction(id, inverse); });
-      });
-      back.then(loadReports).then(function () { loadbar(false); snack("元に戻しました"); })
+      api("/__ctl/mod/reports/bulk-action", { ids: undoIds.map(Number), action: inverse })
+        .then(loadReports)
+        .then(function () { loadbar(false); snack("元に戻しました"); })
         .catch(function (e) { loadbar(false); snack("元に戻せませんでした: " + e.message); });
-    });
+    } : null);
   }).catch(function (e) {
     loadbar(false);
     snack("操作に失敗しました: " + e.message);
@@ -904,8 +1026,65 @@ function bulkAction(act) {
   });
 }
 
+/* ---------- ユーザー詳細（通報詳細・設定の検索で共用、Tier 2以上） ---------- */
+function restrictionText(restriction) {
+  if (!restriction) return "なし";
+  if (restriction.blocked) return "ブロック中";
+  if (restriction.muteUntil && Number(restriction.muteUntil) > Date.now()) {
+    return "ミュート中（" + fmtDateTime(Number(restriction.muteUntil)) + "まで）";
+  }
+  return "なし";
+}
+function userDetailHtml(d) {
+  var u = (d && d.user) || {};
+  var counts = (d && d.counts) || {};
+  var posts = (d && d.recentPosts) || [];
+  var reports = (d && d.reportHistory) || [];
+  var history = visibleLogs((d && d.modHistory) || []);
+  var places = (d && d.places) || [];
+  var name = u.name || "（表示名未設定）";
+  return '<div class="detail-target"><div class="ava" style="background:' + avaColor(u.authorId || name) + '">' + esc(initial(name)) + "</div>"
+    + '<div style="flex:1;min-width:0"><div style="font-weight:600;font-size:17px">' + esc(name) + "</div>"
+    + '<div style="color:var(--on-variant);font-size:13px;margin-top:2px">'
+    + (u.publicId ? "公開ID " + esc(fmtPublicId(u.publicId)) : "公開ID —") + "</div></div>"
+    + (Number(u.tier) > 0 ? badge(Number(u.tier)) : "") + "</div>"
+    + '<div class="kv-rows" style="margin-top:8px">'
+    + infoRow("現在の制限", restrictionText(u.restriction))
+    + "</div>"
+    + '<div class="kv" style="margin-top:12px">'
+    + '<div class="cell"><div class="v">' + (Number(counts.posts) || 0) + '</div><div class="k">投稿数</div></div>'
+    + '<div class="cell"><div class="v">' + (Number(counts.deletedPosts) || 0) + '</div><div class="k">削除済み投稿</div></div>'
+    + '<div class="cell"><div class="v">' + (Number(counts.reportsAgainst) || 0) + '</div><div class="k">このユーザーへの通報</div></div></div>'
+    + '<p class="section-label" style="margin-top:22px">直近の投稿</p>'
+    + (posts.length ? '<div class="context">' + posts.slice(0, 8).map(function (p) {
+        return '<div class="ctx' + (p.deleted ? " deleted-ctx" : "") + '">'
+          + '<div class="who">' + esc(p.room || "—") + "<span>" + esc(relTime(p.ts))
+          + (p.deleted ? " ・ 削除済み" : "") + (p.hasMedia ? " ・ 添付あり" : "") + "</span></div>"
+          + (p.deleted ? "削除された投稿" : esc(p.text || (p.hasMedia ? "（添付ファイル）" : "（本文なし）"))) + "</div>";
+      }).join("") + "</div>"
+      : '<p class="sub">直近の投稿はありません。</p>')
+    + '<p class="section-label" style="margin-top:22px">通報履歴</p>'
+    + (reports.length ? '<div class="kv-rows">' + reports.slice(0, 8).map(function (r) {
+        return '<div class="row"><span class="grow">#' + esc(r.id) + " " + esc(r.reason || "理由なし")
+          + "<small>" + esc(r.roomId || "—") + " ・ " + esc(relTime(r.createdAt)) + "</small></span>"
+          + '<span class="chip ' + ((STATUS[r.status] || {}).cls || "") + '">'
+          + esc((STATUS[r.status] || {}).label || r.status || "") + "</span></div>";
+      }).join("") + "</div>"
+      : '<p class="sub">通報履歴はありません。</p>')
+    + '<p class="section-label" style="margin-top:22px">措置履歴</p>'
+    + (history.length ? '<div class="log">' + logRowsHtml(history.slice(0, 8)) + "</div>"
+      : '<p class="sub">措置履歴はありません。</p>')
+    + '<p class="section-label" style="margin-top:22px">所在</p>'
+    + (places.length ? '<div class="kv-rows">' + places.map(function (pl) {
+        return infoRow(pl.name || pl.room || "—", pl.lastSeen ? relTime(pl.lastSeen) : "—");
+      }).join("") + "</div>"
+      : '<p class="sub">直近の所在はありません。</p>');
+}
+
 /* ---------- 通報詳細 ---------- */
 var detail = null; /* {report, context, history} */
+var userDetailState = null; /* null | {loading:true} | {data} | {error} */
+var detailTemplates = null; /* 定型文キャッシュ（メモ欄セレクト用） */
 function detailId() {
   var id = Number(new URLSearchParams(location.search).get("id"));
   return id > 0 ? id : 0;
@@ -918,6 +1097,7 @@ function loadDetail() {
     return Promise.resolve();
   }
   return api("/__ctl/mod/reports/detail", { id: id }).then(function (d) {
+    if (!detail || !detail.report || !d.report || detail.report.id !== d.report.id) userDetailState = null;
     detail = d;
     renderDetail();
   });
@@ -960,6 +1140,9 @@ function renderDetail() {
     + "</div></section>"
     + '<section class="card"><h2>対応メモ</h2>'
     + '<p class="sub">モデレーターだけが見られる引き継ぎメモです。</p>'
+    + (can(1) ? '<div style="margin-top:14px"><label class="select-wrap">定型文'
+      + '<select id="templateSelect" aria-label="定型文を選んでメモに挿入">'
+      + '<option value="">定型文を選んで挿入…</option></select></label></div>' : "")
     + '<div class="text-field" style="margin-top:16px"><label for="noteArea">メモ（500文字まで）</label>'
     + '<textarea id="noteArea" rows="3" maxlength="500" placeholder="対応方針や引き継ぎを入力" ' + (can(1) ? "" : "disabled") + ">" + esc(r.note || "") + "</textarea></div>"
     + '<div class="actions" style="margin-top:14px;align-items:center">'
@@ -1017,7 +1200,12 @@ function renderDetail() {
           + '<div class="cell"><div class="v" style="font-size:16px;padding-top:4px">' + esc(restriction) + '</div><div class="k">現在の制限</div></div>'
           + '<div class="cell"><div class="v">' + (Number(r.reportCount) || 1) + '</div><div class="k">同じ投稿への通報</div></div></div>'
         : '<p class="sub" style="margin-top:12px">対象投稿が見つからないため、履歴を表示できません。</p>')
+      + (can(2) && msg && msg.authorId
+        ? '<div class="actions" style="margin-top:16px">'
+          + '<button type="button" class="btn tonal small" data-act="user-detail">ユーザー詳細</button></div>'
+        : "")
       + "</section>"
+      + (can(2) ? '<div id="userDetailBox">' + userDetailCardHtml() + "</div>" : "")
       + '<section class="card"><h2>通報の情報</h2><div class="kv-rows" style="margin-top:8px">'
       + infoRow("通報番号", "#" + r.id)
       + infoRow("ルーム", r.roomId || "—")
@@ -1033,6 +1221,41 @@ function renderDetail() {
   if (noteArea) noteArea.addEventListener("input", function () {
     var c = document.getElementById("noteCount");
     if (c) c.textContent = noteArea.value.length + " / 500";
+  });
+  loadTemplateSelect();
+}
+function userDetailCardHtml() {
+  if (!userDetailState) return "";
+  var inner;
+  if (userDetailState.loading) inner = '<p class="sub" style="margin-top:12px">読み込んでいます…</p>';
+  else if (userDetailState.error) inner = miniErrorHtml("ユーザー詳細を読み込めませんでした: " + userDetailState.error);
+  else inner = '<div style="margin-top:16px">' + userDetailHtml(userDetailState.data) + "</div>";
+  return '<section class="card"><h2>ユーザー詳細</h2>' + inner + "</section>";
+}
+function paintUserDetail() {
+  var box = document.getElementById("userDetailBox");
+  if (box) box.innerHTML = userDetailCardHtml();
+}
+function loadTemplateSelect() {
+  var sel = document.getElementById("templateSelect");
+  if (!sel || !can(1)) return;
+  var fill = function (templates) {
+    detailTemplates = templates || [];
+    sel.innerHTML = '<option value="">定型文を選んで挿入…</option>'
+      + detailTemplates.map(function (t) {
+        return '<option value="' + esc(t.id) + '">' + esc(t.title || "（無題）") + "</option>";
+      }).join("");
+    sel.disabled = !detailTemplates.length;
+    if (!detailTemplates.length) {
+      sel.innerHTML = '<option value="">定型文はまだありません</option>';
+    }
+  };
+  if (detailTemplates) { fill(detailTemplates); return; }
+  api("/__ctl/mod/templates", { action: "get" }).then(function (d) {
+    fill(d.templates || []);
+  }).catch(function () {
+    sel.innerHTML = '<option value="">定型文を読み込めませんでした</option>';
+    sel.disabled = true;
   });
 }
 function infoRow(k, v) {
@@ -1050,6 +1273,19 @@ var DETAIL_CONFIRMS = {
 };
 function doDetailAction(act) {
   var r = detail.report, msg = r.message;
+  if (act === "user-detail") {
+    if (!can(2) || !msg || !msg.authorId) return;
+    userDetailState = { loading: true };
+    paintUserDetail();
+    api("/__ctl/mod/users/detail", { authorId: msg.authorId }).then(function (d) {
+      userDetailState = { data: d };
+      paintUserDetail();
+    }).catch(function (e) {
+      userDetailState = { error: e.message };
+      paintUserDetail();
+    });
+    return;
+  }
   var done = function (message, undoAction) {
     return loadDetail().then(function () {
       loadbar(false);
@@ -1193,7 +1429,7 @@ function filteredLogs() {
   });
 }
 function renderLogs() {
-  var kinds = ["すべて"].concat(["通報対応", "投稿削除", "制限", "Tier変更", "その他"].filter(function (k) {
+  var kinds = ["すべて"].concat(["通報対応", "投稿削除", "制限", "運営", "Tier変更", "その他"].filter(function (k) {
     return lg.logs.some(function (l) { return logKind(String(l.action || "")) === k; });
   }));
   chipRow("logChips", kinds, lg.filter, "log-kind", function (k) {
@@ -1340,6 +1576,7 @@ function renderSettings() {
       }).join("")
       + '<p class="sub" style="margin-top:14px">テーマはこの端末のブラウザにだけ保存されます。</p>';
   }
+  renderSettingsSupport();
   renderSettingsOps();
   var links = document.getElementById("settingsLinks");
   if (links) {
@@ -1357,8 +1594,278 @@ function renderSettings() {
 }
 
 
+/* ---------- 設定: モデレーション支援（Tier 1以上） ---------- */
+var supportState = {
+  restrictions: null, restrictionsError: false,
+  templates: null, templatesError: false,
+  watch: null, watchError: false,
+  editingTemplateId: null,
+  userDetail: null, userDetailError: "", userDetailLoading: false,
+  inflight: {}
+};
+function supportFetch(key, path, body, apply) {
+  if (supportState.inflight[key]) return;
+  supportState.inflight[key] = true;
+  api(path, body).then(function (d) {
+    supportState.inflight[key] = false;
+    apply(d);
+    renderSettingsSupport();
+  }).catch(function () {
+    supportState.inflight[key] = false;
+    supportState[key + "Error"] = true;
+    renderSettingsSupport();
+  });
+}
+function fmtRemaining(ms) {
+  var v = Number(ms);
+  if (isNaN(v) || v <= 0) return "";
+  if (v < 3600000) return "あと" + Math.max(1, Math.ceil(v / 60000)) + "分";
+  if (v < 86400000) return "あと" + Math.ceil(v / 3600000) + "時間";
+  return "あと" + Math.ceil(v / 86400000) + "日";
+}
+function supportSectionError(label, retryAct) {
+  return miniErrorHtml(label + "を読み込めませんでした。")
+    + '<div class="actions" style="margin-top:8px"><button type="button" class="btn outline small" data-support="' + retryAct + '">再読み込み</button></div>';
+}
+function renderSettingsSupport() {
+  var card = document.getElementById("settingsSupportCard");
+  var el = document.getElementById("settingsSupport");
+  if (!card || !el) return;
+  if (!can(1)) { card.hidden = true; el.innerHTML = ""; return; }
+  card.hidden = false;
+  /* 再描画で入力中の値を消さない */
+  var keep = {};
+  ["supTplTitle", "supTplBody", "supWatchWord", "supUserSearch"].forEach(function (id) {
+    var e = document.getElementById(id);
+    if (e) keep[id] = e.value;
+  });
+  var html = "";
+  /* 利用制限の一覧（Tier 2以上、解除はTier 3のみ） */
+  if (can(2)) {
+    html += '<p class="section-label">利用制限の一覧</p>';
+    if (supportState.restrictionsError) html += supportSectionError("利用制限の一覧", "retry-restrictions");
+    else if (supportState.restrictions == null) html += '<p class="sub">読み込み中…</p>';
+    else if (!supportState.restrictions.length) html += '<p class="sub">有効なミュート・ブロックはありません。</p>';
+    else html += '<div class="kv-rows">' + supportState.restrictions.map(function (r) {
+      var until = r.type === "block" ? "無期限"
+        : (r.until ? fmtDateTime(r.until) + "まで" : "")
+          + (fmtRemaining(r.remainingMs) ? "（" + fmtRemaining(r.remainingMs) + "）" : "");
+      return '<div class="row"><span class="chip' + (r.type === "block" ? " danger" : " warn") + '">'
+        + (r.type === "block" ? "ブロック" : "ミュート") + "</span>"
+        + '<span class="grow">' + esc(r.name || "（表示名未設定）")
+        + "<small>公開ID " + esc(fmtPublicId(r.publicId)) + (until ? " ・ " + esc(until) : "") + "</small></span>"
+        + (can(3) ? '<button type="button" class="btn outline small" data-support="clear-restr" data-author="' + esc(r.authorId) + '">解除</button>' : "")
+        + "</div>";
+    }).join("") + "</div>";
+    if (supportState.restrictions == null && !supportState.restrictionsError) {
+      supportFetch("restrictions", "/__ctl/mod/restrictions", {}, function (d) {
+        supportState.restrictions = d.restrictions || [];
+      });
+    }
+  }
+  /* 定型文（一覧とコピーはTier 1以上、編集はTier 3） */
+  html += '<p class="section-label" style="margin-top:26px">定型文</p>';
+  if (supportState.templatesError) html += supportSectionError("定型文", "retry-templates");
+  else if (supportState.templates == null) html += '<p class="sub">読み込み中…</p>';
+  else if (!supportState.templates.length) html += '<p class="sub">定型文はまだありません。' + (can(3) ? "下のフォームから追加できます。" : "") + "</p>";
+  else html += '<div class="kv-rows">' + supportState.templates.map(function (t) {
+    return '<div class="row"><span class="grow">' + esc(t.title || "（無題）")
+      + '<small class="tpl-preview">' + esc(t.body || "") + "</small></span>"
+      + '<button type="button" class="btn outline small" data-support="copy-template" data-id="' + esc(t.id) + '">コピー</button>'
+      + (can(3) ? '<button type="button" class="btn outline small" data-support="edit-template" data-id="' + esc(t.id) + '">編集</button>'
+        + '<button type="button" class="btn outline small" data-support="delete-template" data-id="' + esc(t.id) + '">削除</button>' : "")
+      + "</div>";
+  }).join("") + "</div>";
+  if (supportState.templates == null && !supportState.templatesError) {
+    supportFetch("templates", "/__ctl/mod/templates", { action: "get" }, function (d) {
+      supportState.templates = d.templates || [];
+    });
+  }
+  if (can(3)) {
+    var editing = supportState.editingTemplateId != null;
+    html += opsInput("supTplTitle", editing ? "定型文のタイトル（編集中）" : "定型文のタイトル（新規）", "例: 連投への注意")
+      + '<textarea id="supTplBody" rows="3" maxlength="500" style="width:100%;box-sizing:border-box;margin-top:10px;padding:10px 12px;border:1px solid var(--outline);border-radius:12px;background:var(--surface);color:inherit" placeholder="定型文の本文（500文字まで）"></textarea>'
+      + '<div class="actions" style="margin-top:10px">'
+      + '<button type="button" class="btn tonal small" data-support="save-template">' + (editing ? "定型文を保存" : "定型文を追加") + "</button>"
+      + (editing ? '<button type="button" class="btn outline small" data-support="cancel-template">編集をやめる</button>' : "")
+      + "</div>";
+  }
+  /* キーワード監視（一覧とヒット数はTier 1以上、編集はTier 3） */
+  html += '<p class="section-label" style="margin-top:26px">キーワード監視</p>';
+  if (supportState.watchError) html += supportSectionError("キーワード監視", "retry-watch");
+  else if (supportState.watch == null) html += '<p class="sub">読み込み中…</p>';
+  else if (!supportState.watch.length) html += '<p class="sub">監視中のキーワードはありません。' + (can(3) ? "下の欄から追加できます。" : "") + "</p>";
+  else html += '<div class="kv-rows">' + supportState.watch.map(function (w) {
+    var hits = Number(w.hits24h) || 0;
+    return '<div class="row"><span class="grow">' + esc(w.word || "")
+      + (w.createdBy ? "<small>追加: " + esc(w.createdBy) + "</small>" : "") + "</span>"
+      + '<span class="chip' + (hits > 0 ? " warn" : "") + '">24時間で ' + hits + "件</span>"
+      + (can(3) ? '<button type="button" class="btn outline small" data-support="delete-watch" data-id="' + esc(w.id) + '">削除</button>' : "")
+      + "</div>";
+  }).join("") + "</div>";
+  if (supportState.watch == null && !supportState.watchError) {
+    supportFetch("watch", "/__ctl/mod/watch", { action: "get" }, function (d) {
+      supportState.watch = d.words || [];
+    });
+  }
+  if (can(3)) {
+    html += opsInput("supWatchWord", "監視するキーワード", "投稿に含まれると数えます")
+      + '<div class="actions" style="margin-top:10px"><button type="button" class="btn tonal small" data-support="add-watch">キーワードを追加</button></div>';
+  }
+  /* ユーザー詳細検索（Tier 2以上） */
+  if (can(2)) {
+    html += '<p class="section-label" style="margin-top:26px">ユーザー詳細検索</p>'
+      + opsInput("supUserSearch", "公開ID", "数字12桁（空白可）")
+      + '<div class="actions" style="margin-top:10px"><button type="button" class="btn tonal small" data-support="search-user">ユーザー詳細を表示</button></div>'
+      + '<div id="supUserResult" style="margin-top:14px">'
+      + (supportState.userDetailLoading ? '<p class="sub">読み込んでいます…</p>'
+        : supportState.userDetailError ? miniErrorHtml(supportState.userDetailError)
+        : supportState.userDetail ? userDetailHtml(supportState.userDetail) : "")
+      + "</div>";
+  }
+  el.innerHTML = html;
+  Object.keys(keep).forEach(function (id) {
+    var e = document.getElementById(id);
+    if (e) e.value = keep[id];
+  });
+}
+function copyText(text, doneMsg) {
+  var fallback = function () {
+    var ta = document.createElement("textarea");
+    ta.value = text;
+    ta.style.position = "fixed"; ta.style.opacity = "0";
+    document.body.appendChild(ta);
+    ta.select();
+    try { document.execCommand("copy"); snack(doneMsg); }
+    catch (e) { snack("コピーできませんでした"); }
+    ta.remove();
+  };
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(text).then(function () { snack(doneMsg); }, fallback);
+  } else fallback();
+}
+function supportAction(act, el) {
+  var val = function (id) { var e = document.getElementById(id); return e ? e.value.trim() : ""; };
+  var fail = function (e) { loadbar(false); snack("操作に失敗しました: " + e.message); };
+  if (act === "retry-restrictions") { supportState.restrictions = null; supportState.restrictionsError = false; renderSettingsSupport(); return; }
+  if (act === "retry-templates") { supportState.templates = null; supportState.templatesError = false; renderSettingsSupport(); return; }
+  if (act === "retry-watch") { supportState.watch = null; supportState.watchError = false; renderSettingsSupport(); return; }
+  if (act === "clear-restr") {
+    if (!can(3)) return;
+    loadbar(true);
+    api("/__ctl/mod/restrictions/set", { authorId: el.getAttribute("data-author"), kind: "clear" }).then(function () {
+      supportState.restrictions = null; loadbar(false); snack("制限を解除しました"); renderSettingsSupport();
+    }).catch(fail);
+    return;
+  }
+  if (act === "copy-template") {
+    var t = (supportState.templates || []).filter(function (x) { return String(x.id) === el.getAttribute("data-id"); })[0];
+    if (t) copyText(String(t.body || ""), "定型文をコピーしました");
+    return;
+  }
+  if (act === "edit-template") {
+    if (!can(3)) return;
+    var et = (supportState.templates || []).filter(function (x) { return String(x.id) === el.getAttribute("data-id"); })[0];
+    if (!et) return;
+    supportState.editingTemplateId = et.id;
+    renderSettingsSupport();
+    var title = document.getElementById("supTplTitle");
+    var bodyEl = document.getElementById("supTplBody");
+    if (title) title.value = et.title || "";
+    if (bodyEl) bodyEl.value = et.body || "";
+    if (title) title.focus();
+    return;
+  }
+  if (act === "cancel-template") {
+    supportState.editingTemplateId = null;
+    renderSettingsSupport();
+    var ct = document.getElementById("supTplTitle");
+    var cb = document.getElementById("supTplBody");
+    if (ct) ct.value = "";
+    if (cb) cb.value = "";
+    return;
+  }
+  if (act === "save-template") {
+    if (!can(3)) return;
+    var titleV = val("supTplTitle"), bodyV = val("supTplBody");
+    if (!titleV || !bodyV) { snack("タイトルと本文を入力してください"); return; }
+    var payload = { action: "set", title: titleV, body: bodyV };
+    if (supportState.editingTemplateId != null) payload.id = supportState.editingTemplateId;
+    loadbar(true);
+    api("/__ctl/mod/templates", payload).then(function (d) {
+      supportState.templates = d.templates || null;
+      supportState.editingTemplateId = null;
+      detailTemplates = null;
+      loadbar(false); snack("定型文を保存しました"); renderSettingsSupport();
+      var st = document.getElementById("supTplTitle");
+      var sb = document.getElementById("supTplBody");
+      if (st) st.value = "";
+      if (sb) sb.value = "";
+    }).catch(fail);
+    return;
+  }
+  if (act === "delete-template") {
+    if (!can(3)) return;
+    var dt = (supportState.templates || []).filter(function (x) { return String(x.id) === el.getAttribute("data-id"); })[0];
+    confirmDialog("定型文を削除しますか？", "「" + (dt ? dt.title || "（無題）" : "") + "」を削除します。", function () {
+      loadbar(true);
+      api("/__ctl/mod/templates", { action: "delete", id: dt ? dt.id : el.getAttribute("data-id") }).then(function (d) {
+        supportState.templates = d.templates || null;
+        if (dt && String(supportState.editingTemplateId) === String(dt.id)) supportState.editingTemplateId = null;
+        detailTemplates = null;
+        loadbar(false); snack("定型文を削除しました"); renderSettingsSupport();
+      }).catch(fail);
+    }, "削除する");
+    return;
+  }
+  if (act === "add-watch") {
+    if (!can(3)) return;
+    var word = val("supWatchWord");
+    if (!word) { snack("キーワードを入力してください"); return; }
+    loadbar(true);
+    api("/__ctl/mod/watch", { action: "add", word: word }).then(function (d) {
+      supportState.watch = d.words || null;
+      loadbar(false); snack("キーワード監視に追加しました"); renderSettingsSupport();
+      var w = document.getElementById("supWatchWord");
+      if (w) w.value = "";
+    }).catch(fail);
+    return;
+  }
+  if (act === "delete-watch") {
+    if (!can(3)) return;
+    var dw = (supportState.watch || []).filter(function (x) { return String(x.id) === el.getAttribute("data-id"); })[0];
+    confirmDialog("キーワード監視を削除しますか？", "「" + (dw ? dw.word || "" : "") + "」の監視をやめます。", function () {
+      loadbar(true);
+      api("/__ctl/mod/watch", { action: "delete", id: dw ? dw.id : el.getAttribute("data-id") }).then(function (d) {
+        supportState.watch = d.words || null;
+        loadbar(false); snack("キーワード監視を削除しました"); renderSettingsSupport();
+      }).catch(fail);
+    }, "削除する");
+    return;
+  }
+  if (act === "search-user") {
+    if (!can(2)) return;
+    var pid = val("supUserSearch").replace(/[\s-]/g, "");
+    if (!pid) { snack("公開IDを入力してください"); return; }
+    supportState.userDetail = null;
+    supportState.userDetailError = "";
+    supportState.userDetailLoading = true;
+    renderSettingsSupport();
+    api("/__ctl/mod/users/detail", { publicId: pid }).then(function (d) {
+      supportState.userDetailLoading = false;
+      supportState.userDetail = d;
+      renderSettingsSupport();
+    }).catch(function (e) {
+      supportState.userDetailLoading = false;
+      supportState.userDetailError = "ユーザー詳細を読み込めませんでした: " + e.message;
+      renderSettingsSupport();
+    });
+    return;
+  }
+}
+
 /* ---------- 設定: Tier 3 運用 ---------- */
-var opsState = { modes: null, restrictions: null, words: null, search: null };
+var opsState = { modes: null, words: null, search: null };
 function opsInput(id, label, ph, val) {
   return '<label style="display:block;margin-top:10px"><span class="section-label">' + label + '</span>'
     + '<input type="text" id="' + id + '" placeholder="' + esc(ph || "") + '" value="' + esc(val || "") + '" '
@@ -1375,16 +1882,6 @@ function renderSettingsOps() {
     return '<button type="button" class="btn ' + (on ? "danger-tonal" : "outline") + ' small" data-ops="mode-' + key + '" data-on="' + (on ? "1" : "0") + '">'
       + label + "：" + (m ? (on ? "オン（押すとオフ）" : "オフ（押すとオン）") : "読み込み中…") + "</button>";
   };
-  var restr = opsState.restrictions;
-  var restrHtml = restr == null ? '<p class="sub">読み込み中…</p>'
-    : !restr.length ? '<p class="sub">有効なミュート・ブロックはありません。</p>'
-    : restr.map(function (r) {
-        return '<div class="row" style="display:flex;gap:8px;align-items:center;margin-top:8px">'
-          + '<span class="chip">' + (r.type === "block" ? "ブロック" : "ミュート") + "</span>"
-          + '<span class="grow" style="flex:1;min-width:0">公開ID ' + esc(fmtPublicId(r.publicId))
-          + (r.type === "block" ? " ・ 無期限" : " ・ " + esc(fmtDateTime(r.until)) + "まで") + "</span>"
-          + '<button type="button" class="btn outline small" data-ops="clear-restr" data-author="' + esc(r.authorId) + '">解除</button></div>';
-      }).join("");
   var searchHtml = "";
   if (opsState.search) {
     searchHtml = opsState.search.length ? opsState.search.map(function (mm) {
@@ -1400,7 +1897,6 @@ function renderSettingsOps() {
     + modeBtn("emergency", "非常制限モード", !!(m && m.emergency && m.emergency.enabled))
     + modeBtn("renewal", "リニューアル表示", !!(m && m.renewal && m.renewal.enabled))
     + "</div>"
-    + '<p class="section-label" style="margin-top:22px">利用制限の一覧</p><div id="opsRestrictions">' + restrHtml + "</div>"
     + '<p class="section-label" style="margin-top:22px">NGワード（1行に1件）</p>'
     + '<textarea id="opsNgwords" rows="6" style="width:100%;box-sizing:border-box;margin-top:8px;padding:10px 12px;border:1px solid var(--outline);border-radius:12px;background:var(--surface);color:inherit" placeholder="読み込み中…">'
     + esc(opsState.words == null ? "" : opsState.words.join("\n")) + "</textarea>"
@@ -1421,7 +1917,6 @@ function renderSettingsOps() {
     + opsInput("opsRoomTopic", "トピック（空欄なら変更なし）", "")
     + '<div class="actions" style="margin-top:10px"><button type="button" class="btn tonal small" data-ops="room-update">ルーム設定を保存</button></div>';
   if (!opsState.modes) api("/__ctl/mod/modes", { action: "get" }).then(function (d) { opsState.modes = d; renderSettingsOps(); }).catch(function () {});
-  if (opsState.restrictions == null) api("/__ctl/mod/restrictions", {}).then(function (d) { opsState.restrictions = d.restrictions || []; renderSettingsOps(); }).catch(function () { opsState.restrictions = []; });
   if (opsState.words == null) api("/__ctl/mod/ngwords", { action: "get" }).then(function (d) { opsState.words = d.words || []; renderSettingsOps(); }).catch(function () { opsState.words = []; });
 }
 function opsAction(act, el) {
@@ -1439,13 +1934,6 @@ function opsAction(act, el) {
           opsState.modes = null; loadbar(false); snack(label + "を" + (next ? "オン" : "オフ") + "にしました"); renderSettingsOps();
         }).catch(fail);
       }, next ? "オンにする" : "オフにする");
-    return;
-  }
-  if (act === "clear-restr") {
-    loadbar(true);
-    api("/__ctl/mod/restrictions/set", { authorId: el.getAttribute("data-author"), kind: "clear" }).then(function () {
-      opsState.restrictions = null; loadbar(false); snack("制限を解除しました"); renderSettingsOps();
-    }).catch(fail);
     return;
   }
   if (act === "save-ngwords") {
@@ -1624,7 +2112,7 @@ document.addEventListener("click", function (ev) {
     var sug = document.getElementById("suggest");
     if (sug) sug.classList.remove("show");
   }
-  var t = ev.target.closest("[data-retry],[data-refresh],[data-tab],[data-roster-tier],[data-log-kind],[data-pick],[data-bulk],[data-act],[data-ops],[data-theme-mode],#exportCsv");
+  var t = ev.target.closest("[data-retry],[data-refresh],[data-tab],[data-rp-filter],[data-roster-tier],[data-log-kind],[data-pick],[data-bulk],[data-act],[data-ops],[data-support],[data-theme-mode],#exportCsv");
   if (!t) return;
   if (t.hasAttribute("data-retry")) { loadbar(true); location.reload(); return; }
   if (t.hasAttribute("data-refresh")) {
@@ -1636,7 +2124,15 @@ document.addEventListener("click", function (ev) {
   if (t.id === "exportCsv") { exportLogsCsv(); return; }
   if (t.hasAttribute("data-bulk")) { bulkAction(t.getAttribute("data-bulk")); return; }
   if (t.hasAttribute("data-ops")) { if (!t.disabled) opsAction(t.getAttribute("data-ops"), t); return; }
-  if (t.hasAttribute("data-tab")) { rp.tab = t.getAttribute("data-tab"); loadReports().catch(function (e) { snack("読み込みに失敗しました: " + e.message); }); return; }
+  if (t.hasAttribute("data-support")) { if (!t.disabled) supportAction(t.getAttribute("data-support"), t); return; }
+  if (t.hasAttribute("data-tab")) { rp.tab = t.getAttribute("data-tab"); rp.picked = {}; loadReports().catch(function (e) { snack("読み込みに失敗しました: " + e.message); }); return; }
+  if (t.hasAttribute("data-rp-filter")) {
+    rp.filter = t.getAttribute("data-rp-filter");
+    rp.picked = {};
+    loadbar(true);
+    loadReports().then(function () { loadbar(false); }, function (e) { loadbar(false); snack("読み込みに失敗しました: " + e.message); });
+    return;
+  }
   if (t.hasAttribute("data-roster-tier")) { mb.filter = t.getAttribute("data-roster-tier"); renderMembers(); return; }
   if (t.hasAttribute("data-log-kind")) { lg.filter = t.getAttribute("data-log-kind"); renderLogs(); return; }
   if (t.hasAttribute("data-theme-mode")) {
@@ -1653,7 +2149,28 @@ document.addEventListener("click", function (ev) {
     else doDetailAction(act);
   }
 });
+document.addEventListener("change", function (ev) {
+  if (ev.target && ev.target.id === "templateSelect") {
+    var sel = ev.target;
+    var t = (detailTemplates || []).filter(function (x) { return String(x.id) === sel.value; })[0];
+    sel.value = "";
+    if (!t) return;
+    var noteArea = document.getElementById("noteArea");
+    if (!noteArea) return;
+    var cur = noteArea.value;
+    var next = cur ? cur.replace(/\n?$/, "\n") + String(t.body || "") : String(t.body || "");
+    noteArea.value = next.slice(0, 500);
+    var c = document.getElementById("noteCount");
+    if (c) c.textContent = noteArea.value.length + " / 500";
+    noteArea.focus();
+  }
+});
 document.addEventListener("keydown", function (ev) {
+  if (ev.key === "Enter" && ev.target && (ev.target.id === "supWatchWord" || ev.target.id === "supUserSearch")) {
+    ev.preventDefault();
+    supportAction(ev.target.id === "supWatchWord" ? "add-watch" : "search-user", ev.target);
+    return;
+  }
   if (ev.key === "Escape") {
     closeDialog();
     document.querySelectorAll(".menu.show").forEach(function (m) { m.classList.remove("show"); });
@@ -1666,7 +2183,7 @@ document.addEventListener("keydown", function (ev) {
   }
 });
 document.addEventListener("pointerdown", function (ev) {
-  var host = ev.target.closest(".btn,.fchip,.drawer a,.bottomnav a,.tabs button,.icon-btn,.segmented button");
+  var host = ev.target.closest(".btn,.fchip,.drawer a,.bottomnav a,.tabs button,.icon-btn,.avatar-btn,.menu a,.suggest a,.radio-row,.setting-row.link-row,.segmented button");
   if (!host || host.disabled) return;
   host.classList.add("ripple-host");
   var rect = host.getBoundingClientRect();

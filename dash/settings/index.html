@@ -7,6 +7,7 @@
 <title>設定 | Foamia モデレーター</title>
 <meta name="description" content="Foamiaモデレーターの設定ページです。アカウントとTierの確認、表示テーマの変更ができます。モデレーター専用です。">
 <meta name="theme-color" content="#f0f4f9">
+<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#131314">
 <link rel="icon" href="/foamia-favicon.ico" sizes="48x48">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/dash/assets/dash.css">
@@ -29,6 +30,8 @@
 <section class="card"><h2>表示</h2><p class="sub">この端末での見え方です。</p>
 <div id="settingsDisplay" style="margin-top:16px"></div></section>
 </div>
+<section class="card" id="settingsSupportCard" hidden><h2>モデレーション支援</h2><p class="sub">利用制限の確認、定型文、キーワード監視、ユーザー詳細検索です。編集と制限解除はTier 3以上です。</p>
+<div id="settingsSupport" style="margin-top:16px"></div></section>
 <section class="card" id="settingsOpsCard" hidden><h2>Tier 3 運用</h2><p class="sub">Tier 3以上の日常運用操作です。操作はすべて操作ログに記録されます。</p>
 <div id="settingsOps" style="margin-top:8px"></div></section>
 <section class="card"><h2>リンク</h2>
