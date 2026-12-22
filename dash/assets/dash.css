@@ -470,7 +470,7 @@ main textarea::placeholder,main input::placeholder{color:var(--on-variant);opaci
 .radio-row:hover .radio{box-shadow:0 0 0 10px var(--hover)}
 
 /* ---------- 通報カード ---------- */
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:14px;margin-top:16px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(330px,100%),1fr));gap:14px;margin-top:16px}
 .report{background:var(--surface-low);border-radius:16px;padding:20px;display:flex;flex-direction:column;
   gap:12px;text-align:left;width:100%;transition:box-shadow .18s,background .18s;
   color:inherit;text-decoration:none;position:relative}
@@ -702,10 +702,10 @@ main>*:nth-child(6){animation-delay:.2s}
 /* ---------- レスポンシブ ---------- */
 @media (max-width:1180px){.grid-2,.detail-grid{grid-template-columns:1fr}}
 @media (max-width:1020px){
-  .drawer{position:fixed;left:0;top:0;bottom:0;z-index:45;width:88px;background:var(--surface-low);
+  .drawer,.drawer.rail{position:fixed;left:0;top:0;bottom:0;z-index:45;width:88px;background:var(--surface-low);
     border-radius:0 16px 16px 0;box-shadow:var(--shadow-3);padding:20px 8px;
-    transform:translateX(-105%);transition:transform .3s var(--ease);overflow-y:auto}
-  .drawer.open{transform:none}
+    transform:translateX(-110%);visibility:hidden;transition:transform .3s var(--ease),visibility .3s;overflow-y:auto}
+  .drawer.open{transform:none;visibility:visible}
   .only-mobile{display:grid}
   .layout{padding:4px 16px 112px}
   /* M3 ナビゲーションバー */
@@ -749,6 +749,9 @@ main>*:nth-child(6){animation-delay:.2s}
   .room-meta{white-space:normal}
   .locked-card{padding:36px 24px;margin:32px auto}
   .account-card{width:calc(100vw - 24px)}
+  .bottomnav a{min-width:0;flex:1}
+  .bottomnav a .pill{width:min(64px,100%)}
+  .menu{min-width:min(264px,calc(100vw - 24px))}
 }
 @media (prefers-reduced-motion:reduce){
   *,*::before,*::after{transition:none!important;animation:none!important;scroll-behavior:auto!important}
