@@ -144,7 +144,15 @@ changelog.html
 contact.html
 cookies.html
 credits.html
-demo/moderator.html
+demo/moderator/assets/demo.css
+demo/moderator/assets/demo.js
+demo/moderator/index.html
+demo/moderator/logs/index.html
+demo/moderator/members/index.html
+demo/moderator/permissions/index.html
+demo/moderator/reports/detail/index.html
+demo/moderator/reports/index.html
+demo/moderator/settings/index.html
 diag.html
 faq.html
 favicon.ico
