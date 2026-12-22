@@ -1,0 +1,554 @@
+{
+  "version": "9.1.9.97",
+  "note": "Foamia Chat 音楽フル再生の対象リスト（サーバー側Pagesで確認）。曲を追加するときは tracks に {title, artist, youtubeId} を1件足してPagesへデプロイしてください。youtubeIdはYouTube URLのv=の後ろ11文字。公式Topic/Art Trackのみ。",
+  "tracks": [
+    {
+      "title": "シンデレラへ。",
+      "artist": "すとぷり",
+      "aliases": [
+        "シンデレラへ",
+        "Strawberry Prince"
+      ],
+      "youtubeId": "WnWqUazdPGs"
+    },
+    {
+      "title": "大好きになればいいんじゃない？",
+      "artist": "すとぷり",
+      "aliases": [
+        "Strawberry Prince"
+      ],
+      "youtubeId": "OTDRIIZR2fw"
+    },
+    {
+      "title": "スキスキ星人",
+      "artist": "すとぷり",
+      "aliases": [
+        "Strawberry Prince"
+      ],
+      "youtubeId": "81f_GjSAT2w"
+    },
+    {
+      "title": "おかえりらぶっ！",
+      "artist": "すとぷり",
+      "aliases": [
+        "Strawberry Prince"
+      ],
+      "youtubeId": "Gdlyx7m7sKg"
+    },
+    {
+      "title": "STAY PROUD",
+      "artist": "すとぷり",
+      "aliases": [
+        "Strawberry Prince"
+      ],
+      "youtubeId": "gOvKLPjdvwM"
+    },
+    {
+      "title": "Strawberry Prince Forever",
+      "artist": "すとぷり",
+      "aliases": [
+        "StrawberryPrinceForever",
+        "Strawberry Prince"
+      ],
+      "youtubeId": "8WejH5GX_7c"
+    },
+    {
+      "title": "Very",
+      "artist": "すとぷり",
+      "aliases": [
+        "Strawberry Prince"
+      ],
+      "youtubeId": "6VGr7G3zVuM"
+    },
+    {
+      "title": "Believe",
+      "artist": "すとぷり",
+      "aliases": [
+        "Strawberry Prince"
+      ],
+      "youtubeId": "QvoVKZiJx40"
+    },
+    {
+      "title": "Echoes",
+      "artist": "すとぷり",
+      "aliases": [
+        "Strawberry Prince"
+      ],
+      "youtubeId": "JqmZsZJDCPc"
+    },
+    {
+      "title": "No Perfect",
+      "artist": "すとぷり",
+      "aliases": [
+        "Strawberry Prince"
+      ],
+      "youtubeId": "FhnGXUGLPhI"
+    },
+    {
+      "title": "Flowering palettes",
+      "artist": "すとぷり",
+      "aliases": [
+        "Strawberry Prince"
+      ],
+      "youtubeId": "PxJw1SLbH94"
+    },
+    {
+      "title": "Re☆STARt",
+      "artist": "すとぷり",
+      "aliases": [
+        "Strawberry Prince"
+      ],
+      "youtubeId": "7K9IjqCtYSA"
+    },
+    {
+      "title": "ミラクルショッピング ～ドン・キホーテのテーマ～",
+      "artist": "すとぷり",
+      "aliases": [
+        "Strawberry Prince",
+        "ミラクルショッピング"
+      ],
+      "youtubeId": "CdhWo1oUOk4"
+    },
+    {
+      "title": "LOOK UP",
+      "artist": "すとぷり",
+      "aliases": [
+        "Strawberry Prince"
+      ],
+      "youtubeId": "Im-AJ4Jas0w"
+    },
+    {
+      "title": "Day By Day",
+      "artist": "すとぷり",
+      "aliases": [
+        "Strawberry Prince"
+      ],
+      "youtubeId": "oSnF4k3eUfs"
+    },
+    {
+      "title": "Streamer",
+      "artist": "すとぷり",
+      "aliases": [
+        "Strawberry Prince"
+      ],
+      "youtubeId": "11iFmrO1kfU"
+    },
+    {
+      "title": "イヤイヤ星人",
+      "artist": "すとぷり",
+      "aliases": [
+        "Strawberry Prince"
+      ],
+      "youtubeId": "niLgjdmzIj0"
+    },
+    {
+      "title": "かりすまでびるっ！",
+      "artist": "すとぷり",
+      "aliases": [
+        "Strawberry Prince"
+      ],
+      "youtubeId": "H6XXpmCISyU"
+    },
+    {
+      "title": "AMPTAKxCOLORS",
+      "artist": "AMPTAKxCOLORS",
+      "youtubeId": "P_wj54lCFnU"
+    },
+    {
+      "title": "RAINBOWxCOLORS",
+      "artist": "AMPTAKxCOLORS",
+      "youtubeId": "dN_Dqat-cBo"
+    },
+    {
+      "title": "Club A×C -なにわ町店-",
+      "artist": "AMPTAKxCOLORS",
+      "aliases": [
+        "Club A×C なにわ町店"
+      ],
+      "youtubeId": "s-Pa5Bh6L4I"
+    },
+    {
+      "title": "ペットに恋しちゃダメですか？",
+      "artist": "AMPTAKxCOLORS",
+      "youtubeId": "p04tYWexmg8"
+    },
+    {
+      "title": "PEACE (2025ver.)",
+      "artist": "STPR Creators",
+      "youtubeId": "zAAYb99VK_Y"
+    },
+    {
+      "title": "WACHA☆WACHA",
+      "artist": "STPR Creators",
+      "youtubeId": "gkeW8kZUiy4"
+    },
+    {
+      "title": "FIRST 1MPACT",
+      "artist": "めておら - Meteorites -",
+      "aliases": [
+        "めておら",
+        "Meteorites"
+      ],
+      "youtubeId": "6PZ5GPe2tb0"
+    },
+    {
+      "title": "流星の約束",
+      "artist": "めておら - Meteorites -",
+      "aliases": [
+        "めておら",
+        "Meteorites"
+      ],
+      "youtubeId": "75xQ5slKjp0"
+    },
+    {
+      "title": "Meteorites",
+      "artist": "めておら - Meteorites -",
+      "aliases": [
+        "めておら",
+        "Meteorites"
+      ],
+      "youtubeId": "gTVwi9MR--s"
+    },
+    {
+      "title": "STEREO RIOT",
+      "artist": "めておら - Meteorites -",
+      "aliases": [
+        "めておら",
+        "Meteorites"
+      ],
+      "youtubeId": "D0EUMe3mFws"
+    },
+    {
+      "title": "SIX Kick Ass",
+      "artist": "めておら - Meteorites -",
+      "aliases": [
+        "めておら",
+        "Meteorites"
+      ],
+      "youtubeId": "lCYuP-oDsRM"
+    },
+    {
+      "title": "SUPER-NOVA",
+      "artist": "めておら - Meteorites -",
+      "aliases": [
+        "めておら",
+        "Meteorites"
+      ],
+      "youtubeId": "0JGT_7im1ug"
+    },
+    {
+      "title": "パラドックス",
+      "artist": "めておら - Meteorites -",
+      "aliases": [
+        "めておら",
+        "Meteorites"
+      ],
+      "youtubeId": "Zr-1BHzdKtc"
+    },
+    {
+      "title": "サマータイム",
+      "artist": "めておら - Meteorites -",
+      "aliases": [
+        "めておら",
+        "Meteorites"
+      ],
+      "youtubeId": "XJ6sBxWwMdE"
+    },
+    {
+      "title": "天才ですまん！",
+      "artist": "騎士X - Knight X -",
+      "aliases": [
+        "騎士X",
+        "Knight X"
+      ],
+      "youtubeId": "U6lh-QIQPzg"
+    },
+    {
+      "title": "堕落",
+      "artist": "騎士X - Knight X -",
+      "aliases": [
+        "騎士X",
+        "Knight X"
+      ],
+      "youtubeId": "BRxV3RNmOKc"
+    },
+    {
+      "title": "We're X",
+      "artist": "騎士X - Knight X -",
+      "aliases": [
+        "騎士X",
+        "Knight X"
+      ],
+      "youtubeId": "1WX8fzFe1N0"
+    },
+    {
+      "title": "Make My Step",
+      "artist": "すにすて - SneakerStep",
+      "aliases": [
+        "すにすて",
+        "SneakerStep"
+      ],
+      "youtubeId": "wmqo7JVbCrY"
+    },
+    {
+      "title": "UNTOUCHABLE",
+      "artist": "すにすて - SneakerStep",
+      "aliases": [
+        "すにすて",
+        "SneakerStep"
+      ],
+      "youtubeId": "YM5MfM4PgfI"
+    },
+    {
+      "title": "FALLING",
+      "artist": "すにすて - SneakerStep",
+      "aliases": [
+        "すにすて",
+        "SneakerStep"
+      ],
+      "youtubeId": "FvceYbcq9J0"
+    },
+    {
+      "title": "Seven Soul Style!!!",
+      "artist": "すにすて - SneakerStep",
+      "aliases": [
+        "すにすて",
+        "SneakerStep"
+      ],
+      "youtubeId": "T1dE6wYb9Uo"
+    },
+    {
+      "title": "True&Lip",
+      "artist": "とぅるりぷ - True&Lip",
+      "aliases": [
+        "とぅるりぷ",
+        "True&Lip"
+      ],
+      "youtubeId": "oA2G08hGDwI"
+    },
+    {
+      "title": "True Love is",
+      "artist": "とぅるりぷ - True&Lip",
+      "aliases": [
+        "とぅるりぷ",
+        "True&Lip"
+      ],
+      "youtubeId": "8WhTNOoCU58"
+    },
+    {
+      "title": "最強☆最推しセンセーション!!",
+      "artist": "莉犬",
+      "youtubeId": "TuRgJcnVErc"
+    },
+    {
+      "title": "アザーカット",
+      "artist": "さとみ",
+      "youtubeId": "mz21lAQAby4"
+    },
+    {
+      "title": "『A』BYSS",
+      "artist": "Knight A - 騎士A -",
+      "aliases": [
+        "騎士A",
+        "騎士X - Knight X -",
+        "騎士X",
+        "Knight A"
+      ],
+      "youtubeId": "nAqT6nWbhnU"
+    },
+    {
+      "title": "Daydream",
+      "artist": "Knight A - 騎士A -",
+      "aliases": [
+        "騎士A",
+        "騎士X - Knight X -",
+        "騎士X",
+        "Knight A"
+      ],
+      "youtubeId": "lAhrkuBOz04"
+    },
+    {
+      "title": "Aye, aye, sir!",
+      "artist": "莉犬 · ばぁう · ちぐさくん · あにぱに",
+      "youtubeId": "0_5JZtlJlwM"
+    },
+    {
+      "title": "オッドアイラヴ",
+      "artist": "莉犬",
+      "youtubeId": "TKxmbWPpKOU"
+    },
+    {
+      "title": "ワンダラー",
+      "artist": "さとみ",
+      "youtubeId": "xiemYaiBa-A"
+    },
+    {
+      "title": "君と僕の秘密基地",
+      "artist": "るぅと",
+      "youtubeId": "G-zjjizEk0U"
+    },
+    {
+      "title": "Since 1998.",
+      "artist": "莉犬",
+      "youtubeId": "mIe9ApLJji4"
+    },
+    {
+      "title": "STPR on STAGE",
+      "artist": "STPR Creators",
+      "youtubeId": "_JNOTu88VdA"
+    },
+    {
+      "title": "Street Step",
+      "artist": "すにすて - SneakerStep",
+      "aliases": [
+        "すにすて",
+        "SneakerStep"
+      ],
+      "youtubeId": "599QnNBx3DA"
+    },
+    {
+      "title": "よくできました◎",
+      "artist": "莉犬",
+      "youtubeId": "8sYSdDve-9k"
+    },
+    {
+      "title": "君はいつも100点満点！",
+      "artist": "るぅと",
+      "youtubeId": "ty_yJ21A-6w"
+    },
+    {
+      "title": "Justified",
+      "artist": "るぅと",
+      "youtubeId": "uDDXE4Yw89Q"
+    },
+    {
+      "title": "敗北ヒーロー",
+      "artist": "ころん",
+      "youtubeId": "QHSIVbuCVAE"
+    },
+    {
+      "title": "VEGETABLExCOLORS ～恋するやさい男子～",
+      "artist": "AMPTAKxCOLORS",
+      "youtubeId": "MsKoYEH3fSY"
+    },
+    {
+      "title": "夢んちゅダーリン",
+      "artist": "AMPTAKxCOLORS",
+      "youtubeId": "zjkXhYHFAAg"
+    },
+    {
+      "title": "NOROSHI",
+      "artist": "めておら - Meteorites -",
+      "aliases": [
+        "めておら",
+        "Meteorites"
+      ],
+      "youtubeId": "Z-YN3KNHMyM"
+    },
+    {
+      "title": "UPTOU",
+      "artist": "めておら - Meteorites -",
+      "aliases": [
+        "めておら",
+        "Meteorites"
+      ],
+      "youtubeId": "mzPkLYVVuew"
+    },
+    {
+      "title": "We Are Light",
+      "artist": "めておら - Meteorites -",
+      "aliases": [
+        "めておら",
+        "Meteorites"
+      ],
+      "youtubeId": "nSgeInmRO9c"
+    },
+    {
+      "title": "プライド",
+      "artist": "めておら - Meteorites -",
+      "aliases": [
+        "めておら",
+        "Meteorites"
+      ],
+      "youtubeId": "kH9tt_-XnZs"
+    },
+    {
+      "title": "NEXT STAR",
+      "artist": "めておら - Meteorites -",
+      "aliases": [
+        "めておら",
+        "Meteorites"
+      ],
+      "youtubeId": "DCCglANHkYw"
+    },
+    {
+      "title": "何度も伝えたい I love you",
+      "artist": "めておら - Meteorites -",
+      "aliases": [
+        "めておら",
+        "Meteorites"
+      ],
+      "youtubeId": "9DlCdbWYGyU"
+    },
+    {
+      "title": "ワンナイトコール",
+      "artist": "めておら - Meteorites -",
+      "aliases": [
+        "めておら",
+        "Meteorites"
+      ],
+      "youtubeId": "Nf42SU57eFY"
+    },
+    {
+      "title": "Stella",
+      "artist": "めておら - Meteorites -",
+      "aliases": [
+        "めておら",
+        "Meteorites"
+      ],
+      "youtubeId": "zxzhcD3YFkk"
+    },
+    {
+      "title": "もしかして片想い",
+      "artist": "メルト・ダ・テンシ×Lapis×みかさくん (めておら - Meteorites -)",
+      "aliases": [
+        "メルト・ダ・テンシ、Lapis、みかさくん",
+        "メルト・ダ・テンシ & Lapis & みかさくん",
+        "めておら",
+        "めておら - Meteorites -",
+        "Meteorites"
+      ],
+      "youtubeId": "cTo_SqtizbU"
+    },
+    {
+      "title": "恋してDancing",
+      "artist": "ロゼ×心音×明雷らいと (めておら - Meteorites -)",
+      "aliases": [
+        "ロゼ、心音、明雷らいと",
+        "ロゼ & 心音 & 明雷らいと",
+        "めておら",
+        "めておら - Meteorites -",
+        "Meteorites"
+      ],
+      "youtubeId": "ytiBiAOXx0w"
+    },
+    {
+      "title": "TENJO TENGE",
+      "artist": "めておら - Meteorites -",
+      "aliases": [
+        "めておら",
+        "Meteorites"
+      ],
+      "youtubeId": "nwsmGU-RiGs"
+    },
+    {
+      "title": "今日もえらい",
+      "artist": "めておら - Meteorites -",
+      "aliases": [
+        "めておら",
+        "Meteorites"
+      ],
+      "youtubeId": "Ooy33oxgR4E"
+    }
+  ]
+}

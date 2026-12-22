@@ -30,7 +30,7 @@
   // Bing Webmaster Guidelines（クローキング禁止）対応: クローラーと一般ユーザーで
   // 体験を変えない。本文は全員に配信し、未同意の場合は全員に同じ同意
   // オーバーレイを表示する（bot UA判定による免除・リダイレクトは廃止）。
-  var version = '2026-12-06-v6';
+  var version = '2026-12-16-v9';
   var key = 'foamia:legal-entry-version';
   var nameTag = 'foamia:legal-entry-ok:' + version;
   var url = new URL(window.location.href);
@@ -184,7 +184,7 @@ svg.i{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.5;stro
 .wLoading .splash{opacity:1}
 
 /* レイアウト */
-.app{position:relative;z-index:1;display:flex;height:100vh;height:100dvh;background:var(--bg)}
+.app{position:relative;z-index:1;display:flex;height:calc(100vh/var(--fm-zoom,1));height:calc(100dvh/var(--fm-zoom,1));background:var(--bg)}
 .side{width:var(--side-w);flex:none;background:var(--side);display:flex;flex-direction:column;min-height:0;padding:14px 12px 16px;transition:width .35s var(--ease);overflow:hidden;z-index:20;border-right:1px solid var(--line2)}
 .sideTop{display:flex;align-items:center;justify-content:space-between;height:52px;margin:0 5px 16px;gap:8px}
 .brand{display:flex;align-items:center;gap:10px;min-width:0;white-space:nowrap;font-size:18px;font-weight:650;letter-spacing:-.025em;color:var(--txt);cursor:pointer}
@@ -250,7 +250,7 @@ html[data-rail="1"] .newChatRow #newChat{width:46px;flex:none;padding:0;justify-
 .lvlBtn svg.i{width:17px;height:17px;color:var(--mut);transition:transform .3s var(--spring)}
 .lvlBtn[aria-expanded=true] svg.i{transform:rotate(180deg)}
 
-.pop{position:absolute;z-index:40;background:var(--surface);color:var(--txt);border-radius:24px;box-shadow:var(--shadow);padding:8px;min-width:270px;max-width:calc(100vw - 24px);animation:pin .28s var(--spring);transform-origin:top left;border:1px solid var(--line2)}
+.pop{position:absolute;z-index:40;background:var(--surface);color:var(--txt);border-radius:24px;box-shadow:var(--shadow);padding:8px;min-width:270px;max-width:calc(calc(100vw/var(--fm-zoom,1)) - 24px);animation:pin .28s var(--spring);transform-origin:top left;border:1px solid var(--line2)}
 @keyframes pin{from{opacity:0;transform:translateY(-6px) scale(.92)}to{opacity:1;transform:none}}
 .lvl{display:flex;align-items:flex-start;gap:10px;width:100%;padding:12px 18px 12px 10px;text-align:left;border-radius:16px;transition:background .15s}
 .lvl:hover{background:var(--hover)}
@@ -262,8 +262,8 @@ html[data-rail="1"] .newChatRow #newChat{width:46px;flex:none;padding:0;justify-
 .popSep{height:1px;background:var(--line2);margin:6px 8px}
 
 .content{flex:1;min-height:0;display:flex;flex-direction:column;position:relative;overflow:hidden;isolation:isolate}
-body.isHome .content{justify-content:center;padding:0 0 16vh}
-body.isHome .content:before{content:"";position:absolute;left:0;right:0;bottom:0;height:min(78vh,820px);pointer-events:none;z-index:0;
+body.isHome .content{justify-content:center;padding:0 0 calc(16vh/var(--fm-zoom,1))}
+body.isHome .content:before{content:"";position:absolute;left:0;right:0;bottom:0;height:min(calc(78vh/var(--fm-zoom,1)),820px);pointer-events:none;z-index:0;
   background:radial-gradient(86% 66% at 50% 100%,color-mix(in srgb,var(--g1) 16%,transparent) 0%,color-mix(in srgb,var(--g3) 38%,transparent) 42%,transparent 82%)}
 .home,.feed,.dock{position:relative;z-index:1}
 body.isHome .feed{display:none}
@@ -277,7 +277,7 @@ body.isSettings #settingsPanel{display:block!important}
 /* ホーム */
 .home{flex:none;display:flex;flex-direction:column;align-items:center;justify-content:center;margin:auto auto 0;padding:0 24px 32px}
 .homeLogo{width:72px;height:72px;border-radius:20px;object-fit:contain;display:block;margin:0 auto 12px;box-shadow:0 8px 28px color-mix(in srgb,var(--g1) 22%,transparent);animation:rise .55s var(--ease) both}
-.greet{font-size:clamp(32px,3.2vw,48px);font-weight:400;letter-spacing:-.035em;line-height:1.22;margin:0;max-width:780px;color:var(--txt);text-align:center;text-wrap:balance;animation:rise .55s var(--ease) .06s both}
+.greet{font-size:clamp(32px,calc(3.2vw/var(--fm-zoom,1)),48px);font-weight:400;letter-spacing:-.035em;line-height:1.22;margin:0;max-width:780px;color:var(--txt);text-align:center;text-wrap:balance;animation:rise .55s var(--ease) .06s both}
 .greet .gr{background:linear-gradient(90deg,var(--g1),var(--g2) 55%,var(--g3));-webkit-background-clip:text;background-clip:text;color:transparent}
 .betaBadge{display:inline-flex;align-items:center;margin:14px auto 0;padding:3px 12px;border-radius:12px;background:var(--accent-bg);color:var(--accent-t);font-size:12px;font-weight:600;animation:rise .55s var(--ease) .12s both}
 body.isHome .dock{margin-bottom:auto;animation:rise .55s var(--ease) .14s both}
@@ -431,21 +431,21 @@ a.cite:hover{background:var(--accent-bg);color:var(--accent-t);transform:scale(1
 .btn.pri{background:var(--accent);color:#fff}
 .btn.dg{color:var(--err)}
 .btn:disabled{opacity:.45;cursor:default}
-.toast{position:fixed;left:50%;right:auto;bottom:calc(28px + env(safe-area-inset-bottom,0px));transform:translate3d(-50%,0,0);z-index:120;box-sizing:border-box;width:max-content;max-width:min(560px,calc(100vw - 32px));margin:0;padding:14px 22px;border:0;border-radius:24px;background:var(--txt);color:var(--bg);font-size:14px;line-height:1.5;text-align:center;overflow-wrap:anywhere;box-shadow:var(--shadow);animation:toastEnter .24s var(--spring) both;pointer-events:none;will-change:translate,opacity}
+.toast{position:fixed;left:50%;right:auto;bottom:calc(28px + env(safe-area-inset-bottom,0px));transform:translate3d(-50%,0,0);z-index:120;box-sizing:border-box;width:max-content;max-width:min(560px,calc(calc(100vw/var(--fm-zoom,1)) - 32px));margin:0;padding:14px 22px;border:0;border-radius:24px;background:var(--txt);color:var(--bg);font-size:14px;line-height:1.5;text-align:center;overflow-wrap:anywhere;box-shadow:var(--shadow);animation:toastEnter .24s var(--spring) both;pointer-events:none;will-change:translate,opacity}
 @keyframes toastEnter{from{opacity:0;transform:translate3d(-50%,10px,0) scale(.96)}}
 .toast.hide{opacity:0;transform:translate3d(-50%,6px,0);transition:opacity .3s,transform .3s}
 /* チャット操作シート */
 .chatActionLayer{position:fixed;inset:0;z-index:1200;display:flex;align-items:flex-end;justify-content:center;padding:18px 14px max(14px,env(safe-area-inset-bottom))}
 .chatActionLayer[hidden]{display:none!important}
 .chatActionBackdrop{position:absolute;inset:0;width:100%;height:100%;border:0;background:rgba(0,0,0,.42);opacity:0;transition:opacity .22s ease;cursor:default}
-.chatActionSheet{position:relative;z-index:1;width:min(520px,100%);max-height:min(76dvh,560px);overflow:auto;overscroll-behavior:contain;border:1px solid var(--line2);border-radius:24px;background:var(--surface);color:var(--txt);box-shadow:0 18px 60px rgba(0,0,0,.28);padding:8px 18px calc(14px + env(safe-area-inset-bottom));transform:translateY(calc(100% + 24px));opacity:.98;transition:transform .28s cubic-bezier(.2,.8,.2,1),opacity .22s ease;outline:none}
+.chatActionSheet{position:relative;z-index:1;width:min(520px,100%);max-height:min(calc(76dvh/var(--fm-zoom,1)),560px);overflow:auto;overscroll-behavior:contain;border:1px solid var(--line2);border-radius:24px;background:var(--surface);color:var(--txt);box-shadow:0 18px 60px rgba(0,0,0,.28);padding:8px 18px calc(14px + env(safe-area-inset-bottom));transform:translateY(calc(100% + 24px));opacity:.98;transition:transform .28s cubic-bezier(.2,.8,.2,1),opacity .22s ease;outline:none}
 .chatActionLayer.open .chatActionBackdrop{opacity:1}
 .chatActionLayer.open .chatActionSheet{transform:translateY(0);opacity:1}
 .chatSheetHandle{height:17px;display:flex;justify-content:center;align-items:flex-start}
 .chatSheetHandle span{width:38px;height:4px;border-radius:4px;background:var(--line);display:block}
 .chatSheetHead{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 2px 14px;border-bottom:1px solid var(--line2)}
 .chatSheetHead h2{font-size:17px;line-height:1.35;font-weight:650;margin:0;overflow-wrap:anywhere}
-.chatSheetHead p{font-size:12.5px;color:var(--mut);margin:4px 0 0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:min(390px,70vw)}
+.chatSheetHead p{font-size:12.5px;color:var(--mut);margin:4px 0 0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:min(390px,calc(70vw/var(--fm-zoom,1)))}
 .chatSheetClose{width:36px;height:36px;display:grid;place-items:center;flex:none;border:0;border-radius:50%;background:var(--surface-lo);color:var(--txt2);cursor:pointer}
 .chatSheetClose .i{width:18px;height:18px}
 .chatSheetActions{display:grid;gap:4px;padding:12px 0}
@@ -540,9 +540,9 @@ body.chatActionOpen{overflow:hidden}
 .acctBtns .btn{height:44px;padding:0 18px;border-radius:22px;font-size:14px}
 /* モバイル */
 @media (max-width:820px){
-  .side{position:fixed;left:0;top:0;bottom:0;width:min(320px,88vw);transform:translateX(-102%);transition:transform .4s var(--ease);border-radius:0 32px 32px 0;box-shadow:var(--shadow)}
+  .side{position:fixed;left:0;top:0;bottom:0;width:min(320px,calc(88vw/var(--fm-zoom,1)));transform:translateX(-102%);transition:transform .4s var(--ease);border-radius:0 32px 32px 0;box-shadow:var(--shadow)}
   .side.open{transform:none}
-  html[data-rail="1"] .side{width:min(320px,88vw);padding:14px 12px 16px}
+  html[data-rail="1"] .side{width:min(320px,calc(88vw/var(--fm-zoom,1)));padding:14px 12px 16px}
   html[data-rail="1"] .nt,html[data-rail="1"] .secT,html[data-rail="1"] .list,html[data-rail="1"] .searchBox,html[data-rail="1"] .acc .at{display:revert}
   html[data-rail="1"] .brand{display:flex}
   html[data-rail="1"] .sideTop{justify-content:space-between;margin:0 5px 16px}
@@ -558,7 +558,7 @@ body.chatActionOpen{overflow:hidden}
   .turn.a{grid-template-columns:34px 1fr;column-gap:8px}
   .avA{margin-left:0}
   .greet{font-size:30px}
-  body.isHome .content{padding-bottom:6vh}
+  body.isHome .content{padding-bottom:calc(6vh/var(--fm-zoom,1))}
   .home{padding:0 16px 24px}
   .dock{padding:8px 10px calc(10px + env(safe-area-inset-bottom,0px))}
   .box{border-radius:24px;min-height:52px;padding:8px 10px;gap:4px}
@@ -644,7 +644,7 @@ body{font-family:var(--font)}
   .fsSide .nav:hover,.fsSide .acc:hover{background:var(--hover)}
 }
 @media(max-width:820px){
-  .fsSide{width:min(320px,88vw)!important;padding:20px 14px 18px!important}
+  .fsSide{width:min(320px,calc(88vw/var(--fm-zoom,1)))!important;padding:20px 14px 18px!important}
   .fsSide .nt,.fsSide .secT,.fsSide .list,.fsSide .acc .at{display:revert}
   .fsSide .acc .at{display:flex}
   .fsSide .nav{width:100%!important;justify-content:flex-start!important;padding:0 16px!important;border-radius:26px!important}
@@ -653,7 +653,7 @@ body{font-family:var(--font)}
 }
 /* ヘッダー */
 .top{height:72px;padding:12px 28px 8px 40px;background:transparent}
-.fsTitle{margin:0;font-size:21px;font-weight:400;color:var(--txt);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:60vw;letter-spacing:.01em}
+.fsTitle{margin:0;font-size:21px;font-weight:400;color:var(--txt);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:calc(60vw/var(--fm-zoom,1));letter-spacing:.01em}
 body.isHome .fsTitle,body.isSettings .fsTitle,body.isSettings #fsMore,body.isHome #fsMore{display:none}
 #fsMore{width:48px;height:48px;border-radius:12px}
 #fsMore svg.i{width:26px;height:26px;stroke-width:2.6}
@@ -666,9 +666,9 @@ body.fsTaskOpen .main,body.isSettings .main{background:var(--fs-chatbg)}
 body.isHome .dock{background:none}
 /* ホーム */
 .home{padding:0 24px 40px}
-.greet{font-size:clamp(28px,2.7vw,38px);font-weight:400;letter-spacing:.04em;color:#111;animation:rise .55s var(--ease) both}
+.greet{font-size:clamp(28px,calc(2.7vw/var(--fm-zoom,1)),38px);font-weight:400;letter-spacing:.04em;color:#111;animation:rise .55s var(--ease) both}
 html[data-boot-theme="dark"] .greet,html[data-boot-theme="midnight"] .greet{color:var(--txt)}
-body.isHome .content{padding:0 0 12vh}
+body.isHome .content{padding:0 0 calc(12vh/var(--fm-zoom,1))}
 /* 入力欄 */
 #form.box,.fsTaskBox{max-width:900px;flex-wrap:wrap;align-items:center;gap:4px;border:0;border-radius:50px;min-height:100px;padding:14px 26px;background:var(--surface);box-shadow:0 10px 40px -12px rgba(60,70,140,.28),0 2px 6px -2px rgba(0,0,0,.08)}
 #form.box:focus-within,.fsTaskBox:focus-within{border:0;box-shadow:0 12px 44px -12px rgba(60,70,140,.34),0 2px 6px -2px rgba(0,0,0,.1)}
@@ -731,7 +731,7 @@ body:not(.isHome) #form.box{min-height:100px}
 .legalBar{font-size:11px;margin-top:6px}
 /* チャット検索 */
 .fsSearchOv{position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.3);display:flex;align-items:flex-start;justify-content:center;padding:130px 16px 16px;animation:fin .18s}
-.fsSearchCard{width:min(832px,100%);max-height:min(508px,calc(100dvh - 160px));display:flex;flex-direction:column;background:var(--surface);border-radius:40px;overflow:hidden;box-shadow:0 20px 60px -20px rgba(0,0,0,.4);animation:pin .26s var(--spring)}
+.fsSearchCard{width:min(832px,100%);max-height:min(508px,calc(calc(100dvh/var(--fm-zoom,1)) - 160px));display:flex;flex-direction:column;background:var(--surface);border-radius:40px;overflow:hidden;box-shadow:0 20px 60px -20px rgba(0,0,0,.4);animation:pin .26s var(--spring)}
 .fsSearchHead{display:flex;align-items:center;gap:18px;height:92px;padding:0 34px 0 40px;background:var(--surface-lo);flex:none}
 html[data-theme="light"] .fsSearchHead{background:#f6f6f6}
 .fsSearchHead>svg.i{width:34px;height:34px;color:var(--txt);stroke-width:1.8}
@@ -805,7 +805,7 @@ html[data-boot-theme="dark"] .fsTaskDesc,html[data-boot-theme="midnight"] .fsTas
 @media (prefers-reduced-motion:reduce){.fsTaskItem,.fsPop,.fsTaskRes,.attachChip,#fsTask h2,.fsTaskIc svg{animation:none!important}}
 </style>
 <style id="fs-size-motion">
-.greet{font-size:clamp(24px,2.4vw,32px);letter-spacing:.01em;padding:0 16px}
+.greet{font-size:clamp(24px,calc(2.4vw/var(--fm-zoom,1)),32px);letter-spacing:.01em;padding:0 16px}
 #form.box,.fsTaskBox{max-width:760px;min-height:64px;border-radius:32px;padding:8px 12px}
 #form.box textarea,.fsTaskBox textarea{font-size:16px;flex-basis:160px!important}
 #form #plusBtn,#form .fsMic,#form .send,.fsTaskSend{width:42px;height:42px;flex-basis:42px}
@@ -818,7 +818,7 @@ html[data-boot-theme="dark"] .fsTaskDesc,html[data-boot-theme="midnight"] .fsTas
 .fsTaskDesc{font-size:14px!important}
 body.fsTaskOpen .toast{bottom:auto;top:calc(16px + env(safe-area-inset-top,0px))}
 @media (max-width:600px){
-  .greet{font-size:min(21px,5.2vw);white-space:nowrap;padding:0}
+  .greet{font-size:min(21px,calc(5.2vw/var(--fm-zoom,1)));white-space:nowrap;padding:0}
   #form.box{min-height:56px;padding:6px 8px}
   #form.box textarea{order:-1;flex:1 1 100%!important;padding:8px 10px 2px}
   #form .lvlBtn{margin-left:auto}
@@ -852,7 +852,7 @@ body.isHome .main{background-size:100% 160%;animation:fsSky 12s ease-in-out infi
 .fsTaskBox textarea{flex:1 1 0!important;min-width:0}
 .fsTaskBox .send{flex:0 0 40px;width:40px;height:40px}
 :root,body{--col:760px}
-.pop.fsPop{border-radius:18px!important;padding:6px!important;width:max-content;min-width:200px;max-width:calc(100vw - 16px);box-sizing:border-box}
+.pop.fsPop{border-radius:18px!important;padding:6px!important;width:max-content;min-width:200px;max-width:calc(calc(100vw/var(--fm-zoom,1)) - 16px);box-sizing:border-box}
 .pop.fsPop .fsMi,.pop.fsPop .lvl{min-height:40px;padding:8px 12px;font-size:14px;border-radius:12px}
 .pop.fsPop .lvl b{font-size:14px}.pop.fsPop .lvl .d{font-size:12px}
 .pop.fsPop .popSep{margin:4px 8px}
@@ -877,9 +877,13 @@ html[data-bigtouch="on"] .item{min-height:48px;}
 html[data-bigtouch="on"] .searchChip{height:auto;min-height:44px;padding-top:8px;padding-bottom:8px;}
 html[data-bigtouch="on"] .send{width:48px;height:48px;min-width:48px;min-height:48px;}
 html[data-bigtouch="on"] .room-filter-btn,html[data-bigtouch="on"] .view-tab{min-height:44px;}
-html[data-a11y-zoom="1.1"]{zoom:1.1;}
-html[data-a11y-zoom="1.25"]{zoom:1.25;}
-html[data-a11y-zoom="1.5"]{zoom:1.5;}
+html{--fm-zoom:1;}html[data-a11y-zoom="1.1"]{--fm-zoom:1.1;}html[data-a11y-zoom="1.25"]{--fm-zoom:1.25;}html[data-a11y-zoom="1.5"]{--fm-zoom:1.5;}
+/* 9.1.9.122: iPhone SafariではhtmlへのCSS zoomで%幅・fixed配置の基準が縮まず、画面全体が拡大率ぶんはみ出した。
+   ルートzoomをやめ、レイアウト寸法を拡大率で割ったbodyをtransformで拡大する。fixed要素もbodyが基準になるためモーダルまで画面内に収まる。 */
+html[data-a11y-zoom="1.1"],html[data-a11y-zoom="1.25"],html[data-a11y-zoom="1.5"]{width:100vw;height:100dvh;min-width:0;overflow:hidden;}
+html[data-a11y-zoom="1.1"] body,html[data-a11y-zoom="1.25"] body,html[data-a11y-zoom="1.5"] body{width:calc(100vw/var(--fm-zoom,1));height:var(--vvh,calc(100dvh/var(--fm-zoom,1)));min-width:0;margin:0;transform:scale(var(--fm-zoom,1));transform-origin:0 0;}
+#foamiaLegalEntryOverlay{zoom:var(--fm-zoom,1);}
+@media print{html[data-a11y-zoom="1.1"] body,html[data-a11y-zoom="1.25"] body,html[data-a11y-zoom="1.5"] body{width:auto;height:auto;transform:none;}}
 html[data-a11y-spacing="on"] body{line-height:1.75;letter-spacing:.035em;word-spacing:.08em;}
 html[data-a11y-spacing="on"] .turn .ub,html[data-a11y-spacing="on"] .turn .bub,html[data-a11y-spacing="on"] .turn p,html[data-a11y-spacing="on"] .turn li{line-height:1.85;}
 html[data-a11y-focus="on"] a:focus-visible,html[data-a11y-focus="on"] button:focus-visible,html[data-a11y-focus="on"] input:focus-visible,html[data-a11y-focus="on"] textarea:focus-visible,html[data-a11y-focus="on"] select:focus-visible,html[data-a11y-focus="on"] [tabindex]:focus-visible{outline:3px solid #0b57d0!important;outline-offset:3px!important;}
@@ -900,7 +904,7 @@ html[data-motion="reduced"] *,html[data-motion="reduced"] *::before,html[data-mo
 .fsEmpty{padding:18px 14px;font-size:14px}
 /* ダイアログを小さい画面でも画面内に収める。 */
 .vOv{overflow-y:auto;overscroll-behavior:contain}
-.vCard{max-height:calc(100dvh - 32px);overflow-y:auto}
+.vCard{max-height:calc(calc(100dvh/var(--fm-zoom,1)) - 32px);overflow-y:auto}
 .chatActionSheet{overscroll-behavior:contain}
 /* 読み上げ/検索/コード/出典カードが細い画面でも親の幅を超えない。 */
 .turn.a,.turn.u,.bub,.srcStrip,.tblWrap,.codeBlock{min-width:0;max-width:100%}
@@ -910,7 +914,7 @@ html[data-motion="reduced"] *,html[data-motion="reduced"] *::before,html[data-mo
 .uEdit,.runClose,.chatSheetClose{touch-action:manipulation}
 @media(max-width:600px){
   .fsSearchOv{padding:calc(16px + env(safe-area-inset-top,0px)) 10px calc(16px + env(safe-area-inset-bottom,0px));align-items:center}
-  .fsSearchCard{max-height:calc(100dvh - 32px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px));width:100%}
+  .fsSearchCard{max-height:calc(calc(100dvh/var(--fm-zoom,1)) - 32px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px));width:100%}
   .fsSearchHead{height:64px;gap:10px;padding:0 10px 0 16px}
   .fsSearchHead>svg.i{width:22px;height:22px}
   .fsSearchHead input{font-size:17px}
@@ -920,12 +924,12 @@ html[data-motion="reduced"] *,html[data-motion="reduced"] *::before,html[data-mo
   .fsSearchSnippet{font-size:12px}
   .vCard{border-radius:24px;padding:22px}
   .chatActionLayer{padding-left:10px;padding-right:10px}
-  .chatActionSheet{max-height:calc(86dvh - env(safe-area-inset-bottom,0px));}
+  .chatActionSheet{max-height:calc(calc(86dvh/var(--fm-zoom,1)) - env(safe-area-inset-bottom,0px));}
   .turn.u .ub{overflow-wrap:anywhere}
 }
 @media(max-width:360px){
   .top{padding-left:8px;padding-right:8px}
-  .fsSide{width:min(300px,90vw)!important}
+  .fsSide{width:min(300px,calc(90vw/var(--fm-zoom,1)))!important}
   #form.box{gap:2px;padding-left:6px!important;padding-right:6px!important}
   #form.box #plusBtn,#form.box .fsMic,#form.box .send{width:36px;height:36px;min-width:36px;flex-basis:36px}
   #form.box #plusBtn svg.i,#form.box .fsMic svg.i,#form.box .send svg.i{width:20px;height:20px}
@@ -952,7 +956,7 @@ html[data-motion="reduced"] *,html[data-motion="reduced"] *::before,html[data-mo
 
 /* 狭いスマートフォンでもウェルカム文を切らずに折り返す。 */
 @media(max-width:600px){
-  .greet{font-size:clamp(20px,5.4vw,25px);white-space:normal;text-wrap:balance;line-height:1.42;max-width:min(100%,32rem);padding-inline:12px}
+  .greet{font-size:clamp(20px,calc(5.4vw/var(--fm-zoom,1)),25px);white-space:normal;text-wrap:balance;line-height:1.42;max-width:min(100%,32rem);padding-inline:12px}
   .fsSearchCard{border-radius:28px}
 }
 @media(max-width:380px){.fsSearchCard{border-radius:22px}}
@@ -963,7 +967,7 @@ html[data-motion="reduced"] *,html[data-motion="reduced"] *::before,html[data-mo
 #form #plusBtn.on{background:var(--accent-bg);color:var(--accent-t)}
 #form.box textarea::placeholder,.fsTaskBox textarea::placeholder{color:var(--mut);opacity:.85}
 .pop.fsPop .lvl span.d{color:var(--mut)}
-.fsPlusPop{min-width:min(340px,calc(100vw - 24px))!important;max-width:calc(100vw - 16px);box-sizing:border-box}
+.fsPlusPop{min-width:min(340px,calc(calc(100vw/var(--fm-zoom,1)) - 24px))!important;max-width:calc(calc(100vw/var(--fm-zoom,1)) - 16px);box-sizing:border-box}
 .fsPlusPop .popSep{background:var(--line2)}
 .disclaimer,.fsTaskDesc{color:var(--mut)}
 </style>
@@ -1089,11 +1093,11 @@ html[data-motion="reduced"] body.isHome .content::after{
 .turn.u .ub{animation:fsBubbleIn .22s var(--fs-motion-ease) both}
 #form.box,.fsTaskBox,.icb,.nav,.fsMi,.fsTaskActs button{transition:background var(--fs-motion-fast) ease,border-color var(--fs-motion-fast) ease,box-shadow var(--fs-motion-fast) ease,transform var(--fs-motion-fast) ease}
 #form.box:focus-within{box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 12%,transparent),0 12px 40px rgba(0,0,0,.08)}
-.fsTaskLogin{width:min(620px,calc(100% - 32px));margin:auto;padding:clamp(22px,5vw,48px);text-align:center;border:1px solid var(--line);border-radius:28px;background:var(--surface);box-shadow:var(--shadow);align-self:center}
+.fsTaskLogin{width:min(620px,calc(100% - 32px));margin:auto;padding:clamp(22px,calc(5vw/var(--fm-zoom,1)),48px);text-align:center;border:1px solid var(--line);border-radius:28px;background:var(--surface);box-shadow:var(--shadow);align-self:center}
 .fsTaskLogin[hidden],#fsTaskContent[hidden]{display:none!important}
 .fsTaskLoginIcon{width:54px;height:54px;border-radius:50%;display:grid;place-items:center;margin:0 auto 14px;background:var(--accent-bg);color:var(--accent-t)}
 .fsTaskLoginIcon svg{width:25px;height:25px}
-.fsTaskLogin h2{font-size:clamp(21px,3vw,27px);font-weight:650;margin:0 0 10px;color:var(--txt)}
+.fsTaskLogin h2{font-size:clamp(21px,calc(3vw/var(--fm-zoom,1)),27px);font-weight:650;margin:0 0 10px;color:var(--txt)}
 .fsTaskLogin p{font-size:14px;line-height:1.8;color:var(--mut);margin:0 auto 20px;max-width:460px}
 .fsTaskLoginBtn{min-height:44px;padding:0 20px;border:0;border-radius:999px;background:var(--accent);color:#fff;font:600 14px inherit;cursor:pointer}
 .fsTaskLoginBtn:hover{filter:brightness(1.06);transform:translateY(-1px)}
@@ -1123,8 +1127,8 @@ html[data-motion="reduced"] body.isHome .content::after{
   html,body{width:100%;overflow-x:hidden}
   .top{height:54px;padding:7px 10px;gap:8px}
   .top .l,.top .r{gap:5px;min-width:0}
-  .fsTitle{max-width:42vw;font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-  .greet{font-size:clamp(20px,5.5vw,24px)!important;line-height:1.35;white-space:normal!important;text-wrap:balance;padding:0 18px!important}
+  .fsTitle{max-width:calc(42vw/var(--fm-zoom,1));font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .greet{font-size:clamp(20px,calc(5.5vw/var(--fm-zoom,1)),24px)!important;line-height:1.35;white-space:normal!important;text-wrap:balance;padding:0 18px!important}
   .feed{padding:8px 12px calc(14px + env(safe-area-inset-bottom,0px))}
   .turn{gap:7px}
   .turn.a .bub{font-size:15px;line-height:1.68;min-width:0;overflow-wrap:anywhere}
@@ -1142,10 +1146,10 @@ html[data-motion="reduced"] body.isHome .content::after{
   #form .attachChip .rm{left:70px}
   .dock{padding:5px 0 calc(7px + env(safe-area-inset-bottom,0px))}
   .dock .hint,.legalBar{font-size:10px;line-height:1.5;padding:0 12px}
-  .pop.fsPop,.fsPlusPop{width:min(300px,calc(100vw - 16px));min-width:0!important;max-width:calc(100vw - 16px);max-height:calc(100dvh - 24px);overflow:auto;border-radius:22px;padding:10px}
+  .pop.fsPop,.fsPlusPop{width:min(300px,calc(calc(100vw/var(--fm-zoom,1)) - 16px));min-width:0!important;max-width:calc(calc(100vw/var(--fm-zoom,1)) - 16px);max-height:calc(calc(100dvh/var(--fm-zoom,1)) - 24px);overflow:auto;border-radius:22px;padding:10px}
   .fsMi{min-height:46px;height:auto;font-size:14px;padding:8px 12px}
   .fsSearchOv{padding:calc(env(safe-area-inset-top,0px) + 64px) 8px 10px}
-  .fsSearchCard{max-height:calc(100dvh - 84px);border-radius:20px}
+  .fsSearchCard{max-height:calc(calc(100dvh/var(--fm-zoom,1)) - 84px);border-radius:20px}
   .fsSearchHead{height:56px;padding:0 12px;gap:10px}
   .fsSearchHead>svg.i{width:21px;height:21px}
   .fsSearchHead input{font-size:15px}
@@ -1173,7 +1177,7 @@ html[data-motion="reduced"] body.isHome .content::after{
   .fsSide .av{width:38px;height:38px;min-width:38px;min-height:38px}
 }
 @media(max-width:360px){
-  .fsTitle{max-width:36vw}
+  .fsTitle{max-width:calc(36vw/var(--fm-zoom,1))}
   #form .lvlBtn{max-width:70px}
   #form .lvlBtn .tierName{max-width:38px}
   .turn.u .ub{max-width:97%}
@@ -1209,7 +1213,7 @@ html[data-motion="reduced"] body.isHome .content::after{
 @keyframes fsSurfaceIn{from{opacity:0;transform:translateY(7px) scale(.985)}to{opacity:1;transform:translateY(0) scale(1)}}
 @keyframes fsTaskEnter{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:translateY(0)}}
 @media(max-width:600px){
-  .main,.content,.feed,.dock,.fsTask{min-width:0;max-width:100vw}
+  .main,.content,.feed,.dock,.fsTask{min-width:0;max-width:calc(100vw/var(--fm-zoom,1))}
   .turn.a{grid-template-columns:minmax(0,1fr);gap:0}
   .turn.a.withAvatar{grid-template-columns:26px minmax(0,1fr);column-gap:8px}
   .turn.a.withAvatar .avA{width:24px;height:24px;margin-top:4px}
@@ -1224,7 +1228,7 @@ html[data-motion="reduced"] body.isHome .content::after{
 @media(max-width:390px){
   .top{padding-inline:7px}
   .top .r .icb{width:32px;min-width:32px}
-  .fsTitle{max-width:34vw}
+  .fsTitle{max-width:calc(34vw/var(--fm-zoom,1))}
   .feed{padding-inline:9px}
   #form.box{width:calc(100% - 12px)}
   #form .lvlBtn{max-width:64px}
@@ -1740,7 +1744,7 @@ html.fsGL body.isHome .main::before{opacity:.08}
 /* あいさつ文: 細めの字面・広めの字間・ごく淡い発光 */
 body.isHome .greet{font-weight:400;letter-spacing:.06em}
 html:not([data-fs-light="1"]) body.isHome .greet{background:linear-gradient(180deg,#fff 30%,color-mix(in srgb,#fff 78%,var(--fs-aurora-violet)));-webkit-background-clip:text;background-clip:text;color:transparent!important;text-shadow:none;filter:drop-shadow(0 2px 18px rgba(120,110,255,.28))}
-@media(max-width:600px){body.isHome .greet{letter-spacing:.01em;padding-inline:0!important;font-size:min(21px,5.2vw)!important}}
+@media(max-width:600px){body.isHome .greet{letter-spacing:.01em;padding-inline:0!important;font-size:min(21px,calc(5.2vw/var(--fm-zoom,1)))!important}}
 html[data-fs-light="1"] body.isHome .greet{color:#151826!important;text-shadow:0 1px 0 rgba(255,255,255,.6)}
 /* 入力バー: 枠線・縁取り・影をなくしたフラットデザイン（ホーム・会話画面・フォーカス時すべて） */
 html body #form.box,html body #form.box:focus-within,html body #form.box:hover,html body .fsTaskBox,html body .fsTaskBox:focus-within{border:0!important;outline:0!important;box-shadow:none!important}
@@ -1832,15 +1836,15 @@ body:not(.isHome) .dock::before{content:"";position:absolute;left:0;right:0;top:
 .topModelBtn .brandName{font-size:16px}
 .topModelBtn svg.i{width:16px;height:16px}
 @media(max-width:820px){
-  .topModelBtn{display:inline-flex;flex:none;min-width:0;max-width:50vw;height:40px;gap:4px;padding:0 7px;white-space:nowrap}
+  .topModelBtn{display:inline-flex;flex:none;min-width:0;max-width:calc(50vw/var(--fm-zoom,1));height:40px;gap:4px;padding:0 7px;white-space:nowrap}
   .topModelBtn .brandName{font-size:15px;overflow:visible;text-overflow:clip}
   .topModelBtn .tierName{max-width:none;margin-left:0;overflow:hidden;text-overflow:ellipsis}
   #form .lvlBtn{display:none!important}
   .top .l{gap:6px}
   .modelWrapTop{min-width:0}
-  .fsTitle{max-width:21vw}
+  .fsTitle{max-width:calc(21vw/var(--fm-zoom,1))}
 }
-@media(max-width:360px){.topModelBtn .tierName{max-width:44px}.fsTitle{max-width:26vw}}
+@media(max-width:360px){.topModelBtn .tierName{max-width:44px}.fsTitle{max-width:calc(26vw/var(--fm-zoom,1))}}
 
 /* 起動演出: fsBootAnim がない/完了した環境では dock（入力欄エリア）も常時表示 */
 html:not(.fsBootAnim) body.isHome .dock,html.fsBootDone body.isHome .dock{animation:none!important}
@@ -1897,7 +1901,7 @@ iframe.fsView,.codeBlock iframe.fsPreview{min-height:320px}
 /* 入力欄・自分の発言・回答の文字サイズをそろえる */
 html body #form.box textarea#input,html body .turn.u .ub,html body .turn.a .bub{font-size:16px!important;line-height:1.7!important}
 /* 挨拶文のサイズを全画面幅で1か所にまとめる */
-html body.isHome #greet.greet{font-size:clamp(18px,5.2vw,30px)!important;line-height:1.5;letter-spacing:0!important;white-space:normal!important;text-wrap:balance;padding:0 16px!important}
+html body.isHome #greet.greet{font-size:clamp(18px,calc(5.2vw/var(--fm-zoom,1)),30px)!important;line-height:1.5;letter-spacing:0!important;white-space:normal!important;text-wrap:balance;padding:0 16px!important}
 @media (max-width:760px){
   #form.box{align-items:flex-end;gap:4px;padding:6px!important;border-radius:26px!important}
   #form.box textarea{order:0;flex:1 1 0!important;width:0;min-width:0;min-height:40px;max-height:132px;padding:8px 4px}
@@ -1935,9 +1939,9 @@ html[data-motion="reduced"] .fsSide .fsNav .nav,html[data-motion="reduced"] .fsS
 .pyFileRow{display:flex;gap:6px;flex-wrap:wrap;margin:2px 0}
 .pyDownload{border:1px solid var(--line2);background:var(--surface-lo);border-radius:10px;padding:5px 10px;font-size:12.5px;cursor:pointer;color:var(--txt);max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .pyDownload:hover{background:var(--hover)}
-@media(max-width:640px){.pyFileChip{max-width:100%}.pyFileChip .pyFileMeta{max-width:52vw}}
+@media(max-width:640px){.pyFileChip{max-width:100%}.pyFileChip .pyFileMeta{max-width:calc(52vw/var(--fm-zoom,1))}}
 </style>
-<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","@id":"https://foamia.web.app/ai#app","name":"FoamSpark","description":"FoamiaのAIアシスタント。質問、文章作成・要約・翻訳、調べものをサポートします。","url":"https://foamia.web.app/ai","inLanguage":"ja","isPartOf":{"@id":"https://foamia.web.app/#website"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Foamia","item":"https://foamia.web.app/"},{"@type":"ListItem","position":2,"name":"FoamSpark","item":"https://foamia.web.app/ai"}]}]}</script><meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1"><script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://foamia.web.app/#org","name":"Foamia","alternateName":["Foamia Chat","フォーミア","フォーミアチャット"],"url":"https://foamia.web.app/","logo":{"@type":"ImageObject","@id":"https://foamia.web.app/#logo","url":"https://foamia.web.app/logo-512.png","contentUrl":"https://foamia.web.app/logo-512.png","width":512,"height":512,"caption":"Foamia ロゴ"},"image":"https://foamia.web.app/logo-512.png","email":"support.stprlove@proton.me"}]}</script><script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://foamia.web.app/#website","url":"https://foamia.web.app/","name":"Foamia","alternateName":["Foamia Chat","フォーミア","フォーミアチャット"],"inLanguage":"ja","publisher":{"@id":"https://foamia.web.app/#org"}}]}</script></head>
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","@id":"https://foamia.web.app/ai#app","name":"FoamSpark","description":"FoamiaのAIアシスタント。質問、文章作成・要約・翻訳、調べものをサポートします。","url":"https://foamia.web.app/ai","inLanguage":"ja","isPartOf":{"@id":"https://foamia.web.app/#website"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Foamia","item":"https://foamia.web.app/"},{"@type":"ListItem","position":2,"name":"FoamSpark","item":"https://foamia.web.app/ai"}]}]}</script><meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1"><script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://foamia.web.app/#org","name":"Foamia","alternateName":["Foamia Chat","フォーミア","フォーミアチャット"],"url":"https://foamia.web.app/","logo":{"@type":"ImageObject","@id":"https://foamia.web.app/#logo","url":"https://foamia.web.app/foamia-logo-512.png","contentUrl":"https://foamia.web.app/foamia-logo-512.png","width":512,"height":512,"caption":"Foamia ロゴ"},"image":"https://foamia.web.app/foamia-logo-512.png","email":"support.stprlove@proton.me"}]}</script><script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://foamia.web.app/#website","url":"https://foamia.web.app/","name":"Foamia","alternateName":["Foamia Chat","フォーミア","フォーミアチャット"],"inLanguage":"ja","publisher":{"@id":"https://foamia.web.app/#org"}}]}</script></head>
 <body class="isHome">
 <div id="fmMaintenanceScreen" role="alert" aria-live="assertive" aria-hidden="true"><div class="fm-maintenance-inner"><p id="fmMaintH1" class="fm-maint-title" role="heading" aria-level="2" style="font-size:1.6em;font-weight:700;margin:.4em 0">メンテナンス中</p><p id="fmMaintP">Foamiaは毎日 1:00〜4:00ごろ（日本時間）の間、メンテナンスのためご利用いただけません。終了後に自動で再接続します。</p><button type="button" onclick="location.reload()" id="fmMaintBtn">再読み込み</button></div></div>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
@@ -2048,7 +2052,7 @@ html[data-motion="reduced"] .fsSide .fsNav .nav,html[data-motion="reduced"] .fsS
             <section class="setNavGroup">
               <div class="setNavLabel">チャット</div>
               <div class="setGroup" id="pzBox"><button type="button" class="setRow" role="switch" aria-checked="true" id="pz_on"><span>パーソナライズ（まとめてオン・オフ）</span><span class="toggleTrack" aria-hidden="true"></span></button><button type="button" class="setRow" role="switch" aria-checked="true" id="pz_memory"><span>会話からメモを自動で追加</span><span class="toggleTrack" aria-hidden="true"></span></button><button type="button" class="setRow" role="switch" aria-checked="true" id="pz_past"><span>過去のチャットを参照</span><span class="toggleTrack" aria-hidden="true"></span></button><button type="button" class="setRow" role="switch" aria-checked="true" id="pz_view"><span>図や画面つきで表示</span><span class="toggleTrack" aria-hidden="true"></span></button><button type="button" class="setRow" role="switch" aria-checked="true" id="pz_agent"><span>手分けして作る（サブエージェント）</span><span class="toggleTrack" aria-hidden="true"></span></button><p class="setHelp">メモはこの端末に保存し、回答の参考にするためAIに送ります。「/過去 言葉」で以前のチャットを調べられます。サブエージェントと自動メモは利用枠を追加で使います。</p><div id="pzList"></div></div>
-              <div class="setGroup" id="pyBox"><button type="button" class="setRow" role="switch" aria-checked="true" id="py_auto"><span>Python自動実行（ベータ）</span><span class="toggleTrack" aria-hidden="true"></span></button><button type="button" class="setRow" role="switch" aria-checked="true" id="py_files"><span>画像以外のファイル添付（ベータ）</span><span class="toggleTrack" aria-hidden="true"></span></button><p class="setHelp">オンにすると、AIは確認なしに回答へPythonコード（```py）を書き、この端末内のPython（Pyodide）で自動実行して、出力と生成ファイルをAIへ返します（計算・データ分析・ファイル生成でAIが自分から使います）。実行は端末の中だけで完結し、ネットワーク通信はできません。オフにすると自動実行を止め、コードの実行ボタンで手動実行する形になります。ファイル添付はテキスト・CSV・JSON・zipなどに対応し、AIは /mnt/ のファイルをPythonで読み、結果を /output/ に書き出せます（画像添付は従来どおり）。</p></div>
+              <div class="setGroup" id="pyBox"><button type="button" class="setRow" role="switch" aria-checked="true" id="py_auto"><span>Python自動実行（ベータ）</span><span class="toggleTrack" aria-hidden="true"></span></button><button type="button" class="setRow" role="switch" aria-checked="true" id="py_files"><span>画像以外のファイル添付（ベータ）</span><span class="toggleTrack" aria-hidden="true"></span></button><p class="setHelp">オンにすると、AIは確認なしに回答へPythonコード（```py）を書き、この端末内のPython（Pyodide）で自動実行して、出力と生成ファイルをAIへ返します（計算・データ分析・ファイル生成でAIが自分から使います）。実行は端末内の隔離環境（ログイン情報や画面には触れられない別オリジン）で完結し、外部への通信はできません。60秒を超える処理は自動で停止します。オフにすると自動実行を止め、コードの実行ボタンで手動実行する形になります。ファイル添付はテキスト・CSV・JSON・zipなどに対応し、AIは /mnt/ のファイルをPythonで読み、結果を /output/ に書き出せます（画像添付は従来どおり）。</p></div>
               <button type="button" class="setRow setCat" data-cat="model" hidden style="display:none"><span>回答モデル</span><span class="setVal" id="valModel">Auto</span><svg class="i chev"><use href="#i-down"/></svg></button>
               <button type="button" class="setRow setCat" data-cat="chat"><span>応答スタイル・音声</span><span class="setVal">ペルソナ・読み上げ</span><svg class="i chev"><use href="#i-down"/></svg></button>
             </section>
@@ -2182,7 +2186,7 @@ html[data-motion="reduced"] .fsSide .fsNav .nav,html[data-motion="reduced"] .fsS
           <div id="fileRow" role="group" aria-label="添付ファイル" hidden></div>
           <button class="icb" id="plusBtn" type="button" aria-label="ファイルをアップロード" title="画像・テキスト・CSV・zipなどをアップロード"><svg class="i" id="plusIcon"><use href="#i-plus"/></svg></button>
           <span class="fsChips" id="fsChips"></span>
-          <input type="file" id="imgFile" accept="image/png,image/jpeg,image/webp,.txt,.md,.markdown,.csv,.tsv,.json,.xml,.yaml,.yml,.html,.htm,.css,.js,.mjs,.py,.log,.ini,.toml,.sql,.zip" multiple hidden>
+          <input type="file" id="imgFile" accept="image/png,image/jpeg,image/webp,image/heic,image/heif,image/avif,image/svg+xml,image/tiff,image/x-icon,image/jxl,.heic,.heif,.avif,.svg,.tif,.tiff,.ico,.cur,.jxl,.qoi,.tga,.ppm,.pgm,.pbm,.pam,.pnm,.psd,.dds,.pcx,.xbm,.xpm,.hdr,.wbmp,.ras,.sgi,.rgb,.txt,.md,.markdown,.csv,.tsv,.json,.xml,.yaml,.yml,.html,.htm,.css,.js,.mjs,.py,.log,.ini,.toml,.sql,.zip" multiple hidden>
           <textarea id="input" rows="1" maxlength="2000" placeholder="FoamSpark に質問する" aria-label="メッセージ" style="resize:none"></textarea>
           <button class="lvlBtn" id="lvlBtn" type="button" aria-label="回答モデルを選択" aria-haspopup="true" aria-expanded="false"><span id="lvlName" class="tierName">Auto</span><svg class="i"><use href="#i-down"/></svg></button>
           <button class="icb fsMic" id="micBtn" type="button" aria-label="音声で入力" aria-pressed="false" title="音声で入力"><svg class="i"><use href="#i-mic"/></svg></button>
@@ -2278,11 +2282,12 @@ html[data-motion="reduced"] .fsSide .fsNav .nav,html[data-motion="reduced"] .fsS
   function deviceToken(){try{var t=(window.__foamiaChatIdentity&&typeof window.__foamiaChatIdentity.getToken==="function")?window.__foamiaChatIdentity.getToken():"";return /^tk_[a-f0-9]{48}$/.test(String(t))?String(t):""}catch(_){return ""}}
   function active(){return Boolean(session&&session.expiresAt>Date.now())}
   function publish(){try{window.dispatchEvent(new CustomEvent("foamia:account-auth-changed",{detail:{authenticated:active(),bridge:true}}))}catch(_){}}
-  function sendDevice(){var token=deviceToken();if(token&&popup&&!popup.closed){try{popup.postMessage({type:"foamia-gas-device",deviceToken:token},location.origin)}catch(_){}}}
+  function sendDevice(){var token=deviceToken();if(token&&popup&&!popup.closed){try{popup.postMessage({type:"foamia-gas-device",deviceToken:token},'https://foamia.web.app')}catch(_){}}}
   function takeOver(){
     if(session||popup){window.__foamiaAccountBridgeHandoff={popup:popup,session:session}}
   }
   window.addEventListener("message",function(ev){
+    if(ev.origin!=="https://foamia.web.app")return;
     if(window.__foamiaAccountBridgeOwner==="module")return;
     if(!popup||ev.source!==popup||popup.closed)return;
     var d=ev.data;if(!d||typeof d!=="object")return;
@@ -2315,14 +2320,17 @@ html[data-motion="reduced"] .fsSide .fsNav .nav,html[data-motion="reduced"] .fsS
     if(window.__foamiaAccountSession)return;
     window.__foamiaAccountSession={
       isAuthenticated:function(){return active()},
+      isAuthKnown:function(){return true},
       getChatSession:function(clientToken){
         var device=String(clientToken||"");
         if(!/^tk_[a-f0-9]{48}$/.test(device))return Promise.reject(Object.assign(new Error("チャット端末の識別情報を確認できません。"),{code:"account_session"}));
-        if(active()&&session.device===device)return Promise.resolve({token:session.proof,authorId:"",bridge:true});
+        if(active()&&session.device===device)return Promise.resolve({token:session.proof,authorId:String(session.authorId||""),bridge:true});
         return Promise.reject(Object.assign(new Error("ログイン状態を確認できませんでした。アカウントに再接続してください。"),{code:"account_session",httpStatus:401}));
       }
     };
     if(typeof window.__foamiaAccountSessionResolveReady==="function")window.__foamiaAccountSessionResolveReady(null);
+    window.__foamiaAuthKnown=true;
+    try{window.dispatchEvent(new CustomEvent("foamia:account-auth-changed",{detail:{authenticated:active(),bridge:true}}))}catch(_){}
     if(!window.__foamiaAccountSessionReady)window.__foamiaAccountSessionReady=Promise.resolve(null);
   },4000);
 })();
@@ -2339,10 +2347,12 @@ import { getAuth, onAuthStateChanged, setPersistence, browserLocalPersistence, b
   let bridgePopup = null, bridgeSession = null;
   const bridgeHandoff = window.__foamiaAccountBridgeHandoff || null;
   if (bridgeHandoff) { bridgePopup = bridgeHandoff.popup || null; bridgeSession = bridgeHandoff.session || null; }
-  const bridgeDeviceToken = () => { try { const t = window.__foamiaChatIdentity && typeof window.__foamiaChatIdentity.getToken === 'function' ? window.__foamiaChatIdentity.getToken() : ''; return /^tk_[a-f0-9]{48}$/.test(String(t)) ? String(t) : ''; } catch (_) { return ''; } };
-  const bridgeSendDevice = () => { const token = bridgeDeviceToken(); if (token && bridgePopup && !bridgePopup.closed) { try { bridgePopup.postMessage({ type: 'foamia-gas-device', deviceToken: token }, location.origin); } catch (_) {} } };
+  const bridgeDeviceToken = () => { try { const t = (window.__foamiaChatIdentity && typeof window.__foamiaChatIdentity.getToken === 'function' ? window.__foamiaChatIdentity.getToken() : '') || localStorage.getItem('foamia-secret-token') || ''; return /^tk_[a-f0-9]{48}$/.test(String(t)) ? String(t) : ''; } catch (_) { return ''; } };
+  const bridgeSendDevice = () => { const token = bridgeDeviceToken(); if (token && bridgePopup && !bridgePopup.closed) { try { bridgePopup.postMessage({ type: 'foamia-gas-device', deviceToken: token }, 'https://foamia.web.app'); } catch (_) {} } };
   const bridgeActive = () => Boolean(bridgeSession && bridgeSession.expiresAt > Date.now());
-  const bridgePublish = () => { try { window.dispatchEvent(new CustomEvent('foamia:account-auth-changed', { detail: { authenticated: bridgeActive(), bridge: true } })); } catch (_) {} };
+  const bridgePublish = () => { try { window.dispatchEvent(new CustomEvent('foamia:account-auth-changed', { detail: { authenticated: Boolean(currentUser || bridgeActive()), bridge: true } })); } catch (_) {} };
+  /* 9.1.9.147: ミラーで受け取った接続証明は再読み込み後も復元する（期限内・端末一致のみ） */
+  if (!bridgeSession) { try { const saved = JSON.parse(localStorage.getItem('foamia-bridge-session') || 'null'); if (saved && saved.device && saved.device === bridgeDeviceToken() && saved.expiresAt > Date.now() && typeof saved.proof === 'string' && saved.proof) bridgeSession = saved; } catch (_) {} }
   if (bridgeSession) bridgePublish();
   window.addEventListener('message', (ev) => {
     if (!bridgePopup || ev.source !== bridgePopup || bridgePopup.closed || ev.origin !== 'https://foamia.web.app') return;
@@ -2351,8 +2361,12 @@ import { getAuth, onAuthStateChanged, setPersistence, browserLocalPersistence, b
     if (data.type === 'foamia-account-bridge-ready') { bridgeSendDevice(); return; }
     const token = bridgeDeviceToken();
     if (data.type === 'foamia-gas-account-session' && token && data.deviceToken === token && typeof data.proof === 'string' && data.proof) {
-      bridgeSession = { device: token, proof: data.proof, expiresAt: Number(data.expiresAt) || Date.now() + 150000 };
+      bridgeSession = { device: token, proof: data.proof, authorId: String(data.authorId || ''), expiresAt: Number(data.expiresAt) || Date.now() + 150000 };
+      try { localStorage.setItem('foamia-bridge-session', JSON.stringify(bridgeSession)); } catch (_) {}
+      window.__foamiaAuthKnown = true;
       bridgePublish();
+      /* 9.1.9.145: bridge証明の期限切れを静かに未ログイン化させず、期限時に通知する */
+      try { clearTimeout(window.__fmBridgeExpiryTimer); const ms = bridgeSession.expiresAt - Date.now(); if (ms > 0 && ms < 2147483000) window.__fmBridgeExpiryTimer = setTimeout(() => { if (!bridgeActive()) bridgePublish(); }, ms + 50); } catch (_) {}
     }
   });
   const openAccountBridge = () => {
@@ -2370,6 +2384,8 @@ import { getAuth, onAuthStateChanged, setPersistence, browserLocalPersistence, b
   window.__foamiaAccountSessionResolveReady = resolveInitial;
   window.__foamiaAccountSession = {
     isAuthenticated: () => Boolean(currentUser || bridgeActive()),
+    /* 9.1.9.145: 「未確定」と「未ログイン」を区別する。未確定の間はゲスト固定の判定をしない。 */
+    isAuthKnown: () => Boolean(window.__foamiaAuthKnown),
     getChatSession: async (clientToken) => {
       await ready;
       const device = String(clientToken || '');
@@ -2382,7 +2398,7 @@ import { getAuth, onAuthStateChanged, setPersistence, browserLocalPersistence, b
       const owner = currentUser;
       const ACCOUNT_BASE = (typeof window.FOAMIA_CHAT_WORKER_BASE === 'string' && window.FOAMIA_CHAT_WORKER_BASE) ? window.FOAMIA_CHAT_WORKER_BASE : 'https://foamia-ai.stpr.workers.dev';
       const requestChatSession = async (idToken) => fetch(ACCOUNT_BASE + '/__account/chat-session', {
-        method:'POST', headers:{ 'Content-Type':'application/json', 'Authorization':'Bearer ' + idToken },
+        method:'POST', headers:Object.assign({ 'Content-Type':'application/json', 'Authorization':'Bearer ' + idToken }, fmAccountDeviceHeader() ? { 'X-Foamia-Device': fmAccountDeviceHeader() } : {}),
         body:JSON.stringify({ clientToken:device }), cache:'no-store', credentials:'omit'
       });
       let response;
@@ -2416,6 +2432,7 @@ import { getAuth, onAuthStateChanged, setPersistence, browserLocalPersistence, b
     }
   };
 
+  const fmAccountDeviceHeader = () => { try { let t = localStorage.getItem('foamia-account-device'); if (!/^[a-f0-9]{64}$/.test(t || '')) { const b = crypto.getRandomValues(new Uint8Array(32)); t = Array.from(b, v => v.toString(16).padStart(2, '0')).join(''); localStorage.setItem('foamia-account-device', t); } return t; } catch (_) { return ''; } };
   const cfg = window.FOAMIA_ACCOUNTS_FIREBASE_CONFIG || {};
   let auth = null;
   if (!(cfg.apiKey && cfg.projectId && cfg.appId)) { resolveInitial(null); return; }
@@ -2442,36 +2459,99 @@ import { getAuth, onAuthStateChanged, setPersistence, browserLocalPersistence, b
   const isFirebaseSessionExpired = (error) => /auth\/(user-token-expired|id-token-revoked|invalid-user-token|user-disabled|user-not-found|invalid-credential)/.test(String(error && error.code || ''));
   let initialResolved = false;
   const publishAuth = (user) => {
+    window.__foamiaAuthKnown = true;
     currentUser = user || null;
     cachedSession = null;
     if (!initialResolved) { initialResolved = true; resolveInitial(currentUser); window.__foamiaAccountSessionResolveReady = null; }
-    window.dispatchEvent(new CustomEvent('foamia:account-auth-changed', { detail:{ authenticated:Boolean(currentUser) } }));
+    window.dispatchEvent(new CustomEvent('foamia:account-auth-changed', { detail:{ authenticated:Boolean(currentUser || bridgeActive()) } }));
   };
-  const syncProfile = async (user) => {
+  /* 9.1.9.24: プロフィールは明示的にセット／保存したときだけ反映する。
+     ログイン復元・ページ読み込み等の受動経路では、サーバーのプロフィールで
+     チャットの名前・アイコンを「上書き」したり消したりしない（プロフィール
+     未完了バグの根本対策）。期限切れ確定時のゲスト初期化と
+     ログインポップアップは従来どおり redirectToAccountLogin が行う。
+     9.1.9.31: 端末にチャット用プロフィールが無い（またはゲスト既定名のまま）で
+     ログインを復元すると、サーバーにプロフィールがあっても表示名が
+     「ゲスト」のままになる問題を修正。端末側が空／ゲスト既定のときに限り
+     サーバーのプロフィールで補完し、localStorage と app.js と共通の
+     IndexedDB フォールバックの両方へ保存する。端末に明示設定された
+     名前・アイコンは決して書き換えない。 */
+  const chatProfileIdbGet = (key) => new Promise((resolve) => {
+    try {
+      if (!window.indexedDB) return resolve(null);
+      const req = indexedDB.open('foamia-persist-v1', 1);
+      req.onupgradeneeded = () => { try { req.result.createObjectStore('kv'); } catch (_) {} };
+      req.onsuccess = () => {
+        try {
+          const tx = req.result.transaction('kv', 'readonly'), st = tx.objectStore('kv');
+          const getReq = st.get(key);
+          tx.oncomplete = () => { try { resolve(getReq.result == null ? null : String(getReq.result)); } catch (_) { resolve(null); } };
+        } catch (_) { resolve(null); }
+      };
+      req.onerror = req.onblocked = () => resolve(null);
+    } catch (_) { resolve(null); }
+  });
+  const chatProfileIdbSet = (key, value) => {
+    try {
+      if (!window.indexedDB) return;
+      const req = indexedDB.open('foamia-persist-v1', 1);
+      req.onupgradeneeded = () => { try { req.result.createObjectStore('kv'); } catch (_) {} };
+      req.onsuccess = () => {
+        try {
+          const tx = req.result.transaction('kv', 'readwrite'), st = tx.objectStore('kv');
+          if (value) st.put(String(value), key); else st.delete(key);
+        } catch (_) {}
+      };
+    } catch (_) {}
+  };
+  const readChatProfileKey = async (key) => {
+    try { const v = localStorage.getItem(key); if (v != null && String(v).trim()) return String(v); } catch (_) {}
+    const idb = await chatProfileIdbGet(key);
+    return idb != null && String(idb).trim() ? String(idb) : '';
+  };
+  /* ゲスト既定名: 未設定／「ゲスト」／期限切れ初期化のランダム名（「ゲスト@…」） */
+  const isGuestDefaultChatName = (name) => !String(name || '').trim() || String(name) === 'ゲスト' || String(name).startsWith('ゲスト@');
+  const applyChatProfileIfGuestDefault = async (profile) => {
+    try {
+      if (!profile || typeof profile !== 'object') return;
+      const serverName = String(profile.name || '').trim();
+      if (!serverName) return;
+      const localName = await readChatProfileKey('foamia-chat-nickname') || await readChatProfileKey('foamia-nick');
+      if (!isGuestDefaultChatName(localName)) return;
+      const trimmed = serverName.slice(0, 30);
+      try { localStorage.setItem('foamia-chat-nickname', trimmed); } catch (_) {}
+      chatProfileIdbSet('foamia-chat-nickname', trimmed);
+      const detail = { explicit: true, name: trimmed };
+      const localAvatar = await readChatProfileKey('foamia-avatar');
+      const serverAvatar = String(profile.avatar || '');
+      /* アイコンは「端末に無い」場合だけ補完する。消すことはしない。 */
+      if (!localAvatar && serverAvatar) {
+        try { localStorage.setItem('foamia-avatar', serverAvatar); } catch (_) {}
+        chatProfileIdbSet('foamia-avatar', serverAvatar);
+        detail.avatar = serverAvatar;
+      }
+      window.dispatchEvent(new CustomEvent("foamia:account-profile", { detail }));
+    } catch (_) {}
+  };
+  const checkAccountSession = async (user) => {
     try {
       let token = await user.getIdToken();
-      const requestMe = (idToken) => fetch(ACCOUNT_BASE + '/__account/me', { method:'POST', headers:{ 'Content-Type':'application/json', 'Authorization':'Bearer ' + idToken }, body:'{}', cache:'no-store', credentials:'omit' });
+      const requestMe = (idToken) => fetch(ACCOUNT_BASE + '/__account/me', { method:'POST', headers:Object.assign({ 'Content-Type':'application/json', 'Authorization':'Bearer ' + idToken }, fmAccountDeviceHeader() ? { 'X-Foamia-Device': fmAccountDeviceHeader() } : {}), body:'{}', cache:'no-store', credentials:'omit' });
       let response = await requestMe(token);
       if (response.status === 401 && user === currentUser) { token = await user.getIdToken(true); response = await requestMe(token); }
       if (response.status === 401 && user === currentUser) { await redirectToAccountLogin('session_expired'); return; }
-      const data = await response.json().catch(() => null);
-      if (!response.ok || !data || !data.ok || !data.profile || user !== currentUser) return;
-      const name = String(data.profile.name || ''), avatar = String(data.profile.avatar || '');
-      const lsGet = (k) => { try { return localStorage.getItem(k); } catch (_) { return null; } };
-      const lsSet = (k, val) => { try { localStorage.setItem(k, val); } catch (_) {} };
-      const lsDel = (k) => { try { localStorage.removeItem(k); } catch (_) {} };
-      let changed = false;
-      if (name && lsGet('foamia-chat-nickname') !== name) { lsSet('foamia-chat-nickname', name); changed = true; }
-      if (avatar !== lsGet('foamia-avatar')) { if (avatar) lsSet('foamia-avatar', avatar); else lsDel('foamia-avatar'); changed = true; }
-      if (changed) window.dispatchEvent(new CustomEvent('foamia:account-profile', { detail:{ name, avatar } }));
+      if (response.ok && user === currentUser) {
+        const data = await response.json().catch(() => null);
+        await applyChatProfileIfGuestDefault(data && data.profile);
+      }
     } catch (error) {
-      console.warn('[Foamia Account] プロフィール同期に失敗しました。', error && error.message || error);
+      console.warn('[Foamia Account] セッション確認に失敗しました。', error && error.message || error);
     }
   };
   try {
     onAuthStateChanged(auth, user => {
       publishAuth(user);
-      if (user) syncProfile(user);
+      if (user) checkAccountSession(user);
     }, error => {
       console.error('[Foamia Account] 認証状態の復元に失敗しました。', error);
       if (auth.currentUser && isFirebaseSessionExpired(error)) redirectToAccountLogin(error).catch(() => publishAuth(null));
@@ -2494,6 +2574,7 @@ import { getAuth, onAuthStateChanged, setPersistence, browserLocalPersistence, b
   if (!window.__foamiaAccountSessionReady) window.__foamiaAccountSessionReady = Promise.resolve(null);
 });
 </script>
+<script src="/app/history-vault.js" onerror="__fmAssetFb(this,'src',2)"></script>
 <script>
 (function(){
 'use strict';
@@ -2547,6 +2628,10 @@ function avatarInitial(){var n=acctProfile.name||'';return n?n.charAt(0).toUpper
 
 /* ===== 会話履歴（本体AIパネルと同じキー・同じ形式） ===== */
 var aiMessages=[],aiHistory=[],aiActiveHistoryId=null,aiHistoryScopeKey='',aiPersonaScopeKey='',aiHistoryScopeReady=false,aiHistoryScopePromise=null,aiHistoryScopeGeneration=0,aiHistoryScopeRerun=false,aiHistoryQuery='';
+var aiHistoryCryptoAvailable=true,aiHistoryVaultWarningShown=false,aiHistoryWriteChain=Promise.resolve(),pzMemoCache=[];
+function aiVaultWarn(){if(aiHistoryVaultWarningShown)return;aiHistoryVaultWarningShown=true;try{gt('この端末では履歴を暗号化して保存できません。会話は続けられますが、画面を閉じると履歴が残らない場合があります。')}catch(e){}}
+function aiVaultWrite(key,value){if(!window.FoamiaHistoryVault)return Promise.reject(new Error('history vault unavailable'));return window.FoamiaHistoryVault.write(key,value)}
+
 function scopedHash(value){
   var source=String(value||'foamia-guest');
   return (async function(){
@@ -2560,11 +2645,22 @@ function scopedHash(value){
     }
   })();
 }
-function readScopedHistory(key){
+async function readScopedHistory(key){
   try{
-    var raw=lsGet(key)||'[]',parsed=JSON.parse(raw||'[]');
+    if(!window.FoamiaHistoryVault)throw new Error('history vault unavailable');
+    var item=await window.FoamiaHistoryVault.read(key);
+    if(item.exists&&!item.encrypted){aiHistoryCryptoAvailable=false;aiVaultWarn()}
+    var parsed=item.value;
     return Array.isArray(parsed)?parsed.filter(function(x){return x&&Array.isArray(x.msgs)}).slice(0,30):[];
-  }catch(e){return []}
+  }catch(e){aiHistoryCryptoAvailable=false;aiVaultWarn();return []}
+}
+async function readScopedPersona(key){
+  try{
+    if(!window.FoamiaHistoryVault)throw new Error('history vault unavailable');
+    var item=await window.FoamiaHistoryVault.read(key);
+    if(item.exists&&!item.encrypted){aiHistoryCryptoAvailable=false;aiVaultWarn()}
+    return String(item.value||'').slice(0,300);
+  }catch(e){aiHistoryCryptoAvailable=false;aiVaultWarn();return ''}
 }
 function normalizeSources(input){
   if(!Array.isArray(input))return [];
@@ -2614,13 +2710,15 @@ async function resolveHistoryScopeOnce(){
   if(aiHistoryScopeKey!==next){
     if(aiHistoryScopeReady&&aiHistoryScopeKey&&aiMessages.some(function(m){return m.role==='assistant'}))historyPush();
     if(chatAbortController){try{chatAbortController.abort()}catch(e){}}
-    aiMessages=[];aiActiveHistoryId=null;aiHistory=readScopedHistory(next);
-    if(owner.indexOf('guest:')===0&&!aiHistory.length){
-      var legacy=readScopedHistory('f-ai-history');
-      if(legacy.length){aiHistory=legacy;lsSet(next,JSON.stringify(legacy))}
+    aiMessages=[];aiActiveHistoryId=null;aiHistory=await readScopedHistory(next);
+    if(owner.indexOf('guest:')===0&&aiHistoryCryptoAvailable&&!aiHistory.length){
+      var legacy=await readScopedHistory('f-ai-history');
+      if(legacy.length){aiHistory=legacy;if(aiHistoryCryptoAvailable){try{await aiVaultWrite(next,legacy);await window.FoamiaHistoryVault.remove('f-ai-history')}catch(e){aiHistoryCryptoAvailable=false;aiVaultWarn()}}}
     }
     aiHistoryScopeKey=next;aiPersonaScopeKey=nextPersona;
-    settings.persona=String(lsGet(nextPersona)||'').slice(0,300);
+    settings.persona=await readScopedPersona(nextPersona);
+    var memoRecord=null;try{memoRecord=await window.FoamiaHistoryVault.read(nextPersona+'-mem');if(memoRecord.exists&&!memoRecord.encrypted){aiHistoryCryptoAvailable=false;aiVaultWarn()}}catch(e){aiHistoryCryptoAvailable=false;aiVaultWarn()}
+    pzMemoCache=Array.isArray(memoRecord&&memoRecord.value)?memoRecord.value.filter(function(x){return typeof x==='string'}).slice(-20):[];
     var pi=$('personaInput');if(pi&&!pi.value)pi.value=settings.persona;
     showChatOrWelcome();renderFeed();renderList();
     if(aiHistoryScopeReady){inputEl.value='';try{sessionStorage.removeItem('fs-draft')}catch(e){}clearAttachments()}
@@ -2644,8 +2742,10 @@ function resolveHistoryScope(force){
 }
 function ensureHistoryScope(){return aiHistoryScopeReady?Promise.resolve(true):resolveHistoryScope().then(function(){return true}).catch(function(){return false})}
 function historySave(){
-  if(!aiHistoryScopeReady||!aiHistoryScopeKey||settings.histOff)return;
-  try{lsSet(aiHistoryScopeKey,JSON.stringify(aiHistory.slice(0,30)))}catch(e){gt('履歴の保存に失敗しました。端末の保存容量が不足しています。')}
+  if(!aiHistoryScopeReady||!aiHistoryScopeKey||settings.histOff||!aiHistoryCryptoAvailable)return;
+  var key=aiHistoryScopeKey,snapshot=aiHistory.slice(0,30);
+  aiHistoryWriteChain=aiHistoryWriteChain.catch(function(){}).then(function(){if(!aiHistoryCryptoAvailable||settings.histOff||key!==aiHistoryScopeKey)return;return aiVaultWrite(key,snapshot)}).catch(function(){aiHistoryCryptoAvailable=false;aiVaultWarn()});
+  return aiHistoryWriteChain;
 }
 function fsPlain(t){return String(t||'').replace(/[#*`>_~]+/g,'').replace(/\s+/g,' ').trim()||'会話'}
 function historyPush(){
@@ -2733,10 +2833,10 @@ async function identityFields(){
   var fields={clientToken:String(clientToken||'')};
   if(!/^[a-zA-Z0-9_-]{16,128}$/.test(fields.clientToken))throw Object.assign(new Error('チャット端末の識別情報を確認できません。ページを再読み込みしてください。'),{code:'ai_identity'});
   var api=window.__foamiaAccountSession;
+  await Promise.resolve(window.__foamiaAccountSessionReady);
   var signed=false;
   try{signed=Boolean(api&&typeof api.isAuthenticated==='function'&&api.isAuthenticated())}catch(e){}
   if(signed){
-    await Promise.resolve(window.__foamiaAccountSessionReady);
     var session=await api.getChatSession(fields.clientToken);
     if(!session||!session.token)throw Object.assign(new Error('Foamia Accountの認証を確認できません。再ログインしてください。'),{code:'ai_auth'});
     fields.accountSession=String(session.token);
@@ -3148,7 +3248,7 @@ async function runPyBlock(btn,block){
   bar.append(title,close);out.appendChild(bar);host.appendChild(out);
   var addLine=function(text,kind){var line=document.createElement('div');line.className='runLine'+(kind?' '+kind:'');line.textContent=String(text==null?'':text).slice(0,800);out.appendChild(line)};
   btn.disabled=true;btn.textContent='実行中…';
-  addLine('実行中…（端末内で実行されます。重い処理の間は画面が止まります）','muted');
+  addLine('実行中…（端末内の隔離環境で実行されます。60秒を超えると自動で停止します）','muted');
   try{
     var res=await pyRun(unesc(block.code));
     out.querySelectorAll('.runLine').forEach(function(line){line.remove()});
@@ -3166,7 +3266,7 @@ async function runPyBlock(btn,block){
     }
     if(!res.lines.length&&res.repr==null&&!res.files.length)addLine('実行が完了しました（出力はありません）。','muted');
     var note=document.createElement('div');note.className='runNote';
-    note.textContent='このコードは利用者の端末内のPython（Pyodide）で実行されました。ネットワーク通信はできません。添付ファイルは /mnt/、生成したファイルは /output/ にあります。';
+    note.textContent='このコードは利用者の端末内の隔離環境（Pyodide）で実行されました。Foamiaのログイン情報や画面には触れられず、外部への通信もできません。添付ファイルは /mnt/、生成したファイルは /output/ にあります。';
     out.appendChild(note);
   }catch(error){
     out.querySelectorAll('.runLine').forEach(function(line){line.remove()});
@@ -3185,18 +3285,33 @@ function updateLiveMessage(m){
   bindRunButtons(body,codeStore);bindDetails(body,m);
   if(wasNear)feed.scrollTop=feed.scrollHeight;
 }
-var feedbackPending=new WeakSet();
+/* 9.1.9.141: 送信中は両ボタンを止め、429/通信失敗は同じfeedbackIdで1回だけ再送（upsertで冪等） */
+var feedbackPending=new WeakMap();
 async function sendFeedback(m,rating,button){
   if(!m||['up','down'].indexOf(rating)<0||m.feedback===rating||feedbackPending.has(m))return;
-  feedbackPending.add(m);
-  var id=m.feedbackId||(m.feedbackId=(crypto.randomUUID?crypto.randomUUID():Date.now().toString(16)+Math.random().toString(16).slice(2)));
-  if(button)button.disabled=true;
+  feedbackPending.set(m,rating);
+  var id=m.feedbackId||(m.feedbackId=(crypto.randomUUID?crypto.randomUUID():(Date.now().toString(16)+Math.random().toString(16).slice(2)).padEnd(32,'0').slice(0,32)));
+  var btns=button&&button.parentNode?button.parentNode.querySelectorAll('.icb'):[];
+  if(btns[1])btns[1].disabled=true;if(btns[2])btns[2].disabled=true;
+  if(button){button.classList.add('active');button.setAttribute('aria-pressed','true');button.setAttribute('aria-busy','true')}
   try{
     var identity=await identityFieldsWithTimeout(12000);
-    var result=await aiCall('/__sai/feedback','POST',Object.assign({},identity,{feedbackId:id,rating:rating,model:m.model&&String(m.model).indexOf('mini')>=0?'mini':'nano',searched:Boolean(m.searched)}));
-    if(!result||!result.ok)throw new Error(result&&result.error||'評価を送信できませんでした。');
+    var payload=Object.assign({},identity,{feedbackId:id,rating:rating,model:m.model&&String(m.model).indexOf('mini')>=0?'mini':'nano',searched:Boolean(m.searched)});
+    var result=null,lastError=null;
+    for(var attempt=0;attempt<2;attempt++){
+      try{result=await aiCall('/__sai/feedback','POST',payload)}catch(e){result=null;lastError=e}
+      if(result&&result.ok)break;
+      var retryable=!result||result.code==='feedback_rate_limited'||result.httpStatus===429||result.httpStatus>=500;
+      if(attempt===0&&retryable){await new Promise(function(r){setTimeout(r,Math.min(3000,Math.max(800,(Number(result&&result.retryAfter)||1)*1000)))});continue}
+      break;
+    }
+    if(!result||!result.ok)throw lastError||new Error(result&&result.error||'評価を送信できませんでした。');
     m.feedback=rating;historyPush();renderFeed(true);gt('評価を送信しました。ありがとうございます。');
-  }catch(error){if(button)button.disabled=false;gt('評価を送信できませんでした。');}
+  }catch(error){
+    if(btns[1])btns[1].disabled=false;if(btns[2])btns[2].disabled=false;
+    if(button){button.classList.remove('active');button.setAttribute('aria-pressed','false');button.removeAttribute('aria-busy')}
+    gt('評価を送信できませんでした。');
+  }
   finally{feedbackPending.delete(m)}
 }
 var currentAudio=null,currentAudioUrl='';
@@ -3372,10 +3487,10 @@ function renderFeed(sticky){
           mkAct('コピー','i-copy',function(){fsCopyText(m.content).then(function(ok){gt(ok?'コピーしました':'コピーできませんでした。ブラウザの権限をご確認ください。')})})
         );
         var fbs=acts.querySelectorAll('.icb');
-        if(m.feedback){
-          var chosen=m.feedback==='up'?1:2;
+        if(m.feedback||feedbackPending.has(m)){
+          var chosen=(m.feedback||feedbackPending.get(m))==='up'?1:2;
           var target=fbs[chosen];
-          if(target){target.classList.add('active');target.setAttribute('aria-pressed','true')}
+          if(target){target.classList.add('active');target.setAttribute('aria-pressed','true');if(!m.feedback)target.setAttribute('aria-busy','true')}
           fbs[1].disabled=true;fbs[2].disabled=true;
         }
         row.appendChild(acts);
@@ -3489,12 +3604,24 @@ async function addImageFiles(list){
   var files=Array.prototype.slice.call(list).filter(Boolean);
   if(files.length>1){gt('添付できる画像は1枚までです。');return}
   var file=files[0];
-  if(!/^image\/(png|jpeg|webp)$/.test(String(file.type||''))){gt('PNG・JPEG・WebPの画像を選んでください。');return}
+  /* 9.1.9.133: PNG/JPEG/WebPに加え、HEIC/AVIF/SVG/TIFF/JPEG XL等は端末内で変換してから送る。判定・変換は共通モジュール。 */
+  var sniffed='';
+  try{
+    if(!window.FoamiaImageConvert){
+      await new Promise(function(resolve,reject){
+        var load=function(src){return new Promise(function(res,rej){var el=document.createElement('script');el.src=src;el.async=true;el.onload=res;el.onerror=function(){el.remove();rej(new Error('画像変換モジュールを読み込めませんでした。'))};document.head.appendChild(el)})};
+        load('/app/image-convert.js').catch(function(){return load('https://foamia.web.app/app/image-convert.js')}).then(resolve,reject);
+      });
+    }
+    sniffed=await window.FoamiaImageConvert.sniff(file);
+  }catch(e){}
+  if(['image/png','image/jpeg','image/webp'].concat(window.FoamiaImageConvert?window.FoamiaImageConvert.convertible:[]).indexOf(sniffed)<0){gt('PNG・JPEG・WebP・HEIC・AVIF・SVG・TIFFなどの画像を選んでください。');return}
   if(file.size>12*1024*1024){gt('画像が大きすぎます。小さな画像でお試しください。');return}
   var generation=attachmentGeneration;
   attachmentProcessing=true;syncComposer();
   try{
-    var dataUrl=await downscaleImage(file);
+    var sendFile=await window.FoamiaImageConvert.convertIfNeeded(file);
+    var dataUrl=await downscaleImage(sendFile);
     if(generation!==attachmentGeneration)return;
     attachments=[{dataUrl:dataUrl,name:file.name||'画像'}];
     if(attachImg){attachImg.src=dataUrl;attachImg.alt='添付画像のプレビュー'}
@@ -3572,63 +3699,96 @@ function pyInlineText(){
   });
   return parts.join('\n\n');
 }
+/* 9.1.9.20 セキュリティ: Pyodide は以前この画面（foamia.web.app と同じオリジン）の中で動いており、
+   AIが書いた Python が `import js` で localStorage・IndexedDB の認証情報や画面を読み、fetch で外部へ送れた。
+   現在は /py-sandbox（CSP sandbox による不透明オリジン + 通信先は Pyodide 配布元のみ）の
+   専用 Worker の中で実行し、ここからはメッセージでファイルとコードだけを渡す。 */
+var PY_RUN_TIMEOUT_MS=60000;
+var PYBOX={frame:null,ready:null,seq:0,pending:new Map()};
+function pyBoxReset(reason){
+  if(PYBOX.frame){try{PYBOX.frame.remove()}catch(e){}}
+  PYBOX.frame=null;PYBOX.ready=null;PYODIDE.instance=null;PYODIDE.loading=null;
+  PYBOX.pending.forEach(function(p){clearTimeout(p.timer);p.reject(new Error(reason||'Python環境をリセットしました。'))});
+  PYBOX.pending.clear();
+  fileAtts.forEach(function(f){f.__synced=false});
+}
+window.addEventListener('message',function(ev){
+  if(!PYBOX.frame||ev.source!==PYBOX.frame.contentWindow||ev.origin!=='null')return;
+  var d=ev.data;if(!d||d.fmPy!==1)return;
+  if(Object.prototype.hasOwnProperty.call(d,'ready')){if(PYBOX.onReady)PYBOX.onReady(d);return}
+  var p=PYBOX.pending.get(d.id);if(!p)return;
+  PYBOX.pending.delete(d.id);clearTimeout(p.timer);
+  if(d.ok)p.resolve(d.result);else p.reject(new Error(String(d.error||'Pythonを実行できませんでした。')));
+});
+function pyBoxFrame(){
+  if(PYBOX.ready)return PYBOX.ready;
+  PYBOX.ready=new Promise(function(resolve,reject){
+    var f=document.createElement('iframe');
+    f.setAttribute('sandbox','allow-scripts');
+    f.setAttribute('aria-hidden','true');f.tabIndex=-1;f.title='Python 隔離実行環境';
+    f.style.cssText='position:absolute;width:0;height:0;border:0;visibility:hidden';
+    var t=setTimeout(function(){PYBOX.onReady=null;reject(new Error('Python環境の起動がタイムアウトしました。'))},20000);
+    PYBOX.onReady=function(d){clearTimeout(t);PYBOX.onReady=null;if(d.ready)resolve(f);else reject(new Error(String(d.error||'Python環境を起動できませんでした。')))};
+    f.src='/py-sandbox';
+    PYBOX.frame=f;document.body.appendChild(f);
+  });
+  PYBOX.ready.catch(function(){pyBoxReset()});
+  return PYBOX.ready;
+}
+function pyCall(op,data,timeoutMs){
+  return pyBoxFrame().then(function(f){
+    return new Promise(function(resolve,reject){
+      var id=++PYBOX.seq;
+      var timer=setTimeout(function(){
+        PYBOX.pending.delete(id);
+        /* 無限ループ等: 隔離環境ごと破棄して画面を守る（添付は次回実行時に再転送） */
+        pyBoxReset('Pythonの実行が'+Math.round((timeoutMs||PY_RUN_TIMEOUT_MS)/1000)+'秒を超えたため停止しました。');
+        reject(new Error('Pythonの実行が'+Math.round((timeoutMs||PY_RUN_TIMEOUT_MS)/1000)+'秒を超えたため停止しました。'));
+      },timeoutMs||PY_RUN_TIMEOUT_MS);
+      PYBOX.pending.set(id,{resolve:resolve,reject:reject,timer:timer});
+      f.contentWindow.postMessage(Object.assign({fmPy:1,id:id,op:op},data||{}),'*');
+    });
+  });
+}
 async function pyLoad(){
   if(PYODIDE.instance)return PYODIDE.instance;
   if(PYODIDE.loading)return PYODIDE.loading;
   PYODIDE.loading=(async function(){
     gt('Python環境を準備しています…（初回のみ。数秒〜数十秒かかります）');
-    await new Promise(function(res,rej){
-      var s=document.createElement('script');
-      s.src=PYODIDE.base+'pyodide.js';
-      s.onload=res;
-      s.onerror=function(){rej(new Error('Python環境の読み込みに失敗しました。ネットワークを確認してください。'))};
-      document.head.appendChild(s);
-    });
-    if(typeof window.loadPyodide!=='function')throw new Error('Python環境を読み込めませんでした。');
-    var py=await window.loadPyodide({indexURL:PYODIDE.base});
-    py.setStdout({batched:function(s){if(PYODIDE.out)PYODIDE.out.push({kind:'out',text:String(s)})}});
-    py.setStderr({batched:function(s){if(PYODIDE.out)PYODIDE.out.push({kind:'err',text:String(s)})}});
-    try{py.FS.mkdir('/mnt')}catch(e){}
-    try{py.FS.mkdir('/output')}catch(e){}
-    PYODIDE.instance=py;
-    pySyncFiles();
+    try{await pyCall('init',{},120000)}
+    catch(e){throw new Error('Python環境の読み込みに失敗しました。ネットワークを確認してください。')}
+    PYODIDE.instance=true;
+    await pySyncFiles();
     gt('Python環境が準備できました。');
-    return py;
+    return true;
   })().catch(function(e){PYODIDE.loading=null;throw e});
   return PYODIDE.loading;
 }
-function pySyncFiles(){
-  var py=PYODIDE.instance;if(!py)return;
-  fileAtts.forEach(function(f){
-    if(f.__synced)return;
+async function pySyncFiles(){
+  if(!PYODIDE.instance)return;
+  for(var i=0;i<fileAtts.length;i++){
+    var f=fileAtts[i];
+    if(f.__synced)continue;
     try{
-      if(f.bytes)py.FS.writeFile('/mnt/'+f.name,f.bytes);
-      else if(f.textContent!=null)py.FS.writeFile('/mnt/'+f.name,new TextEncoder().encode(f.textContent));
-      f.__synced=true;
+      var bytes=f.bytes?f.bytes:(f.textContent!=null?new TextEncoder().encode(f.textContent):null);
+      if(bytes){await pyCall('write',{path:'/mnt/'+f.name,bytes:bytes.slice()},30000);f.__synced=true}
     }catch(e){}
-  });
+  }
 }
 async function pyRun(code){
-  var py=await pyLoad();
-  pySyncFiles();
-  var out=[];PYODIDE.out=out;
-  var ok=true,repr=null;
-  try{repr=await py.runPythonAsync(String(code||''))}
-  catch(e){ok=false;out.push({kind:'err',text:String(e&&e.message||e)})}
-  finally{PYODIDE.out=null}
-  var files=[];
+  await pyLoad();
+  await pySyncFiles();
   try{
-    files=(py.FS.readdir('/output')||[]).filter(function(n){return n!=='.'&&n!=='..'}).slice(0,20).map(function(n){
-      var st=py.FS.stat('/output/'+n);
-      return {name:n,size:Number(st&&st.size||0)};
-    });
-  }catch(e){}
-  return {ok:ok,lines:out,repr:repr==null?null:String(repr),files:files};
+    var r=await pyCall('run',{code:String(code||'')},PY_RUN_TIMEOUT_MS);
+    return {ok:Boolean(r&&r.ok),lines:Array.isArray(r&&r.lines)?r.lines:[],repr:r&&r.repr!=null?String(r.repr):null,files:Array.isArray(r&&r.files)?r.files:[]};
+  }catch(e){
+    return {ok:false,lines:[{kind:'err',text:String(e&&e.message||e)}],repr:null,files:[]};
+  }
 }
-function pyDownloadFrom(path){
-  var py=PYODIDE.instance;if(!py){gt('まだPython環境がありません。');return}
+async function pyDownloadFrom(path){
+  if(!PYODIDE.instance){gt('まだPython環境がありません。');return}
   try{
-    var data=py.FS.readFile(path);
+    var data=await pyCall('read',{path:path},30000);
     var url=URL.createObjectURL(new Blob([data],{type:'application/octet-stream'}));
     var a=document.createElement('a');a.href=url;a.download=path.split('/').pop()||'file';document.body.appendChild(a);a.click();a.remove();
     setTimeout(function(){URL.revokeObjectURL(url)},5000);
@@ -3646,10 +3806,10 @@ async function pyZipExtract(i){
   var att=fileAtts[i];if(!att||att.__extracting||att.__extracted)return;
   att.__extracting=true;
   try{
-    var py=await pyLoad();
+    await pyLoad();
     var stem=att.name.replace(/\.zip$/i,'');
-    try{py.FS.writeFile('/mnt/__zip_task.json',new TextEncoder().encode(JSON.stringify({zip:'/mnt/'+att.name,dest:'/mnt/'+stem})))}catch(e){}
-    pySyncFiles();
+    await pyCall('write',{path:'/mnt/__zip_task.json',bytes:new TextEncoder().encode(JSON.stringify({zip:'/mnt/'+att.name,dest:'/mnt/'+stem}))},30000);
+    await pySyncFiles();
     var res=await pyRun([
       "import zipfile,json",
       "spec=json.load(open('/mnt/__zip_task.json'))",
@@ -4188,11 +4348,16 @@ function closeRename(){
 var MODEL_INFO={auto:{label:'Auto',sub:'自動で最適なモデルを選択'},nano:{label:'3 nano',sub:'気軽な質問に高速回答'},mini:{label:'3.2 mini',sub:'高度な質問に思考して回答'}};
 function applyModelGate(){
   var signed=signedIn();
-  /* 未ログインはAutoのみ（内部では常に3 nanoが使われる）。添付があるときはAutoへ静かに戻す。 */
-  settings.model=signed?(['auto','nano','mini'].indexOf(settings.model)>=0?settings.model:'auto'):'auto';
-  if(settings.model!=='auto'&&attachments.length){settings.model='auto'}
-  lsSet('foamia-sarashina-model',settings.model);
-  var label=MODEL_INFO[settings.model]?MODEL_INFO[settings.model].label:'Auto';
+  /* 9.1.9.145: 認証未確定の間は保存済みモデルを auto に上書き保存しない（表示だけ auto 扱い）。
+     以前は /ai 起動直後の未確定ゲートで mini/nano 選択が毎回消えていた。 */
+  var known=!(window.__foamiaAccountSession&&typeof window.__foamiaAccountSession.isAuthKnown==='function'&&!window.__foamiaAccountSession.isAuthKnown());
+  if(known){
+    settings.model=signed?(['auto','nano','mini'].indexOf(settings.model)>=0?settings.model:'auto'):'auto';
+    if(settings.model!=='auto'&&attachments.length){settings.model='auto'}
+    lsSet('foamia-sarashina-model',settings.model);
+  }
+  var dispModel=known?settings.model:'auto';
+  var label=MODEL_INFO[dispModel]?MODEL_INFO[dispModel].label:'Auto';
   if(lvlName)lvlName.textContent=label;
   var topTier=$('topTierName');
   if(topTier)topTier.textContent=label;
@@ -4260,8 +4425,9 @@ function openModelPop(anchor){
   });
   document.body.appendChild(pop);
   var r=(anchor||lvlBtn).getBoundingClientRect();
-  var top=r.top-pop.offsetHeight-12,left=Math.min(r.right-pop.offsetWidth+24,window.innerWidth-pop.offsetWidth-12);
-  if(top<8){top=Math.min(r.bottom+8,window.innerHeight-pop.offsetHeight-8);pop.style.transformOrigin='top left'}
+  var z=parseFloat(document.documentElement.getAttribute('data-a11y-zoom'))||1;
+  var top=r.top/z-pop.offsetHeight-12,left=Math.min(r.right/z-pop.offsetWidth+24,window.innerWidth/z-pop.offsetWidth-12);
+  if(top<8){top=Math.min(r.bottom/z+8,window.innerHeight/z-pop.offsetHeight-8);pop.style.transformOrigin='top left'}
   else pop.style.transformOrigin='bottom right';
   pop.style.position='fixed';pop.style.top=top+'px';pop.style.left=Math.max(8,left)+'px';
   pop.addEventListener('click',function(ev){ev.stopPropagation()});
@@ -4334,7 +4500,7 @@ function openAccount(){
 function doLogin(){
   var embedded=false;
   try{embedded=window.self!==window.top}catch(e){embedded=true}
-  if(embedded){
+  if(embedded||location.origin!=='https://foamia.web.app'){
     if(typeof window.__foamiaOpenAccountBridge==='function'&&window.__foamiaOpenAccountBridge())return;
     try{window.open(ACCOUNTS_URL,'_blank','noopener');return}catch(e){}
   }
@@ -4466,8 +4632,8 @@ var PY_FEATURES=['auto','files'];
 function pyFeature(k){return lsGet('fs-py-'+k)!=='0'}
 function pz(k){return lsGet('fs-pz-on')!=='0'&&lsGet('fs-pz-'+k)!=='0'}
 function pzMemKey(){return aiPersonaScopeKey?aiPersonaScopeKey+'-mem':''}
-function pzMemos(){try{var a=JSON.parse(lsGet(pzMemKey())||'[]');return Array.isArray(a)?a.filter(function(x){return typeof x==='string'}).slice(-20):[]}catch(e){return []}}
-function pzSave(a){if(pzMemKey())lsSet(pzMemKey(),JSON.stringify(a.slice(-20)));pzRender()}
+function pzMemos(){return Array.isArray(pzMemoCache)?pzMemoCache.filter(function(x){return typeof x==='string'}).slice(-20):[]}
+function pzSave(a){pzMemoCache=a.filter(function(x){return typeof x==='string'}).slice(-20);var key=pzMemKey(),snapshot=pzMemoCache.slice();if(key&&aiHistoryCryptoAvailable){aiHistoryWriteChain=aiHistoryWriteChain.catch(function(){}).then(function(){if(key===pzMemKey()&&aiHistoryCryptoAvailable)return aiVaultWrite(key,snapshot)}).catch(function(){aiHistoryCryptoAvailable=false;aiVaultWarn()})}pzRender()}
 function pzRender(){
   PZ_KEYS.forEach(function(k){var b=$('pz_'+k);if(b){b.setAttribute('aria-checked',pz(k)?'true':'false');b.disabled=k!=='on'&&lsGet('fs-pz-on')==='0'}});
   /* 9.1.9.18: Python（Pyodide）ベータ機能のトグル */
@@ -5080,7 +5246,7 @@ function bindEvents(){
   if($('acctOpenBtn'))$('acctOpenBtn').addEventListener('click',function(ev){
     var embedded=false;
     try{embedded=window.self!==window.top}catch(e){}
-    if(embedded&&typeof window.__foamiaOpenAccountBridge==='function'&&window.__foamiaOpenAccountBridge()){ev.preventDefault();return}
+    if((embedded||location.origin!=='https://foamia.web.app')&&typeof window.__foamiaOpenAccountBridge==='function'&&window.__foamiaOpenAccountBridge()){ev.preventDefault();return}
   });
   if($('acctLogoutBtn'))$('acctLogoutBtn').addEventListener('click',async function(){
     try{
@@ -5098,7 +5264,7 @@ function bindEvents(){
       try{
         var kill=[];
         for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);if(k&&k.indexOf('f-ai-history')===0)kill.push(k)}
-        kill.forEach(function(k){lsSet(k,'')});
+        kill.forEach(function(k){try{window.FoamiaHistoryVault&&window.FoamiaHistoryVault.remove(k)}catch(e){}});
       }catch(e){}
       aiHistory=[];aiActiveHistoryId=null;
       renderList();applyMode();renderFeed(true);
@@ -5134,7 +5300,7 @@ function bindEvents(){
   if($('personaInput'))$('personaInput').addEventListener('input',function(){
     settings.persona=String($('personaInput').value||'').slice(0,300);
     if(personaTimer)clearTimeout(personaTimer);
-    personaTimer=setTimeout(function(){if(aiPersonaScopeKey)lsSet(aiPersonaScopeKey,settings.persona);else ensureHistoryScope().then(function(){if(aiPersonaScopeKey)lsSet(aiPersonaScopeKey,settings.persona)})},400);
+    personaTimer=setTimeout(function(){var save=function(){var key=aiPersonaScopeKey,value=settings.persona;if(!key||!aiHistoryCryptoAvailable)return;aiHistoryWriteChain=aiHistoryWriteChain.catch(function(){}).then(function(){if(key===aiPersonaScopeKey&&aiHistoryCryptoAvailable)return aiVaultWrite(key,value)}).catch(function(){aiHistoryCryptoAvailable=false;aiVaultWarn()})};if(aiPersonaScopeKey)save();else ensureHistoryScope().then(save)},400);
   });
   if($('voiceSelect'))$('voiceSelect').addEventListener('change',function(){settings.voice=$('voiceSelect').value;lsSet('foamia-ai-voice',settings.voice)});
   document.querySelectorAll('.modelPick').forEach(function(b){
@@ -5225,6 +5391,8 @@ function bindEvents(){
   window.addEventListener('foamia:account-profile',function(ev){
     try{
       var d=ev&&ev.detail||{};
+      /* 9.1.9.24: 受動同期では表示を書き換えない。明示保存の通知だけ反映する。 */
+      if(d.explicit!==true)return;
       if(d.name)acctProfile.name=String(d.name);
       if(typeof d.avatar==='string')acctProfile.avatar=d.avatar;
       renderAcct();
@@ -5452,7 +5620,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
   refresh();
 })();
 </script>
-<dialog id="foamiaLegalEntryOverlay" aria-labelledby="foamiaLegalEntryOverlayTitle" style="border:0;border-radius:20px;padding:0;max-width:min(520px,calc(100vw - 32px));width:100%;color:#102321;background:#fff;box-shadow:0 24px 64px rgba(16,35,33,.28)">
+<dialog id="foamiaLegalEntryOverlay" aria-labelledby="foamiaLegalEntryOverlayTitle" style="border:0;border-radius:20px;padding:0;max-width:min(520px,calc(calc(100vw/var(--fm-zoom,1)) - 32px));width:100%;color:#102321;background:#fff;box-shadow:0 24px 64px rgba(16,35,33,.28)">
   <div style="padding:28px;font-family:system-ui,-apple-system,'Noto Sans JP',sans-serif;line-height:1.75">
     <h2 id="foamiaLegalEntryOverlayTitle" style="margin:0 0 12px;font-size:20px">利用規約・プライバシーポリシーをご確認ください。</h2>
     <p style="margin:0 0 12px">サービスを利用する前に、利用条件と情報の取り扱いをご確認ください。</p>

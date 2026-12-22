@@ -10,7 +10,6 @@ const ASSET_CACHE = 'foamspark-assets-v1';
 const OFFLINE_URL = '/offline.html';
 const SHELL_KEYS = ['/ai', '/c'];
 const PRECACHE = [OFFLINE_URL, '/foamspark-192.png', '/foamspark-512.png', '/foamspark-maskable-512.png', '/icon-192.png', '/logo-512.png', '/foamia-chat-maskable-512.png'];
-const SHELL_TIMEOUT_MS = 4000;
 const NEVER = /^\/(accounts|admin|__|api|forms|app\/(?:accounts|foamia-backend|emergency|login-popup|manifest\.json))/;
 const KEEP = [OFFLINE_CACHE, SHELL_CACHE, ASSET_CACHE];
 
@@ -28,6 +27,8 @@ self.addEventListener('activate', function(event) {
         return (k.indexOf('foamia-offline-') === 0 || k.indexOf('foamspark-') === 0) && KEEP.indexOf(k) < 0;
       }).map(function(k) { return caches.delete(k); }));
     } catch (_) {}
+    /* 9.1.9.138: Navigation PreloadでSW起動と並行してシェル取得を始める */
+    try { if (self.registration.navigationPreload) await self.registration.navigationPreload.enable(); } catch (_) {}
     await self.clients.claim();
   })());
 });
@@ -45,17 +46,21 @@ function shellKey(p) { if (p === '/ai' || p.indexOf('/ai/') === 0) return '/ai';
 async function shellNavigate(event, key) {
   const req = event.request;
   const cache = await caches.open(SHELL_CACHE);
-  const net = fetch(req).then(function(res) {
-    if (res.ok && !res.redirected && res.type === 'basic') cache.put(key, res.clone()).catch(function() {});
-    return res;
+  const preload = event.preloadResponse ? Promise.resolve(event.preloadResponse).catch(function() { return null; }) : Promise.resolve(null);
+  const net = preload.then(function(pre) {
+    if (pre && pre.ok) { if (!pre.redirected && pre.type === 'basic') cache.put(key, pre.clone()).catch(function() {}); return pre; }
+    return fetch(req).then(function(res) {
+      if (res.ok && !res.redirected && res.type === 'basic') cache.put(key, res.clone()).catch(function() {});
+      return res;
+    });
   });
   event.waitUntil(net.catch(function() {}));
   const cached = await cache.match(key);
-  if (!cached) return net.catch(offlineResponse);
-  return Promise.race([
-    net,
-    new Promise(function(resolve) { setTimeout(function() { resolve(cached); }, SHELL_TIMEOUT_MS); })
-  ]).catch(function() { return cached; });
+  /* 9.1.9.25: 遅いときに古いシェルを先に返すと、新しい manifest/app.js と
+     組み合わさって最初の読み込みだけエラーになり再リロードで治る状態に
+     なっていた。オンライン時はネットワークの新しいシェルを待ち、
+     キャッシュは通信失敗（オフライン）時だけ使う。 */
+  return net.catch(function() { return cached || offlineResponse(); });
 }
 
 async function staleWhileRevalidate(event) {

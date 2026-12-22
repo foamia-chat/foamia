@@ -17,3 +17,9 @@ window.FOAMIA_CHAT_WORKER_BASE = 'https://foamia-ai.stpr.workers.dev';
  * 未設定('')の場合は「表示されない場合はこちら」のリンク自体が表示されません(再読み込み案内のみ)。 */
 window.FOAMIA_TURNSTILE_SITE_KEY = '';
 
+
+/* Worker直結がフィルタリング等で失敗したときだけ使うGAS中継のexec URL。
+ * GAS版ウェブアプリのURL(https://script.google.com/macros/s/.../exec)を設定すると、
+ * 直接接続できない環境でのみGAS経由でWorkerへ中継します。空なら中継しません。
+ * (GAS版自体はgoogle.script.run経由で中継するため、この設定は不要です) */
+window.FOAMIA_GAS_RELAY_URL = 'https://script.google.com/macros/s/AKfycbzLwwNOoDVUy9pHXfn_W7Ttl_FEQ7zi8v7fJbLy0IfVkUmdAVcPoF3RkxXkEnBQNUbkXA/exec';

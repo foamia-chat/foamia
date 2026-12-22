@@ -353,6 +353,7 @@ if (emergencyRefresh) emergencyRefresh.addEventListener('click', loadEmergencyMo
 /* ===== システム ===== */
 function loadSystem() {
   loadEmergencyMode();
+  loadRenewalMode();
   api('/__ctl/admin/system').then(function (d) {
     $('sysCounts').innerHTML = '<div class="rankrow"><span>投稿（保存期間内）</span><b>' + d.messages + ' 件</b></div>'
       + '<div class="rankrow"><span>最古の投稿</span><b>' + fmtT(d.oldestMessage) + '</b></div>'
@@ -679,3 +680,38 @@ initTools();
 refreshAll();
 loadVerificationRequests();
 loadForms();
+
+/* ===== リニューアル中画面（全ユーザー） ===== */
+function loadRenewalMode() {
+  var status = $('renewalModeStatus'), toggle = $('renewalModeToggle'), updated = $('renewalModeUpdated');
+  if (!status || !toggle) return;
+  toggle.disabled = true; status.textContent = '状態を確認しています…';
+  api('/__ctl/admin/renewal-mode').then(function (d) {
+    if (d.available === false) {
+      status.textContent = 'WorkerのD1に接続できないため、全体設定を確認できません。';
+      toggle.textContent = '利用できません'; toggle.disabled = true; updated.textContent = '';
+      return;
+    }
+    var enabled = d.enabled === true;
+    status.textContent = enabled ? '有効：全ユーザーにリニューアル中画面が表示されています。' : '無効：通常のFoamia Chatを利用できます。';
+    status.style.color = enabled ? '#b3261e' : '';
+    updated.textContent = d.updatedAt ? '最終変更: ' + fmtT(d.updatedAt) + (d.updatedBy ? ' / ' + d.updatedBy : '') : '手動変更履歴はありません。';
+    toggle.textContent = enabled ? 'リニューアル中画面を無効化' : 'リニューアル中画面を有効化';
+    toggle.disabled = false;
+    toggle.onclick = function () {
+      var next = !enabled;
+      if (!confirm(next ? '全ユーザーにリニューアル中画面を表示し、通常チャットを停止します。実行しますか？' : 'リニューアル中画面を解除し、通常チャットへ戻します。実行しますか？')) return;
+      toggle.disabled = true; toggle.textContent = '更新中…';
+      post('/__ctl/admin/renewal-mode', { enabled: next }).then(function () {
+        toast(next ? 'リニューアル中画面を有効にしました' : 'リニューアル中画面を解除しました');
+        loadRenewalMode();
+      }).catch(function (e) { alert(e.message); loadRenewalMode(); });
+    };
+  }).catch(function (e) {
+    status.textContent = '状態を取得できません: ' + e.message;
+    toggle.textContent = '状態を取得できません'; toggle.disabled = true;
+    updated.textContent = '';
+  });
+}
+var renewalRefresh = $('renewalModeRefresh');
+if (renewalRefresh) renewalRefresh.addEventListener('click', loadRenewalMode);

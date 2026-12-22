@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="description" content="Foamia Browserは、ブラウザの中で動く軽量ブラウザです。中継サーバー経由でWebページを表示します。">
+<link rel="icon" href="/favicon.ico">
+<title>Foamia Browser</title>
+<style>
+  *{box-sizing:border-box}
+  html,body{margin:0;height:100%}
+  body{display:flex;flex-direction:column;height:100dvh;overflow:hidden;background:#08131d;color:#e8f2f1;
+    font-family:"Hiragino Sans","Hiragino Kaku Gothic ProN","Noto Sans JP",sans-serif}
+  button{font-family:inherit}
+  /* 起動画面（/os風: 黒背景・ロゴ＋メーター） */
+  #splash{position:fixed;inset:0;background:#000;display:flex;flex-direction:column;align-items:center;
+    justify-content:center;gap:26px;z-index:60;transition:opacity .55s ease}
+  #splash.hide{opacity:0;pointer-events:none}
+  #splash .logo{display:flex;align-items:center;gap:14px;animation:splashIn .7s ease both}
+  #splash .logo img{width:56px;height:56px;border-radius:14px}
+  #splash .logo span{font-size:42px;font-weight:700;letter-spacing:.03em;color:#fff}
+  #splash .bar{width:min(420px,72vw);height:5px;background:#1c2b33;border-radius:99px;overflow:hidden}
+  #progress{height:100%;width:6%;background:linear-gradient(90deg,#0f9d91,#2dd4bf);border-radius:99px;
+    transition:width .45s ease}
+  #splash .sub{color:#9fb3b0;font-size:14px;letter-spacing:.12em;animation:splashIn .7s .15s ease both}
+  #splash .err{color:#fda4af;font-size:14px;max-width:min(520px,86vw);text-align:center;line-height:1.7;display:none}
+  @keyframes splashIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+  /* ヘッダー */
+  header{background:linear-gradient(180deg,#0d1f2b,#0b1a26);border-bottom:1px solid #17303c;flex:none}
+  #tabrow{display:flex;align-items:flex-end;gap:6px;padding:8px 10px 0}
+  #tabs{display:flex;gap:6px;flex:1;min-width:0;overflow-x:auto;scrollbar-width:none}
+  #tabs::-webkit-scrollbar{display:none}
+  .tab{display:flex;align-items:center;gap:8px;flex:none;max-width:230px;padding:8px 10px 8px 14px;
+    border:1px solid #17303c;border-bottom:none;border-radius:11px 11px 0 0;background:#0a1824;color:#8fa8a5;
+    cursor:pointer;font-size:13px;white-space:nowrap;transition:background .15s,color .15s;animation:splashIn .25s ease both}
+  .tab span{overflow:hidden;text-overflow:ellipsis}
+  .tab:hover{color:#d7e8e6}
+  .tab.active{background:#122936;color:#fff;box-shadow:inset 0 2px 0 #2dd4bf}
+  .tab i{font-style:normal;flex:none;width:18px;height:18px;border-radius:50%;display:grid;place-items:center;
+    opacity:.55;transition:background .15s,opacity .15s}
+  .tab i:hover{opacity:1;background:#1d3d4d}
+  .tab i svg{width:10px;height:10px;stroke:currentColor;stroke-width:2.4;fill:none;stroke-linecap:round}
+  #newtab{flex:none;width:32px;height:32px;margin-bottom:2px;border-radius:50%;border:none;background:transparent;
+    color:#cfe3e0;cursor:pointer;display:grid;place-items:center;transition:background .15s,transform .15s}
+  #newtab:hover{background:#17303c;transform:rotate(90deg)}
+  #newtab svg{width:17px;height:17px;stroke:currentColor;stroke-width:2.2;fill:none;stroke-linecap:round}
+  #navrow{display:flex;align-items:center;gap:6px;padding:9px 10px;background:#122936}
+  .iconbtn{flex:none;width:36px;height:36px;border-radius:50%;border:none;background:transparent;color:#e8f2f1;
+    cursor:pointer;display:grid;place-items:center;transition:background .15s,opacity .15s}
+  .iconbtn:hover:not(:disabled){background:#1d3d4d}
+  .iconbtn:active:not(:disabled){background:#26505f}
+  .iconbtn:disabled{opacity:.28;cursor:default}
+  .iconbtn svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+  .iconbtn.spinning svg{animation:spin .9s linear infinite}
+  @keyframes spin{to{transform:rotate(360deg)}}
+  #addrwrap{flex:1;min-width:0;display:flex;align-items:center;gap:8px;height:40px;border-radius:99px;
+    border:1px solid #26505f;background:#08131d;padding:0 6px 0 16px;transition:border-color .15s,box-shadow .15s}
+  #addrwrap:focus-within{border-color:#2dd4bf;box-shadow:0 0 0 3px rgba(45,212,191,.18)}
+  #addrwrap>svg{flex:none;width:16px;height:16px;fill:none;stroke:#5eead4;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+  #addr{flex:1;min-width:0;border:none;background:transparent;color:#fff;font-size:14px;outline:none;padding:0}
+  #addr::placeholder{color:#6d8a87}
+  #go{flex:none;height:32px;padding:0 18px;border-radius:99px;border:none;background:#0f9d91;color:#fff;
+    font-weight:700;font-size:14px;cursor:pointer;transition:background .15s,transform .1s}
+  #go:hover{background:#12b3a4}
+  #go:active{transform:scale(.96)}
+  #bookmarks{display:flex;gap:6px;padding:0 10px 9px;background:#122936;overflow-x:auto;scrollbar-width:none}
+  #bookmarks::-webkit-scrollbar{display:none}
+  #bookmarks button{flex:none;display:flex;align-items:center;gap:7px;background:#0a1824;color:#cfe3e0;
+    border:1px solid #1d3d4d;border-radius:99px;padding:5px 13px 5px 8px;font-size:12.5px;cursor:pointer;
+    transition:border-color .15s,color .15s,transform .15s}
+  #bookmarks button:hover{color:#fff;border-color:#2dd4bf;transform:translateY(-1px)}
+  #bookmarks .dot{width:16px;height:16px;border-radius:50%;display:grid;place-items:center;font-size:9.5px;
+    font-weight:700;color:#04211d;background:#2dd4bf}
+  #loadbar{height:2.5px;background:transparent;overflow:hidden;flex:none}
+  #loadbar.on{background:#0d2b33}
+  #loadbar i{display:block;height:100%;width:38%;background:linear-gradient(90deg,transparent,#2dd4bf,transparent);
+    transform:translateX(-110%)}
+  #loadbar.on i{animation:loadslide 1.15s ease-in-out infinite}
+  @keyframes loadslide{to{transform:translateX(280%)}}
+  /* 案内・警告バナー */
+  .banner{display:none;align-items:center;gap:10px;flex-wrap:wrap;padding:9px 14px;font-size:13px;line-height:1.55;
+    animation:bannerIn .3s ease both}
+  .banner.show{display:flex}
+  @keyframes bannerIn{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
+  #infobar{background:#0c2a30;color:#c9ece7;border-bottom:1px solid #155e57}
+  #warnbar{background:#33240d;color:#fde9c8;border-bottom:1px solid #6b4d16}
+  .banner .msg{flex:1;min-width:200px}
+  .banner svg{flex:none;width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+  .banner .act{flex:none;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+  .banner a,.banner button{font-size:13px;border-radius:99px;padding:5px 14px;cursor:pointer;text-decoration:none;
+    transition:background .15s,border-color .15s}
+  #infobar button{background:transparent;color:#5eead4;border:1px solid #1f6f66}
+  #infobar button:hover{border-color:#2dd4bf;color:#99f6e4}
+  #warnbar a{background:#0f9d91;color:#fff;border:1px solid #0f9d91;font-weight:700}
+  #warnbar a:hover{background:#12b3a4}
+  #warnbar button{background:transparent;color:#fcd9a0;border:1px solid #6b4d16}
+  #warnbar button:hover{border-color:#d9a441}
+  .banner .close{border:none!important;background:transparent!important;color:inherit!important;opacity:.65;
+    padding:5px 8px!important;font-size:15px}
+  .banner .close:hover{opacity:1}
+  /* 表示領域 */
+  main{flex:1;min-height:0;position:relative;background:#fff}
+  #view{position:absolute;inset:0;width:100%;height:100%;display:block;outline:none;touch-action:none}
+  footer{flex:none;display:flex;justify-content:space-between;gap:12px;padding:5px 14px;background:#0b1a26;
+    color:#7d9995;font-size:12px;border-top:1px solid #17303c;white-space:nowrap;overflow:hidden}
+  #status{overflow:hidden;text-overflow:ellipsis}
+  #perf{flex:none}
+  /* 情報モーダル */
+  #modal{position:fixed;inset:0;z-index:55;display:none;align-items:center;justify-content:center;
+    background:rgba(3,10,14,.62);backdrop-filter:blur(3px);padding:18px}
+  #modal.show{display:flex}
+  #modal .card{width:min(560px,100%);max-height:min(86dvh,760px);overflow:auto;background:#0e2231;color:#e8f2f1;
+    border:1px solid #1f4456;border-radius:18px;padding:24px 26px;box-shadow:0 24px 60px rgba(0,0,0,.5);
+    animation:cardIn .28s ease both}
+  @keyframes cardIn{from{opacity:0;transform:translateY(12px) scale(.98)}to{opacity:1;transform:none}}
+  #modal h2{margin:0 0 14px;font-size:19px;display:flex;align-items:center;gap:10px}
+  #modal h2 img{width:30px;height:30px;border-radius:8px}
+  #modal p,#modal li{font-size:14px;line-height:1.85;color:#cfe3e0}
+  #modal ul{margin:8px 0;padding-left:20px}
+  #modal strong{color:#fff}
+  #modal a{color:#5eead4}
+  #modal .row{display:flex;justify-content:flex-end;margin-top:18px}
+  #modalClose{height:38px;padding:0 22px;border-radius:99px;border:none;background:#0f9d91;color:#fff;
+    font-weight:700;cursor:pointer}
+  #modalClose:hover{background:#12b3a4}
+  @media (max-width:640px){
+    #tabrow{padding:6px 8px 0}
+    .tab{max-width:150px;padding:7px 8px 7px 11px;font-size:12.5px}
+    #navrow{gap:2px;padding:8px 8px}
+    .iconbtn{width:34px;height:34px}
+    #addr{font-size:16px}
+    #go{padding:0 14px}
+    #bookmarks{padding:0 8px 8px}
+    footer #perf{display:none}
+    #splash .logo span{font-size:34px}
+    #splash .logo img{width:46px;height:46px}
+  }
+  @media (prefers-reduced-motion:reduce){
+    *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+  }
+</style>
+</head>
+<body>
+<div id="splash" role="status" aria-label="Foamia Browserを起動中">
+  <div class="logo"><img src="/foamia-logo-192.png" alt="Foamiaのロゴ"><span>Foamia</span></div>
+  <div class="bar"><div id="progress"></div></div>
+  <div class="sub" id="splashSub">システムを構成中</div>
+  <div class="err" id="splashErr"></div>
+</div>
+
+<header>
+  <div id="tabrow">
+    <div id="tabs" role="tablist" aria-label="タブ"></div>
+    <button id="newtab" title="新しいタブ" aria-label="新しいタブ"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>
+  </div>
+  <div id="navrow">
+    <button class="iconbtn" id="back" title="戻る" aria-label="戻る" disabled><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+    <button class="iconbtn" id="fwd" title="進む" aria-label="進む" disabled><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
+    <button class="iconbtn" id="reload" title="再読み込み" aria-label="再読み込み"><svg viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.34-5.66M20 3v5h-5"/></svg></button>
+    <div id="addrwrap">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.7 3.8 9S14.5 18.4 12 21c-2.5-2.6-3.8-5.7-3.8-9S9.5 5.6 12 3z"/></svg>
+      <input id="addr" type="text" inputmode="url" autocomplete="off" autocapitalize="off" spellcheck="false"
+        placeholder="URLまたは検索語を入力" aria-label="アドレスバー">
+      <button id="go">開く</button>
+    </div>
+    <button class="iconbtn" id="info" title="Foamia Browserについて" aria-label="Foamia Browserについて"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5"/><circle cx="12" cy="8" r=".6" fill="currentColor"/></svg></button>
+    <button class="iconbtn" id="fullscreen" title="全画面" aria-label="全画面"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
+  </div>
+  <nav id="bookmarks" aria-label="ブックマーク">
+    <button data-url="/"><span class="dot">F</span>Foamia</button>
+    <button data-url="https://ja.wikipedia.org/wiki/%E3%81%99%E3%81%A8%E3%81%B7%E3%82%8A"><span class="dot">W</span>Wikipedia すとぷり</button>
+    <button data-url="https://www.nhk.or.jp/"><span class="dot">N</span>NHK</button>
+    <button data-url="https://strawberryprince.com/"><span class="dot">S</span>すとぷり公式</button>
+    <button data-url="https://example.com/"><span class="dot">e</span>example.com</button>
+  </nav>
+  <div id="loadbar" aria-hidden="true"><i></i></div>
+</header>
+
+<div class="banner" id="infobar" role="note">
+  <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5"/><circle cx="12" cy="8" r=".6" fill="currentColor"/></svg>
+  <span class="msg">中継サーバー経由で表示します。Cookie・ログイン情報は送りません（ログインは維持されません）。動画・重いサイト（YouTube等）は表示できないことがあります。</span>
+  <span class="act">
+    <button id="infobarMore" type="button">詳しく</button>
+    <button class="close" id="infobarClose" type="button" aria-label="案内を閉じる">×</button>
+  </span>
+</div>
+
+<div class="banner" id="warnbar" role="alert">
+  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4 2.8 20h18.4L12 4z"/><path d="M12 10v4.5"/><circle cx="12" cy="17.2" r=".6" fill="currentColor"/></svg>
+  <span class="msg" id="warnMsg"></span>
+  <span class="act">
+    <a id="warnOpen" href="#" target="_blank" rel="noopener noreferrer">通常のタブで開く</a>
+    <button id="warnTry" type="button">それでも表示を試す</button>
+    <button class="close" id="warnClose" type="button" aria-label="警告を閉じる">×</button>
+  </span>
+</div>
+
+<main><canvas id="view" tabindex="0" aria-label="Webページ表示領域"></canvas></main>
+<footer><span id="status">起動中…</span><span id="perf">中継サーバー経由</span></footer>
+
+<div id="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+  <div class="card">
+    <h2 id="modalTitle"><img src="/foamia-logo-192.png" alt="Foamiaのロゴ">Foamia Browserについて</h2>
+    <p>ブラウザの中で動く軽量ブラウザです。ページの取得は<strong>中継サーバー経由</strong>で行います（アクセス先のサイトには、あなたの端末ではなく中継サーバーのIPアドレスが表示されます）。Foamia自身のページは直接読み込みます。</p>
+    <ul>
+      <li><strong>Cookie・ログイン情報は送りません（ログインは維持されません）。</strong>ログインが必要なページは使えません。</li>
+      <li><strong>動画・重いサイト（YouTube等）は表示できないことがあります。</strong>GitHubやGoogle検索なども、表示が崩れたり開けなかったりします。そのときは警告バナーの「通常のタブで開く」を使ってください。</li>
+      <li>入力したURLや検索語は中継サーバーを通ります。パスワードや個人情報は入力しないでください。</li>
+      <li>Wikipedia、NHK、公式サイトなど、静的〜中程度のサイトの表示に向いています。アドレスバーに検索語を入れるとDuckDuckGoで検索します。</li>
+    </ul>
+    <p>ブラウザエンジン: tinybrowser（MIT）、日本語フォント: Noto Sans JP（SIL Open Font License 1.1）。<a href="/browser/LICENSES.txt">ライセンス表記</a></p>
+    <div class="row"><button id="modalClose" type="button">閉じる</button></div>
+  </div>
+</div>
+
+<script type="module" src="/browser/app.js"></script>
+</body>
+</html>

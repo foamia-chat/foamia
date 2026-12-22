@@ -109,7 +109,10 @@
         // チャット本体はログイン必須なので失敗をそのまま伝える。コミュニティは
         // サーバー側で guest として扱えば成立する操作があるため、認証なしで送る。
         if (!isCommunity) {
-          throw errors.make((error && error.message) || 'Foamia Accountのログイン状態を確認できません。再ログインしてください。', { code:'account_session', httpStatus:401 });
+          /* 9.1.9.45: 認証サーバーへの一時的な通信失敗/待ち時間切れ(account_network)は 401 に変換せず再送可能のまま伝える。
+             従来は全て 401(再送不可) になり、瞬断でも「送信できない」状態になっていた。 */
+          var transient = error && error.code === 'account_network';
+          throw errors.make((error && error.message) || 'Foamia Accountのログイン状態を確認できません。再ログインしてください。', transient ? { code:'account_network' } : { code:'account_session', httpStatus:401 });
         }
         return body;
       });
@@ -129,7 +132,7 @@
         return res.json().catch(function () { return { ok: false, error: '応答を読み取れませんでした' }; }).then(function (data) {
           if (!res.ok || (data && data.ok === false)) {
             if (env.console && env.console.warn) env.console.warn('[foamia] Worker error', path, res.status, data && data.error);
-            throw errors.make((data && data.error) || ('Worker 応答エラー (HTTP ' + res.status + ')'), { httpStatus: res.status });
+            throw errors.make((data && data.error) || ('Worker 応答エラー (HTTP ' + res.status + ')'), { httpStatus: res.status, code: (data && data.code) || '' });
           }
           return data;
         });
@@ -633,7 +636,7 @@
           return sendRaw(p, Math.min(SEND_TIMEOUT, left)).then(function (d) {
             results.push({ ok: true, duplicate: !!d.duplicate, message: msg(d) });
           }, function (e) {
-            results.push({ ok: false, retryable: errors.isRetryable(e), error: errors.text(e) });
+            results.push({ ok: false, retryable: errors.isRetryable(e), error: errors.text(e), code: (e && e.code) || '', httpStatus: (e && e.httpStatus) || 0 });
           });
         });
       });
@@ -701,8 +704,8 @@
       try { w = env.document && env.document.defaultView; } catch (e) {}
       return (w && w.__fmBootT && w.__fmBootT(k)) || fb;
     };
-    function fetchText(url, ms, what) {
-      return http.request(url, {}, ms).then(function (r) {
+    function fetchText(url, ms, what, opts) {
+      return http.request(url, opts || {}, ms).then(function (r) {
         if (!r.ok) throw errors.make(what + ' を取得できませんでした (HTTP ' + r.status + ')');
         return r;
       }, function () { throw errors.make(what + ' を取得できませんでした (ネットワーク)'); });
@@ -732,8 +735,11 @@
       }
       return slow();
     }
-    function slow() {
-      return loadManifest().then(function (m) {
+    function slow(bust) {
+      var manifestP = bust
+        ? fetchText('/app/manifest.json?r=' + Date.now(), 10000, 'アプリ構成 (manifest.json)', { cache: 'no-store' }).then(function (r) { return r.json(); })
+        : loadManifest();
+      return manifestP.then(function (m) {
         try { if (env.document && env.document.defaultView && env.document.defaultView.__fmBootUI) env.document.defaultView.__fmBootUI.setStage(44, BT('layout', '画面の構成を確認しています…')); } catch (e) {}
         var jsUrl = m.appJsUrl || '/app/' + m.appVersion + '/app.js';
         var modalUrl = m.modalsUrl || '/app/' + m.appVersion + '/modals';
@@ -741,13 +747,14 @@
         function fetchBust(url, ms, what) {
           return fetchText(url, ms, what).catch(function () { return fetchText(url + '&r=' + Date.now(), ms, what); });
         }
+        var bustQ = bust ? '&r=' + Date.now() : '';
         return Promise.all([
-          fetchBust(jsUrl + '?v=' + m.appVersion + '&h=' + String(m.appJsSha256 || '').slice(0, 8), 20000, 'アプリ本体 (app.js)').then(function (r) { return r.text(); }),
-          fetchBust(modalUrl + '?v=' + m.appVersion, 20000, 'UI定義 (modals.html)').then(function (r) { return r.text(); })
-        ]).then(function (parts) { return finish(m, parts); });
+          fetchBust(jsUrl + '?v=' + m.appVersion + '&h=' + String(m.appJsSha256 || '').slice(0, 8) + bustQ, 20000, 'アプリ本体 (app.js)').then(function (r) { return r.text(); }),
+          fetchBust(modalUrl + '?v=' + m.appVersion + '&h=' + String(m.appJsSha256 || '').slice(0, 8) + bustQ, 20000, 'UI定義 (modals.html)').then(function (r) { return r.text(); })
+        ]).then(function (parts) { return finish(m, parts, bust); });
       });
     }
-    function finish(m, parts) {
+    function finish(m, parts, bust) {
       try { if (env.document && env.document.defaultView && env.document.defaultView.__fmBootUI) env.document.defaultView.__fmBootUI.setStage(51, BT('expand', 'チャット画面を展開しています…')); } catch (e) {}
       var result = { modalsHtml: parts[1], appVersion: String(m.appVersion || release.appVersion), appJs: parts[0] };
       if (!m.appJsSha256) return result;
@@ -755,6 +762,11 @@
        * 実行しない (拒否は起動リトライ・キャッシュ回避再取得・最終的にエラー画面へ流れる)。 */
       return ids.digestHex(parts[0]).then(function (hex) {
         if (String(hex).toLowerCase() === String(m.appJsSha256).toLowerCase()) return result;
+        /* 9.1.9.25: デプロイ直後は manifest と app.js の配信タイミングが
+           ずれて整合性不一致になり、最初の読み込みだけエラーになって
+           再リロードで治ることがあった。不一致時はキャッシュを避けて
+           manifest から取り直しを1回だけ自動で行う。 */
+        if (!bust) return slow(true);
         throw new Error('app.js integrity check failed (SHA-256 mismatch)');
       });
     }
@@ -764,21 +776,50 @@
         p.then(function (v) { env.clearTimeout(t); resolve(v); }, function () { env.clearTimeout(t); resolve(null); });
       });
     }
+    var prewarm = null;
     function appData(token) {
-      /* 起動を止めないよう、ルーム取得は最大4秒で打ち切る */
-      return withTimeout(rooms.load(true), 4000).then(function () {
-        return session.authorId(token);
-      }).then(function (authorId) {
-        return publicId.resolve(token).then(function (publicId) {
-          return Object.assign({
-            appTitle: 'Foamia Chat',
-            myAuthorId: authorId, myPublicUserId: publicId, myDisplayName: '', rooms: rooms.all(), roomsRev: rooms.rev(),
-            activeRoomId: 'default', aiPersona: '', messages: [], pinnedMessage: null, totalCount: 0, rev: '',
-            serverTime: session.serverTime() || env.now()
-          }, release.fields(), { releaseMessage: 'Firebase Hosting 版です。最新の app.js は再デプロイで配信されます。' });
-        });
+      /* 9.1.9.138: 先行取得(__fmBootPrewarm)があればそれを使う。無ければ並行取得。 */
+      if (prewarm && prewarm.token === token && env.now() - prewarm.at < 30000) {
+        var p = prewarm.promise; prewarm = null; return p;
+      }
+      return appDataFresh(token);
+    }
+    function appDataFresh(token) {
+      /* 9.1.9.138: rooms/authorId/publicId は独立なので並行取得する（従来は直列）。
+         起動を止めないよう、ルーム取得は最大4秒で打ち切る。 */
+      return Promise.all([
+        withTimeout(rooms.load(true), 4000),
+        session.authorId(token),
+        publicId.resolve(token)
+      ]).then(function (r) {
+        return Object.assign({
+          appTitle: 'Foamia Chat',
+          myAuthorId: r[1], myPublicUserId: r[2], myDisplayName: '', rooms: rooms.all(), roomsRev: rooms.rev(),
+          activeRoomId: 'default', aiPersona: '', messages: [], pinnedMessage: null, totalCount: 0, rev: '',
+          serverTime: session.serverTime() || env.now()
+        }, release.fields(), { releaseMessage: 'Firebase Hosting 版です。最新の app.js は再デプロイで配信されます。' });
       });
     }
+    /* 9.1.9.138: app.js の実行・認証待ちと並行して起動データを先行取得する。
+       ロック中は取得しない（封印データ・名義に触れない）。トークンが無い新規端末も対象外。 */
+    try {
+      var win = env.document && env.document.defaultView;
+      if (win && !win.__fmLockBoot) {
+        var tk = '';
+        try { tk = String(win.localStorage.getItem('foamia-secret-token') || ''); } catch (e) {}
+        if (/^tk_[a-f0-9]{48}$/.test(tk)) {
+          win.__fmBootPrewarm = function () {
+            if (!prewarm) {
+              var promise = appDataFresh(tk);
+              promise.catch(function () { if (prewarm && prewarm.promise === promise) prewarm = null; });
+              prewarm = { token: tk, at: env.now(), promise: promise };
+            }
+            return prewarm.promise;
+          };
+          win.__fmBootPrewarm();
+        }
+      }
+    } catch (e) {}
     function roomList() { return withTimeout(rooms.load(true), 8000).then(function () { return { rooms: rooms.all(), roomsRev: rooms.rev() }; }); }
     /* Worker D1 は最新120件のみ保持。それ以前の履歴は取得できない (hasMore:false で終端を伝える) */
     function older() { return Promise.resolve({ messages: [], hasMore: false, oldestTimestamp: 0 }); }
@@ -801,7 +842,15 @@
 
     function getJson(url, ms) {
       return http.request(url, { credentials: 'omit' }, ms || TIMEOUT).then(function (r) {
-        if (!r.ok) throw errors.make('外部サービスの応答エラー (HTTP ' + r.status + ')');
+        if (!r.ok) {
+          /* 9.1.9.144: Workerが返す案内文（音楽検索のレート制限など）を捨てずに表示する。
+             iTunes直結の403/429も「通信を確認して」ではなく混雑として案内する。 */
+          return r.json().catch(function () { return null; }).then(function (d) {
+            if (d && d.error) throw errors.make(String(d.error));
+            if (r.status === 403 || r.status === 429) throw errors.make('音楽検索が混み合っています。少し待ってからもう一度お試しください。');
+            throw errors.make('外部サービスの応答エラー (HTTP ' + r.status + ')');
+          });
+        }
         return r.json();
       }, function (e) {
         throw errors.make(http.isAbort(e) ? '外部サービスの応答がタイムアウトしました' : '外部サービスに接続できませんでした');
@@ -977,38 +1026,208 @@
       return direct().catch(function () { return getJson(base + '/__public/itunes?op=' + op + (qs ? '&' + qs : '')); });
     }
     function art(u, size) { return https(String(u || '').replace(/\d+x\d+(bb)?\./, size + 'x' + size + 'bb.')); }
+    function normArtistName(s) { return String(s || '').toLowerCase().replace(/[\s\u30fb\u00b7\-_.,'\u2019&]/g, ''); }
+    function releaseTime(r) { var t = Date.parse(r && r.releaseDate || ''); return isFinite(t) ? t : 0; }
+    function pickArtistArt(collections, songs) {
+      /* アーティスト画像はベストアルバム、無ければ最新アルバムのジャケット。
+         アルバムが無い人は最新曲のジャケットを使う (Deezerの同名別人画像は使わない)。 */
+      var now = env.now();
+      var cols = (collections || []).filter(function (r) { return r && r.artworkUrl100; });
+      var released = cols.filter(function (r) { return releaseTime(r) <= now; });
+      var pool = released.length ? released : cols;
+      var byNew = function (a, b) { return releaseTime(b) - releaseTime(a); };
+      var isSingle = function (r) { return /-\s*single\s*$/i.test(r.collectionName || '') || /シングル\s*$/.test(r.collectionName || ''); };
+      var isEp = function (r) { return /-\s*ep\s*$/i.test(r.collectionName || ''); };
+      var best = pool.filter(function (r) { return !isSingle(r) && /(ベスト|best|greatest\s*hits)/i.test(r.collectionName || ''); }).sort(byNew)[0];
+      var album = pool.filter(function (r) { return !isSingle(r) && !isEp(r) && (r.trackCount == null || r.trackCount >= 4); }).sort(byNew)[0];
+      var anyCol = pool.slice().sort(byNew)[0];
+      var pick = best || album || anyCol;
+      if (pick) return { img: art(pick.artworkUrl100, 300), img600: art(pick.artworkUrl100, 600), albumName: pick.collectionName || '' };
+      var ss = (songs || []).filter(function (r) { return r && r.artworkUrl100; });
+      var sRel = ss.filter(function (r) { return releaseTime(r) <= now; });
+      var song = (sRel.length ? sRel : ss).slice().sort(byNew)[0];
+      if (song) return { img: art(song.artworkUrl100, 300), img600: art(song.artworkUrl100, 600), albumName: song.collectionName || '' };
+      return { img: '', img600: '', albumName: '' };
+    }
+    function artistJaInfo(ids) {
+      /* entity=musicArtist の artistName は country=JP&lang=ja_jp でも英語表記のまま。
+         アルバム(collection)の artistName は日本語表記になるため lookup entity=album で
+         日本語名と、ベスト/最新アルバムのジャケットを得る。アルバムが無い人は
+         entity=song で最新曲のジャケットと日本語名を得る。 */
+      var want = {};
+      ids.forEach(function (id) { want[String(id)] = true; });
+      var chunks = [];
+      for (var i = 0; i < ids.length; i += 5) chunks.push(ids.slice(i, i + 5));
+      return Promise.all(chunks.map(function (c) {
+        return itunes('lookup?country=JP&lang=ja_jp&entity=album&limit=50&id=' + c.join(',')).catch(function () { return null; });
+      })).then(function (ds) {
+        var colsById = {}, map = {};
+        ds.forEach(function (d) {
+          ((d && d.results) || []).forEach(function (r) {
+            if (r.wrapperType === 'collection' && want[String(r.artistId)]) {
+              (colsById[r.artistId] = colsById[r.artistId] || []).push(r);
+            }
+          });
+        });
+        var missing = [];
+        ids.forEach(function (id) {
+          var cols = colsById[id] || [];
+          if (cols.length) {
+            var a = pickArtistArt(cols, []);
+            map[id] = { name: cols[0].artistName || '', img: a.img, img600: a.img600, albumName: a.albumName };
+          } else missing.push(id);
+        });
+        if (!missing.length) return map;
+        var mChunks = [];
+        for (var j = 0; j < missing.length; j += 5) mChunks.push(missing.slice(j, j + 5));
+        return Promise.all(mChunks.map(function (c) {
+          return itunes('lookup?country=JP&lang=ja_jp&entity=song&limit=50&id=' + c.join(',')).catch(function () { return null; });
+        })).then(function (sds) {
+          var songsById = {};
+          sds.forEach(function (d) {
+            ((d && d.results) || []).forEach(function (r) {
+              if (r.wrapperType === 'track' && want[String(r.artistId)]) {
+                (songsById[r.artistId] = songsById[r.artistId] || []).push(r);
+              }
+            });
+          });
+          missing.forEach(function (id) {
+            var songs = songsById[id] || [];
+            if (!songs.length) return;
+            var a = pickArtistArt([], songs);
+            map[id] = { name: songs[0].artistName || '', img: a.img, img600: a.img600, albumName: a.albumName };
+          });
+          return map;
+        });
+      });
+    }
+    function fmtMs(ms) { ms = Number(ms); if (!isFinite(ms) || ms <= 0) return ''; var t = Math.round(ms / 1000); return Math.floor(t / 60) + ':' + String(t % 60).padStart(2, '0'); }
+    /* 9.1.9.56: Wikipediaの記事名は「ころん (歌い手)」のように曖昧さ回避の括弧が付くことがある。
+       音楽系の括弧(歌手・バンド等)なら同一人物として扱い、それ以外(人物以外の同名記事)は採用しない。 */
+    var WIKI_MUSIC_QUAL = /^(歌手|歌い手|シンガー|シンガーソングライター|バンド|ロックバンド|音楽グループ|グループ|音楽ユニット|ユニット|アイドル|アイドルグループ|ミュージシャン|音楽家|アーティスト|ラッパー|作曲家|作詞家|ボカロP|DJ|VTuber|声優|歌手グループ|音楽プロデューサー|musician|singer|band|rapper)$/i;
+    function wikiTitleMatches(title, names) {
+      var t = String(title || '');
+      var m = /^(.*?)\s*[(（]([^()（）]+)[)）]\s*$/.exec(t);
+      var base = m ? m[1] : t;
+      if (m && !WIKI_MUSIC_QUAL.test(m[2].trim())) return false;
+      return names.some(function (n) { return normArtistName(base) === normArtistName(n); });
+    }
+    var wikiArtistCache = {};
+    function wikiArtist(jaName, enName) {
+      /* Wikipedia(ja)でアーティストを検索し、軽い説明文を返す。
+         同名の別人を避けるため、タイトルが名前と一致した記事だけ採用する。 */
+      var names = [jaName, enName].filter(function (n, i, a) { return n && a.indexOf(n) === i; });
+      if (!names.length) return Promise.resolve(null);
+      var key = names.join('|');
+      if (wikiArtistCache[key]) return wikiArtistCache[key];
+      var p = getJson('https://ja.wikipedia.org/w/api.php?action=query&list=search&format=json&origin=*&srlimit=8&srsearch=' + enc(names[0]))
+        .then(function (d) {
+          var hits = ((d.query && d.query.search) || []);
+          /* 括弧なしの完全一致を優先し、無ければ音楽系の曖昧さ回避記事 */
+          var hit = hits.filter(function (h) { return names.some(function (n) { return normArtistName(h.title) === normArtistName(n); }); })[0] ||
+            hits.filter(function (h) { return wikiTitleMatches(h.title, names); })[0];
+          if (!hit && names[1]) {
+            return getJson('https://ja.wikipedia.org/w/api.php?action=query&list=search&format=json&origin=*&srlimit=8&srsearch=' + enc(names[1]))
+              .then(function (d2) {
+                var hits2 = ((d2.query && d2.query.search) || []);
+                return hits2.filter(function (h) { return names.some(function (n) { return normArtistName(h.title) === normArtistName(n); }); })[0] ||
+                  hits2.filter(function (h) { return wikiTitleMatches(h.title, names); })[0] || null;
+              }).catch(function () { return null; });
+          }
+          return hit || null;
+        })
+        .then(function (hit) {
+          if (!hit) return null;
+          return getJson('https://ja.wikipedia.org/api/rest_v1/page/summary/' + enc(String(hit.title).replace(/ /g, '_')))
+            .then(function (d) {
+              /* 9.1.9.56: 曖昧さ回避ページ(「〜は以下を指す」)を説明文として出さない */
+              if (d && d.type === 'disambiguation') return null;
+              var extract = String(d.extract || '').replace(/\s+/g, ' ').trim();
+              if (!extract || /(以下を指す|以下のものを指す|may refer to)/.test(extract.slice(0, 80))) return null;
+              return {
+                desc: clip(extract, 220),
+                lines: splitLines(extract, 90).slice(0, 2),
+                url: https(d.content_urls && d.content_urls.desktop && d.content_urls.desktop.page)
+              };
+            });
+        })
+        .catch(function () { delete wikiArtistCache[key]; return null; }); /* 9.1.9.56: 通信失敗は次回再試行できるようキャッシュしない */
+      wikiArtistCache[key] = p;
+      return p;
+    }
     function musicSearch(q, mode) {
-      var entity = mode === 'album' ? 'album' : mode === 'artist' ? 'musicArtist' : 'song';
-      return itunes('search?media=music&limit=15&country=JP&entity=' + entity + '&term=' + enc(q)).then(function (d) {
-        return (d.results || []).map(function (r) {
+      /* iTunes Search APIにプレイリスト/セットリストのentityは存在しないため検索対象外。
+         MVは entity=musicVideo で検索できる (9.1.9.145)。 */
+      var entity = mode === 'album' ? 'album' : mode === 'artist' ? 'musicArtist' : mode === 'mv' ? 'musicVideo' : 'song';
+      return itunes('search?media=music&limit=15&country=JP&lang=ja_jp&entity=' + entity + '&term=' + enc(q)).then(function (d) {
+        var items = (d.results || []).map(function (r) {
           if (mode === 'album') return { kind: 'album', key: 'album:' + r.collectionId, title: r.collectionName, sub: r.artistName, img: art(r.artworkUrl100, 300) };
           if (mode === 'artist') return { kind: 'artist', key: 'artist:' + r.artistId, title: r.artistName, sub: r.primaryGenreName || '', img: '' };
-          return { kind: 'song', key: 'song:' + r.trackId, title: r.trackName, sub: r.artistName + (r.collectionName ? ' · ' + r.collectionName : ''), img: art(r.artworkUrl100, 300) };
+          if (mode === 'mv') return { kind: 'mv', key: 'mv:' + r.trackId, title: r.trackName, sub: r.artistName + (r.collectionName ? ' \u00b7 ' + r.collectionName : ''), img: art(r.artworkUrl100, 300) };
+          return { kind: 'song', key: 'song:' + r.trackId, title: r.trackName, sub: r.artistName + (r.collectionName ? ' \u00b7 ' + r.collectionName : ''), img: art(r.artworkUrl100, 300) };
         }).filter(function (x) { return !/:undefined$/.test(x.key); });
+        if (mode !== 'artist') return items;
+        var ids = items.map(function (it) { return it.key.slice('artist:'.length); });
+        return artistJaInfo(ids).then(function (ja) {
+          items.forEach(function (it) {
+            var info = ja[it.key.slice('artist:'.length)] || {};
+            if (info.name) it.title = info.name;
+            /* ベスト/最新アルバム、無ければ最新曲のジャケット */
+            it.img = info.img || it.img;
+            if (info.albumName) it.sub = [it.sub, info.albumName].filter(Boolean).join(' \u00b7 ');
+          });
+          return items;
+        });
       });
     }
     function musicPreview(key) {
-      var m = /^(song|album|artist):(\d+)$/.exec(String(key || ''));
+      var m = /^(song|album|artist|mv):(\d+)$/.exec(String(key || ''));
       if (!m) return Promise.reject(new Error('曲の指定が不正です'));
       var type = m[1], id = m[2];
-      if (type === 'song') {
-        return itunes('lookup?country=JP&id=' + id).then(function (d) {
+      if (type === 'song' || type === 'mv') {
+        return itunes('lookup?country=JP&lang=ja_jp&id=' + id).then(function (d) {
           var r = (d.results || [])[0];
           if (!r) throw new Error('曲が見つかりませんでした');
-          return { musicType: 'song', title: r.trackName, sub: r.artistName, lines: [r.collectionName].filter(Boolean), img: art(r.artworkUrl100, 600), audio: https(r.previewUrl), url: https(r.trackViewUrl), src: 'Apple Music' };
+          /* MVは公式embedのみで表示する。previewUrl(mp4)は使わない。 */
+          var songCard = { musicType: type === 'mv' ? 'music-video' : 'song', title: r.trackName, sub: r.artistName, lines: [r.collectionName].filter(Boolean), img: art(r.artworkUrl100, 600), url: https(r.trackViewUrl), src: 'Apple Music' };
+          if (type === 'song') songCard.audio = https(r.previewUrl);
+          if (r.collectionName) songCard.albumName = r.collectionName;
+          songCard.albumUrl = https(r.collectionViewUrl); songCard.artistUrl = https(r.artistViewUrl); /* 9.1.9.56: OSの再生中表示にアルバム名 */
+          return songCard;
         });
       }
-      var q = type === 'album' ? 'lookup?country=JP&entity=song&id=' + id : 'lookup?country=JP&entity=song&limit=12&id=' + id;
+      var q = type === 'album' ? 'lookup?country=JP&lang=ja_jp&entity=song&id=' + id : 'lookup?country=JP&lang=ja_jp&entity=song&limit=12&id=' + id;
       return itunes(q).then(function (d) {
         var res = d.results || [], head = res[0];
         if (!head) throw new Error('見つかりませんでした');
         var songs = res.filter(function (r) { return r.wrapperType === 'track' && r.previewUrl; });
-        var tracks = songs.map(function (r) { return { name: r.trackName, audio: https(r.previewUrl) }; }).filter(function (t) { return t.audio; });
+        /* 9.1.9.56: アルバムはディスク/トラック番号順に並べ、曲の長さを表示する */
+        if (type === 'album') songs.sort(function (a, b) { return ((a.discNumber || 1) - (b.discNumber || 1)) || ((a.trackNumber || 0) - (b.trackNumber || 0)); });
+        var tracks = songs.slice(0, 25).map(function (r) {
+          var t = { name: r.trackName, audio: https(r.previewUrl), url: https(r.trackViewUrl) };
+          var tm = fmtMs(r.trackTimeMillis); if (tm) t.time = tm;
+          /* アーティストカードは曲ごとにアルバムが違うため、曲のジャケットとアルバム名を持たせる
+             (アルバムカードは全曲同じなので持たせず、投稿サイズ上限8000字に収める) */
+          if (type === 'artist') { if (r.collectionName) t.album = String(r.collectionName).slice(0, 80); var ti = art(r.artworkUrl100, 600); if (ti) t.img = ti; }
+          return t;
+        }).filter(function (t) { return t.audio; });
         var cover = art(head.artworkUrl100 || (songs[0] && songs[0].artworkUrl100), 600);
         if (type === 'album') {
-          return { musicType: 'album', title: head.collectionName, sub: head.artistName, lines: [(head.trackCount || tracks.length) + ' 曲', head.releaseDate ? String(head.releaseDate).slice(0, 4) + ' 年' : ''].filter(Boolean), img: cover, tracks: tracks, audio: tracks[0] && tracks[0].audio || '', url: https(head.collectionViewUrl), src: 'Apple Music' };
+          return { musicType: 'album', title: head.collectionName, sub: head.artistName, lines: [(head.trackCount || tracks.length) + ' 曲', head.releaseDate ? String(head.releaseDate).slice(0, 4) + ' 年' : ''].filter(Boolean), img: cover, tracks: tracks, audio: tracks[0] && tracks[0].audio || '', url: https(head.collectionViewUrl), artistUrl: https(head.artistViewUrl), src: 'Apple Music' };
         }
-        return { musicType: 'artist', title: head.artistName, sub: head.primaryGenreName || '', lines: ['人気曲のプレビュー'], img: cover, tracks: tracks, audio: tracks[0] && tracks[0].audio || '', url: https(head.artistLinkUrl || head.artistViewUrl), src: 'Apple Music' };
+        var ownSongs = res.filter(function (r) { return r.wrapperType === 'track' && String(r.artistId) === id; });
+        var own = ownSongs[0];
+        var jaName = (own && own.artistName) || head.artistName;
+        return Promise.all([artistJaInfo([id]), wikiArtist(jaName, head.artistName)]).then(function (pair) {
+          var info = pair[0][id] || {}, wiki = pair[1];
+          var name = info.name || jaName;
+          var latestSongArt = pickArtistArt([], ownSongs);
+          var lines = (wiki ? wiki.lines : []).concat(['人気曲のプレビュー']);
+          var card = { musicType: 'artist', title: name, sub: head.primaryGenreName || '', lines: lines, img: info.img600 || latestSongArt.img600 || cover, tracks: tracks, audio: tracks[0] && tracks[0].audio || '', url: https(head.artistLinkUrl || head.artistViewUrl), src: 'Apple Music' };
+          if (wiki) { card.desc = wiki.desc; card.wikiUrl = wiki.url; }
+          if (info.albumName) card.albumName = info.albumName;
+          return card;
+        });
       });
     }
 
@@ -1189,22 +1408,7 @@
       if (kind === 'qiita') return qiitaPreview(p, lang);
       return Promise.reject(errors.make('この種類のプレビューには対応していません: ' + kind));
     }
-    /* 音源を base64 で返す (ビジュアライザ等が blob 化するため)。配信元が CORS を許可しない場合は失敗する。 */
-    function audioProxy(src) {
-      src = String(src || '');
-      if (!/^https:\/\//i.test(src)) return Promise.reject(errors.make('https の音源のみ取得できます'));
-      return http.request(src, { credentials: 'omit' }, 20000).then(function (r) {
-        if (!r.ok) throw errors.make('音源の取得に失敗しました (HTTP ' + r.status + ')');
-        var mime = (r.headers.get('content-type') || 'audio/mpeg').split(';')[0];
-        return r.arrayBuffer().then(function (buf) {
-          if (buf.byteLength > 25 * 1024 * 1024) throw errors.make('音源が大きすぎます');
-          var bytes = new Uint8Array(buf), bin = '';
-          for (var i = 0; i < bytes.length; i += 0x8000) bin += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000));
-          return { ok: true, mime: mime, base64: env.btoa(bin) };
-        });
-      }, function () { throw errors.make('音源サーバーが外部からの取得を許可していません'); });
-    }
-    return { search: search, preview: preview, audioProxy: audioProxy };
+    return { search: search, preview: preview };
   });
 })(FoamiaKit);
 
@@ -1273,7 +1477,6 @@
 
         embedSearch:            ['embed', function (t, kind, q, src, lang) { return embed.search(kind, q, src, lang); }],
         embedPreview:           ['embed', function (t, kind, key, lang) { return embed.preview(kind, key, lang); }],
-        fetchAudioProxy:        ['embed', function (t, src) { return embed.audioProxy(src); }]
       };
 
       function capabilities() {

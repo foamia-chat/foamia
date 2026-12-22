@@ -13,10 +13,10 @@
   var currentRoom = 'default', roomMessages = new Map(), ui = null, replyTarget = null, handoff = null, signInPromise = null, authRetryAt = 0;
   var HANDOFF_KEY = 'f-emergency-handoff-v1';
   var REACTIONS = { like: '👍', heart: '❤️', laugh: '😂', fire: '🔥' };
-  /* 荒らし対策: 1分間に20回を超える投稿で30分ミュート（通常モードと同じ）。
+  /* 荒らし対策: 1分間に20回を超える投稿で5分ミュート（通常モードと同じ）。
      投稿時刻とミュート期限はlocalStorageに残し、再読み込み・名前変更で回避できない。
      ミュート期限はRTDBの emergency/rate/<uid> にも書き、Rules側でも投稿を拒否する。 */
-  var FLOOD_KEY = 'f-emergency-flood-v1', FLOOD_LIMIT = 20, FLOOD_WINDOW_MS = 60000, FLOOD_MUTE_MS = 30 * 60000, muteTimer = 0;
+  var FLOOD_KEY = 'f-emergency-flood-v1', FLOOD_LIMIT = 20, FLOOD_WINDOW_MS = 60000, FLOOD_MUTE_MS = 5 * 60000, muteTimer = 0;
   function floodState() {
     var st = { times: [], mutedUntil: 0 };
     try { var raw = JSON.parse(lsGet(FLOOD_KEY, 'null')); if (raw && Array.isArray(raw.times)) st.times = raw.times.filter(function (t) { return Number(t) > 0; }); if (raw) st.mutedUntil = Number(raw.mutedUntil) || 0; } catch (_) {}
@@ -41,7 +41,14 @@
     if (muted) {
       var mins = Math.max(1, Math.ceil((st.mutedUntil - Date.now()) / 60000));
       ui.input.placeholder = '短時間に投稿しすぎたため、あと約' + mins + '分投稿できません';
-      showNote('1分間に20回を超えて投稿したため、30分間ミュートされています（あと約' + mins + '分）。');
+      /* 9.1.9.142: 非常制限モードのミュートも制限画面へ（期限で自動再読み込み） */
+      if (window.__fmStatusScreen && updateMuteUi._shownFor !== st.mutedUntil) {
+        updateMuteUi._shownFor = st.mutedUntil;
+        window.__fmStatusScreen.show('restriction', { reason: '連投', durationText: mins + '分間' });
+        clearTimeout(muteTimer); muteTimer = setTimeout(function () { try { location.reload(); } catch (_) {} }, st.mutedUntil - Date.now() + 800);
+        return;
+      }
+      showNote('1分間に20回を超えて投稿したため、5分間ミュートされています（あと約' + mins + '分）。');
       clearTimeout(muteTimer); muteTimer = setTimeout(updateMuteUi, Math.min(60000, st.mutedUntil - Date.now() + 500));
     } else {
       ui.input.placeholder = 'メッセージ（500文字まで）';
@@ -56,7 +63,9 @@
     var s = String(value || '');
     if (s.length > 30000) return '';
     if (/^data:image\/(?:jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/i.test(s)) return s;
-    try { var u = new URL(s); if (u.protocol === 'https:' && !u.username && !u.password && s.length <= 2048) return s; } catch (_) {}
+    /* 攻撃対策 9.1.9.36: 任意のhttps画像は閲覧者のIP収集（トラッキング画像）に使えるため、
+       Workerと同じ許可ホストだけを表示・送信する。 */
+    if (/^https:\/\/(?:drive\.google\.com\/uc\?export=view&id=|lh3\.googleusercontent\.com\/d\/)[a-zA-Z0-9_-]+$/.test(s)) return s;
     return '';
   }
   function roomFromUrl() { try { return safeRoom(new URLSearchParams(location.search).get('room') || 'default'); } catch (_) { return 'default'; } }
@@ -122,7 +131,8 @@
     }
     return p;
   };
-  function noteFailure() { if (!active && ++failStreak >= 4) enter('automatic'); }
+  function fmLockedNow() { try { return Boolean(window.__fmLocked === true || localStorage.getItem('f-locked-state') || (localStorage.getItem('f-pin') && window.__fmLocked !== false)); } catch (_) { return Boolean(window.__fmLocked); } }
+  function noteFailure() { if (fmLockedNow()) return; if (!active && ++failStreak >= 4) enter('automatic'); }
 
   function el(tag, cls, text) {
     var e = document.createElement(tag);
@@ -162,7 +172,7 @@
     document.head.appendChild(style);
     var root = el('div'); root.id = 'fmEmergency';
     var banner = el('div', 'em-banner'); banner.appendChild(el('span', '', 'Foamia Chat・非常制限モード')); banner.appendChild(el('span', 'em-small', 'Firebase RTDB')); root.appendChild(banner);
-    root.appendChild(el('div', 'em-note', '通常チャットの代替モードです。名前・アイコン・ルームを引き継ぎ、ルーム移動、返信、リアクションを利用できます。1分間に20回を超えて投稿すると30分間ミュートされます。'));
+    root.appendChild(el('div', 'em-note', '通常チャットの代替モードです。名前・アイコン・ルームを引き継ぎ、ルーム移動、返信、リアクションを利用できます。1分間に20回を超えて投稿すると5分間ミュートされます。'));
 
     var roombar = el('div', 'em-roombar');
     var roomInput = el('input'); roomInput.type = 'text'; roomInput.maxLength = 64; roomInput.value = currentRoom; roomInput.placeholder = 'ルームID';
@@ -310,15 +320,15 @@
       renderList(); return;
     }
     var parts = path.split('/').filter(Boolean).map(function (x) { try { return decodeURIComponent(x); } catch (_) { return x; } });
-    var id = parts.shift(); if (!id) return;
+    var id = parts.shift(); if (!id || id === '__proto__' || id === 'constructor' || id === 'prototype') return;
     if (!parts.length) {
       if (data == null) roomMessages.delete(id); else upsertMessage(id, data);
       renderList(); return;
     }
     var message = roomMessages.get(id); if (!message) return;
     var target = message;
-    for (var i = 0; i < parts.length - 1; i++) { if (!target[parts[i]] || typeof target[parts[i]] !== 'object') target[parts[i]] = {}; target = target[parts[i]]; }
-    var last = parts[parts.length - 1]; if (data == null) delete target[last]; else target[last] = data;
+    for (var i = 0; i < parts.length - 1; i++) { var seg = parts[i]; if (seg === '__proto__' || seg === 'constructor' || seg === 'prototype') return; if (!Object.prototype.hasOwnProperty.call(target, seg) || !target[seg] || typeof target[seg] !== 'object') target[seg] = {}; target = target[seg]; }
+    var last = parts[parts.length - 1]; if (last === '__proto__' || last === 'constructor' || last === 'prototype') return; if (data == null) delete target[last]; else target[last] = data;
     renderList();
   }
 
@@ -385,6 +395,7 @@
     });
   }
   function scheduleStreamRetry(delay) { clearTimeout(streamRetryTimer); streamRetryTimer = setTimeout(function () { if (active) startStream(); }, Math.max(1000, Number(delay) || 3500)); }
+  var lastPostAt = 0;
   function postMessage(text) {
     if (!uid || !idToken) return signIn().then(function () { return postMessage(text); });
     var flood = floodState(), floodNow = Date.now();
@@ -394,14 +405,24 @@
     }
     if (flood.times.length >= FLOOD_LIMIT) {
       flood.mutedUntil = floodNow + FLOOD_MUTE_MS; saveFloodState(flood); syncMuteToRtdb(flood.mutedUntil); updateMuteUi();
-      return Promise.reject(Object.assign(new Error('1分間に20回を超えて投稿したため、30分間ミュートされました。'), { code: 'flood_muted' }));
+      return Promise.reject(Object.assign(new Error('1分間に20回を超えて投稿したため、5分間ミュートされました。'), { code: 'flood_muted' }));
     }
     flood.times.push(floodNow); saveFloodState(flood);
     var msg = { uid: uid, name: safeName(ui && ui.nameInput.value), avatar: safeAvatar(lsGet('foamia-avatar', lsGet('f-emergency-avatar', ''))), text: String(text).slice(0, 500), ts: Date.now() };
     if (replyTarget) msg.replyToId = replyTarget;
-    return origFetch(DB_URL + '/emergency/' + encodeURIComponent(currentRoom) + '/messages.json?auth=' + encodeURIComponent(idToken), { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(msg) }).then(function (r) {
+    /* 攻撃対策 9.1.9.36: 投稿間隔をRealtime Databaseのルールで強制する。投稿本体と
+       emergency/postRate/<uid>（サーバー時刻）を1回の複数パス更新で書き、ルールは「前回から1秒以上」
+       かつ「postRate がこの書き込みのサーバー時刻と一致」したときだけ投稿を受け付ける。
+       端末側の1分20回制限を迂回してRESTで直接連投しても、サーバーで止まる。 */
+    var wait = Math.max(0, lastPostAt + 1100 - Date.now());
+    var msgId = 'm' + Date.now().toString(36) + Math.random().toString(36).slice(2, 10);
+    var update = {}; update['postRate/' + uid] = { '.sv': 'timestamp' }; update[currentRoom + '/messages/' + msgId] = msg;
+    return new Promise(function (resolve) { setTimeout(resolve, wait); }).then(function () {
+      lastPostAt = Date.now();
+      return origFetch(DB_URL + '/emergency.json?auth=' + encodeURIComponent(idToken), { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(update) });
+    }).then(function (r) {
       if (!r.ok) { var st2 = floodState(); st2.times = st2.times.filter(function (t) { return t !== floodNow; }); saveFloodState(st2); throw new Error('message save failed'); }
-      return r.json().then(function (result) { if (result && result.name) upsertMessage(result.name, msg); clearReply(); renderList(); persistProfile(); });
+      upsertMessage(msgId, msg); clearReply(); renderList(); persistProfile();
     });
   }
   function toggleReaction(message, key) {
@@ -423,7 +444,7 @@
       if (active && !forced && !globalMode && d.maintenance !== true) exit();
     } catch (_) {}
   }
-  function enter(source) {
+  function enter(source) { if (fmLockedNow()) return;
     if (active || !DB_URL) return;
     active = true; modeSource = source || 'automatic'; var carried = captureHandoff(); currentRoom = safeRoom((carried && carried.roomId) || roomFromUrl());
     var recent = [];

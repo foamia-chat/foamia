@@ -1,0 +1,728 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Foamia Rewards | ポイントを貯めて、使う</title>
+<meta name="description" content="Foamia Rewardsは、Foamiaのサービス利用やミッション達成でFoamia Po!ntを貯め、利用状況や履歴を確認できるポイントプログラムです。">
+<link rel="canonical" href="https://foamia.web.app/rewards">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://foamia.web.app/rewards">
+<meta property="og:title" content="Foamia Rewards">
+<meta property="og:description" content="Foamiaの利用をポイントに。ミッションを達成して、Foamia Po!ntを貯めよう。">
+<meta property="og:image" content="https://foamia.web.app/assets/rewards-logo.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1">
+<meta name="theme-color" content="#f3f8f7">
+<link rel="icon" href="/assets/rewards-logo.png">
+<style>
+:root{
+  color-scheme:light;
+  --ink:#172b28;--ink-soft:#35514c;--muted:#71837f;--muted-2:#91a19d;
+  --paper:#f3f8f7;--surface:#fff;--surface-soft:#f8fbfa;--line:#e1ebe8;
+  --teal:#0f9f91;--teal-dark:#087c71;--teal-pale:#e7f6f2;--teal-wash:#f0faf7;
+  --gold:#d99a22;--gold-pale:#fff6df;--red:#c45b54;--shadow:0 12px 36px rgba(24,61,54,.07);
+  --radius:22px;--font:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI","Hiragino Sans","Noto Sans JP",sans-serif;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--font);font-size:15px;line-height:1.6;-webkit-font-smoothing:antialiased}
+button,input{font:inherit}
+button,a{-webkit-tap-highlight-color:transparent}
+a{color:inherit}
+button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid rgba(15,159,145,.32);outline-offset:3px}
+.hidden{display:none!important}
+.shell{min-height:100vh}
+/* Desktop navigation */
+.sidebar{position:fixed;inset:0 auto 0 0;width:252px;background:rgba(255,255,255,.94);border-right:1px solid var(--line);padding:28px 18px 22px;display:flex;flex-direction:column;z-index:20}
+.brand{display:flex;align-items:center;gap:12px;padding:0 10px;text-decoration:none;min-width:0}
+.brand img{width:48px;height:48px;object-fit:contain;flex:none}
+.brand-copy{display:flex;flex-direction:column;min-width:0;line-height:1.2}
+.brand-copy strong{font-size:16px;letter-spacing:.01em}
+.brand-copy span{font-size:11px;color:var(--muted);margin-top:5px}
+.alpha{display:inline-flex;align-items:center;justify-content:center;min-width:48px;padding:4px 10px;border-radius:999px;background:#eff5f3;color:#4d6e67;font-size:11px;font-weight:750;letter-spacing:.04em}
+.sidebar-meta{display:flex;align-items:center;justify-content:space-between;padding:19px 10px 20px}
+.nav-caption{padding:0 12px 9px;color:var(--muted-2);font-size:10px;font-weight:800;letter-spacing:.13em}
+.nav-list{display:grid;gap:6px}
+.nav-item{width:100%;display:flex;align-items:center;gap:13px;padding:12px 13px;border:0;border-radius:14px;background:transparent;color:#647772;text-align:left;font-size:14px;font-weight:650;cursor:pointer;transition:background .18s ease,color .18s ease,transform .18s ease}
+.nav-item svg{width:20px;height:20px;flex:none}
+.nav-item:hover{background:#f4f8f7;color:var(--ink)}
+.nav-item:active{transform:scale(.985)}
+.nav-item.active{background:var(--teal-pale);color:var(--teal-dark)}
+.nav-item:disabled{opacity:.45;cursor:not-allowed}
+.sidebar-bottom{margin-top:auto;padding:17px 8px 0;border-top:1px solid var(--line);display:grid;gap:8px}
+.side-link{display:flex;align-items:center;gap:9px;padding:8px 8px;color:#60736e;text-decoration:none;font-size:12px;font-weight:600;border-radius:10px}
+.side-link:hover{background:var(--surface-soft);color:var(--teal-dark)}
+.side-link svg{width:16px;height:16px}
+.side-footnote{padding:12px 8px 0;color:var(--muted-2);font-size:10px;line-height:1.6}
+/* Main frame */
+.main-wrap{margin-left:252px;padding:30px 38px 60px;min-height:100vh}
+.content{width:min(100%,1180px);margin:0 auto}
+.topbar{display:flex;justify-content:space-between;align-items:center;gap:16px;margin-bottom:25px}
+.breadcrumb{display:flex;align-items:center;gap:9px;color:var(--muted);font-size:12px;font-weight:650}
+.breadcrumb span:last-child{color:var(--ink-soft)}
+.topbar-right{display:flex;align-items:center;gap:10px}
+.top-status{display:inline-flex;align-items:center;gap:7px;padding:7px 11px;background:#fff;border:1px solid var(--line);border-radius:999px;color:#58716b;font-size:11px;font-weight:650}
+.status-dot{width:7px;height:7px;border-radius:50%;background:var(--teal)}
+.icon-btn{width:38px;height:38px;display:grid;place-items:center;border:1px solid var(--line);border-radius:12px;background:#fff;color:#627671;cursor:pointer;transition:background .18s ease,border-color .18s ease}
+.icon-btn:hover{background:var(--teal-wash);border-color:#bddfd7;color:var(--teal-dark)}
+.icon-btn svg{width:17px;height:17px}
+.page-head{display:flex;align-items:flex-end;justify-content:space-between;gap:24px;margin:0 0 22px}
+.eyebrow{display:block;margin:0 0 7px;color:var(--teal-dark);font-size:10px;font-weight:850;letter-spacing:.16em;text-transform:uppercase}
+h1,h2,h3,p{margin-top:0}
+.page-head h2{margin:0;font-size:clamp(25px,3vw,34px);line-height:1.28;letter-spacing:-.035em;font-weight:800}
+.page-head p{margin:8px 0 0;color:var(--muted);font-size:13px}
+.page-actions{display:flex;gap:9px;align-items:center;flex-wrap:wrap}
+/* Buttons */
+.btn{min-height:43px;display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:10px 17px;border:1px solid transparent;border-radius:13px;background:var(--teal);color:#fff;text-decoration:none;font-size:13px;font-weight:750;cursor:pointer;transition:background .18s ease,transform .18s ease,box-shadow .18s ease,border-color .18s ease;white-space:normal}
+.btn svg{width:17px;height:17px;flex:none}
+.btn:hover:not(:disabled){background:var(--teal-dark);box-shadow:0 7px 16px rgba(15,159,145,.18);transform:translateY(-1px)}
+.btn:active:not(:disabled){transform:translateY(0) scale(.985)}
+.btn:disabled{background:#d5e5e1;color:#7d9690;cursor:not-allowed;box-shadow:none;transform:none}
+.btn.secondary{background:#fff;color:var(--teal-dark);border-color:#c9e4dd}
+.btn.secondary:hover:not(:disabled){background:var(--teal-wash);border-color:#9dd4c8;box-shadow:none}
+.btn.quiet{background:transparent;color:#617570;border-color:var(--line)}
+.btn.quiet:hover:not(:disabled){background:#fff;border-color:#cbdad6;box-shadow:none}
+.btn.small{min-height:36px;padding:7px 12px;font-size:12px;border-radius:11px}
+/* Home balance feature */
+.balance-layout{display:grid;grid-template-columns:minmax(0,1.58fr) minmax(250px,.92fr);gap:16px}
+.balance-card{position:relative;overflow:hidden;min-height:260px;padding:27px 29px 24px;background:linear-gradient(135deg,#e7f7f2 0%,#d9f0e9 100%);border:1px solid #d2eae3;border-radius:var(--radius);box-shadow:0 9px 28px rgba(36,104,88,.055)}
+.balance-card:after{content:"";position:absolute;width:300px;height:300px;border-radius:50%;right:-125px;top:-180px;border:1px solid rgba(15,159,145,.12);box-shadow:0 0 0 28px rgba(255,255,255,.10),0 0 0 58px rgba(255,255,255,.07);pointer-events:none}
+.balance-card-top{display:flex;align-items:center;justify-content:space-between;gap:14px;position:relative;z-index:1}
+.balance-label{color:#477068;font-size:13px;font-weight:750}
+.balance-tag{padding:5px 9px;border:1px solid rgba(15,125,112,.14);border-radius:999px;background:rgba(255,255,255,.53);color:#527b72;font-size:10px;font-weight:750}
+.balance-amount{display:flex;align-items:center;gap:13px;margin:25px 0 24px;position:relative;z-index:1}
+.balance-amount img{width:61px;height:61px;object-fit:contain;filter:drop-shadow(0 5px 7px rgba(122,93,24,.12))}
+.balance-number{font-size:clamp(42px,5vw,64px);font-weight:850;letter-spacing:-.055em;line-height:1;color:#173a34;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.balance-unit{align-self:flex-end;margin:0 0 5px;color:#42665e;font-size:17px;font-weight:750}
+.balance-bottom{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:auto;position:relative;z-index:1}
+.balance-bottom p{margin:0;color:#4f7169;font-size:12px;font-weight:650}
+.progress-track{height:8px;width:100%;overflow:hidden;border-radius:999px;background:rgba(255,255,255,.78)}
+.progress-fill{height:100%;width:0;border-radius:inherit;background:var(--teal);transition:width .7s cubic-bezier(.22,1,.36,1)}
+.earn-progress{margin-top:11px;max-width:460px;position:relative;z-index:1}
+.stats-stack{display:grid;grid-template-rows:1fr 1fr;gap:16px}
+.stat-card{display:flex;align-items:center;gap:15px;min-width:0;padding:20px;background:#fff;border:1px solid var(--line);border-radius:19px;box-shadow:0 5px 20px rgba(24,61,54,.035)}
+.stat-icon{width:43px;height:43px;display:grid;place-items:center;border-radius:14px;background:var(--teal-pale);color:var(--teal-dark);flex:none}
+.stat-icon.gold{background:var(--gold-pale);color:#a97815}
+.stat-icon svg{width:21px;height:21px}
+.stat-copy{min-width:0}
+.stat-copy span{display:block;color:var(--muted);font-size:11px;font-weight:650}
+.stat-copy strong{display:block;margin-top:3px;color:var(--ink);font-size:25px;line-height:1.2;font-weight:800;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.stat-copy small{font-size:11px;color:var(--muted);font-weight:600}
+/* Sections and cards */
+.section-block{margin-top:31px}
+.section-head{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;margin-bottom:14px}
+.section-head h2{margin:0;font-size:18px;letter-spacing:-.02em;font-weight:800}
+.section-head p{margin:4px 0 0;color:var(--muted);font-size:12px}
+.text-link{display:inline-flex;align-items:center;gap:5px;color:var(--teal-dark);text-decoration:none;font-size:12px;font-weight:750;white-space:nowrap}
+.text-link:hover{text-decoration:underline;text-underline-offset:3px}
+.text-link svg{width:15px;height:15px}
+.shortcut-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.shortcut{display:flex;align-items:center;gap:15px;padding:18px 19px;background:#fff;border:1px solid var(--line);border-radius:18px;text-decoration:none;transition:border-color .18s ease,transform .18s ease,box-shadow .18s ease}
+.shortcut:hover{border-color:#b6ddd3;transform:translateY(-2px);box-shadow:var(--shadow)}
+.shortcut-icon{width:46px;height:46px;display:grid;place-items:center;background:#eef8f5;color:var(--teal-dark);border-radius:15px;flex:none}
+.shortcut-icon.gold{background:#fff7e8;color:#a97815}
+.shortcut-icon svg{width:22px;height:22px}
+.shortcut-copy{min-width:0;flex:1}
+.shortcut-copy strong{display:block;font-size:13px;font-weight:800}
+.shortcut-copy span{display:block;margin-top:3px;color:var(--muted);font-size:11px;line-height:1.45}
+.shortcut-arrow{width:17px;height:17px;color:#91aaa3;flex:none}
+.mission-cat{margin:26px 0 12px}.mission-cat:first-child{margin-top:0}.mission-cat h3{margin:0;font-size:16px;font-weight:850}.mission-cat p{margin:4px 0 0;color:var(--muted);font-size:11px}
+.mission-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.mission-card{display:flex;flex-direction:column;min-width:0;min-height:250px;padding:19px;background:#fff;border:1px solid var(--line);border-radius:19px;box-shadow:0 4px 16px rgba(24,61,54,.025);transition:transform .18s ease,border-color .18s ease,box-shadow .18s ease}
+.mission-card:hover{transform:translateY(-2px);border-color:#c2e1d8;box-shadow:var(--shadow)}
+.mission-top{display:flex;align-items:flex-start;justify-content:space-between;gap:8px}
+.mission-icon{width:43px;height:43px;display:grid;place-items:center;border-radius:14px;background:#eef8f5;color:var(--teal-dark)}
+.mission-icon.gold{background:#fff7e6;color:#a97815}
+.mission-icon svg{width:21px;height:21px}
+.mission-period{padding:5px 8px;border-radius:999px;background:#f2f6f5;color:#6f817c;font-size:10px;font-weight:750;white-space:nowrap}
+.mission-reward{margin:18px 0 5px;color:#b27c17;font-size:26px;line-height:1.1;font-weight:850;letter-spacing:-.035em}
+.mission-card h3{margin:0;font-size:14px;font-weight:800}
+.mission-card p{margin:7px 0 13px;color:var(--muted);font-size:11px;line-height:1.65}
+.mission-progress{margin:auto 0 12px}
+.mission-progress-label{display:flex;justify-content:space-between;gap:8px;margin-bottom:6px;color:#748680;font-size:10px;font-weight:650}
+.mission-progress .progress-track{height:6px;background:#edf3f1}
+.mission-progress .progress-fill{background:#36a998}
+.mission-actions{margin-top:auto}
+.mission-actions .btn{width:100%}
+.claimed-state{display:flex;align-items:center;justify-content:center;gap:7px;min-height:40px;border-radius:12px;background:#eff8f4;color:#25816f;font-size:12px;font-weight:800}
+.claimed-state svg{width:17px;height:17px}
+/* Activity / ledger */
+.activity-card{padding:5px 19px;background:#fff;border:1px solid var(--line);border-radius:18px}
+.activity-row{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:14px;padding:13px 1px;border-bottom:1px solid #edf2f0}
+.activity-row:last-child{border-bottom:0}
+.activity-main{min-width:0}
+.activity-title{display:block;color:var(--ink-soft);font-size:12px;font-weight:700;overflow-wrap:anywhere}
+.activity-date{display:block;margin-top:3px;color:var(--muted-2);font-size:10px}
+.activity-amount{font-size:13px;font-weight:850;font-variant-numeric:tabular-nums;white-space:nowrap}
+.activity-amount.plus{color:#178675}
+.activity-amount.minus{color:#a56b35}
+.empty-state{padding:28px 16px;text-align:center;color:var(--muted);font-size:12px}
+.empty-state strong{display:block;margin-bottom:4px;color:var(--ink-soft);font-size:13px}
+/* Store */
+.store-layout{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(280px,.85fr);gap:16px;align-items:start}
+.exchange-card,.info-card{padding:23px;background:#fff;border:1px solid var(--line);border-radius:20px;box-shadow:0 4px 18px rgba(24,61,54,.03)}
+.exchange-head{display:flex;align-items:center;gap:13px;margin-bottom:16px}
+.exchange-mark{width:49px;height:49px;display:grid;place-items:center;border-radius:15px;background:var(--gold-pale);color:#9b721e;flex:none}
+.exchange-mark svg{width:24px;height:24px}
+.exchange-head h2{margin:0;font-size:16px;font-weight:800}
+.exchange-head p{margin:3px 0 0;color:var(--muted);font-size:11px}
+.rate-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:13px 15px;border-radius:13px;background:#f7faf9;margin:15px 0}
+.rate-row span{color:var(--muted);font-size:11px;font-weight:650}
+.rate-row strong{font-size:16px;font-weight:850}
+.exchange-status{padding:11px 13px;border-radius:12px;background:#f5f9f8;color:#647771;font-size:11px;line-height:1.6}
+.exchange-status.success{background:#eff8f4;color:#237a69}
+.exchange-status.warning{background:#fff8e9;color:#8b6a29}
+.exchange-field{margin:18px 0 13px}
+.exchange-field label{display:block;margin-bottom:7px;font-size:12px;font-weight:750}
+.exchange-input-row{display:flex;align-items:center;gap:9px}
+.exchange-input-row input{width:135px;max-width:55%;height:44px;padding:8px 12px;border:1px solid #d4e3df;border-radius:12px;background:#fff;color:var(--ink);font-size:16px;font-weight:750;font-variant-numeric:tabular-nums}
+.exchange-input-row span{color:var(--muted);font-size:12px;font-weight:650}
+.exchange-actions{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.exchange-actions .btn{min-height:47px;padding:9px 11px;font-size:11px}
+.info-card h3{margin:0 0 10px;font-size:14px;font-weight:800}
+.info-list{display:grid;gap:10px;margin:0;padding:0;list-style:none}
+.info-list li{display:flex;align-items:flex-start;gap:9px;color:var(--muted);font-size:11px;line-height:1.6}
+.info-list svg{width:15px;height:15px;margin-top:1px;flex:none;color:var(--teal-dark)}
+.info-divider{height:1px;margin:18px 0;background:var(--line)}
+/* Public sign in */
+.public-card{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(220px,.8fr);gap:20px;align-items:center;padding:clamp(23px,4vw,42px);background:linear-gradient(140deg,#e6f6f1,#f9fcfb 75%);border:1px solid #d9ebe5;border-radius:25px;box-shadow:var(--shadow)}
+.public-card h1{margin:0;font-size:clamp(26px,4vw,39px);line-height:1.25;letter-spacing:-.04em}
+.public-card p{margin:12px 0 19px;max-width:560px;color:#667c75;font-size:13px;line-height:1.8}
+.public-points{display:grid;gap:10px;padding:19px;background:rgba(255,255,255,.8);border:1px solid rgba(216,234,227,.9);border-radius:18px}
+.public-point{display:flex;align-items:center;gap:10px;color:#45645c;font-size:12px;font-weight:700}
+.public-point svg{width:18px;height:18px;color:var(--teal-dark);flex:none}
+.public-note{margin-top:17px;color:var(--muted);font-size:11px;line-height:1.7}
+/* Loading / messages */
+.loading-view{padding:28px;background:#fff;border:1px solid var(--line);border-radius:20px}
+.loading-row{height:12px;margin:11px 0;border-radius:999px;background:linear-gradient(100deg,#edf3f1 35%,#f8fbfa 50%,#edf3f1 65%);background-size:200% 100%;animation:shimmer 1.2s linear infinite}
+.loading-row:nth-child(2){width:74%}.loading-row:nth-child(3){width:52%}
+@keyframes shimmer{to{background-position:-200% 0}}
+#status{position:fixed;left:50%;bottom:26px;z-index:70;max-width:min(92vw,560px);padding:12px 17px;border-radius:13px;background:#173a34;color:#fff;font-size:12px;font-weight:650;box-shadow:0 12px 30px rgba(17,50,44,.2);opacity:0;pointer-events:none;transform:translate(-50%,12px);transition:opacity .2s ease,transform .2s ease}
+#status.show{opacity:1;transform:translate(-50%,0)}
+.spinner{width:16px;height:16px;vertical-align:-3px;animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+/* Mobile chrome */
+.mobile-header,.mobile-nav{display:none}
+.about-block{margin-top:30px;padding:19px 20px;border:1px solid var(--line);border-radius:17px;background:rgba(255,255,255,.56)}
+.about-block h2{margin:0 0 7px;font-size:13px;font-weight:800}
+.about-block p{margin:0;color:var(--muted);font-size:11px;line-height:1.8}
+@media(max-width:1100px){.main-wrap{padding-left:26px;padding-right:26px}.mission-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.balance-layout{grid-template-columns:minmax(0,1.3fr) minmax(220px,.8fr)}}
+@media(max-width:820px){
+  .sidebar{display:none}.mobile-header{position:sticky;top:0;z-index:30;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 16px;background:rgba(255,255,255,.94);border-bottom:1px solid var(--line);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px)}
+  .mobile-header .brand{padding:0;gap:9px}.mobile-header .brand img{width:35px;height:35px}.mobile-header .brand-copy strong{font-size:14px}.mobile-header .brand-copy span{display:none}.mobile-header .alpha{font-size:10px;min-width:43px;padding:4px 8px}
+  .main-wrap{margin:0;padding:20px 17px calc(104px + env(safe-area-inset-bottom));min-height:calc(100vh - 56px)}
+  .topbar{margin-bottom:21px}.top-status{font-size:10px;padding:6px 9px}
+  .mobile-nav{position:fixed;inset:auto 0 0;z-index:40;display:grid;grid-template-columns:repeat(4,1fr);gap:3px;padding:8px 10px calc(8px + env(safe-area-inset-bottom));background:rgba(255,255,255,.96);border-top:1px solid var(--line);box-shadow:0 -7px 24px rgba(24,61,54,.06);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px)}
+  .mobile-nav .nav-item{min-height:55px;padding:7px 3px;display:flex;flex-direction:column;justify-content:center;gap:3px;text-align:center;border-radius:12px;font-size:10px}
+  .mobile-nav .nav-item svg{width:19px;height:19px}
+  .balance-layout{grid-template-columns:minmax(0,1.3fr) minmax(190px,.8fr)}
+}
+@media(max-width:620px){
+  .main-wrap{padding:16px 13px calc(100px + env(safe-area-inset-bottom))}
+  .topbar{margin-bottom:18px}.breadcrumb{font-size:10px}.top-status{gap:5px}.top-status .status-dot{width:6px;height:6px}
+  .page-head{display:block;margin-bottom:17px}.page-head h2{font-size:27px}.page-head p{font-size:12px}.page-actions{margin-top:13px}
+  .balance-layout{grid-template-columns:1fr;gap:11px}.balance-card{min-height:224px;padding:21px 20px;border-radius:19px}.balance-amount{gap:9px;margin:22px 0}.balance-amount img{width:48px;height:48px}.balance-number{font-size:clamp(40px,12vw,55px)}.balance-unit{font-size:15px;margin-bottom:4px}
+  .stats-stack{grid-template-columns:1fr 1fr;grid-template-rows:auto;gap:10px}.stat-card{padding:14px 12px;gap:9px;border-radius:15px}.stat-icon{width:35px;height:35px;border-radius:11px}.stat-icon svg{width:18px;height:18px}.stat-copy span{font-size:10px}.stat-copy strong{font-size:20px}.stat-copy small{font-size:9px}
+  .section-block{margin-top:25px}.section-head h2{font-size:16px}.section-head p{font-size:10px}.shortcut-grid{grid-template-columns:1fr;gap:9px}.shortcut{padding:14px;border-radius:15px}.shortcut-icon{width:41px;height:41px;border-radius:13px}.shortcut-copy strong{font-size:12px}
+  .mission-grid{grid-template-columns:1fr;gap:10px}.mission-card{min-height:0;padding:16px;border-radius:16px}.mission-top{align-items:center}.mission-reward{margin:12px 0 3px;font-size:23px}.mission-card p{margin-bottom:10px}.mission-actions .btn{min-height:43px}
+  .store-layout{grid-template-columns:1fr;gap:11px}.exchange-card,.info-card{padding:18px;border-radius:17px}.exchange-actions{grid-template-columns:1fr}.exchange-actions .btn{font-size:12px}
+  .activity-card{padding:4px 13px;border-radius:15px}.activity-row{gap:9px;padding:12px 0}.activity-title{font-size:11px}.activity-date{font-size:9px}
+  .public-card{grid-template-columns:1fr;gap:17px;padding:22px 19px;border-radius:19px}.public-card h1{font-size:28px}.public-card p{font-size:12px;margin:10px 0 16px}.public-points{padding:15px;gap:8px}.public-point{font-size:11px}
+  .about-block{padding:15px;margin-top:22px}.about-block p{font-size:10px}
+  #status{bottom:calc(84px + env(safe-area-inset-bottom));font-size:11px}
+}
+@media(max-width:360px){.mobile-header{padding-left:11px;padding-right:11px}.main-wrap{padding-left:10px;padding-right:10px}.top-status{font-size:9px}.stats-stack{gap:7px}.stat-card{padding:12px 9px}.stat-copy strong{font-size:18px}.balance-bottom p{font-size:10px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
+
+/* 9.1.9.44: Matsuモック準拠（淡いミント背景・アイコンレール・大きな角丸パネル・ティール） */
+body{background:linear-gradient(160deg,#dff3f0,#cdeae6 55%,#d9f0ec)}
+.sidebar{width:118px;background:transparent;border-right:0;align-items:center;padding:26px 14px 20px}
+.brand{flex-direction:column;gap:8px;padding:0}.brand img{width:62px;height:62px}.brand-copy{display:none}
+.sidebar-meta{flex-direction:column;gap:8px;padding:14px 0 18px}.sidebar-meta .top-status{display:none}
+.alpha{background:#fff;color:#173a34;box-shadow:0 3px 10px rgba(24,61,54,.08)}
+.nav-caption{display:none}.nav-list{gap:12px;width:100%}
+.nav-item{flex-direction:column;justify-content:center;gap:5px;min-height:74px;padding:12px 4px;border-radius:24px;background:rgba(255,255,255,.55);color:#173a34;font-size:10px;text-align:center}
+.nav-item svg{width:26px;height:26px}.nav-item:hover{background:rgba(255,255,255,.85)}
+.nav-item.active{background:#fff;color:#087c71;box-shadow:0 8px 22px rgba(24,61,54,.10)}
+.sidebar-bottom{border-top:0;align-items:center}.side-link{justify-content:center}.side-link{font-size:0}.side-link svg{width:18px;height:18px}.side-footnote{display:none}
+.main-wrap{margin-left:118px;padding:22px 22px 34px}
+.content{max-width:1280px;background:#fff;border-radius:38px;padding:30px 36px 44px;box-shadow:0 18px 50px rgba(24,61,54,.08);min-height:calc(100vh - 56px)}
+.balance-card{background:linear-gradient(180deg,#9fdcd2 0%,#bfe6e0 55%,#d3e9f2 100%);border:0;border-radius:34px;min-height:280px;padding:30px 34px}
+.balance-label{color:#0b5f55;font-size:15px}.balance-number{color:#0d1512;font-size:clamp(52px,6vw,78px)}
+.balance-amount img{width:76px;height:76px;animation:coinFloat 3.2s ease-in-out infinite}
+@keyframes coinFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+.stat-card,.shortcut,.mission-card,.activity-card,.exchange-card,.info-card{border-radius:28px;border-color:#e3efec}
+.mission-card{align-items:center;text-align:center;padding:24px 20px;min-height:300px}
+.mission-top{width:100%}.mission-icon{width:64px;height:64px;border-radius:20px;background:linear-gradient(150deg,#12a594,#0b7c6e);color:#fff}
+.mission-icon.gold{background:linear-gradient(150deg,#f2c14e,#d99a22);color:#fff}
+.mission-icon svg{width:30px;height:30px}
+.mission-reward{color:#e8a812;font-size:32px}
+.mission-card h3{font-size:15px}.mission-card p{font-size:12px}
+.mission-progress{width:100%}
+.btn{border-radius:999px;background:#14a08e}.btn:hover:not(:disabled){background:#0b7c6e}
+.mission-actions .btn{min-height:48px;font-size:14px}
+.shortcut{border-radius:28px;padding:22px}
+@media(max-width:820px){.main-wrap{margin:0;padding:14px 12px calc(104px + env(safe-area-inset-bottom))}.content{border-radius:28px;padding:22px 18px 34px;min-height:0}}
+@media(max-width:620px){.balance-card{border-radius:26px;padding:24px 20px}.mission-card{min-height:0}}
+</style>
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://foamia.web.app/#org","name":"Foamia","url":"https://foamia.web.app/"},{"@type":"WebSite","@id":"https://foamia.web.app/#website","url":"https://foamia.web.app/","name":"Foamia","inLanguage":"ja","publisher":{"@id":"https://foamia.web.app/#org"}},{"@type":"WebPage","name":"Foamia Rewards","url":"https://foamia.web.app/rewards","inLanguage":"ja","isPartOf":{"@id":"https://foamia.web.app/#website"}}]}</script>
+</head>
+<body>
+<div class="shell">
+  <aside class="sidebar" aria-label="Rewards navigation">
+    <a class="brand" href="/" aria-label="Foamiaトップへ">
+      <img src="/assets/rewards-logo.png" alt="Foamia Rewards">
+      <span class="brand-copy"><strong>Foamia Rewards</strong><span>ポイントプログラム</span></span>
+    </a>
+    <div class="sidebar-meta"><span class="alpha">α版</span><span class="top-status"><i class="status-dot"></i>サービス稼働中</span></div>
+    <div class="nav-caption">YOUR SPACE</div>
+    <nav class="nav-list" aria-label="メインメニュー">
+      <button class="nav-item active" type="button" data-view="home" aria-pressed="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 10 9-7 9 7"/><path d="M5 9v11h14V9M9 20v-6h6v6"/></svg><span>ホーム</span></button>
+      <button class="nav-item" type="button" data-view="mission" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.3" fill="currentColor" stroke="none"/></svg><span>ミッション</span></button>
+      <button class="nav-item" type="button" data-view="store" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h16l-1.3 5.2a2 2 0 0 1-1.9 1.5H7.2a2 2 0 0 1-1.9-1.5L4 8Z"/><path d="M4 8 3 4H1.5M9 18h.01M17 18h.01"/><circle cx="9" cy="20" r="1.2"/><circle cx="17" cy="20" r="1.2"/></svg><span>交換・ストア</span></button>
+      <button class="nav-item" type="button" data-view="history" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16M4 10h16M4 15h10M4 20h8"/><circle cx="18" cy="17" r="3"/><path d="M18 15.5V17l1 1"/></svg><span>ポイント履歴</span></button>
+    </nav>
+    <div class="sidebar-bottom">
+      <a class="side-link" href="/foamspark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3 1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8L12 3Z"/><path d="m19 15 .9 2.1L22 18l-2.1.9L19 21l-.9-2.1L16 18l2.1-.9L19 15Z"/></svg>FoamSparkについて</a>
+      <a class="side-link" href="/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m3 10 9-7 9 7M5 9v11h14V9"/></svg>Foamiaトップへ</a>
+      <p class="side-footnote">Foamia Po!ntはFoamia内で利用できる独自ポイントです。利用条件をご確認のうえご利用ください。</p>
+    </div>
+  </aside>
+
+  <header class="mobile-header">
+    <a class="brand" href="/" aria-label="Foamiaトップへ"><img src="/assets/rewards-logo.png" alt="Foamia Rewards"><span class="brand-copy"><strong>Foamia Rewards</strong><span>ポイントプログラム</span></span></a>
+    <span class="alpha">α版</span>
+  </header>
+
+  <main class="main-wrap">
+    <div class="content">
+      <div class="topbar">
+        <div class="breadcrumb"><span>Foamia</span><span aria-hidden="true">/</span><span>Rewards</span></div>
+        <div class="topbar-right"><span class="top-status"><i class="status-dot"></i>ポイントプログラム</span><button class="icon-btn" id="refreshBtn" type="button" aria-label="情報を更新" title="情報を更新"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 7v5h-5M4 17v-5h5"/><path d="M5.5 9a7 7 0 0 1 12-2L20 12M4 12l2.5 5a7 7 0 0 0 12-2"/></svg></button></div>
+      </div>
+
+      <section id="authLoading" class="loading-view" aria-label="読み込み中"><div class="loading-row" style="width:34%"></div><div class="loading-row" style="height:34px;width:58%"></div><div class="loading-row"></div><div class="loading-row"></div></section>
+
+      <section id="signedOut" class="public-card hidden" aria-labelledby="publicTitle">
+        <div>
+          <span class="eyebrow">FOAMIA REWARDS</span>
+          <h1 id="publicTitle">いつものFoamiaを、<br>ポイントでもっと楽しく。</h1>
+          <p>ミッションを達成してFoamia Po!ntを貯め、利用状況やポイント履歴をいつでも確認できます。Foamia Accountでログインして、Rewardsを始めましょう。</p>
+          <a class="btn" href="/accounts">Foamia Accountでログイン <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></a>
+          <div class="public-note">ポイントの利用にはFoamia Accountが必要です。Foamia Po!ntは購入・譲渡できません。</div>
+        </div>
+        <div class="public-points" aria-label="Rewardsの特徴">
+          <div class="public-point"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>毎日のミッションでポイント獲得</div>
+          <div class="public-point"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16l-1.3 5.2a2 2 0 0 1-1.9 1.5H7.2a2 2 0 0 1-1.9-1.5L4 7Z"/><path d="M4 7 3 3H1.5"/></svg>ポイントの残高・履歴を確認</div>
+          <div class="public-point"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h13m-4-4 4 4-4 4M20 17H7m4-4-4 4 4 4"/></svg>対応サービスとのポイント交換</div>
+        </div>
+      </section>
+
+      <div id="appViews" class="hidden">
+        <section id="view-home" class="app-view">
+          <div class="page-head">
+            <div><span class="eyebrow">YOUR REWARDS</span><h2><span id="userName">Foamiaユーザー</span> さん、おかえりなさい。</h2><p>Foamiaを使って、今日も少しずつポイントを貯めましょう。</p></div>
+            <div class="page-actions"><button class="btn secondary small" type="button" data-goto="mission">ミッションを見る <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg></button></div>
+          </div>
+          <div class="balance-layout">
+            <section class="balance-card" aria-label="ポイント残高">
+              <div class="balance-card-top"><span class="balance-label">現在のポイント残高</span><span class="balance-tag">Foamia Po!nt</span></div>
+              <div class="balance-amount"><img src="/assets/rewards-coin.png" alt="Foamiaポイントコイン"><span class="balance-number" id="balance">—</span><span class="balance-unit">pt</span></div>
+              <div class="balance-bottom"><p id="earnInfo">本日の獲得 — / — pt</p><p id="earnPercent">—%</p></div>
+              <div class="earn-progress"><div class="progress-track" role="progressbar" aria-label="本日のポイント獲得上限" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="earnProgress"><div class="progress-fill" id="earnFill"></div></div></div>
+            </section>
+            <div class="stats-stack">
+              <div class="stat-card"><span class="stat-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v18M17 7.5c0-1.7-1.8-2.5-5-2.5s-5 1-5 3 1.8 2.5 5 3 5 1.3 5 3-1.8 3-5 3-5-1-5-2.5"/></svg></span><div class="stat-copy"><span>累計獲得ポイント</span><strong id="lifetime">— <small>pt</small></strong></div></div>
+              <div class="stat-card"><span class="stat-icon gold"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16l-1.3 5.2a2 2 0 0 1-1.9 1.5H7.2a2 2 0 0 1-1.9-1.5L4 7Z"/><path d="M4 7 3 3H1.5M9 18h.01M17 18h.01"/><circle cx="9" cy="20" r="1.2"/><circle cx="17" cy="20" r="1.2"/></svg></span><div class="stat-copy"><span>本日のポイント交換</span><strong id="exchangeToday">— <small>pt</small></strong><small id="exchangeCap">上限 — pt / 日</small></div></div>
+            </div>
+          </div>
+
+          <section class="section-block">
+            <div class="section-head"><div><h2>Rewardsメニュー</h2><p>目的に合わせて、各ページを確認できます。</p></div></div>
+            <div class="shortcut-grid">
+              <a class="shortcut" href="#missions" data-goto="mission"><span class="shortcut-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.2" fill="currentColor" stroke="none"/></svg></span><span class="shortcut-copy"><strong>ミッションに挑戦</strong><span>達成条件と受け取り状況を確認</span></span><svg class="shortcut-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg></a>
+              <a class="shortcut" href="#store" data-goto="store"><span class="shortcut-icon gold"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16l-1.3 5.2a2 2 0 0 1-1.9 1.5H7.2a2 2 0 0 1-1.9-1.5L4 7Z"/><path d="M4 7 3 3H1.5"/><circle cx="9" cy="20" r="1.3"/><circle cx="17" cy="20" r="1.3"/></svg></span><span class="shortcut-copy"><strong>ポイントを交換</strong><span>対応サービスとの交換・連携</span></span><svg class="shortcut-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg></a>
+            </div>
+          </section>
+
+          <section class="section-block">
+            <div class="section-head"><div><h2>ミッションの状況</h2><p>進行中のミッションをピックアップしています。</p></div><a href="#missions" class="text-link" data-goto="mission">すべて見る <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg></a></div>
+            <div id="missionPreview" class="mission-grid"><div class="loading-view"><div class="loading-row"></div><div class="loading-row"></div></div></div>
+          </section>
+
+          <section class="section-block">
+            <div class="section-head"><div><h2>最近のポイント履歴</h2><p>ポイントの獲得・利用状況を確認できます。</p></div><a href="#history" class="text-link" data-goto="history">履歴をすべて見る <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg></a></div>
+            <div class="activity-card" id="recentLedger"><div class="loading-row"></div><div class="loading-row"></div></div>
+          </section>
+        </section>
+
+        <section id="view-mission" class="app-view hidden">
+          <div class="page-head"><div><span class="eyebrow">CHALLENGE & EARN</span><h2>ミッション</h2><p>達成条件を確認し、条件を満たしたらポイントを受け取れます。</p></div><div class="page-actions"><span class="top-status"><i class="status-dot"></i><span id="missionDailyCap">1日の獲得上限 — pt</span></span></div></div>
+          <div id="missionList"></div>
+          <div class="about-block"><h2>ミッションについて</h2><p>ミッションの達成状況はサーバー側で確認されます。画面表示だけを変更してポイントを受け取ることはできません。投稿数を条件とするミッションは、直近24時間の投稿数を基準に判定します。1日の獲得上限に達した場合は、翌日以降に再度お試しください。</p></div>
+        </section>
+
+        <section id="view-store" class="app-view hidden">
+          <div class="page-head"><div><span class="eyebrow">USE YOUR POINTS</span><h2>交換・ストア</h2><p>Foamia Po!ntの残高を、対応サービスのポイントと交換できます。</p></div></div>
+          <div class="store-layout">
+            <section class="exchange-card">
+              <div class="exchange-head"><span class="exchange-mark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h13m-4-4 4 4-4 4M20 17H7m4-4-4 4 4 4"/></svg></span><div><h2>for314ポイントと相互交換</h2><p>1pt単位で交換できます。</p></div></div>
+              <div class="rate-row"><span>交換レート</span><strong>1 Foamia Po!nt = 1 for314 pt</strong></div>
+              <p id="for314Status" class="exchange-status" role="status">連携状態を確認しています。</p>
+              <p id="for314Balance" class="muted" style="margin:10px 0 0;font-size:11px"></p>
+              <div id="linkArea" class="hidden" style="margin-top:15px"><button class="btn" id="linkBtn" type="button">for314アカウントと連携する <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></button></div>
+              <div id="for314Unavailable" class="exchange-status warning hidden" style="margin-top:14px">現在、for314との連携設定が完了していません。連携機能の準備が整うまでお待ちください。</div>
+              <div id="exchangeArea" class="hidden">
+                <div class="rate-row"><span id="exchangeInfo">本日の交換 — / — pt</span><strong id="currentBalance">残高 — pt</strong></div>
+                <div class="exchange-field"><label for="exchangePoints">交換するポイント数</label><div class="exchange-input-row"><input id="exchangePoints" type="number" min="1" max="500" step="1" inputmode="numeric" value="10"><span>pt（1〜500pt）</span></div></div>
+                <div class="exchange-actions"><button class="btn" id="toFoamiaBtn" type="button">for314から受け取る</button><button class="btn secondary" id="toFor314Btn" type="button">for314へ送る</button></div>
+                <p style="margin:12px 0 0"><button class="btn quiet small" id="unlinkBtn" type="button">アカウント連携を解除</button></p>
+              </div>
+            </section>
+            <aside class="info-card">
+              <h3>交換前にご確認ください</h3>
+              <ul class="info-list">
+                <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 4 4L19 6"/></svg><span>交換はFoamia Account本人の操作として処理されます。</span></li>
+                <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 4 4L19 6"/></svg><span>交換は1日合計500ptまでです。両方向の交換が上限に含まれます。</span></li>
+                <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 4 4L19 6"/></svg><span>交換処理に失敗した場合は、可能な範囲で取り消し・返金処理を行います。</span></li>
+                <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 4 4L19 6"/></svg><span>for314側の最低利用数や残高上限など、相手側の条件が適用される場合があります。</span></li>
+              </ul>
+              <div class="info-divider"></div>
+              <h3>ポイントの利用先</h3>
+              <p style="margin:0;color:var(--muted);font-size:11px;line-height:1.7">現在この画面で利用できる交換先はfor314ポイントです。スタンプやテーマなど、未提供の景品は交換できるように見せかけず、提供開始後に案内します。</p>
+            </aside>
+          </div>
+        </section>
+
+        <section id="view-history" class="app-view hidden">
+          <div class="page-head"><div><span class="eyebrow">POINT ACTIVITY</span><h2>ポイント履歴</h2><p>Foamia Po!ntの獲得・交換・返金の記録です。</p></div><div class="page-actions"><span class="top-status">直近30件を表示</span></div></div>
+          <div class="activity-card" id="fullLedger"></div>
+          <div class="about-block"><h2>履歴の見方</h2><p>「＋」はポイントの獲得、「−」は交換などによる利用を示します。交換が取り消された場合は、返金の記録が追加されます。履歴はアカウント単位で管理されます。</p></div>
+        </section>
+      </div>
+
+      <div class="about-block" id="aboutRewards"><h2>Foamia Rewardsについて</h2><p>Foamia Rewardsは、Foamiaサービスの利用やミッション達成を通じてFoamia Po!ntを貯め、対応サービスで利用するためのポイントプログラムです。Foamia Po!ntは購入・譲渡できません。ポイントの獲得や交換には不正利用防止のための上限があり、残高・履歴・ミッションの達成判定はサーバー側で管理されます。サービスの詳細は<a href="/terms">利用規約</a>と<a href="/privacy">プライバシーポリシー</a>をご確認ください。</p></div>
+    </div>
+  </main>
+
+  <nav class="mobile-nav" aria-label="Rewardsメニュー">
+    <button class="nav-item active" type="button" data-view="home" aria-pressed="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 10 9-7 9 7"/><path d="M5 9v11h14V9M9.5 20v-6h5v6"/></svg><span>ホーム</span></button>
+    <button class="nav-item" type="button" data-view="mission" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1" fill="currentColor" stroke="none"/></svg><span>ミッション</span></button>
+    <button class="nav-item" type="button" data-view="store" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16l-1.3 5.2a2 2 0 0 1-1.9 1.5H7.2a2 2 0 0 1-1.9-1.5L4 7Z"/><path d="M4 7 3 3H1.5"/><circle cx="9" cy="20" r="1.2"/><circle cx="17" cy="20" r="1.2"/></svg><span>交換</span></button>
+    <button class="nav-item" type="button" data-view="history" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16M4 10h16M4 15h10M4 20h8"/><circle cx="18" cy="17" r="3"/><path d="M18 15.5V17l1 1"/></svg><span>履歴</span></button>
+  </nav>
+</div>
+<div id="status" role="status" aria-live="polite"></div>
+<script src="/app/accounts-firebase-config.js"></script>
+<script type="module">
+import { initializeApp } from 'https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js';
+import { getAuth, onAuthStateChanged } from 'https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js';
+
+const $ = id => document.getElementById(id);
+const API = 'https://foamia-ai.stpr.workers.dev';
+const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+const number = value => Math.max(0, Number(value) || 0).toLocaleString('ja-JP');
+const esc = value => String(value ?? '').replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+const ICONS = {
+  chat: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.5 11.5a8 8 0 0 1-8 8H4l2-3a8 8 0 1 1 14.5-5Z"/><path d="M8.5 11.5h.01M12 11.5h.01M15.5 11.5h.01" stroke-width="3"/></svg>',
+  login: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></svg>',
+  store: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16l-1.3 5.2a2 2 0 0 1-1.9 1.5H7.2a2 2 0 0 1-1.9-1.5L4 7Z"/><path d="M4 7 3 3H1.5"/><circle cx="9" cy="20" r="1.2"/><circle cx="17" cy="20" r="1.2"/></svg>',
+  link: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.1 0l2-2a5 5 0 0 0-7.1-7.1l-1.1 1.1"/><path d="M14 11a5 5 0 0 0-7.1 0l-2 2A5 5 0 0 0 12 20.1l1.1-1.1"/></svg>',
+  check: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg>'
+};
+const REASONS = {
+  welcome:'初回ボーナス', mission:'ミッション達成', 'mission-once':'ミッション達成',
+  'exchange-in':'for314から交換', 'exchange-out':'for314へ交換',
+  'exchange-rollback':'交換の返金', store:'ストア交換'
+};
+let user = null;
+let currentState = null;
+let toastTimer = 0;
+let for314BalanceSequence = 0;
+let refreshInFlight = false;
+
+function setStatus(message) {
+  const node = $('status');
+  node.textContent = message || '';
+  node.classList.toggle('show', !!message);
+  clearTimeout(toastTimer);
+  if (message) toastTimer = setTimeout(() => node.classList.remove('show'), 4200);
+}
+function setBusy(button, busy, original = null) {
+  if (!button) return;
+  if (busy) {
+    button.dataset.originalHtml = button.innerHTML;
+    button.disabled = true;
+    button.innerHTML = '<svg class="spinner" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-opacity=".25" stroke-width="3"/><path d="M21 12a9 9 0 0 0-9-9" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg> 処理中';
+  } else {
+    button.disabled = false;
+    button.innerHTML = original || button.dataset.originalHtml || button.innerHTML;
+    delete button.dataset.originalHtml;
+  }
+}
+async function api(path, body, retry = true) {
+  if (!user) throw new Error('Foamia Accountにログインしてください。');
+  const token = await user.getIdToken(!retry);
+  const response = await fetch(API + path, {
+    method: body === undefined ? 'GET' : 'POST',
+    headers: { Authorization: 'Bearer ' + token, 'Content-Type': 'application/json' },
+    body: body === undefined ? undefined : JSON.stringify(body),
+    cache: 'no-store'
+  });
+  const data = await response.json().catch(() => ({}));
+  if (response.status === 401 && retry) return api(path, body, false);
+  if (!response.ok || !data.ok) {
+    const error = new Error(data.error || '通信に失敗しました。時間をおいて再度お試しください。');
+    error.status = response.status;
+    error.data = data;
+    throw error;
+  }
+  return data;
+}
+function show(view) {
+  const known = ['home','mission','store','history'];
+  if (!known.includes(view)) view = 'home';
+  for (const name of known) {
+    const section = $('view-' + name);
+    if (section) section.classList.toggle('hidden', name !== view);
+  }
+  document.querySelectorAll('[data-view]').forEach(button => {
+    const active = button.dataset.view === view;
+    button.classList.toggle('active', active);
+    button.setAttribute('aria-pressed', active ? 'true' : 'false');
+  });
+  if (location.hash !== '#' + view) history.replaceState(null, '', location.pathname + (view === 'home' ? '' : '#' + view));
+  window.scrollTo({ top: 0, behavior: reducedMotion ? 'auto' : 'smooth' });
+}
+document.querySelectorAll('[data-view]').forEach(button => button.addEventListener('click', () => show(button.dataset.view)));
+document.querySelectorAll('[data-goto]').forEach(button => button.addEventListener('click', event => {
+  event.preventDefault();
+  show(button.dataset.goto);
+}));
+function dateLabel(timestamp) {
+  const value = Number(timestamp);
+  if (!Number.isFinite(value) || value <= 0) return '日時不明';
+  try { return new Intl.DateTimeFormat('ja-JP', { dateStyle:'medium', timeStyle:'short' }).format(new Date(value)); }
+  catch { return new Date(value).toLocaleString('ja-JP'); }
+}
+function ledgerLabel(entry) {
+  return REASONS[entry.reason] || (entry.reason === 'exchange-rollback' ? '交換の返金' : 'ポイント変動');
+}
+function renderLedger(entries, targetId, limit = 30) {
+  const rows = (entries || []).slice(0, limit);
+  const target = $(targetId);
+  if (!rows.length) {
+    target.innerHTML = '<div class="empty-state"><strong>ポイント履歴はまだありません。</strong>ミッションを達成すると、ここに記録されます。</div>';
+    return;
+  }
+  target.innerHTML = rows.map(entry => {
+    const delta = Number(entry.delta) || 0;
+    const sign = delta > 0 ? '+' : delta < 0 ? '−' : '';
+    return `<div class="activity-row"><div class="activity-main"><span class="activity-title">${esc(ledgerLabel(entry))}</span><span class="activity-date">${esc(dateLabel(entry.created_at))}</span></div><strong class="activity-amount ${delta > 0 ? 'plus' : delta < 0 ? 'minus' : ''}">${sign}${Math.abs(delta).toLocaleString('ja-JP')} pt</strong></div>`;
+  }).join('');
+}
+function missionIcon(mission) {
+  const key = (mission.id || '') + ' ' + (mission.title || '');
+  if (/chat|チャット/i.test(key)) return ICONS.chat;
+  if (/store|交換|ストア/i.test(key)) return ICONS.store;
+  if (/login|ログイン/i.test(key)) return ICONS.login;
+  return ICONS.link;
+}
+const MISSION_CATEGORIES = [
+  ['daily', '日替わりミッション', '毎日4件が入れ替わります。日付が変わる前に受け取ってください。'],
+  ['weekly', '週間ミッション', '月曜日にリセットされます。'],
+  ['permanent', '常設ミッション', 'いつでも挑戦できます。'],
+  ['achievement', '実績', '一度だけ受け取れる、大きなごほうびです。'],
+];
+function remainingLabel(mission) {
+  if (!mission.endsAt) return '';
+  const ms = Number(mission.endsAt) - Date.now();
+  if (ms <= 0) return 'まもなく終了';
+  const h = Math.floor(ms / 3600e3), d = Math.floor(h / 24);
+  return d >= 1 ? '残り' + d + '日' + (h % 24) + '時間' : h >= 1 ? '残り' + h + '時間' : '残り' + Math.max(1, Math.floor(ms / 60e3)) + '分';
+}
+function missionCard(mission) {
+  const claimed = mission.claimed === true;
+  const eligible = mission.eligible === true;
+  const progress = Math.max(0, Number(mission.progress) || 0);
+  const target = Math.max(1, Number(mission.target) || 1);
+  const percent = Math.min(100, Math.round(progress / target * 100));
+  const period = mission.period === 'daily' ? '毎日' : mission.period === 'weekly' ? '毎週' : '一度だけ';
+  const remain = remainingLabel(mission);
+  const progressBlock = `<div class="mission-progress"><div class="mission-progress-label"><span>進捗</span><strong>${number(Math.min(progress, target))} / ${number(target)}</strong></div><div class="progress-track"><div class="progress-fill" style="width:${percent}%"></div></div></div>`;
+  let action = '';
+  if (claimed) action = `<div class="claimed-state">${ICONS.check}<span>受け取り済み</span></div>`;
+  else if (eligible) action = `<div class="mission-actions"><button class="btn" type="button" data-mission="${esc(mission.id)}">${mission.id === 'daily-login' ? '今日のポイントを受け取る' : 'ポイントを受け取る'}</button></div>`;
+  else action = `<div class="mission-actions"><button class="btn" type="button" disabled>あと ${number(Math.max(0, target - progress))} で達成</button></div>`;
+  const tone = mission.category === 'achievement' ? ' gold' : '';
+  return `<article class="mission-card"><div class="mission-top"><span class="mission-icon${tone}">${missionIcon(mission)}</span><span class="mission-period">${period}${remain ? ' ・ ' + esc(remain) : ''}</span></div><div class="mission-reward">+${number(mission.points)} <span style="font-size:13px;letter-spacing:0">pt</span></div><h3>${esc(mission.title)}</h3><p>${esc(mission.desc)}</p>${progressBlock}${action}</article>`;
+}
+function bindMissionButtons() {
+  document.querySelectorAll('[data-mission]').forEach(button => {
+    button.addEventListener('click', async () => {
+      const missionId = button.dataset.mission;
+      if (!missionId || button.disabled) return;
+      setBusy(button, true);
+      try {
+        const result = await api('/__point/mission/claim', { missionId });
+        setStatus(number(result.granted) + 'ptを獲得しました。');
+        await refresh();
+      } catch (error) {
+        if (error.data && Number.isFinite(Number(error.data.progress)) && Number.isFinite(Number(error.data.target))) {
+          setStatus(error.message + '（進捗 ' + number(error.data.progress) + ' / ' + number(error.data.target) + '）');
+        } else setStatus(error.message);
+        await refresh().catch(() => {});
+      }
+    });
+  });
+}
+function renderMissions(missions) {
+  const list = missions || [];
+  const html = MISSION_CATEGORIES.map(([key, title, note]) => {
+    const items = list.filter(m => (m.category || 'permanent') === key);
+    if (!items.length) return '';
+    return `<div class="mission-cat"><h3>${esc(title)}</h3><p>${esc(note)}</p></div><div class="mission-grid">${items.map(missionCard).join('')}</div>`;
+  }).join('');
+  $('missionList').innerHTML = html || '<div class="empty-state">現在参加できるミッションはありません。</div>';
+  const preview = [...list].sort((a, b) => (b.eligible && !b.claimed) - (a.eligible && !a.claimed)).slice(0, 3);
+  $('missionPreview').innerHTML = preview.map(missionCard).join('') || '<div class="empty-state">現在参加できるミッションはありません。</div>';
+  bindMissionButtons();
+}
+function renderState(data) {
+  currentState = data;
+  $('userName').textContent = data.name || 'Foamiaユーザー';
+  $('balance').textContent = number(data.balance);
+  $('lifetime').innerHTML = `${number(data.lifetime)} <small>pt</small>`;
+  $('exchangeToday').innerHTML = `${number(data.exchangeToday)} <small>pt</small>`;
+  $('exchangeCap').textContent = '上限 ' + number(data.exchangeDailyCap) + ' pt / 日';
+  $('earnInfo').textContent = '本日の獲得 ' + number(data.earnedToday) + ' / ' + number(data.dailyCap) + ' pt';
+  const percent = data.dailyCap > 0 ? Math.min(100, Math.round(data.earnedToday / data.dailyCap * 100)) : 0;
+  $('earnPercent').textContent = percent + '%';
+  $('earnFill').style.width = percent + '%';
+  $('earnProgress').setAttribute('aria-valuenow', String(percent));
+  $('missionDailyCap').textContent = '1日の獲得上限 ' + number(data.dailyCap) + ' pt';
+  $('currentBalance').textContent = '残高 ' + number(data.balance) + ' pt';
+  renderMissions(data.missions);
+  renderLedger(data.ledger, 'recentLedger', 4);
+  renderLedger(data.ledger, 'fullLedger', 30);
+  renderFor314(data.for314, data);
+}
+async function refresh() {
+  if (!user || refreshInFlight) return;
+  refreshInFlight = true;
+  $('refreshBtn').disabled = true;
+  try {
+    const data = await api('/__point/state');
+    renderState(data);
+  } catch (error) {
+    setStatus(error.message);
+    $('missionPreview').innerHTML = '<div class="empty-state"><strong>情報を読み込めませんでした。</strong>通信状態を確認して、もう一度更新してください。</div>';
+  } finally {
+    refreshInFlight = false;
+    $('refreshBtn').disabled = false;
+  }
+}
+function renderFor314(info, data) {
+  const linked = info && info.linked === true;
+  const configured = info && info.configured === true;
+  $('for314Status').className = 'exchange-status' + (linked ? ' success' : '');
+  $('for314Status').textContent = linked ? 'for314アカウントと連携済みです。ポイント交換を利用できます。' : 'for314アカウントはまだ連携されていません。';
+  $('linkArea').classList.toggle('hidden', linked || !configured);
+  $('for314Unavailable').classList.toggle('hidden', configured || linked);
+  $('exchangeArea').classList.toggle('hidden', !linked);
+  $('exchangeInfo').textContent = '本日の交換 ' + number(data.exchangeToday) + ' / ' + number(data.exchangeDailyCap) + ' pt';
+  $('currentBalance').textContent = '残高 ' + number(data.balance) + ' pt';
+  if (linked) {
+    $('for314Balance').textContent = 'for314側のポイント残高を確認しています。';
+    const sequence = ++for314BalanceSequence;
+    api('/__point/for314/balance').then(result => {
+      if (sequence !== for314BalanceSequence) return;
+      $('for314Balance').textContent = 'for314残高 ' + number(result.balance) + ' pt' + (result.minimumRedeem ? ' ・最低利用 ' + number(result.minimumRedeem) + ' pt' : '');
+    }).catch(error => {
+      if (sequence === for314BalanceSequence) $('for314Balance').textContent = error.message;
+    });
+  } else {
+    for314BalanceSequence++;
+    $('for314Balance').textContent = '';
+  }
+}
+async function withButton(button, action) {
+  if (!button || button.disabled) return;
+  setBusy(button, true);
+  try { await action(); }
+  catch (error) { setStatus(error.message); }
+  finally { setBusy(button, false); }
+}
+$('refreshBtn').addEventListener('click', () => refresh());
+$('linkBtn').addEventListener('click', event => withButton(event.currentTarget, async () => {
+  const result = await api('/__point/for314/start', { returnTo: location.origin + '/product/rewards' });
+  if (!result.authorizeUrl) throw new Error('連携先の認証URLを取得できませんでした。');
+  location.assign(result.authorizeUrl);
+}));
+function exchange(direction, button) {
+  const points = Number($('exchangePoints').value);
+  if (!Number.isSafeInteger(points) || points < 1 || points > 500) {
+    setStatus('交換ポイントは1〜500の整数で入力してください。');
+    $('exchangePoints').focus();
+    return;
+  }
+  if (direction === 'to-for314' && currentState && points > Number(currentState.balance)) {
+    setStatus('Foamia Po!ntの残高が足りません。');
+    return;
+  }
+  const actionButtons = [$('toFoamiaBtn'), $('toFor314Btn'), $('unlinkBtn')].filter(item => item !== button);
+  actionButtons.forEach(item => { item.disabled = true; });
+  return withButton(button, async () => {
+    await api('/__point/for314/exchange', { direction, points });
+    setStatus(number(points) + 'ptを交換しました。');
+    await refresh();
+  }).finally(() => actionButtons.forEach(item => { item.disabled = false; }));
+}
+$('toFoamiaBtn').addEventListener('click', event => exchange('to-foamia', event.currentTarget));
+$('toFor314Btn').addEventListener('click', event => exchange('to-for314', event.currentTarget));
+$('unlinkBtn').addEventListener('click', event => {
+  if (!confirm('for314とのアカウント連携を解除しますか？')) return;
+  withButton(event.currentTarget, async () => {
+    await api('/__point/for314/unlink', {});
+    setStatus('for314との連携を解除しました。');
+    await refresh();
+  });
+});
+
+function setAuthenticated(account) {
+  user = account;
+  $('authLoading').classList.add('hidden');
+  $('signedOut').classList.toggle('hidden', !!account);
+  $('appViews').classList.toggle('hidden', !account);
+  document.querySelectorAll('[data-view]').forEach(button => { button.disabled = !account; });
+  if (account) {
+    const desired = ['home','mission','store','history'].includes(location.hash.slice(1)) ? location.hash.slice(1) : (new URLSearchParams(location.search).get('for314') ? 'store' : 'home');
+    show(desired);
+    refresh();
+  } else {
+    currentState = null;
+    show('home');
+  }
+}
+try {
+  const config = window.FOAMIA_ACCOUNTS_FIREBASE_CONFIG || {};
+  const app = initializeApp(config);
+  onAuthStateChanged(getAuth(app), setAuthenticated, error => {
+    $('authLoading').classList.add('hidden');
+    $('signedOut').classList.remove('hidden');
+    setStatus('ログイン状態を確認できませんでした。ページを再読み込みしてください。');
+  });
+} catch (error) {
+  $('authLoading').classList.add('hidden');
+  $('signedOut').classList.remove('hidden');
+}
+const query = new URLSearchParams(location.search);
+if (query.has('for314')) {
+  if (query.get('for314') === 'linked') setStatus('for314との連携が完了しました。');
+  else if (query.get('for314') === 'error') setStatus('for314との連携を完了できませんでした。もう一度お試しください。');
+  history.replaceState(null, '', location.pathname + location.hash);
+}
+</script>
+</body>
+</html>

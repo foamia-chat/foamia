@@ -24,20 +24,21 @@
     try { window.dispatchEvent(new CustomEvent('foamia:account-auth-changed', { detail: { authenticated: Boolean(currentUser || bridgeActive()) } })); } catch (_) {}
   }
   window.addEventListener('message', function (ev) {
-    if (ev.origin && ev.origin !== 'https://foamia.web.app') return;
+    if (ev.origin !== 'https://foamia.web.app') return;
     if (!bridgePopup || ev.source !== bridgePopup || bridgePopup.closed) return;
     var data = ev.data;
     if (!data || typeof data !== 'object') return;
     if (data.type === 'foamia-account-bridge-ready') {
       var token = deviceToken();
       if (token && bridgePopup && !bridgePopup.closed) {
-        try { bridgePopup.postMessage({ type: 'foamia-gas-device', deviceToken: token }, location.origin); } catch (_) {}
+        try { bridgePopup.postMessage({ type: 'foamia-gas-device', deviceToken: token }, 'https://foamia.web.app'); } catch (_) {}
       }
       return;
     }
     var device = deviceToken();
-    if (data.type === 'foamia-gas-account-session' && device && data.deviceToken === device && typeof data.proof === 'string' && data.proof) {
-      bridgeSession = { device: device, proof: data.proof, expiresAt: Number(data.expiresAt) || Date.now() + 150000 };
+    if (data.type === 'foamia-gas-account-session' && device && data.deviceToken === device && typeof data.proof === 'string' && data.proof.length > 0 && data.proof.length <= 4096) {
+      bridgeSession = { device: device, proof: data.proof, authorId: String(data.authorId || ''), expiresAt: Number(data.expiresAt) || Date.now() + 150000 };
+      window.__foamiaAuthKnown = true;
       bridgePublish();
     }
   });
@@ -47,7 +48,7 @@
       bridgePopup = window.open('https://foamia.web.app/accounts/?gas_connect=1&return_origin=' + encodeURIComponent(location.origin), 'foamiaAccountConnection', 'popup=yes,width=520,height=780');
     } catch (_) { bridgePopup = null; }
     if (!bridgePopup) return false;
-    try { bridgePopup.postMessage({ type: 'foamia-gas-device', deviceToken: deviceToken() }, location.origin); } catch (_) {}
+    try { bridgePopup.postMessage({ type: 'foamia-gas-device', deviceToken: deviceToken() }, 'https://foamia.web.app'); } catch (_) {}
     return true;
   };
 
@@ -65,7 +66,7 @@
     var url = 'https://foamia.web.app/accounts/?session_expired=1';
     if (embedded || !window.__foamiaAuthSignOut) {
       redirectingToLogin = false;
-      if (!window.__foamiaOpenAccountBridge()) { try { window.open(url, '_blank', 'noopener'); } catch (_) {} }
+      if (!window.__foamiaOpenAccountBridge()) { try { window.open(url, '_blank', 'noopener,noreferrer'); } catch (_) {} }
       return;
     }
     window.__foamiaAuthSignOut().catch(function () {}).then(function () {
@@ -78,14 +79,16 @@
 
   window.__foamiaAccountSession = {
     isAuthenticated: function () { return Boolean(currentUser || bridgeActive()); },
+    isAuthKnown: function () { return Boolean(window.__foamiaAuthKnown); },
     getChatSession: async function (clientToken) {
-      await ready;
+      /* 9.1.9.47: Firebase読み込みが止まっても無期限に待たない（再送可能なエラーで返す）。 */
+      var readyTimer = 0; try { await Promise.race([ready, new Promise(function (_, reject) { readyTimer = setTimeout(function () { reject(Object.assign(new Error('Foamia Accountの確認に時間がかかっています。通信を確認して、もう一度お試しください。'), { code: 'account_network' })); }, 8000); })]); } finally { if (readyTimer) clearTimeout(readyTimer); }
       var device = String(clientToken || '');
       if (!/^tk_[a-f0-9]{48}$/.test(device)) {
         throw Object.assign(new Error('チャット端末の識別情報を確認できません。チャットに一度アクセスしてからお試しください。'), { code: 'account_session' });
       }
       if (!currentUser) {
-        if (bridgeActive() && bridgeSession.device === device) return { token: bridgeSession.proof, authorId: '', bridge: true };
+        if (bridgeActive() && bridgeSession.device === device) return { token: bridgeSession.proof, authorId: bridgeSession.authorId || '', bridge: true };
         return null;
       }
       if (cachedSession && cachedSession.device === device && cachedSession.user === currentUser && cachedSession.expiresAt > Date.now() + 90000) return cachedSession;
@@ -93,8 +96,8 @@
       var requestChatSession = function (idToken) {
         return fetch(accountBase() + '/__account/chat-session', {
           method: 'POST',
-          headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + idToken },
-          body: JSON.stringify({ clientToken: device }), cache: 'no-store', credentials: 'omit'
+          headers: Object.assign({ 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + idToken }, (function () { try { var t = localStorage.getItem('foamia-account-device'); return /^[a-f0-9]{64}$/.test(t || '') ? { 'X-Foamia-Device': t } : {}; } catch (_) { return {}; } })()),
+          body: JSON.stringify({ clientToken: device }), cache: 'no-store', credentials: 'omit', referrerPolicy: 'no-referrer'
         });
       };
       var response;
@@ -135,11 +138,14 @@
     window.__foamiaAuthSignOut = function () { return authMod.signOut(auth); };
     authMod.onAuthStateChanged(auth, function (user) {
       currentUser = user || null;
+      window.__foamiaAuthKnown = true;
       cachedSession = null;
       if (resolveInitial) { resolveInitial(currentUser); resolveInitial = null; }
       bridgePublish();
     });
   }).catch(function () {
+    window.__foamiaAuthKnown = true;
     if (resolveInitial) { resolveInitial(null); resolveInitial = null; }
+    bridgePublish();
   });
 })();

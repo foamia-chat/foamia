@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex,nofollow">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="FoamSparkの端末内Python（Pyodide）を隔離して実行するための内部ページです。直接開いても何も表示されません。AIが書いたコードはこの隔離環境の中だけで動きます。">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-8oefGoCS6N/wASUwcFHAxKlgcFl5xuY52PQTvcO6BRA=' https://cdn.jsdelivr.net/pyodide/v0.28.3/full/ 'wasm-unsafe-eval' 'unsafe-eval'; worker-src blob:; connect-src https://cdn.jsdelivr.net/pyodide/v0.28.3/full/; img-src data:; style-src 'none'; base-uri 'none'; form-action 'none'">
+<link rel="icon" href="data:,">
+<title>FoamSpark Python 隔離実行環境</title>
+</head>
+<body>
+<script>(function(){
+'use strict';
+/* 端末内Python（Pyodide）隔離実行。この文書は CSP sandbox により不透明オリジンで動き、
+   Foamia の localStorage・IndexedDB・Cookie・親ページの DOM に一切触れられない。
+   Python は更に専用 Worker の中で実行し、画面遷移・DOM 操作もできない。
+   通信は CSP connect-src で Pyodide 配布元（固定バージョン）だけに限定する。 */
+if(window.parent===window)return;
+var BASE='https://cdn.jsdelivr.net/pyodide/v0.28.3/full/';
+var WORKER_SRC=[
+"'use strict';",
+"var BASE="+JSON.stringify(BASE)+";",
+"var py=null,loading=null,out=null;",
+"function okPath(p){p=String(p||'');return /^\\/(mnt|output)\\/[^\\u0000]{1,400}$/.test(p)&&!/(^|\\/)\\.\\.(\\/|$)/.test(p)}",
+"function mkdirp(dir){var parts=dir.split('/').filter(Boolean),cur='';for(var i=0;i<parts.length;i++){cur+='/'+parts[i];try{py.FS.mkdir(cur)}catch(e){}}}",
+"function ensure(){if(py)return Promise.resolve(py);if(loading)return loading;loading=(async function(){importScripts(BASE+'pyodide.js');var p=await self.loadPyodide({indexURL:BASE});p.setStdout({batched:function(s){if(out)out.push({kind:'out',text:String(s)})}});p.setStderr({batched:function(s){if(out)out.push({kind:'err',text:String(s)})}});try{p.FS.mkdir('/mnt')}catch(e){}try{p.FS.mkdir('/output')}catch(e){}py=p;return p})();loading.catch(function(){loading=null});return loading}",
+"function listOutput(){try{return (py.FS.readdir('/output')||[]).filter(function(n){return n!=='.'&&n!=='..'}).slice(0,20).map(function(n){var st=py.FS.stat('/output/'+n);return {name:n,size:Number(st&&st.size||0)}})}catch(e){return []}}",
+"self.onmessage=async function(e){var m=e.data||{};try{var r=null;",
+"if(m.op==='init'){await ensure();r=true}",
+"else if(m.op==='write'){if(!okPath(m.path))throw new Error('invalid path');await ensure();mkdirp(m.path.split('/').slice(0,-1).join('/'));py.FS.writeFile(m.path,m.bytes instanceof Uint8Array?m.bytes:new Uint8Array(0));r=true}",
+"else if(m.op==='read'){if(!okPath(m.path))throw new Error('invalid path');await ensure();r=py.FS.readFile(m.path)}",
+"else if(m.op==='run'){await ensure();out=[];var ok=true,repr=null;try{var v=await py.runPythonAsync(String(m.code||''));if(v!=null){repr=String(v);try{if(v.destroy)v.destroy()}catch(_){}}}catch(err){ok=false;out.push({kind:'err',text:String(err&&err.message||err)})}var lines=out;out=null;r={ok:ok,lines:lines,repr:repr,files:listOutput()}}",
+"else throw new Error('unknown op');",
+"self.postMessage({id:m.id,ok:true,result:r})}catch(err){out=null;self.postMessage({id:m.id,ok:false,error:String(err&&err.message||err).slice(0,2000)})}};"
+].join('\n');
+var worker=null;
+try{worker=new Worker(URL.createObjectURL(new Blob([WORKER_SRC],{type:'text/javascript'})))}catch(e){worker=null}
+function reply(msg){try{window.parent.postMessage(Object.assign({fmPy:1},msg),'*')}catch(e){}}
+if(!worker){reply({ready:false,error:'Python用のWorkerを起動できませんでした。'});return}
+worker.onmessage=function(e){reply(e.data||{})};
+worker.onerror=function(e){reply({id:-1,ok:false,error:String(e&&e.message||'Python Worker error')})};
+window.addEventListener('message',function(ev){
+  if(ev.source!==window.parent)return;
+  var d=ev.data;if(!d||d.fmPy!==1||typeof d.op!=='string')return;
+  var msg={id:Number(d.id)||0,op:d.op};
+  if(d.op==='write'){msg.path=String(d.path||'');msg.bytes=d.bytes instanceof Uint8Array?d.bytes:new Uint8Array(0)}
+  else if(d.op==='read'){msg.path=String(d.path||'')}
+  else if(d.op==='run'){msg.code=String(d.code||'').slice(0,200000)}
+  worker.postMessage(msg);
+});
+reply({ready:true});
+})();
+</script>
+</body>
+</html>

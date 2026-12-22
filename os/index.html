@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Foamia OS</title>
+<link rel="icon" href="/favicon.ico">
+<style>
+  html,body{margin:0;padding:0;background:#000;height:100%;overflow:hidden}
+  #wrap{display:flex;align-items:center;justify-content:center;width:100vw;height:100vh;height:100dvh;background:#000}
+  #wrap:fullscreen{width:100%;height:100%}
+  /* Guest framebuffer is 1024x768 (4:3). Size the container purely in CSS
+     to the largest 4:3 box that fits the window: viewport units track
+     resize / fullscreen / zoom by themselves, so the display can never
+     get stuck at the size the window happened to have at load time
+     (the previous JS sizing did exactly that).
+     v86 maps absolute mouse coordinates over the container rect, so
+     container == displayed canvas keeps the guest cursor and click
+     position aligned with the host pointer. */
+  #screen_container{position:relative;background:#000;flex:none;outline:none;
+    width:min(100vw,133.333vh);height:min(100vh,75vw);
+    width:min(100dvw,133.333dvh);height:min(100dvh,75dvw)}
+  #screen_container,#screen_container *{cursor:none!important}
+  #screen_container>div{position:absolute;inset:0;white-space:pre;font:14px monospace;color:#ddd;overflow:hidden}
+  #screen_container canvas{display:block;width:100%!important;height:100%!important;image-rendering:auto}
+</style>
+</head>
+<body>
+<div id="wrap">
+<div id="screen_container" tabindex="0">
+  <div></div>
+  <canvas></canvas>
+</div>
+</div>
+<!-- Foamia OS: the boot screen, lock screen, desktop and apps are drawn by
+     Linux itself (remastered Tiny Core image, FoamiaOS.iso). This page only
+     runs the v86 emulator fullscreen. Emulator: v86 (LICENSE-v86.txt).
+     Linux: Tiny Core Linux 11.1 remaster (GPLv2 etc.), SeaBIOS/VGABIOS. -->
+<script src="/os/libv86.js?v=20261221c"></script>
+<script>
+"use strict";
+var container = document.getElementById("screen_container");
+var emulator = new V86({
+    wasm_path: "/os/v86.wasm?v=20261221c",
+    memory_size: 128 * 1024 * 1024,
+    vga_memory_size: 8 * 1024 * 1024,
+    screen_container: container,
+    bios: { url: "/os/seabios.bin?v=20261221c" },
+    vga_bios: { url: "/os/vgabios.bin?v=20261221c" },
+    cdrom: { url: "/os/FoamiaOS.iso?v=20261221c" },
+    /* Real guest networking: NE2000 NIC + wsproxy relay (DHCP/DNS/NAT
+       on the relay). Public relay: availability/bandwidth not
+       guaranteed; replace with a self-hosted websockproxy for
+       production reliance. */
+    net_device: { relay_url: "wss://relay.widgetry.org/" },
+    autostart: true
+});
+/* HTTPS bridge: the guest has no TLS stack, so for https:// URLs the
+   shell asks over COM1 and this page fetch()es (no credentials, CORS
+   applies) and streams the body back over serial. */
+(function() {
+    var buf = "";
+    emulator.add_listener("serial0-output-byte", function(byte) {
+        buf += String.fromCharCode(byte);
+        var nl;
+        while ((nl = buf.indexOf("\n")) >= 0) {
+            var line = buf.slice(0, nl).trim();
+            buf = buf.slice(nl + 1);
+            if (line.indexOf("FOAMIA-FETCH ") === 0) {
+                handleFetch(line.slice(13).trim());
+            }
+        }
+        if (buf.length > 4096) buf = "";
+    });
+    function send(str) {
+        /* serial0_send takes a string; chunk to avoid flooding */
+        for (var i = 0; i < str.length; i += 1024) {
+            emulator.serial0_send(str.slice(i, i + 1024));
+        }
+    }
+    function handleFetch(url) {
+        if (!/^https:\/\//.test(url)) {
+            send("FOAMIA-ERR https only\n");
+            return;
+        }
+        /* Same-site URLs go through this origin so CORS never blocks
+           the Foamia server itself (also works on mirrors). */
+        try {
+            var u = new URL(url);
+            if (u.hostname === "foamia.web.app" || u.hostname === location.hostname) {
+                url = u.pathname + u.search;
+            }
+        } catch (e) {}
+        fetch(url, { credentials: "omit", redirect: "follow" })
+            .then(function(r) { return r.text(); })
+            .then(function(text) {
+                /* Send UTF-8 bytes (guest renders UTF-8 glyphs);
+                   serial0_send transmits one byte per char code. */
+                var bytes = new TextEncoder().encode(text);
+                if (bytes.length > 60000) bytes = bytes.slice(0, 60000);
+                var out = "";
+                for (var i = 0; i < bytes.length; i += 8192) {
+                    out += String.fromCharCode.apply(null, bytes.subarray(i, i + 8192));
+                }
+                send("FOAMIA-OK " + bytes.length + "\n" + out);
+            })
+            .catch(function(e) {
+                send("FOAMIA-ERR " + String(e && e.message || e).slice(0, 80) + "\n");
+            });
+    }
+})();
+window.emulator = emulator;
+container.addEventListener("click", function() {
+    container.focus();
+    var wrap = document.getElementById("wrap");
+    if (!document.fullscreenElement && wrap.requestFullscreen) {
+        wrap.requestFullscreen().catch(function(){});
+    }
+});
+</script>
+</body>
+</html>

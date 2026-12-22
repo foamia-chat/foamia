@@ -361,7 +361,7 @@ input:not([type=checkbox]):not([type=radio]):not([type=file]),select,#accountPan
 #accountPanel *{min-width:0;overflow-wrap:anywhere}
 }
 </style>
-<link rel="icon" href="/favicon.ico" sizes="48x48"><link rel="icon" href="/logo.svg" type="image/svg+xml" sizes="any"></head>
+<link rel="icon" href="/foamia-favicon.ico" sizes="48x48"><link rel="icon" href="/foamia-logo-192.png" type="image/png" sizes="192x192"></head>
 <body>
   <div id="fmLoad" role="status" aria-live="polite"><svg viewBox="0 0 50 50" aria-hidden="true"><circle cx="25" cy="25" r="20"/></svg><p id="fmLoadText">読み込み中…</p><div id="fmLoadActions" hidden><button type="button" onclick="location.reload()">再読み込み</button><button type="button" onclick="fmLoaded()">このまま表示</button></div></div>
   <script>window.fmLoaded=function(){var e=document.getElementById('fmLoad');if(e)e.remove();};setTimeout(function(){var a=document.getElementById('fmLoadActions');if(a){a.hidden=false;document.getElementById('fmLoadText').textContent='読み込みに時間がかかっています';}},15000);</script>
@@ -593,7 +593,7 @@ input:not([type=checkbox]):not([type=radio]):not([type=file]),select,#accountPan
                             <input class="account-field" id="profileBio" type="text" maxlength="160" placeholder="ひとこと自己紹介（任意）">
                             <div class="account-actions">
                               <label class="small-btn" for="profileAvatarInput">画像を選ぶ</label>
-                              <input id="profileAvatarInput" type="file" accept="image/png,image/jpeg,image/webp" hidden>
+                              <input id="profileAvatarInput" type="file" accept="image/png,image/jpeg,image/webp,image/heic,image/heif,image/avif,image/svg+xml,image/tiff,image/x-icon,image/jxl,.heic,.heif,.avif,.svg,.tif,.tiff,.ico,.cur,.jxl,.qoi,.tga,.ppm,.pgm,.pbm,.pam,.pnm,.psd,.dds,.pcx,.xbm,.xpm,.hdr,.wbmp,.ras,.sgi,.rgb" hidden>
                               <button class="small-btn" id="profileAvatarClear" type="button" disabled>画像を削除</button>
                               <button class="small-btn primary" id="profileSaveButton" type="button" disabled>変更を保存</button>
                             </div>
@@ -858,8 +858,13 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     let lastHistoryEvents = [];
     let authSubmitBlocked = false, profileDirty = false, loadAccountMetaInflight = null;
     const gasBridgeParams = new URLSearchParams(location.search);
-    const gasBridgeOrigin = (() => { const raw=gasBridgeParams.get('return_origin')||''; try { const u=new URL(raw); const okHost = u.hostname==='script.google.com' || /(^|\.)script\.googleusercontent\.com$/i.test(u.hostname) || ['foamia.web.app','foamia-chat.web.app','nexora.stpr.workers.dev'].includes(u.hostname); return u.origin===raw && okHost ? u.origin : ''; } catch { return ''; } })();
+    const gasBridgeOrigin = (() => { const raw=gasBridgeParams.get('return_origin')||''; try { const u=new URL(raw); const okHost = u.hostname==='script.google.com' || u.hostname==='script.googleusercontent.com' || /^[a-z0-9-]+-script\.googleusercontent\.com$/i.test(u.hostname) || ['foamia.web.app','foamia-chat.web.app','nexora.stpr.workers.dev','foamia.f5.si','foamia-f5.pages.dev','foamia.pages.dev','foamia.vercel.app','foamia-chat.github.io'].includes(u.hostname); return u.origin===raw && okHost ? u.origin : ''; } catch { return ''; } })();
     let gasBridgeDeviceToken = '', gasBridgeSending = false;
+    /* 2026-12 セキュリティ: script.google.com / *.script.googleusercontent.com はGASの全開発者が共有するorigin。
+       第三者のGASページが任意のdeviceTokenでこのポップアップを開き、ログイン済みユーザーのチャット証明を
+       無確認で奪えないよう、自社origin以外へ証明を渡す前に本人の明示同意を必須にする。 */
+    const gasBridgeFirstParty = (() => { try { return ['foamia.web.app','foamia-chat.web.app','nexora.stpr.workers.dev','foamia.f5.si','foamia-f5.pages.dev','foamia.pages.dev','foamia.vercel.app','foamia-chat.github.io'].includes(new URL(gasBridgeOrigin).hostname); } catch { return false; } })();
+    let gasBridgeConsent = gasBridgeFirstParty;
     let accountMeta = null, profileAvatarData = '', stepupResolver = null, lastAccountUid = '';
     const reauthDialog = $('reauthDialog');
 
@@ -925,8 +930,16 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       if (!gasBridgeOrigin || !window.opener || window.opener.closed || !currentUser || !gasBridgeDeviceToken || gasBridgeSending) return;
       gasBridgeSending = true;
       try {
+        if (!gasBridgeConsent) {
+          gasBridgeConsent = window.confirm('このFoamiaアカウントを、次のサイトのFoamia Chatに接続します。\n' + gasBridgeOrigin + '\n\n自分で接続を開始した場合のみ「OK」を押してください。心当たりがない場合は「キャンセル」を押してください。');
+          if (!gasBridgeConsent) { setStatus('accountStatus', 'Foamia Chatとの接続をキャンセルしました。', 'error'); return; }
+        }
         const session = await api('chat-session', { clientToken: gasBridgeDeviceToken }, await currentIdToken());
-        window.opener.postMessage({ type: 'foamia-gas-account-session', deviceToken: gasBridgeDeviceToken, proof: session.token, expiresAt: session.expiresAt }, gasBridgeOrigin);
+        /* 9.1.9.145: 応答は {ok, chatSession:{token,authorId,expiresAt}}。一段浅く読むと
+           proof が undefined になり受信側で破棄され、ブリッジでは永遠に未ログインだった。 */
+        const cs = session && session.chatSession;
+        if (!cs || typeof cs.token !== 'string' || !cs.token) throw new Error('chat session missing');
+        window.opener.postMessage({ type: 'foamia-gas-account-session', deviceToken: gasBridgeDeviceToken, proof: cs.token, authorId: String(cs.authorId || ''), expiresAt: cs.expiresAt }, gasBridgeOrigin);
       } catch (e) {
         setStatus('accountStatus', 'GAS版Foamia Chatとの接続を更新できませんでした。再接続してください。', 'error');
       } finally { gasBridgeSending = false; }
@@ -1004,6 +1017,8 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
          * (WHATWG URL は \\ を / に正規化するため文字比較だけでは不十分)。 */
         let dest = (sessionStorage.getItem('foamia-login-next') || '/c/');
         try { if (next && next.charAt(0) === '/') { const u = new URL(next, location.origin); if (u.origin === location.origin) dest = next; } } catch (e) {}
+        /* 9.1.9.145: /ai 等が付ける return（ミラー含む）も許可リスト内で受ける */
+        try { const ret = new URLSearchParams(location.search).get('return'); if (ret) { const ru = new URL(ret); if (['foamia.web.app','foamia.pages.dev','foamia.f5.si','foamia-f5.pages.dev','foamia.vercel.app','foamia-chat.github.io'].includes(ru.hostname)) dest = ru.href; } } catch (e) {}
         try { sessionStorage.removeItem('foamia-login-next'); } catch (e) {}
         location.replace(dest);
       } catch (e) { location.replace('/c/'); }
@@ -1052,11 +1067,76 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       loadAccountMeta();
       registerDevice();
     }
-    function syncChatProfile(profile) {
-      if (!profile) return;
+    /* 9.1.9.24: チャットの名前・アイコンへ反映するのは、プロフィールを
+       明示的にセット／保存したときだけ。ログイン復元やページ読み込み等の
+       受動経路（loadAccountMeta）では書き換えも削除もしない。
+       保存時は app.js の IndexedDB フォールバック（foamia-persist-v1）も
+       同期し、localStorage だけ消えて IDB から古い値が復活する／その逆、を防ぐ。 */
+    function syncChatProfileIdb(key, value) {
       try {
-        if (profile.name) localStorage.setItem('foamia-chat-nickname', profile.name); else localStorage.removeItem('foamia-chat-nickname');
-        if (profile.avatar) localStorage.setItem('foamia-avatar', profile.avatar); else localStorage.removeItem('foamia-avatar');
+        if (!window.indexedDB) return;
+        const req = indexedDB.open('foamia-persist-v1', 1);
+        req.onupgradeneeded = () => { try { req.result.createObjectStore('kv'); } catch {} };
+        req.onsuccess = () => {
+          try {
+            const tx = req.result.transaction('kv', 'readwrite'), st = tx.objectStore('kv');
+            if (value) st.put(String(value), key); else st.delete(key);
+          } catch {}
+        };
+      } catch {}
+    }
+    function syncChatProfile(profile, explicit) {
+      /* 明示保存以外（受動同期）では何もしない */
+      if (!profile || explicit !== true) return;
+      try {
+        if (profile.name) { localStorage.setItem('foamia-chat-nickname', profile.name); syncChatProfileIdb('foamia-chat-nickname', profile.name); }
+        else { localStorage.removeItem('foamia-chat-nickname'); syncChatProfileIdb('foamia-chat-nickname', ''); }
+        if (profile.avatar) { localStorage.setItem('foamia-avatar', profile.avatar); syncChatProfileIdb('foamia-avatar', profile.avatar); }
+        else { localStorage.removeItem('foamia-avatar'); syncChatProfileIdb('foamia-avatar', ''); }
+      } catch {}
+    }
+    /* 9.1.9.31: アカウントにプロフィールがあるのに、開いた端末のチャット名が
+       未設定／ゲスト既定（「ゲスト」「ゲスト@…」）のままで、「ゲスト」のままに
+       なる問題の補完。明示保存以外では上書きも削除もしない方針は維持し、
+       端末側が空／ゲスト既定のときだけサーバーの値を初期値として入れる。
+       IDB フォールバック（app.js 側の保存先）も確認し、端末で設定済みの
+       名前・アイコンを壊さない。開いたままのチャットタブには storage
+       イベント経由で反映される（app.js の storage ハンドラー）。 */
+    function chatProfileIdbGet(key) {
+      return new Promise((resolve) => {
+        try {
+          if (!window.indexedDB) return resolve(null);
+          const req = indexedDB.open('foamia-persist-v1', 1);
+          req.onupgradeneeded = () => { try { req.result.createObjectStore('kv'); } catch {} };
+          req.onsuccess = () => {
+            try {
+              const tx = req.result.transaction('kv', 'readonly'), st = tx.objectStore('kv');
+              const getReq = st.get(key);
+              tx.oncomplete = () => { try { resolve(getReq.result == null ? null : String(getReq.result)); } catch { resolve(null); } };
+            } catch { resolve(null); }
+          };
+          req.onerror = req.onblocked = () => resolve(null);
+        } catch { resolve(null); }
+      });
+    }
+    const isGuestDefaultChatName = (name) => !String(name || '').trim() || String(name) === 'ゲスト' || String(name).startsWith('ゲスト@');
+    async function populateChatProfileIfGuestDefault(profile) {
+      try {
+        if (!profile || typeof profile !== 'object') return;
+        const serverName = String(profile.name || '').trim();
+        if (!serverName) return;
+        const readLs = (k) => { try { const v = localStorage.getItem(k); return v != null && String(v).trim() ? String(v) : ''; } catch { return ''; } };
+        let localName = readLs('foamia-chat-nickname') || readLs('foamia-nick');
+        if (!localName) localName = (await chatProfileIdbGet('foamia-chat-nickname')) || '';
+        if (!isGuestDefaultChatName(localName)) return;
+        localStorage.setItem('foamia-chat-nickname', serverName.slice(0, 30));
+        syncChatProfileIdb('foamia-chat-nickname', serverName.slice(0, 30));
+        const serverAvatar = String(profile.avatar || '');
+        const localAvatar = readLs('foamia-avatar') || (await chatProfileIdbGet('foamia-avatar')) || '';
+        if (!localAvatar && serverAvatar) {
+          localStorage.setItem('foamia-avatar', serverAvatar);
+          syncChatProfileIdb('foamia-avatar', serverAvatar);
+        }
       } catch {}
     }
     function fmtDate(ts) { try { return new Date(ts).toLocaleDateString('ja-JP'); } catch { return ''; } }
@@ -1142,7 +1222,8 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
             profileAvatarData = meta.profile.avatar || '';
             updateProfilePreview();
           }
-          syncChatProfile(meta.profile);
+          /* 9.1.9.31: 端末のチャット名が未設定／ゲスト既定のときだけチャットへ初期値として補完する */
+          populateChatProfileIfGuestDefault(meta.profile);
         }
         if (meta.preferences) {
           if ($('prefAllowFriendRequests')) $('prefAllowFriendRequests').checked = meta.preferences.allowFriendRequests !== false;
@@ -1337,7 +1418,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     $('passkeyLoginButton').addEventListener('click',()=>withBusy(async()=>{
       if (!window.PublicKeyCredential || !navigator.credentials) throw new Error('このブラウザーはパスキーに対応していません。');
       const id=$('accountIdInput').value.trim(); if(!id) throw new Error('先にIDを入力してください。');
-      const opts=await api('passkey/login/options',{accountId:id});
+      const opts=await api('passkey/login/options',{accountId:id,origin:location.origin});
       const assertion=await navigator.credentials.get({publicKey:publicKeyRequest(opts.publicKey)});
       const data=await api('passkey/login/verify',{challengeId:opts.challengeId,credentialId:assertion.id,clientDataJSON:credentialToJSON(assertion).clientDataJSON,authenticatorData:credentialToJSON(assertion).authenticatorData,signature:credentialToJSON(assertion).signature,origin:location.origin,deviceToken:authDeviceToken(),deviceName:authDeviceName()});
       await applyLogin(data, { redirectToChat: true }); setStatus('accountStatus','パスキーでログインしました。','success');
@@ -1362,7 +1443,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     $('registerPasskeyButton').addEventListener('click',()=>withBusy(async()=>{
       if (!window.PublicKeyCredential || !navigator.credentials) throw new Error('このブラウザーはパスキーに対応していません。');
       const stepUpToken = await requestStepUpToken();
-      const opts=await api('passkey/register/options',{stepUpToken},await currentIdToken());
+      const opts=await api('passkey/register/options',{stepUpToken,origin:location.origin},await currentIdToken());
       const cred=await navigator.credentials.create({publicKey:publicKeyCreation(opts.publicKey)});
       const labelInput = prompt('このパスキーの名前（任意、例: MacBook / iPhone）', authDeviceName()) || '';
       const data=await api('passkey/register/verify',{challengeId:opts.challengeId,...credentialToJSON(cred),origin:location.origin,label:labelInput.trim(),deviceToken:authDeviceToken(),deviceName:authDeviceName()},await currentIdToken());
@@ -1417,10 +1498,24 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       const file = event.target.files && event.target.files[0];
       event.target.value = '';
       if (!file) return;
-      if (file.size > 4 * 1024 * 1024) { setStatus('accountStatus','画像ファイルは4MB以下にしてください。','error'); return; }
+      if (file.size > 15 * 1024 * 1024) { setStatus('accountStatus','画像ファイルは15MB以下にしてください。','error'); return; }
+      /* 9.1.9.133: PNG/JPEG/WebPに加え、HEIC/AVIF/SVG/TIFF/JPEG XL等は端末内で変換して使う。判定・変換は共通モジュール。 */
+      let sniffed = '';
+      try {
+        if (!window.FoamiaImageConvert) {
+          await new Promise((resolve, reject) => {
+            const load = src => new Promise((res, rej) => { const el = document.createElement('script'); el.src = src; el.async = true; el.onload = res; el.onerror = () => { el.remove(); rej(new Error('画像変換モジュールを読み込めませんでした。')); }; document.head.appendChild(el); });
+            load('/app/image-convert.js').catch(() => load('https://foamia.web.app/app/image-convert.js')).then(resolve, reject);
+          });
+        }
+        sniffed = await window.FoamiaImageConvert.sniff(file);
+      } catch {}
+      if (!['image/png','image/jpeg','image/webp'].concat(window.FoamiaImageConvert ? window.FoamiaImageConvert.convertible : []).includes(sniffed)) { setStatus('accountStatus','PNG・JPEG・WebP・HEIC・AVIF・SVG・TIFFなどの画像を選んでください。','error'); return; }
       let objectUrl = '';
       try {
-        objectUrl = URL.createObjectURL(file);
+        if (window.FoamiaImageConvert.convertible.includes(sniffed)) setStatus('accountStatus','画像を変換しています…','');
+        const useFile = await window.FoamiaImageConvert.convertIfNeeded(file);
+        objectUrl = URL.createObjectURL(useFile);
         const img = new Image();
         await new Promise((res, rej) => { img.onload = res; img.onerror = rej; img.src = objectUrl; });
         if (!img.naturalWidth || !img.naturalHeight || img.naturalWidth > 6000 || img.naturalHeight > 6000 || img.naturalWidth * img.naturalHeight > 20000000) throw new Error('画像の解像度が大きすぎます。6,000px以下・2,000万画素以下の画像を選んでください。');
@@ -1452,7 +1547,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
         /* 保存結果をアカウント情報へ反映する（再読み込みなしで表示とメタが一致する） */
         if (accountMeta && pref && pref.preferences) accountMeta.preferences = { ...(accountMeta.preferences || {}), ...pref.preferences };
       }
-      syncChatProfile(data.profile);
+      syncChatProfile(data.profile, true);
       profileDirty = false;
       setStatus('accountStatus', 'プロフィールを保存しました。チャットにも引き継がれます。', 'success');
     }, 'accountStatus'));
@@ -1853,6 +1948,8 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
         }
         const params=new URLSearchParams(location.search);
         if (params.get('session_expired') === '1') {
+          /* 9.1.9.145: 処理後はURLから除去し、再読み込み/再ログインで再度切れないようにする */
+          try { params.delete('session_expired'); history.replaceState(null, '', location.pathname + (params.toString() ? '?' + params.toString() : '') + location.hash); } catch {}
           try { await signOut(auth); } catch {}
           showPanel('auth'); switchMode('login');
           setStatus('authStatus','ログインの有効期限が切れました。もう一度ログインしてください。','error');

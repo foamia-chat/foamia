@@ -235,11 +235,11 @@ html,body{touch-action:manipulation}
 }
 </style>
 
-</head>
+<meta property="og:type" content="website"><meta property="og:site_name" content="Foamia"><meta property="og:locale" content="ja_JP"><meta property="og:title" content="Foamia Blocks｜みんなの作品を遊ぼう・共有しよう"><meta property="og:description" content="Foamia Blocks（Scratch・TurboWarp・PenguinMod互換ブロックエディター）で作った作品の共有コミュニティ。一覧・試遊は誰でも自由、公開にはFoamia Accountのログインが必要です。"><meta property="og:url" content="https://foamia.web.app/blocks"><meta property="og:image" content="https://foamia.web.app/og.png"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="Foamia Blocks｜みんなの作品を遊ぼう・共有しよう"><meta name="twitter:description" content="Foamia Blocks（Scratch・TurboWarp・PenguinMod互換ブロックエディター）で作った作品の共有コミュニティ。一覧・試遊は誰でも自由、公開にはFoamia Accountのログインが必要です。"><meta name="twitter:image" content="https://foamia.web.app/og.png"><script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"CollectionPage","name":"Foamia Blocks コミュニティ","description":"Foamia Blocksで作った作品の共有コミュニティ。","url":"https://foamia.web.app/blocks","inLanguage":"ja","isPartOf":{"@id":"https://foamia.web.app/#website"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Foamia","item":"https://foamia.web.app/"},{"@type":"ListItem","position":2,"name":"Foamia Blocks コミュニティ","item":"https://foamia.web.app/blocks"}]}]}</script><meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1"><script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://foamia.web.app/#org","name":"Foamia","alternateName":["Foamia Chat","フォーミア","フォーミアチャット"],"url":"https://foamia.web.app/","logo":{"@type":"ImageObject","@id":"https://foamia.web.app/#logo","url":"https://foamia.web.app/logo-512.png","contentUrl":"https://foamia.web.app/logo-512.png","width":512,"height":512,"caption":"Foamia ロゴ"},"image":"https://foamia.web.app/logo-512.png","email":"support.stprlove@proton.me"}]}</script><script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://foamia.web.app/#website","url":"https://foamia.web.app/","name":"Foamia","alternateName":["Foamia Chat","フォーミア","フォーミアチャット"],"inLanguage":"ja","publisher":{"@id":"https://foamia.web.app/#org"}}]}</script></head>
 <body>
 <header class="navbar">
   <div class="inner">
-    <a class="brand" href="/blocks"><img src="/logo.svg" alt="" onerror="__fmAssetFb(this,'src',2)">Foamia Blocks</a>
+    <a class="brand" href="/blocks"><img src="/logo.svg" alt="Foamia Blocks ロゴ" onerror="__fmAssetFb(this,'src',2)">Foamia Blocks</a>
     <input type="search" class="navsearch" id="searchBox" placeholder="作品を検索（ / キー）" aria-label="作品を検索">
     <nav>
       <a href="/blocks" aria-current="page">作品</a>
@@ -264,6 +264,7 @@ html,body{touch-action:manipulation}
   </div>
 </div>
 <main>
+  <!-- bing-expand --><p class="note">Foamia Blocksは、ブラウザで使える無料のブロックプログラミングです。みんなが公開した作品をログインなしで閲覧・試遊でき、<a href="/blocks/editor">エディター</a>ではScratch（.sb3）やPenguinMod（.pmp）の作品を開いて作り続けられます。</p>
   <p class="note" id="loginNote">作品の公開・ダウンロード・いいね・コメントには <a href="https://foamia.web.app/accounts/" target="_blank" rel="noopener">Foamia Account</a> のログインが必要です。閲覧と試遊はログイン不要です。</p>
   <section class="box" id="featuredBox" hidden><h2>🔥 人気の作品</h2><div class="inbox"><div class="row" id="featured"></div></div></section>
   <section class="box"><h2 id="listTitle">すべての作品</h2><div class="inbox">
@@ -282,6 +283,7 @@ html,body{touch-action:manipulation}
     <button type="button" id="moreBtn" style="border:1px solid var(--line); background:#fff; border-radius:999px; padding:.45em 1.6em; cursor:pointer; display:none;">さらに読み込む</button>
   </div>
   </div></section>
+<section class="box"><h2>Foamia Blocksコミュニティについて</h2><div class="inbox"><p>このページでは、公開された作品を新着・人気・再生数・ダウンロード数で並べ替えて探せます。作品の公開・ダウンロード・いいね・コメントにはFoamia Accountのログインが必要で、閲覧と試遊はログイン不要です。</p><p>作品を作るときは<a href="/blocks/editor">エディター</a>を開いてください。日本語で頼めるブロック生成AIや、豊富な拡張機能が使えます。公開のルールは<a href="/blocks/guidelines">コミュニティガイドライン</a>、製品の紹介は<a href="/products/blocks">Foamia Blocksについて</a>をご覧ください。</p></div></section>
 </main>
 
 <!-- 詳細モーダル -->
@@ -432,7 +434,7 @@ html,body{touch-action:manipulation}
     var thumb = document.createElement('div');
     thumb.className = 'thumb';
     var img = document.createElement('img');
-    img.alt = '';
+    img.alt = (project.title || '無題の作品') + ' のサムネイル';
     img.loading = 'lazy';
     img.src = thumbnailUrl(project.projectId);
     img.onerror = function () { thumb.textContent = '⬢'; img.remove(); };
@@ -563,7 +565,7 @@ html,body{touch-action:manipulation}
     thumb.className = 'thumb-lg';
     if (project.hasThumbnail) {
       var img = document.createElement('img');
-      img.alt = '';
+      img.alt = (project.title || '無題の作品') + ' のサムネイル';
       img.src = thumbnailUrl(project.projectId);
       img.onerror = function () { thumb.textContent = '⬢'; };
       thumb.appendChild(img);

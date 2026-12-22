@@ -4,7 +4,10 @@
   <url><loc>https://foamia.web.app/products/chat</loc><lastmod>2026-12-15</lastmod><priority>0.9</priority><image:image><image:loc>https://foamia.web.app/logo-512.png</image:loc><image:title>Foamia Chat ロゴ</image:title></image:image></url>
   <url><loc>https://foamia.web.app/products/blocks</loc><lastmod>2026-12-15</lastmod><priority>0.8</priority></url>
   <url><loc>https://foamia.web.app/products/canvas</loc><lastmod>2026-12-15</lastmod><priority>0.8</priority></url>
-  <url><loc>https://foamia.web.app/c</loc><lastmod>2026-12-15</lastmod><priority>0.8</priority></url>
+  <url><loc>https://foamia.web.app/c</loc><lastmod>2026-12-16</lastmod><priority>0.8</priority></url>
+  <url><loc>https://foamia.web.app/free-chat</loc><lastmod>2026-12-16</lastmod><priority>0.7</priority></url>
+  <url><loc>https://foamia.web.app/study-chat</loc><lastmod>2026-12-16</lastmod><priority>0.7</priority></url>
+  <url><loc>https://foamia.web.app/game-chat</loc><lastmod>2026-12-16</lastmod><priority>0.7</priority></url>
   <url><loc>https://foamia.web.app/accessibility</loc><lastmod>2026-12-15</lastmod></url>
   <url><loc>https://foamia.web.app/ai</loc><lastmod>2026-12-15</lastmod></url>
   <url><loc>https://foamia.web.app/foamspark</loc><lastmod>2026-12-15</lastmod></url>
@@ -17,15 +20,15 @@
   <url><loc>https://foamia.web.app/contact</loc><lastmod>2026-12-15</lastmod></url>
   <url><loc>https://foamia.web.app/cookies</loc><lastmod>2026-12-15</lastmod></url>
   <url><loc>https://foamia.web.app/credits</loc><lastmod>2026-12-15</lastmod></url>
-  <url><loc>https://foamia.web.app/faq</loc><lastmod>2026-12-15</lastmod></url>
+  <url><loc>https://foamia.web.app/faq</loc><lastmod>2026-12-22</lastmod></url>
   <url><loc>https://foamia.web.app/features</loc><lastmod>2026-12-15</lastmod></url>
   <url><loc>https://foamia.web.app/glossary</loc><lastmod>2026-12-15</lastmod></url>
-  <url><loc>https://foamia.web.app/guide</loc><lastmod>2026-12-15</lastmod></url>
+  <url><loc>https://foamia.web.app/guide</loc><lastmod>2026-12-16</lastmod></url>
   <url><loc>https://foamia.web.app/news</loc><lastmod>2026-12-15</lastmod></url>
   <url><loc>https://foamia.web.app/parents</loc><lastmod>2026-12-15</lastmod></url>
   <url><loc>https://foamia.web.app/privacy</loc><lastmod>2026-12-15</lastmod></url>
   <url><loc>https://foamia.web.app/roadmap</loc><lastmod>2026-12-15</lastmod></url>
-  <url><loc>https://foamia.web.app/rooms</loc><lastmod>2026-12-15</lastmod></url>
+  <url><loc>https://foamia.web.app/rooms</loc><lastmod>2026-12-16</lastmod></url>
   <url><loc>https://foamia.web.app/rules</loc><lastmod>2026-12-15</lastmod></url>
   <url><loc>https://foamia.web.app/safety</loc><lastmod>2026-12-15</lastmod></url>
   <url><loc>https://foamia.web.app/security</loc><lastmod>2026-12-15</lastmod></url>
@@ -33,8 +36,12 @@
   <url><loc>https://foamia.web.app/tech</loc><lastmod>2026-12-15</lastmod></url>
   <url><loc>https://foamia.web.app/terms</loc><lastmod>2026-12-15</lastmod></url>
   <url><loc>https://foamia.web.app/tips</loc><lastmod>2026-12-15</lastmod></url>
+  <url><loc>https://foamia.web.app/ai-python</loc><lastmod>2026-12-16</lastmod></url>
+  <url><loc>https://foamia.web.app/scratch-sb3</loc><lastmod>2026-12-16</lastmod></url>
+  <url><loc>https://foamia.web.app/oekaki-guide</loc><lastmod>2026-12-16</lastmod></url>
   <url><loc>https://foamia.web.app/troubleshooting</loc><lastmod>2026-12-15</lastmod></url>
   <url><loc>https://foamia.web.app/sarashina</loc><lastmod>2026-12-15</lastmod></url>
   <url><loc>https://foamia.web.app/blocks/about</loc><lastmod>2026-12-15</lastmod></url>
-  <url><loc>https://foamia.web.app/sitemap</loc><lastmod>2026-12-15</lastmod></url>
+  <url><loc>https://foamia.web.app/sitemap</loc><lastmod>2026-12-16</lastmod></url>
+  <url><loc>https://foamia.web.app/rewards</loc><lastmod>2026-12-17</lastmod><priority>0.7</priority></url>
 </urlset>

@@ -1,9 +1,9 @@
 {
-  "appJsSha256": "c38e34330b66383c4b6b355e7f33fb71af02efeaa88db959d553975fc765ac0c",
+  "appJsSha256": "578aa2374a51bd9fd8b6aa74f6102b5d52724f869d6ee1fd6a642b883be0bcc3",
   "appJsUrl": "/app/9.1.2.0/app.js",
   "appVersion": "9.1.2.0",
-  "generatedAt": "2026-12-14T20:03:00+09:00",
+  "generatedAt": "2026-12-22T16:21:55+09:00",
   "hosting": "firebase-static",
   "modalsUrl": "/app/9.1.2.0/modals",
-  "source": "Foamia Chat 9.1.2.2 — 名前横認証バッジ・連続投稿先頭のみ・全体非常制限モード・RTDB非常用チャット拡張 (2026-12-14)"
+  "source": "FoamSpark / Foamia Chat 9.1.9.150"
 }

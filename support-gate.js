@@ -28,16 +28,59 @@
   var legacy = !unsupported && (legacyIE || !hasWebSocket || !hasPromise);
   if (!unsupported && !legacy) return;
 
+  function showDeviceScreen() {
+    // 9.1.9.133: 非対応デバイスは全画面表示（Matsu承認デザイン）。本文は全員に同じHTMLを配信し、
+    // クローラー免除はしない（クローキング回避）。旧環境向けレガシー案内は従来バナーのまま。
+    if (!d.body || d.getElementById("foamiaDeviceScreen")) return;
+    var st = d.createElement("style");
+    st.textContent = ".fm-dev{position:fixed;inset:0;z-index:2147483646;background:#fff;color:#111;overflow:hidden;font-family:Arial,'Noto Sans JP',sans-serif}"
+      + ".fm-dev-main{position:relative;height:100%;text-align:center;padding:54px 48px 0;box-sizing:border-box}"
+      + ".fm-dev-logo{width:150px;height:150px}"
+      + ".fm-dev h1{font-size:42px;line-height:1.4;font-weight:bold;max-width:900px;margin:18px auto 0}"
+      + ".fm-dev p{font-size:20px;line-height:1.75;max-width:800px;margin:28px auto 0}"
+      + ".fm-dev-arc{position:absolute;left:50%;margin-left:-1200px;bottom:-430px;width:2400px;height:700px;background:#14968c;color:#fff;text-align:center;padding-top:128px;box-sizing:border-box;border-radius:50%}"
+      + ".fm-dev-arc a{color:#fff;font-size:20px;margin:0 28px}"
+      + ".fm-dev-copy{margin-top:34px;font-size:20px}"
+      + "@media (max-width:640px){.fm-dev-main{padding:64px 28px 0}.fm-dev-logo{width:110px;height:110px}.fm-dev h1{font-size:28px}.fm-dev p{font-size:16px}.fm-dev-arc{width:150vw;margin-left:-75vw;height:62vh;bottom:-34vh;padding-top:64px}.fm-dev-arc a{display:block;margin:0 0 30px;font-size:17px}.fm-dev-copy{font-size:16px}}";
+    d.head.appendChild(st);
+    var root = d.createElement("div");
+    root.id = "foamiaDeviceScreen";
+    root.className = "fm-dev";
+    root.setAttribute("role", "alert");
+    var main = d.createElement("div"); main.className = "fm-dev-main";
+    var logo = d.createElement("img"); logo.className = "fm-dev-logo"; logo.src = "/foamia-logo-512.png"; logo.alt = "Foamia";
+    var h = d.createElement("h1"); h.textContent = "お使いのデバイスからはFoamiaサービスを利用できません";
+    var p = d.createElement("p"); p.textContent = "このデバイスは Foamia を安定的に実行できません。そのため、利用できません。";
+    var arc = d.createElement("div"); arc.className = "fm-dev-arc";
+    var terms = d.createElement("a"); terms.href = "/terms"; terms.textContent = "利用規約";
+    var privacy = d.createElement("a"); privacy.href = "/privacy"; privacy.textContent = "プライバシーポリシー";
+    var copy = d.createElement("div"); copy.className = "fm-dev-copy"; copy.textContent = "©Foamia Chat";
+    arc.appendChild(terms); arc.appendChild(privacy); arc.appendChild(copy);
+    main.appendChild(logo); main.appendChild(h); main.appendChild(p); main.appendChild(arc);
+    root.appendChild(main);
+    d.body.appendChild(root);
+  }
   function showBanner() {
+    if (unsupported) { showDeviceScreen(); return; }
     if (!d.body || d.getElementById("foamiaSupportGateBanner")) return;
     var bar = d.createElement("div");
     bar.id = "foamiaSupportGateBanner";
     bar.setAttribute("role", "alert");
     bar.style.cssText = "position:relative;z-index:2147483646;margin:0;padding:12px 20px;background:#fff0e8;border-bottom:1px solid #e8a27f;color:#71351d;font:700 14px/1.55 Arial,'Noto Sans JP',sans-serif;text-align:center";
+    // 外部入力は含まない固定文言だが、innerHTML を使わず DOM 構築に統一する
+    // （将来の改修でユーザー入力が混入しても XSS にならないため）。
+    var link = d.createElement("a");
     if (unsupported) {
-      bar.innerHTML = "お使いのブラウザ・OSではチャットを利用できません。対応環境は Windows 10 以降、iOS 26 以降、Android 14 以降、ChromeOS です。 <a href=\"/products/chat#support\">対応環境を見る</a>";
+      bar.appendChild(d.createTextNode("お使いのブラウザ・OSではチャットを利用できません。対応環境は Windows 10 以降、iOS 26 以降、Android 14 以降、ChromeOS です。 "));
+      link.href = "/products/chat#support";
+      link.textContent = "対応環境を見る";
+      bar.appendChild(link);
     } else {
-      bar.innerHTML = "お使いのブラウザでは一部の機能が使えない場合があります。旧環境向けの <a href=\"/legacy\">レガシー版</a> もご利用いただけます。";
+      bar.appendChild(d.createTextNode("お使いのブラウザでは一部の機能が使えない場合があります。旧環境向けの "));
+      link.href = "/legacy";
+      link.textContent = "レガシー版";
+      bar.appendChild(link);
+      bar.appendChild(d.createTextNode(" もご利用いただけます。"));
     }
     d.body.insertBefore(bar, d.body.firstChild);
   }

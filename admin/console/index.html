@@ -4,13 +4,13 @@
 <meta charset="utf-8"><meta name="robots" content="noindex,nofollow">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>管理コンソール | Foamia Chat</title>
-<link rel="icon" href="/favicon.ico" onerror="__fmAssetFb(this,'href',2)">
+<link rel="icon" href="/foamia-favicon.ico" onerror="__fmAssetFb(this,'href',2)">
 <link rel="stylesheet" href="/admin/console/console.css" onerror="__fmAssetFb(this,'href',2)">
 </head>
 <body>
-<div id="gate"><img src="/logo.svg" alt="Foamiaのロゴ" onerror="__fmAssetFb(this,'src',2)"><p>ログインを確認しています…</p></div>
+<div id="gate"><img src="/foamia-logo-192.png" alt="Foamiaのロゴ" onerror="__fmAssetFb(this,'src',2)"><p>ログインを確認しています…</p></div>
 <header class="topbar">
-  <div class="logo"><img src="/logo.svg" alt="Foamiaのロゴ" onerror="__fmAssetFb(this,'src',2)"><span><b>Foamia</b> 管理コンソール</span></div>
+  <div class="logo"><img src="/foamia-logo-192.png" alt="Foamiaのロゴ" onerror="__fmAssetFb(this,'src',2)"><span><b>Foamia</b> 管理コンソール</span></div>
   <div class="search"><input id="topSearch" placeholder="投稿・作者ID・公開IDを検索（/ キー）"></div>
   <div class="who"><span id="whoName"></span><button id="darkBtn" title="ダークモード切替">🌙</button><button id="refreshBtn">更新</button><a href="https://foamia-ai.stpr.workers.dev/__ctl/auth/logout">ログアウト</a></div>
 </header>
@@ -160,6 +160,7 @@
   <h3 class="pt">システム</h3>
   <div class="card"><h3>状態</h3><div id="sysHealth"></div><p class="dim">Worker バージョン: <span id="sysVer">-</span> / コンソール: Firebase Hosting 版</p></div>
   <div class="card" id="emergencyModeCard"><h3>非常制限モード</h3><p class="dim">全ユーザーの通常チャットを停止し、Firebase RTDB の非常用チャットへ切り替えます。設定はWorkerのD1に保存され、全ユーザーへ反映されます。</p><p id="emergencyModeStatus" class="dim">状態を確認しています…</p><p class="frm"><button id="emergencyModeToggle" class="btn-p" type="button" disabled>読み込み中…</button> <button id="emergencyModeRefresh" type="button">状態を更新</button></p><p id="emergencyModeUpdated" class="dim"></p></div>
+  <div class="card" id="renewalModeCard"><h3>リニューアル中画面</h3><p class="dim">全ユーザーに「リニューアル中」画面を表示し、通常チャットを停止します。設定はWorkerのD1に保存され、全ユーザーへ反映されます。</p><p id="renewalModeStatus" class="dim">状態を確認しています…</p><p class="frm"><button id="renewalModeToggle" class="btn-p" type="button" disabled>読み込み中…</button> <button id="renewalModeRefresh" type="button">状態を更新</button></p><p id="renewalModeUpdated" class="dim"></p></div>
   <div class="card"><h3>データの件数</h3><div id="sysCounts"><p class="dim">読み込み中…</p></div></div>
   <div class="card"><h3>管理者バッジ</h3><p class="dim">バッジを付けた人の名前の横に、チャットで青いチェックマーク（管理者マーク）が表示されます。表示のオン/オフはここでも、チャットの設定（管理者だけに表示）でも切り替えられます。</p><div id="badgeList"><p class="dim">読み込み中…</p></div></div>
   <div class="card"><h3>認証マーク</h3><p class="dim">ユーザーの名前の横に表示する認証マークを、作者IDを指定して付けられます。通常のユーザーは青、危険ラベルは赤、管理者ユーザーは灰色です。認証マークがある場合は、管理者バッジより優先して表示されます。</p><p class="frm"><input id="markAuthor" placeholder="作者ID (u_…)"> <select id="markColor"><option value="blue">青（通常）</option><option value="red">赤（危険）</option><option value="gray">灰色（管理者）</option></select> <button id="markSetBtn" class="btn-p">付ける</button></p><div id="markList"><p class="dim">読み込み中…</p></div></div>
@@ -168,7 +169,7 @@
       <li>投稿の保存期間: 通常は投稿から48時間で削除。誰もいなくなって24時間が経過したルームの投稿も削除し、最大72時間を超えて保存しない。</li>
       <li>管理記録（通報など）の保存期間: 90日。</li>
       <li>AIガード: テキスト本文・投票テキストをサーバー側でチェック。違反（FLAG）またはチェック不能（SKIP）の場合は対象テキストを含む投稿を拒否。画像・動画そのものは対象外。</li>
-      <li>荒らし対策: 同一内容の連投制限はなし。1分間に20回を超える投稿で30分ミュート（端末・公開ID束ね、非常制限モードも同様）。NGワード違反の自動ミュート: 10分に5回で15分。</li>
+      <li>荒らし対策: 同一内容の連投制限はなし。1分間に20回を超える投稿で5分ミュート（端末・公開ID束ね、非常制限モードも同様）。NGワード違反の自動ミュート: 10分に5回で15分。</li>
       <li>サポート範囲: Windows 10以降 / iOS 26以降 / Android 14以降 / ChromeOS。</li>
     </ul>
   </div>

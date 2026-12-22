@@ -6,10 +6,10 @@
 <link rel="canonical" href="https://foamia.web.app/accessibility">
 <meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>アクセシビリティ | Foamia Chat（試用版）</title>
+<title>アクセシビリティ｜Foamia Chatの文字サイズ・コントラスト・キーボード操作</title>
 <meta name="description" content="Foamia Chat のアクセシビリティへの取り組みについて、現在できていることと、まだ途中のことをお伝えします。">
-<meta property="og:title" content="アクセシビリティ | Foamia Chat（試用版）">
-<meta name="twitter:title" content="アクセシビリティ | Foamia Chat（試用版）">
+<meta property="og:title" content="アクセシビリティ｜Foamia Chatの文字サイズ・コントラスト・キーボード操作">
+<meta name="twitter:title" content="アクセシビリティ｜Foamia Chatの文字サイズ・コントラスト・キーボード操作">
 <meta name="twitter:description" content="Foamia Chat のアクセシビリティへの取り組みについて、現在できていることと、まだ途中のことをお伝えします。">
 <meta property="og:description" content="Foamia Chat のアクセシビリティへの取り組みについて、現在できていることと、まだ途中のことをお伝えします。">
 <meta property="og:site_name" content="Foamia Chat（試用版）">
@@ -18,7 +18,10 @@
 <meta property="og:image" content="https://foamia.web.app/og.png">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" media="(prefers-color-scheme: light)" content="#0F9D91"><meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0D1514">
-<link rel="apple-touch-icon" href="/apple-touch-icon.png" onerror="__fmAssetFb(this,'href',2)">
+<link rel="icon" href="/foamia-favicon.ico" sizes="48x48" onerror="__fmAssetFb(this,'href',2)">
+<link rel="icon" href="/foamia-logo-192.png" type="image/png" sizes="192x192" onerror="__fmAssetFb(this,'href',2)">
+<link rel="icon" href="/foamia-logo-96.png" type="image/png" sizes="96x96" onerror="__fmAssetFb(this,'href',2)">
+<link rel="apple-touch-icon" href="/foamia-apple-touch-icon.png" onerror="__fmAssetFb(this,'href',2)">
 <meta property="og:type" content="website">
 <meta name="color-scheme" content="light">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -29,7 +32,7 @@
 <link rel="stylesheet" href="https://foamia.pages.dev/assets/css/fx-style.59c0e6ef.css" onerror="__fmAssetFb(this,'href',1)">
 <!-- Foamia GA4: shared privacy-aware event layer -->
 <script defer src="/assets/js/foamia-ga4.js"></script>
-<script type="application/ld+json">{"@type":"WebSite","@id":"https://foamia.web.app/#website","url":"https://foamia.web.app/","name":"Foamia","alternateName":["Foamia Chat","フォーミア","フォーミアチャット"],"inLanguage":"ja","publisher":{"@id":"https://foamia.web.app/#org"}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","@id":"https://foamia.web.app/#website","url":"https://foamia.web.app/","name":"Foamia","alternateName":["Foamia Chat","フォーミア","フォーミアチャット"],"inLanguage":"ja","publisher":{"@id":"https://foamia.web.app/#org"}}</script>
 <link rel="stylesheet" href="https://foamia.pages.dev/assets/css/polish-style.324b5d32.css" onerror="__fmAssetFb(this,'href',1)">
 <link id="fm-dark" rel="stylesheet" href="https://foamia.pages.dev/assets/css/accessibility-1.01c8b92d.css" onerror="__fmAssetFb(this,'href',1)">
 
@@ -47,7 +50,7 @@
 <link rel="stylesheet" href="https://foamia.pages.dev/assets/css/page-dark.1816370f.css" onerror="__fmAssetFb(this,'href',1)">
 <link rel="stylesheet" href="https://foamia.pages.dev/assets/css/page-extra.55d707b3.css" onerror="__fmAssetFb(this,'href',1)">
 <script defer src="https://foamia.pages.dev/assets/js/page-extra.e5eed5d7.js" onerror="__fmAssetFb(this,'src',1)"></script>
-<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://foamia.web.app/#org","name":"Foamia","alternateName":["Foamia Chat","フォーミア","フォーミアチャット"],"url":"https://foamia.web.app/","logo":{"@type":"ImageObject","@id":"https://foamia.web.app/#logo","url":"https://foamia.web.app/logo-512.png","contentUrl":"https://foamia.web.app/logo-512.png","width":512,"height":512,"caption":"Foamia ロゴ"},"image":"https://foamia.web.app/logo-512.png","email":"support.stprlove@proton.me"}]}</script></head>
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://foamia.web.app/#org","name":"Foamia","alternateName":["Foamia Chat","フォーミア","フォーミアチャット"],"url":"https://foamia.web.app/","logo":{"@type":"ImageObject","@id":"https://foamia.web.app/#logo","url":"https://foamia.web.app/foamia-logo-512.png","contentUrl":"https://foamia.web.app/foamia-logo-512.png","width":512,"height":512,"caption":"Foamia ロゴ"},"image":"https://foamia.web.app/foamia-logo-512.png","email":"support.stprlove@proton.me"}]}</script></head>
 <body id="top">
 <a class="skip-link" href="#main">本文へスキップ</a>
 <div id="unsupportedWarning" class="support-warning" role="alert">
@@ -66,7 +69,7 @@
 <div class="shell">
   <nav class="glass" aria-label="メイン">
   <a class="brand" href="/" aria-label="Foamia Chat">
-    <svg viewBox="0 0 48 48" fill="none" aria-hidden="true"><defs><linearGradient id="fmlg" x1="0" y1="0" x2="48" y2="48" gradientUnits="userSpaceOnUse"><stop stop-color="#15B8A6"/><stop offset="1" stop-color="#0E7A6E"/></linearGradient></defs><rect x="3" y="3" width="42" height="42" rx="12" fill="url(#fmlg)"/><circle cx="37" cy="11" r="2.6" fill="#fff" opacity=".5"/><circle cx="41" cy="15.5" r="1.6" fill="#fff" opacity=".35"/><rect x="12" y="15" width="24" height="16" rx="6" fill="#fff"/><path d="M19 31v6.4c0 .8.9 1.3 1.6.9L26 34.6V31z" fill="#fff"/><circle cx="19.5" cy="23" r="2.3" fill="#0E7A6E"/><circle cx="28.5" cy="23" r="2.3" fill="#0E7A6E"/></svg>
+    <img src="/foamia-logo-96.png" alt="Foamiaのロゴ" width="32" height="32" style="width:32px;height:32px;object-fit:contain" onerror="__fmAssetFb(this,'src',2)">
     Foamia
   </a>
   <div class="links"><a href="/#services">できること</a><a href="/#start-guide">始め方</a><a href="/products/chat#support">対応環境</a><a href="/faq">よくある質問</a></div>
@@ -109,11 +112,11 @@
   <footer class="site-foot">
     <div class="sf-in">
       <div class="sf-about">
-        <a class="brand" href="/"><svg viewBox="0 0 48 48" fill="none" aria-hidden="true"><defs><linearGradient id="fmlg-footer" x1="0" y1="0" x2="48" y2="48" gradientUnits="userSpaceOnUse"><stop stop-color="#15B8A6"/><stop offset="1" stop-color="#0E7A6E"/></linearGradient></defs><rect x="3" y="3" width="42" height="42" rx="12" fill="url(#fmlg-footer)"/><circle cx="37" cy="11" r="2.6" fill="#fff" opacity=".5"/><circle cx="41" cy="15.5" r="1.6" fill="#fff" opacity=".35"/><rect x="12" y="15" width="24" height="16" rx="6" fill="#fff"/><path d="M19 31v6.4c0 .8.9 1.3 1.6.9L26 34.6V31z" fill="#fff"/><circle cx="19.5" cy="23" r="2.3" fill="#0E7A6E"/><circle cx="28.5" cy="23" r="2.3" fill="#0E7A6E"/></svg>Foamia</a>
+        <a class="brand" href="/"><img src="/foamia-logo-96.png" alt="Foamiaのロゴ" width="32" height="32" style="width:32px;height:32px;object-fit:contain" onerror="__fmAssetFb(this,'src',2)">Foamia</a>
         <p>Foamia Chat は、登録なしで誰でもすぐに使える、軽くて速いチャットサービスです。広告なし・無料・試用版です。</p>
         <p class="sf-meta">運営：Foamia Chat 運営（個人）<br>お問い合わせ：<a href="mailto:support.stprlove@proton.me">support.stprlove@proton.me</a></p>
       </div>
-      <nav aria-label="サービス"><span class="label">サービス</span><a href="/">Foamia トップ</a><a href="/products/chat">Foamia Chat について</a><a href="/products/blocks">Foamia Blocks について</a><a href="/products/canvas">Foamia Canvas について</a><a href="/features">機能紹介</a><a href="/rooms">ルーム案内</a><a href="/c/">チャットを開く</a><a href="/diag">接続診断</a></nav>
+      <nav aria-label="サービス"><span class="label">サービス</span><a href="/">Foamia トップ</a><a href="/products/chat">Foamia Chat について</a><a href="/products/blocks">Foamia Blocks について</a><a href="/products/canvas">Foamia Canvas について</a><a href="/features">機能紹介</a><a href="/rooms">ルーム案内</a><a href="/free-chat">登録不要の無料チャットの始め方</a><a href="/study-chat">勉強ルームの使い方</a><a href="/game-chat">ゲームルームの使い方</a><a href="/c/">チャットを開く</a><a href="/diag">接続診断</a></nav>
       <nav aria-label="ヘルプ"><span class="label">ヘルプ</span><a href="/cookies">Cookieについて</a><a href="/troubleshooting">困ったときは</a><a href="/parents">保護者・先生の方へ</a><a href="/security">セキュリティ</a><a href="/guide">使い方ガイド</a><a href="/faq">よくある質問</a><a href="/contact">お問い合わせ</a><a href="/changelog">更新情報</a><a href="/sitemap">サイトマップ</a></nav>
       <nav aria-label="規約"><span class="label">規約</span><a href="/terms">利用規約</a><a href="/privacy">プライバシーポリシー</a><a href="/rules">利用ルール</a><a href="/safety">安全への取り組み</a></nav>
       <div class="sf-bottom"><span>© Foamia Chat</span><span>広告なし・無料・登録不要</span></div>
