@@ -157,7 +157,7 @@ const fmIsAccountSignedIn=()=>Boolean(window.__foamiaAccountSession&&typeof wind
 const fmWaitAccountSignedIn=async()=>{if(fmIsAccountSignedIn())return true;const api=window.__foamiaAccountSession;if(api&&typeof api.isAuthKnown==='function'&&api.isAuthKnown())return false;try{await Promise.race([Promise.resolve(window.__foamiaAccountSessionReady),new Promise(r=>setTimeout(r,8000))])}catch{}return fmIsAccountSignedIn()};
 window.__foamiaChatIdentity={getToken:()=>u};
 const fmIsLockdown=()=>"1"===c("f-lockdown-mode","0");
-window.__foamiaSecurity=Object.freeze({isLockdown:fmIsLockdown,setLockdown(on){const v=!!on;l("f-lockdown-mode",v?"1":"0");if(v){x.safeLink=!0;x.faceBlur=!0;x.notifyHideBody=!0;x.aiHistoryOff=!0;x.shareTyping=!1;l("f-safelink","1");l("f-faceblur","1");l("f-notify-nobody","1");l("f-ai-hist-off","1");l("f-typing","0")}return v},getReport(){return{version:"9.1.9.159",lockdown:fmIsLockdown(),pinAlgo:String(x.pinHash||"").startsWith("pbkdf2-hkdf-v2:")?"pbkdf2-hkdf-v2 (600k + AES-GCM-256)":"legacy-or-none",vaultSealed:Boolean(c("f-locked-vault","")||c("f-locked-state","")),bidiSanitizer:!0,p2p:typeof P2P!=="undefined"&&P2P.getSecurityReport?P2P.getSecurityReport():null}}});
+window.__foamiaSecurity=Object.freeze({isLockdown:fmIsLockdown,setLockdown(on){const v=!!on;l("f-lockdown-mode",v?"1":"0");if(v){x.safeLink=!0;x.faceBlur=!0;x.notifyHideBody=!0;x.aiHistoryOff=!0;x.shareTyping=!1;l("f-safelink","1");l("f-faceblur","1");l("f-notify-nobody","1");l("f-ai-hist-off","1");l("f-typing","0")}return v},getReport(){return{version:"9.1.9.160",lockdown:fmIsLockdown(),pinAlgo:String(x.pinHash||"").startsWith("pbkdf2-hkdf-v2:")?"pbkdf2-hkdf-v2 (600k + AES-GCM-256)":"legacy-or-none",vaultSealed:Boolean(c("f-locked-vault","")||c("f-locked-state","")),bidiSanitizer:!0,p2p:typeof P2P!=="undefined"&&P2P.getSecurityReport?P2P.getSecurityReport():null}}});
 const fmStripBidi=v=>String(v==null?"":v).replace(/[\u200B-\u200F\u202A-\u202E\u2060-\u206F\uFEFF\x00-\x08\x0B\x0C\x0E-\x1F\x7F]/g,"");
 const fmSafeCssUrl=raw=>{try{const s=String(raw==null?"":raw).trim();if(!s||/[\x00-\x1F\x7F]/.test(s))return"";const u=new URL(s);if(u.protocol!=="https:")return"";return'url("'+u.href.replace(/["'()\\\s<>{}]/g,ch=>"%"+ch.charCodeAt(0).toString(16).toUpperCase().padStart(2,"0"))+'")'}catch{return""}};
 const fmActivateMaintenance=()=>{window.__FOAMIA_MAINTENANCE__=true;try{if(typeof window.__fmShowMaintenance==='function')window.__fmShowMaintenance()}catch{}};
@@ -1238,7 +1238,7 @@ a("enterModeBtn").textContent=x.sendOnEnter?T_("entSend"):T_("ctrlSend"),a("typi
 a("notifyToggleBtn").textContent=x.notify?T_("on"):T_("off"),fmSw("notifyToggleBtn",x.notify),a("safeLinkBtn").textContent=x.safeLink?T_("confirm"):T_("directOpen"),a("faceBlurBtn").textContent=x.faceBlur?T_("blurOn"):T_("off"),fmSw("faceBlurBtn",x.faceBlur),
 a("rightClickReplyBtn")&&(a("rightClickReplyBtn").textContent=x.rightClickReply?T_("on"):T_("off")),fmSw("rightClickReplyBtn",x.rightClickReply),a("clefGuardBtn")&&(a("clefGuardBtn").textContent=x.clefGuard?T_("on"):T_("off")),fmSw("clefGuardBtn",x.clefGuard),a("streamerModeBtn")&&(a("streamerModeBtn").textContent=x.streamerMode?T_("on"):T_("off")),fmSw("streamerModeBtn",x.streamerMode),a("hideRetractedBtn")&&(a("hideRetractedBtn").textContent=x.hideRetracted?T_("on"):T_("off")),fmSw("hideRetractedBtn",x.hideRetracted),a("errorDebugBtn")&&(a("errorDebugBtn").textContent=x.errorDebug?T_("on"):T_("off")),fmSw("errorDebugBtn",x.errorDebug),a("a11yMotionBtn")&&(a("a11yMotionBtn").textContent=x.reduceMotion?T_("on"):T_("off")),fmSw("a11yMotionBtn",x.reduceMotion),a("a11yContrastBtn")&&(a("a11yContrastBtn").textContent=x.a11yContrast?T_("on"):T_("off")),fmSw("a11yContrastBtn",x.a11yContrast),a("a11yBoldBtn")&&(a("a11yBoldBtn").textContent=x.a11yBold?T_("on"):T_("off")),fmSw("a11yBoldBtn",x.a11yBold),a("a11yUnderlineBtn")&&(a("a11yUnderlineBtn").textContent=x.a11yUnderline?T_("on"):T_("off")),fmSw("a11yUnderlineBtn",x.a11yUnderline),a("a11yBigTouchBtn")&&(a("a11yBigTouchBtn").textContent=x.a11yBigTouch?T_("on"):T_("off")),fmSw("a11yBigTouchBtn",x.a11yBigTouch),a("a11ySpacingBtn")&&(a("a11ySpacingBtn").textContent=x.a11ySpacing?T_("on"):T_("off")),fmSw("a11ySpacingBtn",x.a11ySpacing),a("a11yFocusBtn")&&(a("a11yFocusBtn").textContent=x.a11yFocus?T_("on"):T_("off")),fmSw("a11yFocusBtn",x.a11yFocus),a("a11yZoomSelect")&&(a("a11yZoomSelect").value=String(x.a11yZoom)),a("privacyStreamerBtn")&&(a("privacyStreamerBtn").textContent=x.streamerMode?T_("on"):T_("off")),fmSw("privacyStreamerBtn",x.streamerMode),a("privacyTypingBtn")&&(a("privacyTypingBtn").textContent=x.shareTyping?T_("show"):T_("hide")),fmSw("privacyTypingBtn",x.shareTyping),a("privacyAiHistoryBtn")&&(a("privacyAiHistoryBtn").textContent=x.aiHistoryOff?T_("aiHistBtnDontSave"):T_("aiHistBtnSave")),fmSw("privacyAiHistoryBtn",x.aiHistoryOff),a("privacyNotifyBtn")&&(a("privacyNotifyBtn").textContent=x.notifyHideBody?T_("notifyBodyHide"):T_("notifyBodyShow")),fmSw("privacyNotifyBtn",x.notifyHideBody),a("privacyStealthBtn")&&(a("privacyStealthBtn").textContent="stealth"===b?T_("stealthBtnOn"):T_("stealthBtnOff")),fmSw("privacyStealthBtn","stealth"===b),
 a("newDesignBtn")&&(a("newDesignBtn").textContent=x.newDesign?T_("on"):T_("off"),fmSw("newDesignBtn",x.newDesign)),a("guardNanoBtn")&&(a("guardNanoBtn").textContent=fmGuardNanoMode()?T_("on"):T_("off"),fmSw("guardNanoBtn",fmGuardNanoMode())),a("autoLockSelect")&&(a("autoLockSelect").value=String(x.autoLockMin||0)),
-document.querySelectorAll("#myPublicUserId, .message-meta").forEach((e=>e.classList.toggle("streamer-blur",!!x.streamerMode))),a("appVersionLabel").textContent=e+"（9.1.9.159）",fmSwitchA11y(),fmNewDesignApply(),applyLang()}function xt(e){const t=e||x.sound
+document.querySelectorAll("#myPublicUserId, .message-meta").forEach((e=>e.classList.toggle("streamer-blur",!!x.streamerMode))),a("appVersionLabel").textContent=e+"（9.1.9.160）",fmSwitchA11y(),fmNewDesignApply(),applyLang()}function xt(e){const t=e||x.sound
 ;if(fmSuppressNotifySound())return;if(fmAudioUnlocked&&"off"!==t&&!M.includes(q))try{const e=window.AudioContext||window.webkitAudioContext;if(!e)return;Oe||(Oe=new e),"suspended"===Oe.state&&Oe.resume()
 ;const n=Oe.createOscillator(),a=Oe.createGain(),o=Oe.currentTime;"bell"===t?(n.type="triangle",n.frequency.setValueAtTime(880,o),
 n.frequency.exponentialRampToValueAtTime(660,o+.18)):"chime"===t?(n.type="sine",n.frequency.setValueAtTime(523,o),n.frequency.setValueAtTime(659,o+.08)):"ping"===t?(n.type="sine",
@@ -7343,6 +7343,34 @@ function fmInitInmuWorld4(){
   var API=(()=>{try{const u=new URL(window.FOAMIA_CHAT_WORKER_BASE);return u.origin==="https://foamia-ai.stpr.workers.dev"?"https://foamia-ai.stpr.workers.dev":"https://foamia-ai.stpr.workers.dev"}catch(e){return"https://foamia-ai.stpr.workers.dev"}})();
   window.__fmBadgeSet=new Set();
   window.__fmMarkMap=new Map();
+  window.__fmModMap=new Map();
+  /* モデレーター Tier 1〜3 のバッジ。Tier 810 は公開されず、ここには出ない
+     (adminログイン時のみ /dash・管理コンソールで表示)。 */
+  window.__fmModBadgeEl=function(tier){
+    var conf={1:['#e6f4ea','#137333'],2:['#e8f0fe','#0b57d0'],3:['#f3e8fd','#681da8']}[tier];
+    if(!conf)return null;
+    var s=document.createElement('span');s.className='mod-tier-badge';s.setAttribute('data-tier',String(tier));
+    var modTitles={ja:'Foamia モデレーター Tier ',en:'Foamia moderator Tier ',zh:'Foamia 管理员 Tier ','zh-TW':'Foamia 管理員 Tier ',ko:'Foamia 모더레이터 Tier ',es:'Moderador de Foamia Tier ',de:'Foamia-Moderator Tier ',fr:'Modérateur Foamia Tier '};
+    var modLang='ja';try{modLang=localStorage.getItem('f-lang')||'ja';}catch(e){}
+    s.title=(modTitles[modLang]||modTitles.ja)+tier;s.setAttribute('role','img');s.setAttribute('aria-label',s.title);
+    s.style.cssText='display:inline-flex;align-items:center;gap:2px;vertical-align:-2px;margin-left:4px;padding:1px 6px 1px 4px;border-radius:999px;background:'+conf[0]+';color:'+conf[1]+';font-size:10px;font-weight:700;line-height:1.4;flex:none';
+    s.innerHTML='<svg viewBox="0 0 24 24" width="11" height="11" fill="currentColor" aria-hidden="true"><path d="M12 1 3 5v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V5l-9-4z"/></svg>Tier '+tier;
+    return s;
+  };
+  function modTierForAuthor(author){
+    var t=window.__fmModMap&&window.__fmModMap.get(String(author||''));
+    return [1,2,3].indexOf(t)>=0?t:0;
+  }
+  function syncModBadge(node,author){
+    if(!node)return;
+    var tier=modTierForAuthor(author);
+    var cur=null;
+    for(var i=0;i<node.children.length;i++)if(node.children[i].classList&&node.children[i].classList.contains('mod-tier-badge'))cur=node.children[i];
+    if(!tier){if(cur)cur.remove();return;}
+    if(cur&&cur.getAttribute('data-tier')===String(tier))return;
+    if(cur)cur.remove();
+    var el=window.__fmModBadgeEl(tier);if(el)node.appendChild(el);
+  }
   window.__fmBadgeEl=function(kind){
     var conf={'blue':['#1a73e8','Foamia Chat 認証済みアカウント'],'red':['#d93025','Foamia Chat 要注意アカウント'],'gray':['#80868b','Foamia Chat 管理者']}[kind]||['#1a73e8','Foamia Chat 管理者'];
     var s=document.createElement('span');s.className='admin-badge';s.setAttribute('data-mark',kind||'legacy');s.title=conf[1];
@@ -7364,10 +7392,12 @@ function fmInitInmuWorld4(){
   window.__fmAppendIdentityBadge=function(node,author){
     if(!node)return;
     var kind=badgeKindForAuthor(author),cur=directBadge(node);
-    if(!kind){if(cur)cur.remove();return;}
-    if(cur&&cur.getAttribute('data-mark')===kind)return;
-    if(cur)cur.remove();
-    node.appendChild(window.__fmBadgeEl(kind));
+    if(!kind){if(cur)cur.remove();}
+    else if(!(cur&&cur.getAttribute('data-mark')===kind)){
+      if(cur)cur.remove();
+      node.appendChild(window.__fmBadgeEl(kind));
+    }
+    syncModBadge(node,author);
   };
   function applyNode(el){
     if(!el||el.nodeType!==1)return;
@@ -7381,10 +7411,11 @@ function fmInitInmuWorld4(){
       el.insertBefore(meta,el.firstChild);
     }
     var old=meta.querySelector('.admin-badge');if(old)old.remove();
+    var oldMod=meta.querySelector('.mod-tier-badge');if(oldMod)oldMod.remove();
+    if(el.classList.contains('grouped'))return;
     var want=badgeKindForAuthor(author);
-    // The grouped class hides this entire name row; only the first message in a consecutive group gets a mark.
-    if(!want||el.classList.contains('grouped'))return;
-    meta.appendChild(window.__fmBadgeEl(want));
+    if(want)meta.appendChild(window.__fmBadgeEl(want));
+    syncModBadge(meta,author);
   }
   function applyAll(){
     document.querySelectorAll('.message[data-author]').forEach(applyNode);
@@ -7424,11 +7455,15 @@ function fmInitInmuWorld4(){
   // This cache is display-only and is never used for authorization or server access.
   var BADGE_CACHE_KEY='foamia-public-badge-cache-v1',BADGE_CACHE_TTL=7*24*60*60*1000;
   function validBadgeId(id){return typeof id==='string'&&/^u_[a-f0-9]{20}$/.test(id);}
-  function applyBadgeState(authors,marks){
+  function applyBadgeState(authors,marks,mods){
     window.__fmBadgeSet=new Set(authors.filter(validBadgeId));
     window.__fmMarkMap=new Map();
     if(marks&&typeof marks==='object'&&!Array.isArray(marks))Object.keys(marks).forEach(function(k){
       if(validBadgeId(k)&&['blue','red','gray'].indexOf(marks[k])>=0)window.__fmMarkMap.set(k,marks[k]);
+    });
+    window.__fmModMap=new Map();
+    if(mods&&typeof mods==='object'&&!Array.isArray(mods))Object.keys(mods).forEach(function(k){
+      if(validBadgeId(k)&&[1,2,3].indexOf(mods[k])>=0)window.__fmModMap.set(k,mods[k]);
     });
     applyAll();
   }
@@ -7441,11 +7476,11 @@ function fmInitInmuWorld4(){
          badgeFetchedAt を進めると、承認直後の認証マークが最大10分間出ない
          （再読み込みしてもキャッシュ時刻が新しいため新規フェッチがスキップされ続ける）。
          復元した時刻ではスロットを進めず、ロード時は必ず1回フェッチしに行く。 */
-      applyBadgeState(cached.authors,cached.marks||{});
+      applyBadgeState(cached.authors,cached.marks||{},cached.mods||{});
     }catch(e){}
   }
-  function saveBadgeCache(authors,marks){
-    try{localStorage.setItem(BADGE_CACHE_KEY,JSON.stringify({savedAt:Date.now(),authors:authors,marks:marks}));}catch(e){}
+  function saveBadgeCache(authors,marks,mods){
+    try{localStorage.setItem(BADGE_CACHE_KEY,JSON.stringify({savedAt:Date.now(),authors:authors,marks:marks,mods:mods||{}}));}catch(e){}
   }
   function fetchBadges(force){
     if(badgePending)return force?badgePending.then(function(){return fetchBadges(true);},function(){return fetchBadges(true);}):badgePending;
@@ -7455,9 +7490,10 @@ function fmInitInmuWorld4(){
       .then(function(d){
         if(!d||d.ok!==true||!Array.isArray(d.authors))throw new Error('invalid badge response');
         var authors=d.authors.filter(validBadgeId),marks=d.marks&&typeof d.marks==='object'&&!Array.isArray(d.marks)?d.marks:{};
-        applyBadgeState(authors,marks);
+        var mods=d.mods&&typeof d.mods==='object'&&!Array.isArray(d.mods)?d.mods:{};
+        applyBadgeState(authors,marks,mods);
         badgeFetchedAt=Date.now();
-        saveBadgeCache(authors,Object.fromEntries(window.__fmMarkMap.entries()));
+        saveBadgeCache(authors,Object.fromEntries(window.__fmMarkMap.entries()),Object.fromEntries(window.__fmModMap.entries()));
       })
       .catch(function(){
         // Keep the last confirmed snapshot. A successful empty response from D1,

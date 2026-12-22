@@ -5,12 +5,12 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
 <title>メンバー | Foamia モデレーター</title>
-<meta name="description" content="Foamiaモデレーター制度UIデモのメンバー一覧ページです。モデレーター一覧の見え方を確認できます。Tierの付与・剥奪はadmin管理コンソールから行います。">
+<meta name="description" content="Foamiaモデレーターのメンバー一覧ページです。Tierの付与・剥奪はadmin管理コンソールから行います。モデレーター専用です。">
 <meta name="theme-color" content="#f0f4f9">
 <link rel="icon" href="/foamia-favicon.ico" sizes="48x48">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/dash/assets/dash.css">
-<script>try{var s=JSON.parse(sessionStorage.getItem("fmModDemoV2")||"{}");var m=(s.settings||{}).theme||"system";var d=m==="dark"||(m==="system"&&matchMedia("(prefers-color-scheme: dark)").matches);document.documentElement.setAttribute("data-theme",d?"dark":"light");}catch(e){}</script>
+<script>try{var m=localStorage.getItem("foamia-dash-theme")||"system";var d=m==="dark"||(m==="system"&&matchMedia("(prefers-color-scheme: dark)").matches);document.documentElement.setAttribute("data-theme",d?"dark":"light");}catch(e){}</script>
 </head>
 <body data-page="members">
 <div id="chromeTop"></div>
@@ -18,36 +18,36 @@
 <div id="chromeDrawer"></div>
 <main>
 
-<div class="demo-note" role="note">UIデモです。実際の措置は行われません。</div>
 <div class="page-head"><div class="grow">
 <nav class="crumbs" aria-label="パンくず"><a href="/dash">モデレーター</a><span class="sep">›</span><span>メンバー</span></nav>
 <h1>モデレーター一覧</h1>
 <p class="lead">Tierの付与・剥奪は、admin管理コンソールから行います。ここでは一覧の確認だけできます。</p>
 </div><div class="page-actions">
-<a class="btn filled" href="/admin/console">管理コンソールで付与</a>
+<button class="btn outline" type="button" data-refresh="1">更新</button>
 </div></div>
 <section class="card">
 <div class="toolbar" style="margin-top:0"><div class="filter-chips" id="rosterChips" role="group" aria-label="Tierで絞り込み"></div></div>
 <div class="toolbar" style="margin-top:10px">
 <label class="mini-search"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M15.5 14h-.79l-.28-.27a6.5 6.5 0 1 0-.7.7l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0A4.5 4.5 0 1 1 14 9.5 4.5 4.5 0 0 1 9.5 14z"/></svg>
-<input type="search" id="rosterSearch" placeholder="名前で検索" aria-label="モデレーターを検索"></label>
+<input type="search" id="rosterSearch" placeholder="名前・アカウントIDで検索" aria-label="モデレーターを検索"></label>
 <label class="select-wrap">並び替え
 <select id="memberSort" aria-label="メンバーの並び替え">
 <option value="tier">Tierが高い順</option><option value="handled">対応件数が多い順</option>
 <option value="name">名前順</option></select></label></div>
 <div class="table-wrap"><table class="data" aria-label="モデレーター一覧">
-<thead><tr><th>メンバー</th><th>Tier</th><th>最終活動</th><th class="c">対応件数</th></tr></thead>
+<thead><tr><th>メンバー</th><th>Tier</th><th>付与日</th><th class="c">対応件数</th></tr></thead>
 <tbody id="memberRows"></tbody></table></div>
 <div id="rosterEmpty"></div>
 <div class="table-foot" id="memberFoot"></div>
 <div id="memberLock"></div>
 </section>
 
-<footer class="page-foot">Foamia モデレーター UI デモ（/dash）<br>本番組み込みは確認後です。</footer>
+<footer class="page-foot">Foamia モデレーター（/dash）<br><a href="/c">チャットへ戻る</a> ・ <a href="/dash/permissions">権限について</a></footer>
 </main>
 </div>
 <div id="chromeBottom"></div>
 <div id="chromeOverlays"></div>
+<script src="/app/config.js"></script>
 <script src="/dash/assets/dash.js" defer></script>
 </body>
 </html>

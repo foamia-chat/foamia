@@ -44,6 +44,7 @@ function gotoTab(name) {
   var panel = $('tab-' + name); if (panel) panel.classList.add('on');
   if (name === 'verification') loadVerificationRequests();
   if (name === 'forms') loadForms();
+  if (name === 'moderators') loadModerators();
 }
 document.querySelectorAll('[data-tab]').forEach(function (b) { b.addEventListener('click', function () { gotoTab(b.getAttribute('data-tab')); }); });
 document.querySelectorAll('[data-goto]').forEach(function (b) { b.addEventListener('click', function () { gotoTab(b.getAttribute('data-goto')); }); });
@@ -719,37 +720,43 @@ if (renewalRefresh) renewalRefresh.addEventListener('click', loadRenewalMode);
 /* ===== モデレーター権限（Tier付与・剥奪） =====
    付与・剥奪はadmin管理コンソールからだけ行う。/dash では変更できない。
    一般ユーザーには通報内容を表示しない。Tier 810 はDiscord/Slack参加による
-   管理者で、ここでは付与しない。本番連携前: 変更は保存されない。 */
-var MODERATORS = [
-  { accountId: 'ren', name: 'れん', tier: 3, granted: '2026-12-20' },
-  { accountId: 'yuki', name: 'ゆき', tier: 2, granted: '2026-12-18' },
-  { accountId: 'haru', name: 'はる', tier: 1, granted: '2026-12-15' },
-  { accountId: 'sora', name: 'そら', tier: 1, granted: '2026-12-21' }
-];
+   管理者で、ここでは付与しない。変更はD1へ保存される。 */
+var MODERATORS = [];
 function modTierBadge(tier) {
   return '<span class="badge tier' + tier + '">Tier ' + tier + '</span>';
+}
+function loadModerators() {
+  return api('/__ctl/admin/moderators').then(function (d) {
+    MODERATORS = d.moderators || [];
+    renderModerators();
+  }).catch(function (e) {
+    var body = $('modBody');
+    if (body) body.innerHTML = '<tr><td colspan="5">読み込みに失敗しました: ' + esc(e.message) + '</td></tr>';
+  });
 }
 function renderModerators() {
   var body = $('modBody'); if (!body) return;
   var q = (($('modFilter') || {}).value || '').trim().toLowerCase();
   var list = MODERATORS.filter(function (m) {
-    return !q || m.accountId.toLowerCase().indexOf(q) >= 0 || m.name.indexOf(q) >= 0;
+    return !q || m.accountId.toLowerCase().indexOf(q) >= 0 || String(m.name || '').indexOf(q) >= 0;
   });
   body.innerHTML = list.length ? list.map(function (m) {
     var opts = [1, 2, 3].map(function (n) {
       return '<option value="' + n + '"' + (m.tier === n ? ' selected' : '') + '>Tier ' + n + '</option>';
     }).join('');
-    return '<tr><td>' + esc(m.accountId) + '</td><td>' + esc(m.name) + '</td><td>' + modTierBadge(m.tier) + '</td><td>' + esc(m.granted) + '</td>'
+    return '<tr><td>' + esc(m.accountId) + '</td><td>' + esc(m.name) + '</td><td>' + modTierBadge(m.tier) + '</td><td>' + esc(fmtT(m.grantedAt)) + '</td>'
       + '<td><select data-mod-tier="' + esc(m.accountId) + '" aria-label="' + esc(m.name) + 'のTier">' + opts + '</select> '
       + '<button data-mod-revoke="' + esc(m.accountId) + '">剥奪</button></td></tr>';
   }).join('') : '<tr><td colspan="5">モデレーターはいません。</td></tr>';
   body.querySelectorAll('[data-mod-tier]').forEach(function (sel) {
     sel.addEventListener('change', function () {
-      var m = MODERATORS.find(function (x) { return x.accountId === sel.getAttribute('data-mod-tier'); });
-      if (!m) return;
-      m.tier = Number(sel.value);
-      renderModerators();
-      toast(m.name + ' を Tier ' + m.tier + ' にしました（未保存）');
+      var id = sel.getAttribute('data-mod-tier');
+      var tier = Number(sel.value);
+      sel.disabled = true;
+      post('/__ctl/admin/moderators/set', { accountId: id, tier: tier }).then(function () {
+        toast(id + ' を Tier ' + tier + ' にしました');
+        loadModerators();
+      }).catch(function (e) { sel.disabled = false; alert(e.message); loadModerators(); });
     });
   });
   body.querySelectorAll('[data-mod-revoke]').forEach(function (btn) {
@@ -757,9 +764,11 @@ function renderModerators() {
       var id = btn.getAttribute('data-mod-revoke');
       var m = MODERATORS.find(function (x) { return x.accountId === id; });
       if (!m || !confirm(m.name + ' のTier ' + m.tier + ' を剥奪しますか？')) return;
-      MODERATORS = MODERATORS.filter(function (x) { return x.accountId !== id; });
-      renderModerators();
-      toast(m.name + ' の権限を剥奪しました（未保存）');
+      btn.disabled = true;
+      post('/__ctl/admin/moderators/set', { accountId: id, tier: 0 }).then(function () {
+        toast(m.name + ' の権限を剥奪しました');
+        loadModerators();
+      }).catch(function (e) { btn.disabled = false; alert(e.message); });
     });
   });
 }
@@ -769,14 +778,13 @@ function renderModerators() {
     var id = ($('modAccountId').value || '').trim();
     var tier = Number($('modTierSel').value);
     if (!id) { toast('アカウントIDを入力してください'); return; }
-    var existing = MODERATORS.find(function (x) { return x.accountId === id; });
-    if (existing) { existing.tier = tier; }
-    else MODERATORS.push({ accountId: id, name: id, tier: tier, granted: new Date().toISOString().slice(0, 10) });
-    $('modAccountId').value = '';
-    renderModerators();
-    toast(id + ' に Tier ' + tier + ' を付与しました（未保存）');
+    grant.disabled = true;
+    post('/__ctl/admin/moderators/set', { accountId: id, tier: tier }).then(function (d) {
+      $('modAccountId').value = '';
+      toast((d.name || id) + ' に Tier ' + tier + ' を付与しました');
+      loadModerators();
+    }).catch(function (e) { alert(e.message); }).then(function () { grant.disabled = false; });
   });
   var filter = $('modFilter');
   if (filter) filter.addEventListener('input', renderModerators);
-  renderModerators();
 })();
