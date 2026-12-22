@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ja" data-theme="light" data-font="md" data-family="sans" data-density="normal" data-shape="round" data-boot-theme="light">
-<head><meta charset="UTF-8"><script id="fm-error-debug">/* 9.1.9.152 エラーデバッグ: システムエラー（構文エラー・初期化失敗・未捕捉例外）を既定でサーバーへ送信し、修正に使う。設定「エラーデバッグ」で止められる（localStorage f-error-debug=0）。投稿内容・個人情報・トークンは送らない。ロック中は送らない。 */
-(function(){try{if(window.__fmErrorDebug)return;var VER='9.1.9.152',END='https://foamia-ai.stpr.workers.dev/__ctl/error-debug/report',seen={},sentCount=0,queue=[],timer=0;
+<head><meta charset="UTF-8"><script id="fm-error-debug">/* 9.1.9.153 エラーデバッグ: システムエラー（構文エラー・初期化失敗・未捕捉例外）を既定でサーバーへ送信し、修正に使う。設定「エラーデバッグ」で止められる（localStorage f-error-debug=0）。投稿内容・個人情報・トークンは送らない。ロック中は送らない。 */
+(function(){try{if(window.__fmErrorDebug)return;var VER='9.1.9.153',END='https://foamia-ai.stpr.workers.dev/__ctl/error-debug/report',seen={},sentCount=0,queue=[],timer=0;
 function enabled(){try{return localStorage.getItem('f-error-debug')!=='0'}catch(e){return true}}
 function locked(){try{var o=document.getElementById('lockOverlay');if(o&&o.classList.contains('open'))return true;return Boolean(window.__fmLockBoot&&!window.__FOAMIA_BOOTED__)}catch(e){return false}}
 function clean(s,max){s=String(s==null?'':s).slice(0,max||500);s=s.replace(/https?:\/\/[^\s'")]+/g,function(u){try{var x=new URL(u);return x.origin+x.pathname}catch(e){return '[url]'}});s=s.replace(/[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/g,'[mail]');s=s.replace(/(Bearer|token|password|secret|authorization)[^\s,;]*/gi,'$1 [redacted]');s=s.replace(/[A-Fa-f0-9]{32,}/g,'[hex]');s=s.replace(/[A-Za-z0-9+/=_-]{48,}/g,'[long]');return s}
@@ -1667,7 +1667,7 @@ import { getAuth, onAuthStateChanged, setPersistence, browserLocalPersistence, b
      接続証明をpostMessageで受け取る。iframe内ではページを遷移させない。 */
   const embedded = (() => { try { return window.self !== window.top; } catch (_) { return true; } })();
   window.__foamiaAccountBridgeOwner = 'module';
-  let bridgePopup = null, bridgeSession = null;
+  let bridgePopup = null, bridgeSession = null, bridgeExpiredAtBoot = false;
   const bridgeHandoff = window.__foamiaAccountBridgeHandoff || null;
   if (bridgeHandoff) { bridgePopup = bridgeHandoff.popup || null; bridgeSession = bridgeHandoff.session || null; }
   const bridgeDeviceToken = () => { try { const t = (window.__foamiaChatIdentity && typeof window.__foamiaChatIdentity.getToken === 'function' ? window.__foamiaChatIdentity.getToken() : '') || localStorage.getItem('foamia-secret-token') || ''; return /^tk_[a-f0-9]{48}$/.test(String(t)) ? String(t) : ''; } catch (_) { return ''; } };
@@ -1675,8 +1675,18 @@ import { getAuth, onAuthStateChanged, setPersistence, browserLocalPersistence, b
   const bridgeActive = () => Boolean(bridgeSession && bridgeSession.expiresAt > Date.now());
   const bridgePublish = () => { try { window.dispatchEvent(new CustomEvent('foamia:account-auth-changed', { detail: { authenticated: Boolean(currentUser || bridgeActive()), bridge: true } })); } catch (_) {} };
   /* 9.1.9.147: ミラーで受け取った接続証明は再読み込み後も復元する（期限内・端末一致のみ） */
-  if (!bridgeSession) { try { const saved = JSON.parse(localStorage.getItem('foamia-bridge-session') || 'null'); if (saved && saved.device && saved.device === bridgeDeviceToken() && saved.expiresAt > Date.now() && typeof saved.proof === 'string' && saved.proof) bridgeSession = saved; } catch (_) {} }
-  if (bridgeSession) bridgePublish();
+  if (!bridgeSession) { try { const saved = JSON.parse(localStorage.getItem('foamia-bridge-session') || 'null'); if (saved && saved.device && saved.device === bridgeDeviceToken() && typeof saved.proof === 'string' && saved.proof) { if (saved.expiresAt > Date.now()) bridgeSession = saved; else { bridgeExpiredAtBoot = true; localStorage.removeItem('foamia-bridge-session'); } } } catch (_) {} }
+  /* 9.1.9.153: 証明の期限（3時間）が来たら期限切れとして扱う。保存から復元した場合も監視する。 */
+  const bridgeWatchExpiry = () => {
+    try {
+      clearTimeout(window.__fmBridgeExpiryTimer);
+      const ms = bridgeSession ? bridgeSession.expiresAt - Date.now() : 0;
+      if (ms > 0 && ms < 2147483000) window.__fmBridgeExpiryTimer = setTimeout(() => {
+        if (bridgeSession && !bridgeActive()) { if (currentUser) bridgePublish(); else redirectToAccountLogin('bridge_expired', true); }
+      }, ms + 50);
+    } catch (_) {}
+  };
+  if (bridgeSession) { bridgePublish(); bridgeWatchExpiry(); }
   window.addEventListener('message', (ev) => {
     if (ev.origin !== 'https://foamia.web.app') return;
     if (!bridgePopup || ev.source !== bridgePopup || bridgePopup.closed) return;
@@ -1689,8 +1699,9 @@ import { getAuth, onAuthStateChanged, setPersistence, browserLocalPersistence, b
       try { localStorage.setItem('foamia-bridge-session', JSON.stringify(bridgeSession)); } catch (_) {}
       window.__foamiaAuthKnown = true;
       bridgePublish();
-      /* 9.1.9.145: bridge証明の期限切れを静かに未ログイン化させず、期限時に通知する */
-      try { clearTimeout(window.__fmBridgeExpiryTimer); const ms = bridgeSession.expiresAt - Date.now(); if (ms > 0 && ms < 2147483000) window.__fmBridgeExpiryTimer = setTimeout(() => { if (!bridgeActive()) bridgePublish(); }, ms + 50); } catch (_) {}
+      expiryHandled = false;
+      window.__fmAuthExpiredPending = false;
+      bridgeWatchExpiry();
     }
   });
   const openAccountBridge = () => {
@@ -1818,12 +1829,15 @@ import { getAuth, onAuthStateChanged, setPersistence, browserLocalPersistence, b
   let expiryHandled = false;
   const redirectToAccountLogin = async (reason, confirmedInvalid) => {
     if (redirectingToLogin || expiryHandled) return;
-    if (!confirmedInvalid && !currentUser && !auth.currentUser) return;
+    if (!confirmedInvalid && !currentUser && !auth.currentUser && !bridgeSession) return;
     expiryHandled = true;
     redirectingToLogin = true;
     cachedSession = null;
     try { await signOut(auth); } catch (error) { console.warn('[Foamia Account] セッション終了時の同期に失敗しました。', error && error.code || ''); }
     currentUser = null;
+    /* 9.1.9.153: ミラーの接続証明も破棄する（残すと「ログイン中」のままになる） */
+    bridgeSession = null;
+    try { clearTimeout(window.__fmBridgeExpiryTimer); localStorage.removeItem('foamia-bridge-session'); } catch (_) {}
     window.__fmAuthExpiredPending = true;
     window.dispatchEvent(new CustomEvent('foamia:account-auth-changed', { detail:{ authenticated:false, expired:true } }));
     if (embedded) {
@@ -1940,6 +1954,7 @@ import { getAuth, onAuthStateChanged, setPersistence, browserLocalPersistence, b
       const isRestore = !initialResolved;
       publishAuth(user);
       if (user) checkAccountSession(user);
+      else if (isRestore && !fmLockBoot && bridgeExpiredAtBoot && !bridgeActive()) redirectToAccountLogin('bridge_expired', true);
       else if (isRestore && !fmLockBoot) persistedAtBoot.then((had) => {
         if (had && !currentUser && !auth.currentUser && !bridgeActive()) return redirectToAccountLogin('session_invalid_on_restore', true);
       }).catch(() => {});

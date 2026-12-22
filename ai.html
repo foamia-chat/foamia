@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ja" data-foamia-ai-standalone="true" data-theme="light" data-boot-theme="light">
-<head><script id="fm-error-debug">/* 9.1.9.152 エラーデバッグ: システムエラー（構文エラー・初期化失敗・未捕捉例外）を既定でサーバーへ送信し、修正に使う。設定「エラーデバッグ」で止められる（localStorage f-error-debug=0）。投稿内容・個人情報・トークンは送らない。ロック中は送らない。 */
-(function(){try{if(window.__fmErrorDebug)return;var VER='9.1.9.152',END='https://foamia-ai.stpr.workers.dev/__ctl/error-debug/report',seen={},sentCount=0,queue=[],timer=0;
+<head><script id="fm-error-debug">/* 9.1.9.153 エラーデバッグ: システムエラー（構文エラー・初期化失敗・未捕捉例外）を既定でサーバーへ送信し、修正に使う。設定「エラーデバッグ」で止められる（localStorage f-error-debug=0）。投稿内容・個人情報・トークンは送らない。ロック中は送らない。 */
+(function(){try{if(window.__fmErrorDebug)return;var VER='9.1.9.153',END='https://foamia-ai.stpr.workers.dev/__ctl/error-debug/report',seen={},sentCount=0,queue=[],timer=0;
 function enabled(){try{return localStorage.getItem('f-error-debug')!=='0'}catch(e){return true}}
 function locked(){try{var o=document.getElementById('lockOverlay');if(o&&o.classList.contains('open'))return true;return Boolean(window.__fmLockBoot&&!window.__FOAMIA_BOOTED__)}catch(e){return false}}
 function clean(s,max){s=String(s==null?'':s).slice(0,max||500);s=s.replace(/https?:\/\/[^\s'")]+/g,function(u){try{var x=new URL(u);return x.origin+x.pathname}catch(e){return '[url]'}});s=s.replace(/[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/g,'[mail]');s=s.replace(/(Bearer|token|password|secret|authorization)[^\s,;]*/gi,'$1 [redacted]');s=s.replace(/[A-Fa-f0-9]{32,}/g,'[hex]');s=s.replace(/[A-Za-z0-9+/=_-]{48,}/g,'[long]');return s}
