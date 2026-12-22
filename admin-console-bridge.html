@@ -25,7 +25,7 @@
         var fragment=new URLSearchParams(location.hash.slice(1));
         var token=fragment.get('s')||'';
         if(!/^[A-Za-z0-9_-]{40,512}\.[a-f0-9]{64}$/.test(token)){
-          status.textContent='ログイン情報を確認できませんでした。Foamia ChatからDiscordログインをやり直してください。';
+          status.textContent='ログイン情報を確認できませんでした。Foamia Chatから管理者ログインをやり直してください。';
           return;
         }
         sessionStorage.setItem('fc-admin-session',token);

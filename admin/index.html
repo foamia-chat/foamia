@@ -14,6 +14,9 @@ h1{font-size:20px;font-weight:500;margin:14px 0 6px}
 p{color:#5f6368;font-size:13px;line-height:1.7}
 .btn{display:inline-block;background:#5865F2;color:#fff;padding:12px 26px;border-radius:24px;text-decoration:none;font-weight:600;font-size:14px;margin-top:10px}
 .btn:hover{background:#4752c4}
+.btn.slack{background:#4A154B}
+.btn.slack:hover{background:#611f69}
+.btn[hidden]{display:none}
 .dim{color:#5f6368;font-size:12px;margin-top:18px}
 .secure-note{color:#188059;font-size:12px;margin:14px 0 0;font-weight:600}
 .secure-note.bad{color:#bd3e36}
@@ -25,8 +28,9 @@ p a{color:#1a73e8}
 <div class="box">
 <img src="/foamia-logo-192.png" alt="Foamiaのロゴ" onerror="__fmAssetFb(this,'src',2)">
 <h1>Foamia Chat 管理コンソール</h1>
-<p>運営スタッフ専用のページです。Discord サーバー「foamia chat」の管理者だけがログインできます。<br>一般利用者のログインは<a href="/accounts/">アカウントページ</a>から行ってください。</p>
+<p>運営スタッフ専用のページです。Discord サーバー「foamia chat」、または指定Slackワークスペースのメンバーだけがログインできます。<br>一般利用者のログインは<a href="/accounts/">アカウントページ</a>から行ってください。</p>
 <a class="btn" id="loginBtn" href="https://foamia-ai.stpr.workers.dev/__ctl/auth/login">Discord でログイン</a>
+<a class="btn slack" id="slackLoginBtn" href="https://foamia-ai.stpr.workers.dev/__ctl/auth/slack/login" hidden>Slack でログイン</a>
 <p class="dim">ログイン後、この管理コンソールに戻ります。</p>
 <p class="secure-note" id="connNote"></p>
 <p class="warn">パスワードや認証コードは、運営を名乗る相手を含め、誰にも入力・伝えないでください。</p>
@@ -45,9 +49,16 @@ p a{color:#1a73e8}
     }
   } catch (e) {}
   var btn = document.getElementById('loginBtn');
+  var slackBtn = document.getElementById('slackLoginBtn');
   btn.href = 'https://foamia-ai.stpr.workers.dev/__ctl/auth/login?next=' + encodeURIComponent(next);
+  slackBtn.href = 'https://foamia-ai.stpr.workers.dev/__ctl/auth/slack/login?next=' + encodeURIComponent(next);
+  fetch('https://foamia-ai.stpr.workers.dev/__ctl/auth/providers', {credentials:'omit'})
+    .then(function(r){ return r.json(); })
+    .then(function(d){ if (d && d.providers && d.providers.slack) slackBtn.hidden = false; })
+    .catch(function(){});
   if (window.parent !== window) {
     btn.target = '_blank'; btn.rel = 'noopener';
+    slackBtn.target = '_blank'; slackBtn.rel = 'noopener';
     ['https://foamia.web.app','https://foamia-chat.web.app'].forEach(function(o){ try { window.parent.postMessage({type:'foamia-admin-ready'}, o); } catch(e){} });
   }
   // 既にログイン済みならコンソールへ
