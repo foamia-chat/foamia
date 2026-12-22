@@ -116,10 +116,10 @@
   <p class="lead">アカウントへのTier（Tier 1 / 2 / 3）の付与・剥奪は、ここadmin管理コンソールからだけ行います。モデレーター画面（<a href="/dash">/dash</a>）では変更できません。一般ユーザーには通報の内容は表示されません。</p>
   <p class="lead">Tier 810（アドミン）はDiscordサーバー／指定Slackワークスペースの参加による管理者で、ここでは付与しません。Tier 810の表示はadminログイン時のみです。</p>
   <div class="card"><h3>Tierを付与する</h3>
-    <p class="frm"><input id="modAccountId" placeholder="アカウントID" style="width:240px">
-    <select id="modTierSel"><option value="1">Tier 1</option><option value="2">Tier 2</option><option value="3">Tier 3</option></select>
-    <button id="modGrantBtn" class="btn-p">付与する</button></p>
-    <p class="dim" id="modNote">付与したアカウントは、チャットにログインした状態で <a href="/dash">/dash</a> を開くとモデレーターとして対応できます。</p>
+    <p class="frm"><input id="modSearch" placeholder="付けたい人の表示名か公開ID（12桁）で検索" style="width:320px" autocomplete="off"></p>
+    <div id="modCandidates"><p class="dim">検索すると候補が出ます。候補の横でTierを選んで「付ける」を押してください。</p></div>
+    <p class="dim" id="modNote">モデレーターにする人は、先にFoamiaアカウントを作成してチャットにログインしている必要があります。付けた後は、その人がログインした状態で <a href="/dash">/dash</a> を開くと対応できます。</p>
+    <p class="dim" id="modError" style="color:#c5221f"></p>
   </div>
   <div class="card"><h3>モデレーター一覧</h3>
     <p class="frm"><input id="modFilter" placeholder="アカウントID・表示名で絞り込み" style="width:280px"></p>

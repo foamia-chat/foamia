@@ -773,18 +773,42 @@ function renderModerators() {
   });
 }
 (function () {
-  var grant = $('modGrantBtn');
-  if (grant) grant.addEventListener('click', function () {
-    var id = ($('modAccountId').value || '').trim();
-    var tier = Number($('modTierSel').value);
-    if (!id) { toast('アカウントIDを入力してください'); return; }
-    grant.disabled = true;
-    post('/__ctl/admin/moderators/set', { accountId: id, tier: tier }).then(function (d) {
-      $('modAccountId').value = '';
-      toast((d.name || id) + ' に Tier ' + tier + ' を付与しました');
-      loadModerators();
-    }).catch(function (e) { alert(e.message); }).then(function () { grant.disabled = false; });
+  /* 付与は表示名・公開IDで検索して候補から選ぶ。アカウントIDの直接入力はさせない。 */
+  var input = $('modSearch');
+  var cand = $('modCandidates');
+  var err = $('modError');
+  var timer = 0;
+  function showCandidates(list) {
+    if (!cand) return;
+    cand.innerHTML = list.length ? list.map(function (a) {
+      return '<p class="frm"><b>' + esc(a.name || '(表示名なし)') + '</b> <span class="dim">公開ID ' + esc(a.publicId || '-') + '</span> '
+        + '<select data-mod-cand-tier="' + esc(a.accountId) + '"><option value="1">Tier 1</option><option value="2">Tier 2</option><option value="3">Tier 3</option></select> '
+        + '<button class="btn-p" data-mod-grant="' + esc(a.accountId) + '" data-mod-name="' + esc(a.name || '') + '">付ける</button></p>';
+    }).join('') : '<p class="dim">候補がありません。その人はFoamiaアカウントを作成済みですか？表示名か公開ID（12桁）で検索してください。</p>';
+    cand.querySelectorAll('[data-mod-grant]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var id = btn.getAttribute('data-mod-grant');
+        var sel = cand.querySelector('[data-mod-cand-tier="' + id + '"]');
+        var tier = Number(sel ? sel.value : 1);
+        if (err) err.textContent = '';
+        btn.disabled = true;
+        post('/__ctl/admin/moderators/set', { accountId: id, tier: tier }).then(function (d) {
+          toast((d.name || btn.getAttribute('data-mod-name') || id) + ' に Tier ' + tier + ' を付けました');
+          loadModerators();
+        }).catch(function (e) { if (err) err.textContent = e.message; btn.disabled = false; });
+      });
+    });
+  }
+  if (input) input.addEventListener('input', function () {
+    clearTimeout(timer);
+    var q = input.value.trim();
+    if (q.length < 2) { if (cand) cand.innerHTML = '<p class="dim">検索すると候補が出ます。候補の横でTierを選んで「付ける」を押してください。</p>'; return; }
+    timer = setTimeout(function () {
+      api('/__ctl/admin/accounts?q=' + encodeURIComponent(q)).then(function (d) { showCandidates(d.accounts || []); })
+        .catch(function (e) { if (err) err.textContent = e.message; });
+    }, 300);
   });
+})();
   var filter = $('modFilter');
   if (filter) filter.addEventListener('input', renderModerators);
 })();
