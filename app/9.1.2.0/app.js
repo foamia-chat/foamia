@@ -157,7 +157,7 @@ const fmIsAccountSignedIn=()=>Boolean(window.__foamiaAccountSession&&typeof wind
 const fmWaitAccountSignedIn=async()=>{if(fmIsAccountSignedIn())return true;const api=window.__foamiaAccountSession;if(api&&typeof api.isAuthKnown==='function'&&api.isAuthKnown())return false;try{await Promise.race([Promise.resolve(window.__foamiaAccountSessionReady),new Promise(r=>setTimeout(r,8000))])}catch{}return fmIsAccountSignedIn()};
 window.__foamiaChatIdentity={getToken:()=>u};
 const fmIsLockdown=()=>"1"===c("f-lockdown-mode","0");
-window.__foamiaSecurity=Object.freeze({isLockdown:fmIsLockdown,setLockdown(on){const v=!!on;l("f-lockdown-mode",v?"1":"0");if(v){x.safeLink=!0;x.faceBlur=!0;x.notifyHideBody=!0;x.aiHistoryOff=!0;x.shareTyping=!1;l("f-safelink","1");l("f-faceblur","1");l("f-notify-nobody","1");l("f-ai-hist-off","1");l("f-typing","0")}return v},getReport(){return{version:"9.1.9.158",lockdown:fmIsLockdown(),pinAlgo:String(x.pinHash||"").startsWith("pbkdf2-hkdf-v2:")?"pbkdf2-hkdf-v2 (600k + AES-GCM-256)":"legacy-or-none",vaultSealed:Boolean(c("f-locked-vault","")||c("f-locked-state","")),bidiSanitizer:!0,p2p:typeof P2P!=="undefined"&&P2P.getSecurityReport?P2P.getSecurityReport():null}}});
+window.__foamiaSecurity=Object.freeze({isLockdown:fmIsLockdown,setLockdown(on){const v=!!on;l("f-lockdown-mode",v?"1":"0");if(v){x.safeLink=!0;x.faceBlur=!0;x.notifyHideBody=!0;x.aiHistoryOff=!0;x.shareTyping=!1;l("f-safelink","1");l("f-faceblur","1");l("f-notify-nobody","1");l("f-ai-hist-off","1");l("f-typing","0")}return v},getReport(){return{version:"9.1.9.159",lockdown:fmIsLockdown(),pinAlgo:String(x.pinHash||"").startsWith("pbkdf2-hkdf-v2:")?"pbkdf2-hkdf-v2 (600k + AES-GCM-256)":"legacy-or-none",vaultSealed:Boolean(c("f-locked-vault","")||c("f-locked-state","")),bidiSanitizer:!0,p2p:typeof P2P!=="undefined"&&P2P.getSecurityReport?P2P.getSecurityReport():null}}});
 const fmStripBidi=v=>String(v==null?"":v).replace(/[\u200B-\u200F\u202A-\u202E\u2060-\u206F\uFEFF\x00-\x08\x0B\x0C\x0E-\x1F\x7F]/g,"");
 const fmSafeCssUrl=raw=>{try{const s=String(raw==null?"":raw).trim();if(!s||/[\x00-\x1F\x7F]/.test(s))return"";const u=new URL(s);if(u.protocol!=="https:")return"";return'url("'+u.href.replace(/["'()\\\s<>{}]/g,ch=>"%"+ch.charCodeAt(0).toString(16).toUpperCase().padStart(2,"0"))+'")'}catch{return""}};
 const fmActivateMaintenance=()=>{window.__FOAMIA_MAINTENANCE__=true;try{if(typeof window.__fmShowMaintenance==='function')window.__fmShowMaintenance()}catch{}};
@@ -1238,7 +1238,7 @@ a("enterModeBtn").textContent=x.sendOnEnter?T_("entSend"):T_("ctrlSend"),a("typi
 a("notifyToggleBtn").textContent=x.notify?T_("on"):T_("off"),fmSw("notifyToggleBtn",x.notify),a("safeLinkBtn").textContent=x.safeLink?T_("confirm"):T_("directOpen"),a("faceBlurBtn").textContent=x.faceBlur?T_("blurOn"):T_("off"),fmSw("faceBlurBtn",x.faceBlur),
 a("rightClickReplyBtn")&&(a("rightClickReplyBtn").textContent=x.rightClickReply?T_("on"):T_("off")),fmSw("rightClickReplyBtn",x.rightClickReply),a("clefGuardBtn")&&(a("clefGuardBtn").textContent=x.clefGuard?T_("on"):T_("off")),fmSw("clefGuardBtn",x.clefGuard),a("streamerModeBtn")&&(a("streamerModeBtn").textContent=x.streamerMode?T_("on"):T_("off")),fmSw("streamerModeBtn",x.streamerMode),a("hideRetractedBtn")&&(a("hideRetractedBtn").textContent=x.hideRetracted?T_("on"):T_("off")),fmSw("hideRetractedBtn",x.hideRetracted),a("errorDebugBtn")&&(a("errorDebugBtn").textContent=x.errorDebug?T_("on"):T_("off")),fmSw("errorDebugBtn",x.errorDebug),a("a11yMotionBtn")&&(a("a11yMotionBtn").textContent=x.reduceMotion?T_("on"):T_("off")),fmSw("a11yMotionBtn",x.reduceMotion),a("a11yContrastBtn")&&(a("a11yContrastBtn").textContent=x.a11yContrast?T_("on"):T_("off")),fmSw("a11yContrastBtn",x.a11yContrast),a("a11yBoldBtn")&&(a("a11yBoldBtn").textContent=x.a11yBold?T_("on"):T_("off")),fmSw("a11yBoldBtn",x.a11yBold),a("a11yUnderlineBtn")&&(a("a11yUnderlineBtn").textContent=x.a11yUnderline?T_("on"):T_("off")),fmSw("a11yUnderlineBtn",x.a11yUnderline),a("a11yBigTouchBtn")&&(a("a11yBigTouchBtn").textContent=x.a11yBigTouch?T_("on"):T_("off")),fmSw("a11yBigTouchBtn",x.a11yBigTouch),a("a11ySpacingBtn")&&(a("a11ySpacingBtn").textContent=x.a11ySpacing?T_("on"):T_("off")),fmSw("a11ySpacingBtn",x.a11ySpacing),a("a11yFocusBtn")&&(a("a11yFocusBtn").textContent=x.a11yFocus?T_("on"):T_("off")),fmSw("a11yFocusBtn",x.a11yFocus),a("a11yZoomSelect")&&(a("a11yZoomSelect").value=String(x.a11yZoom)),a("privacyStreamerBtn")&&(a("privacyStreamerBtn").textContent=x.streamerMode?T_("on"):T_("off")),fmSw("privacyStreamerBtn",x.streamerMode),a("privacyTypingBtn")&&(a("privacyTypingBtn").textContent=x.shareTyping?T_("show"):T_("hide")),fmSw("privacyTypingBtn",x.shareTyping),a("privacyAiHistoryBtn")&&(a("privacyAiHistoryBtn").textContent=x.aiHistoryOff?T_("aiHistBtnDontSave"):T_("aiHistBtnSave")),fmSw("privacyAiHistoryBtn",x.aiHistoryOff),a("privacyNotifyBtn")&&(a("privacyNotifyBtn").textContent=x.notifyHideBody?T_("notifyBodyHide"):T_("notifyBodyShow")),fmSw("privacyNotifyBtn",x.notifyHideBody),a("privacyStealthBtn")&&(a("privacyStealthBtn").textContent="stealth"===b?T_("stealthBtnOn"):T_("stealthBtnOff")),fmSw("privacyStealthBtn","stealth"===b),
 a("newDesignBtn")&&(a("newDesignBtn").textContent=x.newDesign?T_("on"):T_("off"),fmSw("newDesignBtn",x.newDesign)),a("guardNanoBtn")&&(a("guardNanoBtn").textContent=fmGuardNanoMode()?T_("on"):T_("off"),fmSw("guardNanoBtn",fmGuardNanoMode())),a("autoLockSelect")&&(a("autoLockSelect").value=String(x.autoLockMin||0)),
-document.querySelectorAll("#myPublicUserId, .message-meta").forEach((e=>e.classList.toggle("streamer-blur",!!x.streamerMode))),a("appVersionLabel").textContent=e+"（9.1.9.158）",fmSwitchA11y(),fmNewDesignApply(),applyLang()}function xt(e){const t=e||x.sound
+document.querySelectorAll("#myPublicUserId, .message-meta").forEach((e=>e.classList.toggle("streamer-blur",!!x.streamerMode))),a("appVersionLabel").textContent=e+"（9.1.9.159）",fmSwitchA11y(),fmNewDesignApply(),applyLang()}function xt(e){const t=e||x.sound
 ;if(fmSuppressNotifySound())return;if(fmAudioUnlocked&&"off"!==t&&!M.includes(q))try{const e=window.AudioContext||window.webkitAudioContext;if(!e)return;Oe||(Oe=new e),"suspended"===Oe.state&&Oe.resume()
 ;const n=Oe.createOscillator(),a=Oe.createGain(),o=Oe.currentTime;"bell"===t?(n.type="triangle",n.frequency.setValueAtTime(880,o),
 n.frequency.exponentialRampToValueAtTime(660,o+.18)):"chime"===t?(n.type="sine",n.frequency.setValueAtTime(523,o),n.frequency.setValueAtTime(659,o+.08)):"ping"===t?(n.type="sine",
@@ -4284,7 +4284,13 @@ function fmSpotifyHeight(embedUrl){
 }
 function fmSpotifyFrame(embedUrl,height){
   /* 9.1.9.154: Apple Music公式embedと同じ失敗表示にする。背面にエラー＋リンク＋
-     再読み込みを置き、読み込めない時だけ見せる。説明文には提供元名を出さない。 */
+     再読み込みを置き、読み込めない時だけ見せる。説明文には提供元名を出さない。
+     9.1.9.159: 時々エラーになる主因は、loading=lazyのiframeがまだ読み込みを
+     始めていない／遅い回線・多数同時読み込みで遅れているのに、表示接近から
+     6秒で背面エラーを出し14秒でiframeを外してしまう誤判定だった。対策として
+     (1)画面に近づくまでsrcを入れず、入れた時点から数える (2)音楽embedの
+     同時読み込みを3件までに絞る (3)1回だけ自動で読み直す (4)背面エラーは
+     自動再試行も失敗した時だけ出す (5)非表示タブ・オフライン中は判定を延ばす。 */
   const h=height>=120&&height<=500?height:fmSpotifyHeight(embedUrl);
   const outer=embMk("div","fm-music-frame");
   outer.style.cssText="position:relative;width:100%;height:"+h+"px";
@@ -4307,34 +4313,82 @@ function fmSpotifyFrame(embedUrl,height){
     row.append(link,retry);
     back.appendChild(row);
     const fr=document.createElement("iframe");
-    fr.src=embedUrl;
     fr.title=String(T_("openExt")||"").trim();
-    fr.loading="lazy";
+    fr.loading="eager";
     fr.allowFullscreen=true;
     fr.allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture";
     fr.sandbox="allow-forms allow-popups allow-popups-to-escape-sandbox allow-same-origin allow-scripts allow-storage-access-by-user-activation allow-top-navigation-by-user-activation";
     fr.style.cssText="position:absolute;inset:0;width:100%;height:100%;border:0;border-radius:12px;background:transparent;display:block;overflow:hidden";
     outer.append(back,fr);
-    let loaded=false,t1=0,t2=0,io=null;
-    const stop=()=>{if(t1)clearTimeout(t1);if(t2)clearTimeout(t2);t1=t2=0;if(io){io.disconnect();io=null}if(curStop===stop)curStop=null};
-    curStop=stop;
-    fr.addEventListener("load",()=>{loaded=true;stop();back.remove()});
+    const q=globalThis.__fmEmbedLoadQ||(globalThis.__fmEmbedLoadQ={active:0,wait:[]});
+    let loaded=false,started=false,attempt=0,timer=0,io=null,slot=false,queued=false,jobRef=null;
     const detached=()=>wasConnected&&!outer.isConnected;
-    const arm=()=>{
-      if(loaded||t1)return;
-      t1=setTimeout(()=>{if(detached()){stop();return}if(!loaded)back.style.visibility="visible"},6000);
-      t2=setTimeout(()=>{
-        if(detached()){stop();return}
-        if(loaded)return;
-        stop();
-        back.style.visibility="visible";
-        fr.remove();
-      },14000);
+    const pump=()=>{while(q.active<3&&q.wait.length){const job=q.wait.shift();if(job())q.active++}};
+    const release=()=>{if(slot){slot=false;q.active=Math.max(0,q.active-1);pump()}};
+    const stop=()=>{
+      if(timer)clearTimeout(timer);timer=0;
+      if(io){io.disconnect();io=null}
+      if(jobRef)q.wait=q.wait.filter(j=>j!==jobRef);
+      queued=false;jobRef=null;
+      release();
+      if(curStop===stop)curStop=null;
     };
-    if(typeof IntersectionObserver==="function"){
-      io=new IntersectionObserver(es=>{if(es.some(e=>e.isIntersecting)){wasConnected=outer.isConnected===true;arm();if(io){io.disconnect();io=null}}else if(detached())stop()},{rootMargin:"200px"});
-      io.observe(outer);
-    }else arm();
+    curStop=stop;
+    const arm=()=>{if(timer)clearTimeout(timer);timer=setTimeout(onTimeout,9000)};
+    const onTimeout=()=>{
+      timer=0;
+      if(loaded)return;
+      if(detached()){started=false;release();watch();return}
+      if((typeof document!=="undefined"&&document.hidden)||(typeof navigator!=="undefined"&&navigator.onLine===false)){
+        timer=setTimeout(onTimeout,5000);return;
+      }
+      if(attempt<1){attempt++;fr.src=embedUrl;arm();return}
+      release();
+      back.style.visibility="visible";
+      fr.remove();
+    };
+    fr.addEventListener("load",()=>{
+      if(!started)return; /* src未設定時のabout:blankを成功と数えない */
+      loaded=true;
+      if(timer)clearTimeout(timer);timer=0;
+      back.remove();
+      release();
+    });
+    fr.addEventListener("error",()=>{
+      if(!started||loaded)return;
+      if(timer)clearTimeout(timer);
+      timer=setTimeout(onTimeout,800);
+    });
+    const enqueue=()=>{
+      if(loaded||started||queued)return;
+      const job=()=>{
+        queued=false;jobRef=null;
+        if(loaded)return false;
+        if(detached()){watch();return false}
+        started=true;slot=true;
+        fr.src=embedUrl;
+        arm();
+        return true;
+      };
+      jobRef=job;
+      if(q.active<3){if(job())q.active++}
+      else{queued=true;q.wait.push(job)}
+    };
+    const watch=()=>{
+      if(loaded||started||queued)return;
+      if(typeof IntersectionObserver==="function"){
+        if(io)io.disconnect();
+        io=new IntersectionObserver(es=>{
+          if(es.some(e=>e.isIntersecting)){
+            wasConnected=outer.isConnected===true;
+            if(io){io.disconnect();io=null}
+            enqueue();
+          }else if(detached())stop();
+        },{rootMargin:"200px"});
+        io.observe(outer);
+      }else enqueue();
+    };
+    watch();
   };
   build();
   return outer;
@@ -4440,9 +4494,8 @@ function fmAmEmbedFrame(embedUrl,opt){
     row.appendChild(retry);
     back.appendChild(row);
     const fr=document.createElement("iframe");
-    fr.src=embedUrl;
     fr.title=(opt.title?String(opt.title)+" - ":"")+"Apple Music";
-    fr.loading="lazy";
+    fr.loading="eager";
     fr.allowFullscreen=true;
     fr.allow="autoplay *; encrypted-media *; fullscreen *; clipboard-write";
     fr.sandbox="allow-forms allow-popups allow-same-origin allow-scripts allow-storage-access-by-user-activation allow-top-navigation-by-user-activation";
@@ -4454,26 +4507,81 @@ function fmAmEmbedFrame(embedUrl,opt){
     outer.append(back,fr);
     fitMv();
     if(opt.aspect&&typeof requestAnimationFrame==="function")requestAnimationFrame(fitMv);
-    let loaded=false,t1=0,t2=0,io=null;
-    const stop=()=>{if(t1)clearTimeout(t1);if(t2)clearTimeout(t2);t1=t2=0;if(io){io.disconnect();io=null}if(curStop===stop)curStop=null};
-    curStop=stop;
-    fr.addEventListener("load",()=>{loaded=true;stop();back.remove()});
+    /* 9.1.9.159: 時々エラーになる主因は、loading=lazyのiframeがまだ読み込みを
+       始めていない／遅い回線・多数同時読み込みで遅れているのに、表示接近から
+       6秒で背面エラーを出し14秒でiframeを外してしまう誤判定だった。対策として
+       (1)画面に近づくまでsrcを入れず、入れた時点から数える (2)音楽embedの
+       同時読み込みを3件までに絞る (3)1回だけ自動で読み直す (4)背面エラーは
+       自動再試行も失敗した時だけ出す (5)非表示タブ・オフライン中は判定を延ばす。 */
+    const q=globalThis.__fmEmbedLoadQ||(globalThis.__fmEmbedLoadQ={active:0,wait:[]});
+    let loaded=false,started=false,attempt=0,timer=0,io=null,slot=false,queued=false,jobRef=null;
     const detached=()=>wasConnected&&!outer.isConnected;
-    const arm=()=>{
-      if(loaded||t1)return;
-      t1=setTimeout(()=>{if(detached()){stop();if(ro){ro.disconnect();ro=null}return}if(!loaded)back.style.visibility="visible"},6000);
-      t2=setTimeout(()=>{
-        if(detached()){stop();if(ro){ro.disconnect();ro=null}return}
-        if(loaded)return;
-        stop();
-        back.style.visibility="visible";
-        fr.remove();
-      },14000);
+    const pump=()=>{while(q.active<3&&q.wait.length){const job=q.wait.shift();if(job())q.active++}};
+    const release=()=>{if(slot){slot=false;q.active=Math.max(0,q.active-1);pump()}};
+    const stop=()=>{
+      if(timer)clearTimeout(timer);timer=0;
+      if(io){io.disconnect();io=null}
+      if(jobRef)q.wait=q.wait.filter(j=>j!==jobRef);
+      queued=false;jobRef=null;
+      release();
+      if(curStop===stop)curStop=null;
     };
-    if(typeof IntersectionObserver==="function"){
-      io=new IntersectionObserver(es=>{if(es.some(e=>e.isIntersecting)){wasConnected=outer.isConnected===true;arm();if(io){io.disconnect();io=null}}else if(detached()){stop();if(ro){ro.disconnect();ro=null}}},{rootMargin:"200px"});
-      io.observe(outer);
-    }else arm();
+    curStop=stop;
+    const arm=()=>{if(timer)clearTimeout(timer);timer=setTimeout(onTimeout,9000)};
+    const onTimeout=()=>{
+      timer=0;
+      if(loaded)return;
+      if(detached()){started=false;release();watch();return}
+      if((typeof document!=="undefined"&&document.hidden)||(typeof navigator!=="undefined"&&navigator.onLine===false)){
+        timer=setTimeout(onTimeout,5000);return;
+      }
+      if(attempt<1){attempt++;fr.src=embedUrl;arm();return}
+      release();
+      back.style.visibility="visible";
+      fr.remove();
+    };
+    fr.addEventListener("load",()=>{
+      if(!started)return; /* src未設定時のabout:blankを成功と数えない */
+      loaded=true;
+      if(timer)clearTimeout(timer);timer=0;
+      back.remove();
+      release();
+    });
+    fr.addEventListener("error",()=>{
+      if(!started||loaded)return;
+      if(timer)clearTimeout(timer);
+      timer=setTimeout(onTimeout,800);
+    });
+    const enqueue=()=>{
+      if(loaded||started||queued)return;
+      const job=()=>{
+        queued=false;jobRef=null;
+        if(loaded)return false;
+        if(detached()){watch();return false}
+        started=true;slot=true;
+        fr.src=embedUrl;
+        arm();
+        return true;
+      };
+      jobRef=job;
+      if(q.active<3){if(job())q.active++}
+      else{queued=true;q.wait.push(job)}
+    };
+    const watch=()=>{
+      if(loaded||started||queued)return;
+      if(typeof IntersectionObserver==="function"){
+        if(io)io.disconnect();
+        io=new IntersectionObserver(es=>{
+          if(es.some(e=>e.isIntersecting)){
+            wasConnected=outer.isConnected===true;
+            if(io){io.disconnect();io=null}
+            enqueue();
+          }else if(detached()){stop();if(ro){ro.disconnect();ro=null}}
+        },{rootMargin:"200px"});
+        io.observe(outer);
+      }else enqueue();
+    };
+    watch();
   };
   build();
   return outer;

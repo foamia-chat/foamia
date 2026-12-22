@@ -10,7 +10,7 @@
 <link rel="icon" href="/foamia-favicon.ico" sizes="48x48">
 <style>
 :root{
-  --surface:#f0f4f9; --surface-low:#f8fafd; --card:#ffffff;
+  --surface:#f0f4f9; --surface-low:#f8fafd; --card:#ffffff; --card-2:#f8fafd;
   --on-surface:#1f1f1f; --on-variant:#444746; --outline:#c4c7c5; --outline-soft:#e1e5ea;
   --primary:#0b57d0; --primary-container:#d3e3fd; --on-primary-container:#041e49;
   --secondary-container:#c2e7ff; --on-secondary-container:#001d35;
@@ -18,8 +18,20 @@
   --error:#b3261e; --error-container:#f9dedc; --on-error-container:#410e0b;
   --green:#146c2e; --green-container:#c4eed0; --on-green-container:#072711;
   --amber:#7a5901; --amber-container:#feefc3; --on-amber-container:#261900;
+  --hover:rgba(68,71,70,.09); --scrim:rgba(31,31,31,.45);
   --shadow:0 1px 2px rgba(60,64,67,.18),0 2px 6px 2px rgba(60,64,67,.12);
-  --shadow-lg:0 4px 8px 3px rgba(60,64,67,.12),0 1px 3px rgba(60,64,67,.24);
+  --shadow-lg:0 4px 8px 3px rgba(60,64,67,.14),0 1px 3px rgba(60,64,67,.28);
+}
+html[data-theme="dark"]{
+  --surface:#131314; --surface-low:#1e1f20; --card:#1e1f20; --card-2:#282a2c;
+  --on-surface:#e3e3e3; --on-variant:#c4c7c5; --outline:#8e918f; --outline-soft:#333537;
+  --primary:#a8c7fa; --primary-container:#0842a0; --on-primary-container:#d3e3fd;
+  --secondary-container:#004a77; --on-secondary-container:#c2e7ff;
+  --tertiary-container:#4a4458; --on-tertiary-container:#e9defc;
+  --error:#f2b8b5; --error-container:#8c1d18; --on-error-container:#f9dedc;
+  --green:#6dd58c; --green-container:#0f5223; --on-green-container:#c4eed0;
+  --amber:#fdd663; --amber-container:#594300; --on-amber-container:#feefc3;
+  --hover:rgba(227,227,227,.1); --scrim:rgba(0,0,0,.6);
 }
 *{box-sizing:border-box}
 html{scroll-behavior:smooth}
@@ -27,165 +39,258 @@ body{margin:0;background:var(--surface);color:var(--on-surface);
   font-family:"Google Sans","Google Sans Text",Roboto,"Noto Sans JP","Hiragino Sans",-apple-system,sans-serif;
   -webkit-font-smoothing:antialiased}
 button{font:inherit;cursor:pointer;border:0;background:none;color:inherit}
-button:focus-visible,a:focus-visible,[tabindex]:focus-visible{outline:3px solid var(--primary-container);outline-offset:2px}
+button:focus-visible,a:focus-visible,[tabindex]:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--primary-container);outline-offset:2px}
 svg{display:block;flex:none}
+input,select,textarea{font:inherit;color:var(--on-surface)}
 
-/* ---------- Top app bar (recent Google style) ---------- */
-.topbar{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:16px;
-  padding:10px 20px;background:var(--surface)}
+/* ---------- Top app bar ---------- */
+.topbar{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:16px;padding:10px 20px;background:var(--surface)}
 .logo{display:flex;align-items:center;gap:12px;min-width:0}
-.logo-mark{width:40px;height:40px;border-radius:50%;background:var(--primary-container);
-  color:var(--on-primary-container);display:grid;place-items:center}
+.logo-mark{width:40px;height:40px;border-radius:50%;background:var(--primary-container);color:var(--on-primary-container);display:grid;place-items:center}
 .logo h1{font-size:20px;font-weight:500;margin:0;letter-spacing:.1px;white-space:nowrap}
 .logo h1 span{color:var(--on-variant);font-weight:400}
-.searchbar{flex:1;max-width:640px;margin:0 auto;display:flex;align-items:center;gap:12px;
-  background:var(--surface-low);border-radius:999px;padding:0 20px;height:48px;color:var(--on-variant);
-  box-shadow:0 1px 1px rgba(60,64,67,.12)}
-.searchbar input{flex:1;border:0;background:none;font:inherit;font-size:15px;color:var(--on-surface);outline:none;min-width:0}
+.searchbar{flex:1;max-width:640px;margin:0 auto;display:flex;align-items:center;gap:12px;background:var(--surface-low);border-radius:999px;padding:0 20px;height:48px;color:var(--on-variant);box-shadow:0 1px 1px rgba(60,64,67,.12)}
+.searchbar input{flex:1;border:0;background:none;font-size:15px;outline:none;min-width:0}
+.searchbar kbd{border:1px solid var(--outline);border-bottom-width:2px;border-radius:6px;padding:1px 7px;font-size:12px;color:var(--on-variant);font-family:inherit}
 .top-actions{display:flex;align-items:center;gap:8px;margin-left:auto}
-.icon-btn{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;color:var(--on-variant)}
-.icon-btn:hover{background:rgba(68,71,70,.09)}
-.avatar{width:36px;height:36px;border-radius:50%;background:var(--primary);color:#fff;
-  display:grid;place-items:center;font-size:15px;font-weight:500}
+.icon-btn{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;color:var(--on-variant);position:relative}
+.icon-btn:hover{background:var(--hover)}
+.icon-btn .dot{position:absolute;top:7px;right:8px;width:9px;height:9px;border-radius:50%;background:var(--error);border:2px solid var(--surface)}
+.avatar{width:36px;height:36px;border-radius:50%;background:#0b57d0;color:#fff;display:grid;place-items:center;font-size:15px;font-weight:500}
 
-/* ---------- Layout: nav rail + content ---------- */
+/* ---------- Layout ---------- */
 .layout{display:flex;gap:8px;max-width:1440px;margin:0 auto;padding:0 16px 48px}
-.rail{width:88px;flex:none;display:flex;flex-direction:column;align-items:center;gap:6px;padding-top:8px}
-.rail a{display:flex;flex-direction:column;align-items:center;gap:5px;width:76px;padding:4px 0 6px;
-  color:var(--on-variant);text-decoration:none;font-size:12px;font-weight:500;border-radius:16px}
-.rail a .pill{width:56px;height:32px;border-radius:999px;display:grid;place-items:center;transition:background .18s}
-.rail a:hover .pill{background:rgba(68,71,70,.09)}
+.rail{width:88px;flex:none;display:flex;flex-direction:column;align-items:center;gap:6px;padding-top:8px;position:sticky;top:76px;align-self:flex-start}
+.rail a{display:flex;flex-direction:column;align-items:center;gap:5px;width:76px;padding:4px 0 6px;color:var(--on-variant);text-decoration:none;font-size:12px;font-weight:500;border-radius:16px}
+.rail a .pill{width:56px;height:32px;border-radius:999px;display:grid;place-items:center;transition:background .18s;position:relative}
+.rail a:hover .pill{background:var(--hover)}
 .rail a.active{color:var(--on-surface)}
 .rail a.active .pill{background:var(--secondary-container);color:var(--on-secondary-container)}
+.rail .count{position:absolute;top:-4px;right:2px;background:var(--error);color:#fff;font-size:10.5px;font-weight:700;border-radius:999px;padding:1px 6px}
 main{flex:1;min-width:0;display:flex;flex-direction:column;gap:20px;padding-top:8px}
 .card{background:var(--card);border-radius:28px;padding:28px}
 .card h2{margin:0 0 6px;font-size:22px;font-weight:500}
 .card .sub{margin:0;color:var(--on-variant);font-size:14px;line-height:1.65}
-.demo-note{display:flex;gap:12px;align-items:flex-start;background:var(--amber-container);
-  color:var(--on-amber-container);border-radius:24px;padding:16px 20px;font-size:14px;line-height:1.65}
+.card-head{display:flex;align-items:flex-start;gap:16px;flex-wrap:wrap}
+.card-head .grow{flex:1;min-width:220px}
+.demo-note{display:flex;gap:12px;align-items:flex-start;background:var(--amber-container);color:var(--on-amber-container);border-radius:24px;padding:16px 20px;font-size:14px;line-height:1.65}
 .demo-note b{font-weight:600}
 
-/* ---------- Tier switcher: segmented buttons ---------- */
-.segmented{display:inline-flex;flex-wrap:wrap;background:var(--surface-low);
-  border:1px solid var(--outline);border-radius:999px;padding:0;overflow:hidden;margin-top:20px}
-.segmented button{padding:10px 20px;font-size:14px;font-weight:500;color:var(--on-variant);
-  display:flex;align-items:center;gap:8px;border-right:1px solid var(--outline);transition:background .15s}
+/* ---------- Dashboard stat cards ---------- */
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(158px,1fr));gap:14px;margin-top:22px}
+.stat{background:var(--surface-low);border-radius:24px;padding:18px 20px;display:flex;flex-direction:column;gap:4px}
+.stat .ic{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;margin-bottom:6px}
+.stat .num{font-size:30px;font-weight:500;line-height:1.1}
+.stat .lbl{font-size:13px;color:var(--on-variant);font-weight:500}
+.stat .delta{font-size:12px;color:var(--on-variant)}
+.stat .delta b{color:var(--green);font-weight:600}
+.stat .delta b.bad{color:var(--error)}
+.ic.blue{background:var(--primary-container);color:var(--on-primary-container)}
+.ic.red{background:var(--error-container);color:var(--on-error-container)}
+.ic.green{background:var(--green-container);color:var(--on-green-container)}
+.ic.amber{background:var(--amber-container);color:var(--on-amber-container)}
+.ic.purple{background:var(--tertiary-container);color:var(--on-tertiary-container)}
+.ic.sky{background:var(--secondary-container);color:var(--on-secondary-container)}
+
+/* ---------- Tier switcher ---------- */
+.segmented{display:inline-flex;flex-wrap:wrap;background:var(--surface-low);border:1px solid var(--outline);border-radius:999px;overflow:hidden;margin-top:20px}
+.segmented button{padding:10px 20px;font-size:14px;font-weight:500;color:var(--on-variant);display:flex;align-items:center;gap:8px;border-right:1px solid var(--outline);transition:background .15s}
 .segmented button:last-child{border-right:0}
-.segmented button:hover{background:rgba(68,71,70,.07)}
+.segmented button:hover{background:var(--hover)}
 .segmented button[aria-pressed="true"]{background:var(--secondary-container);color:var(--on-secondary-container)}
 .segmented .check{display:none}
 .segmented button[aria-pressed="true"] .check{display:block}
-.current-tier{display:flex;flex-wrap:wrap;align-items:center;gap:14px;margin-top:22px;
-  background:var(--surface-low);border-radius:24px;padding:18px 22px}
+.current-tier{display:flex;flex-wrap:wrap;align-items:center;gap:14px;margin-top:22px;background:var(--surface-low);border-radius:24px;padding:18px 22px}
 .current-tier .who{font-size:15px}
 .current-tier .who b{font-weight:600}
 .current-tier .desc{color:var(--on-variant);font-size:13.5px;line-height:1.6;flex:1;min-width:220px}
 
-/* ---------- Tier badges ---------- */
-.badge{display:inline-flex;align-items:center;gap:5px;border-radius:999px;
-  padding:3px 11px 3px 8px;font-size:12px;font-weight:600;letter-spacing:.2px;vertical-align:middle;white-space:nowrap}
+/* ---------- Badges & chips ---------- */
+.badge{display:inline-flex;align-items:center;gap:5px;border-radius:999px;padding:3px 11px 3px 8px;font-size:12px;font-weight:600;letter-spacing:.2px;vertical-align:middle;white-space:nowrap}
 .badge svg{width:14px;height:14px}
 .badge.t1{background:var(--green-container);color:var(--on-green-container)}
 .badge.t2{background:var(--primary-container);color:var(--on-primary-container)}
 .badge.t3{background:var(--tertiary-container);color:var(--on-tertiary-container)}
-.badge.t810{background:linear-gradient(100deg,#f9dedc,#feefc3);color:#5f2120}
-.badge.none{background:#e9eef6;color:var(--on-variant)}
+.badge.t810{background:linear-gradient(100deg,var(--error-container),var(--amber-container));color:var(--on-error-container)}
+.badge.none{background:var(--surface);color:var(--on-variant)}
 .badge.big{font-size:14px;padding:6px 16px 6px 12px}
 .badge.big svg{width:17px;height:17px}
+.badge.icon-only{padding:3px}
+.verified{color:var(--primary);display:inline-grid;place-items:center;vertical-align:middle}
+.chip{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--outline);border-radius:8px;padding:4px 10px;font-size:12.5px;font-weight:500;color:var(--on-variant);width:fit-content;background:transparent}
+.chip.warn{border-color:#e8c468;background:#fef7e0;color:#7a5901}
+.chip.danger{border-color:#f2b8b5;background:#fce8e6;color:#a50e0e}
+html[data-theme="dark"] .chip.warn{background:#594300;color:#feefc3;border-color:#7a5901}
+html[data-theme="dark"] .chip.danger{background:#8c1d18;color:#f9dedc;border-color:#a50e0e}
+.chip.sev-high{background:var(--error);border-color:var(--error);color:#fff}
+.chip.sev-mid{background:var(--amber-container);border-color:transparent;color:var(--on-amber-container)}
+.chip.sev-low{background:var(--surface);border-color:transparent}
+.chip.st-open{background:var(--primary-container);border-color:transparent;color:var(--on-primary-container)}
+.chip.st-esc{background:var(--tertiary-container);border-color:transparent;color:var(--on-tertiary-container)}
+.chip.st-done{background:var(--green-container);border-color:transparent;color:var(--on-green-container)}
+.chip.st-check{background:var(--secondary-container);border-color:transparent;color:var(--on-secondary-container)}
+
+/* ---------- Filter toolbar ---------- */
+.toolbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:20px}
+.filter-chips{display:flex;flex-wrap:wrap;gap:8px;flex:1;min-width:240px}
+.fchip{border:1px solid var(--outline);border-radius:8px;padding:7px 14px;font-size:13.5px;font-weight:500;color:var(--on-variant);display:inline-flex;gap:7px;align-items:center;transition:background .15s}
+.fchip:hover{background:var(--hover)}
+.fchip[aria-pressed="true"]{background:var(--secondary-container);border-color:transparent;color:var(--on-secondary-container)}
+.fchip .n{font-size:11.5px;font-weight:700;background:var(--surface);border-radius:999px;padding:0 7px;line-height:1.7}
+.fchip[aria-pressed="true"] .n{background:rgba(255,255,255,.55)}
+html[data-theme="dark"] .fchip[aria-pressed="true"] .n{background:rgba(0,0,0,.3)}
+.select-wrap{display:flex;align-items:center;gap:8px;font-size:13.5px;color:var(--on-variant)}
+.select-wrap select{background:var(--surface-low);border:1px solid var(--outline);border-radius:999px;padding:8px 14px;font-size:13.5px;font-weight:500;cursor:pointer}
+.mini-search{display:flex;align-items:center;gap:8px;background:var(--surface-low);border-radius:999px;padding:0 16px;height:40px;color:var(--on-variant)}
+.mini-search input{border:0;background:none;outline:none;font-size:14px;width:150px;min-width:0}
+.result-count{font-size:13px;color:var(--on-variant);margin-top:14px}
+.empty{border:1.5px dashed var(--outline);border-radius:24px;padding:36px 24px;text-align:center;color:var(--on-variant);font-size:14px;line-height:1.7;margin-top:16px}
 
 /* ---------- Permission matrix ---------- */
 .matrix-wrap{overflow-x:auto;margin-top:18px}
-table.matrix{border-collapse:separate;border-spacing:0;width:100%;min-width:640px;font-size:14px}
-.matrix th,.matrix td{padding:13px 16px;text-align:left;border-bottom:1px solid var(--outline-soft)}
+table.matrix{border-collapse:separate;border-spacing:0;width:100%;min-width:680px;font-size:14px}
+.matrix th,.matrix td{padding:12px 16px;text-align:left;border-bottom:1px solid var(--outline-soft)}
 .matrix thead th{font-weight:600;color:var(--on-variant);font-size:13px}
 .matrix tbody tr:last-child td{border-bottom:0}
 .matrix td.c,.matrix th.c{text-align:center;width:104px}
 .matrix tr.hl td{background:var(--surface-low)}
+.matrix tr.group td{background:var(--surface);font-weight:600;font-size:12.5px;color:var(--on-variant);letter-spacing:.4px;padding:9px 16px}
 .matrix .yes{color:var(--green);display:inline-grid;place-items:center}
 .matrix .no{color:var(--outline);display:inline-grid;place-items:center}
 .matrix .op{font-weight:500}
 .matrix .op small{display:block;color:var(--on-variant);font-weight:400;font-size:12.5px;margin-top:2px}
 
 /* ---------- Report queue ---------- */
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:16px;margin-top:20px}
-.report{background:var(--surface-low);border-radius:24px;padding:20px;display:flex;flex-direction:column;gap:12px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:16px;margin-top:16px}
+.report{background:var(--surface-low);border-radius:24px;padding:20px;display:flex;flex-direction:column;gap:11px;text-align:left;width:100%;transition:box-shadow .18s,transform .18s}
+.report:hover{box-shadow:var(--shadow)}
 .report .head{display:flex;align-items:center;gap:10px}
-.report .head .ava{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;
-  font-weight:600;font-size:15px;color:#fff;flex:none}
-.report .name{font-weight:600;font-size:14.5px}
+.report .ava,.msg .ava,.person .ava{border-radius:50%;display:grid;place-items:center;font-weight:600;color:#fff;flex:none}
+.report .ava{width:38px;height:38px;font-size:15px}
+.report .name{font-weight:600;font-size:14.5px;display:flex;align-items:center;gap:7px;flex-wrap:wrap}
 .report .meta{color:var(--on-variant);font-size:12.5px}
-.chip{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--outline);
-  border-radius:8px;padding:4px 10px;font-size:12.5px;font-weight:500;color:var(--on-variant);width:fit-content}
-.chip.warn{border-color:#e8c468;background:#fef7e0;color:#7a5901}
-.chip.danger{border-color:#f2b8b5;background:#fce8e6;color:#a50e0e}
-.report .body{font-size:14px;line-height:1.65;background:#fff;border-radius:16px;padding:14px 16px}
+.report .chips{display:flex;flex-wrap:wrap;gap:6px}
+.report .body{font-size:14px;line-height:1.65;background:var(--card);border-radius:16px;padding:14px 16px}
 .report .reason{font-size:13px;color:var(--on-variant);line-height:1.6}
-.actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:auto}
-.btn{display:inline-flex;align-items:center;gap:7px;border-radius:999px;padding:9px 18px;
-  font-size:13.5px;font-weight:600;transition:background .15s,box-shadow .15s}
+.report .foot{display:flex;align-items:center;gap:8px;margin-top:auto;padding-top:2px}
+.report .foot .spacer{flex:1}
+.assignee{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;color:var(--on-variant)}
+.assignee .mini{width:22px;height:22px;border-radius:50%;display:grid;place-items:center;color:#fff;font-size:11px;font-weight:700}
+
+/* ---------- Buttons ---------- */
+.actions{display:flex;flex-wrap:wrap;gap:8px}
+.btn{display:inline-flex;align-items:center;gap:7px;border-radius:999px;padding:9px 18px;font-size:13.5px;font-weight:600;transition:background .15s,box-shadow .15s}
 .btn svg{width:16px;height:16px}
-.btn.filled{background:var(--primary);color:#fff}
+.btn.filled{background:#0b57d0;color:#fff}
+html[data-theme="dark"] .btn.filled{background:var(--primary-container);color:var(--on-primary-container)}
 .btn.filled:hover{box-shadow:var(--shadow)}
 .btn.tonal{background:var(--secondary-container);color:var(--on-secondary-container)}
 .btn.tonal:hover{box-shadow:var(--shadow)}
 .btn.outline{border:1px solid var(--outline);color:var(--primary)}
-.btn.outline:hover{background:rgba(11,87,208,.06)}
+.btn.outline:hover{background:var(--hover)}
 .btn.danger-tonal{background:var(--error-container);color:var(--on-error-container)}
-.btn[disabled]{background:#e9eef6;color:#9aa0a6;cursor:not-allowed;box-shadow:none;border-color:transparent}
+.btn.text{color:var(--primary);padding:9px 12px}
+.btn.text:hover{background:var(--hover)}
+.btn[disabled]{background:var(--surface);color:var(--outline);cursor:not-allowed;box-shadow:none;border-color:transparent}
 .lock-note{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--on-variant)}
 .lock-note svg{width:14px;height:14px}
 
 /* ---------- Chat preview ---------- */
-.chat{background:var(--surface-low);border-radius:24px;padding:22px;margin-top:20px;
-  display:flex;flex-direction:column;gap:18px}
+.chat{background:var(--surface-low);border-radius:24px;padding:22px;margin-top:20px;display:flex;flex-direction:column;gap:18px}
 .msg{display:flex;gap:12px}
-.msg .ava{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;
-  font-weight:600;font-size:15px;color:#fff;flex:none}
+.msg .ava{width:38px;height:38px;font-size:15px}
 .msg .line{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
 .msg .name{font-weight:600;font-size:14.5px}
 .msg .time{color:var(--on-variant);font-size:12px}
 .msg .text{font-size:14.5px;line-height:1.65;margin-top:3px}
-.msg.system .text{color:var(--on-variant);font-size:13.5px}
+.msg .text.deleted{color:var(--on-variant);font-style:italic}
+.msg.mod .bubble{background:var(--card);border-radius:4px 18px 18px 18px;padding:10px 16px 12px;box-shadow:0 1px 1px rgba(60,64,67,.1)}
+.pattern-note{font-size:13px;color:var(--on-variant);margin-top:14px;line-height:1.7}
+.tooltip-wrap{position:relative;display:inline-flex}
+.tooltip-wrap .tip{position:absolute;bottom:calc(100% + 8px);left:50%;transform:translateX(-50%) translateY(4px);background:#303030;color:#e8eaed;font-size:12px;font-weight:500;border-radius:8px;padding:6px 11px;white-space:nowrap;opacity:0;pointer-events:none;transition:opacity .15s,transform .15s;z-index:5}
+.tooltip-wrap:hover .tip,.tooltip-wrap:focus-within .tip{opacity:1;transform:translateX(-50%) translateY(0)}
 
 /* ---------- Roster ---------- */
 .roster{display:flex;flex-direction:column;margin-top:8px}
 .person{display:flex;align-items:center;gap:14px;padding:16px 4px;border-bottom:1px solid var(--outline-soft);flex-wrap:wrap}
 .person:last-child{border-bottom:0}
-.person .ava{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;
-  font-weight:600;color:#fff;flex:none}
-.person .info{flex:1;min-width:160px}
+.person .ava{width:42px;height:42px;position:relative}
+.person .ava .presence{position:absolute;right:-1px;bottom:-1px;width:12px;height:12px;border-radius:50%;border:2.5px solid var(--card);background:#9aa0a6}
+.person .ava .presence.on{background:#188038}
+.person .info{flex:1;min-width:180px}
 .person .name{font-weight:600;font-size:15px;display:flex;align-items:center;gap:9px;flex-wrap:wrap}
-.person .meta{color:var(--on-variant);font-size:12.5px;margin-top:2px}
+.person .meta{color:var(--on-variant);font-size:12.5px;margin-top:3px;line-height:1.6}
 .tier-select{display:flex;gap:6px;flex-wrap:wrap}
-.tier-select button{border:1px solid var(--outline);border-radius:999px;padding:7px 14px;
-  font-size:13px;font-weight:600;color:var(--on-variant)}
-.tier-select button:hover{background:rgba(68,71,70,.07)}
-.tier-select button[aria-pressed="true"]{background:var(--primary);border-color:var(--primary);color:#fff}
+.tier-select button{border:1px solid var(--outline);border-radius:999px;padding:7px 14px;font-size:13px;font-weight:600;color:var(--on-variant)}
+.tier-select button:hover{background:var(--hover)}
+.tier-select button[aria-pressed="true"]{background:#0b57d0;border-color:#0b57d0;color:#fff}
+html[data-theme="dark"] .tier-select button[aria-pressed="true"]{background:var(--primary-container);border-color:transparent;color:var(--on-primary-container)}
 .tier-select button[disabled]{opacity:.45;cursor:not-allowed}
 
 /* ---------- Audit log ---------- */
 .log{display:flex;flex-direction:column;margin-top:8px}
 .log-row{display:flex;gap:14px;padding:14px 4px;border-bottom:1px solid var(--outline-soft);align-items:flex-start}
 .log-row:last-child{border-bottom:0}
-.log-row .dot{width:36px;height:36px;border-radius:50%;background:var(--surface-low);
-  display:grid;place-items:center;color:var(--on-variant);flex:none}
+.log-row .dot{width:36px;height:36px;border-radius:50%;background:var(--surface-low);display:grid;place-items:center;color:var(--on-variant);flex:none}
+.log-row .dot.red{background:var(--error-container);color:var(--on-error-container)}
+.log-row .dot.green{background:var(--green-container);color:var(--on-green-container)}
+.log-row .dot.purple{background:var(--tertiary-container);color:var(--on-tertiary-container)}
+.log-row .dot.blue{background:var(--primary-container);color:var(--on-primary-container)}
 .log-row .what{font-size:14px;line-height:1.6}
 .log-row .when{color:var(--on-variant);font-size:12.5px;margin-top:1px}
+.log-row .tag{margin-left:auto;flex:none}
+
+/* ---------- Detail sheet & dialog ---------- */
+.scrim{position:fixed;inset:0;background:var(--scrim);z-index:40;opacity:0;pointer-events:none;transition:opacity .22s}
+.scrim.show{opacity:1;pointer-events:auto}
+.sheet{position:fixed;top:0;right:0;bottom:0;width:min(520px,100vw);background:var(--card);z-index:41;
+  border-radius:28px 0 0 28px;box-shadow:var(--shadow-lg);transform:translateX(105%);transition:transform .3s cubic-bezier(.2,0,0,1);
+  display:flex;flex-direction:column;overflow:hidden}
+.sheet.show{transform:translateX(0)}
+.sheet-head{display:flex;align-items:center;gap:12px;padding:20px 24px 14px}
+.sheet-head h3{margin:0;font-size:19px;font-weight:500;flex:1}
+.sheet-body{overflow-y:auto;padding:0 24px 24px;display:flex;flex-direction:column;gap:20px}
+.sheet-body h4{margin:0 0 10px;font-size:13px;font-weight:600;color:var(--on-variant);letter-spacing:.4px}
+.detail-target{display:flex;align-items:center;gap:12px;background:var(--surface-low);border-radius:20px;padding:16px}
+.detail-target .ava{width:46px;height:46px;border-radius:50%;display:grid;place-items:center;font-weight:600;color:#fff;font-size:17px;flex:none}
+.context{display:flex;flex-direction:column;gap:10px}
+.context .ctx{background:var(--surface-low);border-radius:16px;padding:12px 16px;font-size:14px;line-height:1.65}
+.context .ctx.target-post{background:var(--error-container);color:var(--on-error-container)}
+.context .ctx .who{font-weight:600;font-size:12.5px;margin-bottom:3px}
+.context .ctx .who span{font-weight:400;color:var(--on-variant);margin-left:8px}
+.kv{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.kv .cell{background:var(--surface-low);border-radius:16px;padding:13px 14px;text-align:center}
+.kv .v{font-size:20px;font-weight:500}
+.kv .k{font-size:11.5px;color:var(--on-variant);margin-top:2px}
+.timeline{display:flex;flex-direction:column}
+.timeline .ev{display:flex;gap:12px;padding:9px 0;border-bottom:1px solid var(--outline-soft);font-size:13.5px;line-height:1.6}
+.timeline .ev:last-child{border-bottom:0}
+.timeline .ev time{color:var(--on-variant);font-size:12px;flex:none;width:86px;padding-top:2px}
+.note-area{width:100%;background:var(--surface-low);border:1px solid var(--outline-soft);border-radius:16px;padding:13px 16px;font-size:14px;line-height:1.6;resize:vertical;min-height:72px}
+.sheet-actions{display:flex;flex-wrap:wrap;gap:8px}
+.dialog{position:fixed;inset:0;z-index:42;display:none;place-items:center;padding:20px}
+.dialog.show{display:grid}
+.dialog .box{background:var(--card);border-radius:28px;padding:28px;width:min(440px,100%);box-shadow:var(--shadow-lg)}
+.dialog h3{margin:0 0 12px;font-size:20px;font-weight:500}
+.dialog p{margin:0;color:var(--on-variant);font-size:14.5px;line-height:1.7}
+.dialog .row{display:flex;justify-content:flex-end;gap:8px;margin-top:24px}
 
 /* ---------- Snackbar ---------- */
-.snackbar{position:fixed;left:50%;bottom:28px;transform:translate(-50%,90px);z-index:50;
-  background:#303030;color:#e8eaed;border-radius:14px;padding:14px 20px;font-size:14px;
-  box-shadow:var(--shadow-lg);transition:transform .28s cubic-bezier(.2,0,0,1);max-width:min(92vw,560px)}
+.snackbar{position:fixed;left:50%;bottom:28px;transform:translate(-50%,90px);z-index:50;background:#303030;color:#e8eaed;border-radius:14px;padding:13px 14px 13px 20px;font-size:14px;box-shadow:var(--shadow-lg);transition:transform .28s cubic-bezier(.2,0,0,1);max-width:min(92vw,600px);display:flex;align-items:center;gap:14px}
 .snackbar.show{transform:translate(-50%,0)}
+.snackbar button{color:#a8c7fa;font-weight:600;padding:5px 10px;border-radius:8px}
+.snackbar button:hover{background:rgba(168,199,250,.14)}
 footer{color:var(--on-variant);font-size:12.5px;text-align:center;padding:8px 16px 0;line-height:1.7}
 
+@media (max-width:900px){.rail{display:none}}
 @media (max-width:760px){
-  .rail{display:none}
   .searchbar{display:none}
   .layout{padding:0 12px 40px}
   .card{padding:22px 18px;border-radius:24px}
   .segmented{display:flex;width:100%}
-  .segmented button{flex:1;justify-content:center;padding:10px 6px}
+  .segmented button{flex:1;justify-content:center;padding:10px 4px;font-size:13px}
+  .sheet{border-radius:0}
+  .kv{grid-template-columns:repeat(3,1fr)}
 }
 @media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
 </style>
@@ -201,9 +306,15 @@ footer{color:var(--on-variant);font-size:12.5px;text-align:center;padding:8px 16
   </div>
   <label class="searchbar">
     <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M15.5 14h-.79l-.28-.27a6.5 6.5 0 1 0-.7.7l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0A4.5 4.5 0 1 1 14 9.5 4.5 4.5 0 0 1 9.5 14z"/></svg>
-    <input type="search" placeholder="通報・ユーザー・操作ログを検索（デモ）" aria-label="検索（デモ）">
+    <input type="search" id="globalSearch" placeholder="通報・ユーザー・操作ログを検索（デモ）" aria-label="検索（デモ）">
+    <kbd aria-hidden="true">/</kbd>
   </label>
   <div class="top-actions">
+    <button class="icon-btn" type="button" id="themeBtn" aria-label="ダークモード切り替え（デモ）"></button>
+    <button class="icon-btn" type="button" aria-label="通知（デモ）" data-demo="未対応の通報がダッシュボードに表示されています（デモ）">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M12 22a2.5 2.5 0 0 0 2.5-2.5h-5A2.5 2.5 0 0 0 12 22zm7-6v-5c0-3.07-1.63-5.64-4.5-6.32V4a2.5 2.5 0 0 0-5 0v.68C6.64 5.36 5 7.92 5 11v5l-2 2v1h18v-1l-2-2z"/></svg>
+      <span class="dot" id="bellDot"></span>
+    </button>
     <button class="icon-btn" type="button" aria-label="ヘルプ（デモ）" data-demo="ヘルプはデモでは開きません">
       <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 1 0 10 10A10 10 0 0 0 12 2zm1 17h-2v-2h2zm2.07-7.75-.9.92A3.99 3.99 0 0 0 13 15h-2v-.5a3.5 3.5 0 0 1 1.17-2.83l1.24-1.26A1.996 1.996 0 1 0 10 9H8a4 4 0 1 1 8 0 3.21 3.21 0 0 1-.93 2.25z"/></svg>
     </button>
@@ -214,30 +325,38 @@ footer{color:var(--on-variant);font-size:12.5px;text-align:center;padding:8px 16
 <div class="layout">
   <nav class="rail" aria-label="モデレーター">
     <a href="#overview" class="active"><span class="pill"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M3 13h8V3H3v10zm0 8h8v-6H3v6zm10 0h8V11h-8v10zm0-18v6h8V3h-8z"/></svg></span>概要</a>
-    <a href="#reports"><span class="pill"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M14.4 6 14 4H5v17h2v-7h5.6l.4 2h7V6h-5.6z"/></svg></span>通報</a>
+    <a href="#reports"><span class="pill"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M14.4 6 14 4H5v17h2v-7h5.6l.4 2h7V6h-5.6z"/></svg><span class="count" id="railCount"></span></span>通報</a>
     <a href="#chat"><span class="pill"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M20 2H4a2 2 0 0 0-2 2v18l4-4h14a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2z"/></svg></span>表示</a>
-    <a href="#roster"><span class="pill"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M16 11a4 4 0 1 0-4-4 4 4 0 0 0 4 4zm-8 0a4 4 0 1 0-1.34-7.76A6 6 0 0 1 8 7a6 6 0 0 1-1.34 3.76A4 4 0 0 0 8 11zm8 2c-2.67 0-8 1.34-8 4v3h16v-3c0-2.66-5.33-4-8-4zm-10.36.41C4.41 13.78 0 15.06 0 17v3h6v-3a5.2 5.2 0 0 1 1.64-3.59z" transform="translate(0 0)"/></svg></span>メンバー</a>
+    <a href="#roster"><span class="pill"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M16 11a4 4 0 1 0-4-4 4 4 0 0 0 4 4zm-8 0a4 4 0 1 0-1.34-7.76A6 6 0 0 1 8 7a6 6 0 0 1-1.34 3.76A4 4 0 0 0 8 11zm8 2c-2.67 0-8 1.34-8 4v3h16v-3c0-2.66-5.33-4-8-4zm-10.36.41C4.41 13.78 0 15.06 0 17v3h6v-3a5.2 5.2 0 0 1 1.64-3.59z"/></svg></span>メンバー</a>
     <a href="#log"><span class="pill"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M13 3a9 9 0 1 0 9 9h-2a7 7 0 1 1-7-7v3l5-4-5-4v3zm-1 5v5l4.28 2.54.72-1.21-3.5-2.08V8H12z"/></svg></span>ログ</a>
   </nav>
 
   <main>
     <div class="demo-note" role="note">
       <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2 1 21h22L12 2zm1 14h-2v2h2v-2zm0-6h-2v5h2v-5z"/></svg>
-      <div><b>UIデモです。</b>本番の権限・判定には組み込まれていません。ボタンを押しても実際のミュート・削除・付与は行われず、この画面の中だけで表示が変わります。</div>
+      <div><b>UIデモです。</b>本番の権限・判定には組み込まれていません。ボタンを押しても実際のミュート・削除・付与は行われず、この画面の中だけで表示が変わります。通報カードを押すと詳細パネルが開きます。</div>
     </div>
 
     <section class="card" id="overview">
+      <div class="card-head">
+        <div class="grow">
+          <h2>ダッシュボード</h2>
+          <p class="sub">いまの対応状況です。デモ操作をすると数字も連動して変わります。</p>
+        </div>
+        <span class="chip st-check" id="updatedAt">最終更新 いま（デモ）</span>
+      </div>
+      <div class="stats" id="statGrid"></div>
+    </section>
+
+    <section class="card" id="tiers">
       <h2>モデレーター制度</h2>
       <p class="sub">Tierを切り替えると、そのTierで見える画面・押せる操作が変わります。権限の割り当ては案です。</p>
-
       <div class="segmented" role="group" aria-label="表示するTierを切り替え" id="tierSwitch"></div>
-
       <div class="current-tier">
         <span id="currentBadge"></span>
         <div class="who"><b id="currentName"></b></div>
         <div class="desc" id="currentDesc"></div>
       </div>
-
       <div class="matrix-wrap">
         <table class="matrix" aria-label="Tierごとの権限">
           <thead><tr id="matrixHead"></tr></thead>
@@ -247,40 +366,127 @@ footer{color:var(--on-variant);font-size:12.5px;text-align:center;padding:8px 16
     </section>
 
     <section class="card" id="reports">
-      <h2>通報キュー</h2>
-      <p class="sub">Tierによって押せるボタンが変わります。押せない操作は理由付きで無効化されます。</p>
+      <div class="card-head">
+        <div class="grow">
+          <h2>通報キュー</h2>
+          <p class="sub">種類・状態で絞り込み、検索・並び替えができます。カードを押すと詳細と対応ボタンが開きます。</p>
+        </div>
+        <label class="select-wrap">並び替え
+          <select id="reportSort" aria-label="通報の並び替え">
+            <option value="new">新しい順</option>
+            <option value="count">通報数が多い順</option>
+            <option value="sev">重要度が高い順</option>
+            <option value="old">古い順（放置防止）</option>
+          </select>
+        </label>
+      </div>
+      <div class="toolbar">
+        <div class="filter-chips" id="catChips" role="group" aria-label="通報の種類で絞り込み"></div>
+      </div>
+      <div class="toolbar" style="margin-top:10px">
+        <div class="filter-chips" id="statusChips" role="group" aria-label="通報の状態で絞り込み"></div>
+        <label class="mini-search">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M15.5 14h-.79l-.28-.27a6.5 6.5 0 1 0-.7.7l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0A4.5 4.5 0 1 1 14 9.5 4.5 4.5 0 0 1 9.5 14z"/></svg>
+          <input type="search" id="reportSearch" placeholder="名前・本文で検索" aria-label="通報を検索">
+        </label>
+      </div>
+      <div class="result-count" id="reportCount"></div>
       <div class="grid" id="reportGrid"></div>
+      <div id="reportEmpty"></div>
     </section>
 
     <section class="card" id="chat">
       <h2>チャットでの表示</h2>
-      <p class="sub">名前の横にTierバッジが付きます。認証マークとは別に、モデレーターであることが分かる表示です。</p>
+      <p class="sub">名前の横にTierバッジが付きます。表示パターンを切り替えて比べられます。</p>
+      <div class="segmented" role="group" aria-label="バッジ表示パターン" id="patternSwitch"></div>
       <div class="chat" id="chatPreview"></div>
+      <p class="pattern-note" id="patternNote"></p>
     </section>
 
     <section class="card" id="roster">
-      <h2>モデレーター一覧</h2>
-      <p class="sub">Tierの付与・変更・剥奪はアドミン（Tier 810）だけができます。Slack／Discord参加による既存管理者はTier 810として扱います。</p>
+      <div class="card-head">
+        <div class="grow">
+          <h2>モデレーター一覧</h2>
+          <p class="sub">Tierの付与・変更・剥奪はアドミン（Tier 810）だけができます。Slack／Discord参加による既存管理者はTier 810として扱います。</p>
+        </div>
+        <label class="mini-search">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M15.5 14h-.79l-.28-.27a6.5 6.5 0 1 0-.7.7l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0A4.5 4.5 0 1 1 14 9.5 4.5 4.5 0 0 1 9.5 14z"/></svg>
+          <input type="search" id="rosterSearch" placeholder="名前で検索" aria-label="モデレーターを検索">
+        </label>
+      </div>
+      <div class="toolbar">
+        <div class="filter-chips" id="rosterChips" role="group" aria-label="Tierで絞り込み"></div>
+      </div>
       <div class="roster" id="rosterList"></div>
+      <div id="rosterEmpty"></div>
     </section>
 
     <section class="card" id="log">
-      <h2>操作ログ</h2>
-      <p class="sub">誰が・いつ・何をしたかを記録します。デモ操作もここに追記されます。</p>
+      <div class="card-head">
+        <div class="grow">
+          <h2>操作ログ</h2>
+          <p class="sub">誰が・いつ・何をしたかを記録します。デモ操作もここに追記されます。</p>
+        </div>
+        <label class="mini-search">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M15.5 14h-.79l-.28-.27a6.5 6.5 0 1 0-.7.7l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0A4.5 4.5 0 1 1 14 9.5 4.5 4.5 0 0 1 9.5 14z"/></svg>
+          <input type="search" id="logSearch" placeholder="名前・内容で検索" aria-label="操作ログを検索">
+        </label>
+      </div>
+      <div class="toolbar">
+        <div class="filter-chips" id="logChips" role="group" aria-label="ログの種類で絞り込み"></div>
+      </div>
       <div class="log" id="logList"></div>
+      <div id="logEmpty"></div>
     </section>
 
     <footer>Foamia モデレーター UI デモ（/demo/moderator）<br>本番組み込みは確認後です。</footer>
   </main>
 </div>
 
-<div class="snackbar" id="snackbar" role="status" aria-live="polite"></div>
+<div class="scrim" id="scrim"></div>
+<aside class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle" aria-hidden="true">
+  <div class="sheet-head">
+    <h3 id="sheetTitle">通報の詳細</h3>
+    <button class="icon-btn" type="button" id="sheetClose" aria-label="閉じる">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+    </button>
+  </div>
+  <div class="sheet-body" id="sheetBody"></div>
+</aside>
+
+<div class="dialog" id="dialog" role="alertdialog" aria-modal="true" aria-labelledby="dialogTitle" aria-describedby="dialogText">
+  <div class="box">
+    <h3 id="dialogTitle"></h3>
+    <p id="dialogText"></p>
+    <div class="row">
+      <button type="button" class="btn text" id="dialogCancel">キャンセル</button>
+      <button type="button" class="btn filled" id="dialogOk">実行する（デモ）</button>
+    </div>
+  </div>
+</div>
+
+<div class="snackbar" id="snackbar" role="status" aria-live="polite">
+  <span id="snackText"></span>
+  <button type="button" id="snackUndo" hidden>元に戻す</button>
+</div>
 
 <script>
 "use strict";
 var SHIELD='<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 1 3 5v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V5l-9-4z"/></svg>';
 var CHECK='<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M9 16.17 4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg>';
 var LOCK='<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M18 8h-1V6a5 5 0 0 0-10 0v2H6a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V10a2 2 0 0 0-2-2zm-6 9a2 2 0 1 1 2-2 2 2 0 0 1-2 2zm3.1-9H8.9V6a3.1 3.1 0 0 1 6.2 0v2z"/></svg>';
+var VERIFIED='<span class="verified" title="認証マーク（デモ）"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 1.7 14.5 4l3.3-.5 1 3.2 3 1.5-1.3 3.1 1.3 3.1-3 1.5-1 3.2-3.3-.5L12 22.3 9.5 20l-3.3.5-1-3.2-3-1.5L3.5 12.7 2.2 9.6l3-1.5 1-3.2 3.3.5z"/><path d="m10.6 15.6-2.7-2.7 1.1-1.1 1.6 1.6 4.4-4.4 1.1 1.1z" fill="#fff"/></svg></span>';
+function icon(path,size){return '<svg width="'+(size||22)+'" height="'+(size||22)+'" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="'+path+'"/></svg>';}
+var IC={
+ flag:"M14.4 6 14 4H5v17h2v-7h5.6l.4 2h7V6h-5.6z",
+ done:"M12 2a10 10 0 1 0 10 10A10 10 0 0 0 12 2zm-2 15-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z",
+ block:"M12 2a10 10 0 1 0 10 10A10 10 0 0 0 12 2zm5 13.59L7.41 6 6 7.41 15.59 17 17 15.59zM12 20a8 8 0 1 1 8-8 8 8 0 0 1-8 8z",
+ people:"M16 11a4 4 0 1 0-4-4 4 4 0 0 0 4 4zm-8 0a4 4 0 1 0-1.34-7.76A6 6 0 0 1 8 7a6 6 0 0 1-1.34 3.76A4 4 0 0 0 8 11zm8 2c-2.67 0-8 1.34-8 4v3h16v-3c0-2.66-5.33-4-8-4zm-10.36.41C4.41 13.78 0 15.06 0 17v3h6v-3a5.2 5.2 0 0 1 1.64-3.59z",
+ clock:"M12 2a10 10 0 1 0 10 10A10 10 0 0 0 12 2zm4.2 14.2L11 13V7h1.5v5.2l4.5 2.7-.8 1.3z",
+ esc:"M4 12l1.41 1.41L11 7.83V20h2V7.83l5.58 5.59L20 12l-8-8-8 8z",
+ dark:"M12 3a9 9 0 1 0 9 9c0-.46-.04-.92-.1-1.36a5.389 5.389 0 0 1-4.4 2.26 5.403 5.403 0 0 1-3.14-9.8c-.44-.06-.9-.1-1.36-.1z",
+ light:"M6.76 4.84l-1.8-1.79-1.41 1.41 1.79 1.79 1.42-1.41zM4 10.5H1v2h3v-2zm9-9.95h-2V3.5h2V.55zm7.45 3.91-1.41-1.41-1.79 1.79 1.41 1.41 1.79-1.79zm-3.21 13.7 1.79 1.8 1.41-1.41-1.8-1.79-1.4 1.4zM20 10.5v2h3v-2h-3zm-8-5a6 6 0 1 0 6 6 6 6 0 0 0-6-6zm-1 16.95h2V19.5h-2v2.95zm-7.45-3.91 1.41 1.41 1.79-1.8-1.41-1.41-1.79 1.8z"
+};
 
 var TIERS=[
  {id:0,   label:"一般",        name:"一般ユーザー",       cls:"none", desc:"モデレーター権限なし。通報キューや管理操作は見えません。"},
@@ -289,187 +495,520 @@ var TIERS=[
  {id:3,   label:"Tier 3",      name:"Tier 3 モデレーター", cls:"t3",   desc:"ブロック・長期制限と制限解除まで対応できます。"},
  {id:810, label:"Tier 810",    name:"アドミン（Tier 810）",cls:"t810", desc:"全権限。Tierの付与・剥奪、管理設定、すべてのログ閲覧ができます。"}
 ];
-var PERMS=[
- {op:"通報の確認",        sub:"通報キュー・対象投稿の閲覧",        min:1},
- {op:"対応済み／エスカレーション", sub:"一次対応の記録、上位Tierへの引き継ぎ", min:1},
- {op:"投稿の削除",        sub:"システム削除として表示",              min:2},
- {op:"ミュート",          sub:"短時間の投稿制限",                    min:2},
- {op:"ブロック／長期制限", sub:"無期限を含む重い制限",               min:3},
- {op:"制限の解除",        sub:"ミュート・ブロックの取り消し",        min:3},
- {op:"Tierの付与・剥奪",  sub:"モデレーターの任命と解任",            min:810},
- {op:"管理設定・全ログ",  sub:"メンテナンス、エラー対応、監査ログ",  min:810}
+var PERM_GROUPS=[
+ {group:"通報対応", perms:[
+  {op:"通報の確認", sub:"通報キュー・対象投稿・前後の文脈の閲覧", min:1},
+  {op:"対応済み／エスカレーション", sub:"一次対応の記録、上位Tierへの引き継ぎ", min:1},
+  {op:"担当者の割り当て", sub:"自分・他のモデレーターへの割り当て", min:1},
+  {op:"対応メモの記入", sub:"通報ごとの内部メモ（一般には非表示）", min:1}
+ ]},
+ {group:"投稿・ユーザーへの措置", perms:[
+  {op:"投稿の削除", sub:"システム削除として表示", min:2},
+  {op:"画像の削除", sub:"添付画像だけを取り除く", min:2},
+  {op:"ミュート（短時間）", sub:"5分〜1時間の投稿制限", min:2},
+  {op:"ミュート（長期）", sub:"1日以上の投稿制限", min:3},
+  {op:"ブロック／長期制限", sub:"無期限を含む重い制限", min:3},
+  {op:"制限の解除", sub:"ミュート・ブロックの取り消し", min:3},
+  {op:"ユーザー履歴の閲覧", sub:"過去の通報・制限・名前変更の履歴", min:2}
+ ]},
+ {group:"運営", perms:[
+  {op:"Tierの付与・剥奪", sub:"モデレーターの任命と解任", min:810},
+  {op:"管理設定・全ログ", sub:"メンテナンス、エラー対応、監査ログ", min:810},
+  {op:"エラーデバッグの閲覧", sub:"システムエラーの集約レポート", min:810}
+ ]}
 ];
+var CATS=["すべて","荒らし","連投","不適切画像","なりすまし","個人情報","宣伝","ハラスメント","その他"];
+var STATUS={open:{label:"未対応",cls:"st-open"},check:{label:"確認中",cls:"st-check"},esc:{label:"エスカレーション中",cls:"st-esc"},done:{label:"対応済み",cls:"st-done"}};
+var SEV={3:{label:"重要度 高",cls:"sev-high"},2:{label:"重要度 中",cls:"sev-mid"},1:{label:"重要度 低",cls:"sev-low"}};
+
 var REPORTS=[
- {name:"あかり", color:"#e8710a", meta:"general ・ 12分前", chip:"warn", chipText:"荒らしの疑い",
-  body:"同じ文を何回も貼ってる人がいます。ルームが流れちゃって会話できないです。",
-  reason:"通報理由：連投・スパム（通報 3件）"},
- {name:"そら", color:"#9334e6", meta:"study ・ 34分前", chip:"danger", chipText:"不適切な画像",
+ {id:"R-1042",target:"スパム太郎",color:"#b3261e",room:"general",ago:"4分前",ageMin:4,cat:"連投",sev:3,status:"open",count:8,assignee:null,
+  body:"同じリンクを20回以上貼っています。止めてと言っても止まりません。",
+  post:"【宣伝】無料でポイントがもらえるサイトはこちら！！今すぐ登録！！（同文を連投）",
+  reasons:["連投・スパム","宣伝リンクの繰り返し","注意しても止まらない"],
+  hist:{reports:14,mutes:3,blocks:0,joined:"2026-11-02"},
+  timeline:[["12-22 21:01","generalで同文を連投開始"],["12-20 19:44","5分ミュート（連投）"],["12-18 22:10","投稿削除（宣伝）"]]},
+ {id:"R-1041",target:"そら",color:"#9334e6",room:"study",ago:"18分前",ageMin:18,cat:"不適切画像",sev:3,status:"esc",count:5,assignee:"ゆき",
   body:"画像が安全確認で止まったあとも、名前を変えて投稿を続けているみたいです。",
-  reason:"通報理由：不適切画像・制限回避の疑い（通報 5件）"},
- {name:"みなと", color:"#188038", meta:"game ・ 1時間前", chip:"", chipText:"なりすまし",
+  post:"（画像投稿：安全確認でブロック済み）名前を変えて再投稿の疑い",
+  reasons:["不適切画像","制限回避の疑い"],
+  hist:{reports:6,mutes:2,blocks:0,joined:"2026-10-19"},
+  timeline:[["12-22 20:52","画像が安全確認でブロック"],["12-22 20:55","表示名を変更して再投稿の疑い"],["12-21 23:31","不適切画像で10分ミュート"]]},
+ {id:"R-1040",target:"運営っぽい人",color:"#5f6368",room:"game",ago:"32分前",ageMin:32,cat:"なりすまし",sev:3,status:"open",count:4,assignee:null,
   body:"運営っぽい名前で「パスワードを教えて」と言ってる人がいました。",
-  reason:"通報理由：なりすまし・個人情報の聞き出し（通報 2件）"}
+  post:"運営です。確認のためパスワードと復元フレーズを送ってください。",
+  reasons:["なりすまし","個人情報の聞き出し"],
+  hist:{reports:4,mutes:0,blocks:0,joined:"2026-12-22"},
+  timeline:[["12-22 20:38","アカウント作成"],["12-22 20:41","gameで聞き出し投稿"]]},
+ {id:"R-1039",target:"あかり",color:"#e8710a",room:"general",ago:"47分前",ageMin:47,cat:"荒らし",sev:2,status:"check",count:3,assignee:"はる",
+  body:"同じ文を何回も貼ってる人がいます。ルームが流れちゃって会話できないです。",
+  post:"（対象は別ユーザー）会話に割り込んで煽る投稿が続いています",
+  reasons:["荒らしの疑い","会話の妨害"],
+  hist:{reports:2,mutes:0,blocks:0,joined:"2026-09-14"},
+  timeline:[["12-22 20:23","通報を受付"],["12-22 20:30","はる が確認中"]]},
+ {id:"R-1038",target:"みなと",color:"#188038",room:"music",ago:"1時間前",ageMin:64,cat:"宣伝",sev:1,status:"open",count:2,assignee:null,
+  body:"自分の動画の宣伝だけして退出する人が何度か来ています。",
+  post:"チャンネル登録お願いします！（リンク）",
+  reasons:["宣伝のみの投稿"],
+  hist:{reports:3,mutes:1,blocks:0,joined:"2026-12-01"},
+  timeline:[["12-22 20:06","musicで宣伝投稿"],["12-19 21:12","投稿削除（宣伝）"]]},
+ {id:"R-1037",target:"kaito_99",color:"#0b57d0",room:"general",ago:"1時間前",ageMin:78,cat:"ハラスメント",sev:2,status:"open",count:3,assignee:null,
+  body:"特定の人を名指しでからかう投稿が続いています。本人が嫌がっています。",
+  post:"また来たｗｗ 空気読めないやつｗｗ（名指しで繰り返し）",
+  reasons:["嫌がらせ","名指しのからかい"],
+  hist:{reports:5,mutes:1,blocks:0,joined:"2026-08-30"},
+  timeline:[["12-22 19:52","名指し投稿"],["12-15 20:03","5分ミュート（暴言）"]]},
+ {id:"R-1036",target:"ゆう",color:"#9334e6",room:"study",ago:"2時間前",ageMin:121,cat:"個人情報",sev:3,status:"check",count:2,assignee:"れん",
+  body:"他人の学校名と本名らしきものを投稿していました。すぐ消してほしいです。",
+  post:"（個人情報を含む投稿：詳細は伏せています）",
+  reasons:["個人情報の投稿"],
+  hist:{reports:1,mutes:0,blocks:0,joined:"2026-11-25"},
+  timeline:[["12-22 19:09","通報を受付"],["12-22 19:12","れん が確認中"]]},
+ {id:"R-1035",target:"botっぽい人",color:"#5f6368",room:"general",ago:"3時間前",ageMin:183,cat:"連投",sev:2,status:"done",count:6,assignee:"ゆき",
+  body:"一定間隔で同じ挨拶を投稿し続けていました。",
+  post:"こんにちは！（約30秒間隔で繰り返し）",
+  reasons:["自動投稿の疑い","連投"],
+  hist:{reports:9,mutes:4,blocks:1,joined:"2026-10-05"},
+  timeline:[["12-22 18:07","ゆき がミュート"],["12-22 18:09","対応済みに変更"]]},
+ {id:"R-1034",target:"はな",color:"#e8710a",room:"oekaki",ago:"4時間前",ageMin:245,cat:"その他",sev:1,status:"open",count:1,assignee:null,
+  body:"ルームの話題と関係ない画像が何枚か貼られています。悪意はなさそうです。",
+  post:"（話題と無関係な画像を数枚投稿）",
+  reasons:["話題違い"],
+  hist:{reports:1,mutes:0,blocks:0,joined:"2026-12-10"},
+  timeline:[["12-22 17:05","通報を受付"]]},
+ {id:"R-1033",target:"ren_2",color:"#188038",room:"game",ago:"5時間前",ageMin:302,cat:"荒らし",sev:2,status:"esc",count:4,assignee:"はる",
+  body:"負けた腹いせに暴言と連投をしています。ミュート後も別名で来ました。",
+  post:"ざこｗｗｗ（暴言＋連投）",
+  reasons:["暴言","制限回避の疑い"],
+  hist:{reports:7,mutes:3,blocks:0,joined:"2026-07-21"},
+  timeline:[["12-22 16:08","5分ミュート"],["12-22 16:20","別名で再投稿の疑い"],["12-22 16:25","Tier 2へエスカレーション"]]},
+ {id:"R-1032",target:"さくら",color:"#b3261e",room:"general",ago:"昨日",ageMin:1500,cat:"ハラスメント",sev:1,status:"done",count:2,assignee:"はる",
+  body:"きつい言い方の投稿がありました。話し合いで収まりました。",
+  post:"（きつい言い方の投稿）",
+  reasons:["暴言"],
+  hist:{reports:2,mutes:0,blocks:0,joined:"2026-06-11"},
+  timeline:[["12-21 22:40","はる が注意喚起"],["12-21 23:02","対応済みに変更"]]},
+ {id:"R-1031",target:"unknown",color:"#5f6368",room:"music",ago:"昨日",ageMin:1700,cat:"不適切画像",sev:2,status:"done",count:3,assignee:"れん",
+  body:"不適切な画像が投稿されていました。",
+  post:"（画像投稿：削除済み）",
+  reasons:["不適切画像"],
+  hist:{reports:3,mutes:1,blocks:0,joined:"2026-12-20"},
+  timeline:[["12-21 19:18","れん が画像を削除"],["12-21 19:20","対応済みに変更"]]}
 ];
 var PEOPLE=[
- {name:"すとばなな", color:"#0b57d0", tier:810, meta:"Slack参加による管理者"},
- {name:"ふぉあみあ", color:"#e8710a", tier:810, meta:"Slack参加による管理者"},
- {name:"れん",       color:"#188038", tier:3,   meta:"アカウント付与 ・ 2026-12-20"},
- {name:"ゆき",       color:"#9334e6", tier:2,   meta:"アカウント付与 ・ 2026-12-18"},
- {name:"はる",       color:"#b3261e", tier:1,   meta:"アカウント付与 ・ 2026-12-15"},
- {name:"かい",       color:"#5f6368", tier:0,   meta:"一般ユーザー"}
+ {name:"すとばなな",color:"#0b57d0",tier:810,meta:"Slack参加による管理者",active:"いま",on:true,handled:128,verified:true},
+ {name:"ふぉあみあ",color:"#e8710a",tier:810,meta:"Slack参加による管理者",active:"2時間前",on:false,handled:41,verified:true},
+ {name:"れん",color:"#188038",tier:3,meta:"アカウント付与 ・ 2026-12-20",active:"12分前",on:true,handled:86,verified:true},
+ {name:"ゆき",color:"#9334e6",tier:2,meta:"アカウント付与 ・ 2026-12-18",active:"34分前",on:true,handled:57,verified:false},
+ {name:"はる",color:"#b3261e",tier:1,meta:"アカウント付与 ・ 2026-12-15",active:"1時間前",on:false,handled:23,verified:false},
+ {name:"そら",color:"#0b57d0",tier:1,meta:"アカウント付与 ・ 2026-12-21",active:"昨日",on:false,handled:4,verified:false},
+ {name:"かい",color:"#5f6368",tier:0,meta:"一般ユーザー",active:"5分前",on:true,handled:0,verified:false},
+ {name:"みお",color:"#188038",tier:0,meta:"一般ユーザー",active:"昨日",on:false,handled:0,verified:true}
 ];
 var CHAT=[
- {name:"はる", color:"#b3261e", tier:1, time:"21:02", text:"通報ありがとうございます。確認しますね。"},
- {name:"ゆき", color:"#9334e6", tier:2, time:"21:03", text:"連投の投稿は削除しました。少し様子を見ます。"},
- {name:"れん", color:"#188038", tier:3, time:"21:05", text:"制限回避が続いたのでブロックしました。異議があればフォームからどうぞ。"},
- {name:"すとばなな", color:"#0b57d0", tier:810, time:"21:06", text:"対応ありがとう。ログは管理側で確認できるようにしてあります。"},
- {name:"かい", color:"#5f6368", tier:0, time:"21:07", text:"ありがとうございます！助かりました。"}
+ {name:"はる",color:"#b3261e",tier:1,time:"21:02",text:"通報ありがとうございます。確認しますね。",verified:false},
+ {name:"ゆき",color:"#9334e6",tier:2,time:"21:03",text:"連投の投稿は削除しました。少し様子を見ます。",verified:false},
+ {name:"れん",color:"#188038",tier:3,time:"21:05",text:"制限回避が続いたのでブロックしました。異議があればフォームからどうぞ。",verified:true},
+ {name:"すとばなな",color:"#0b57d0",tier:810,time:"21:06",text:"対応ありがとう。ログは管理側で確認できるようにしてあります。",verified:true},
+ {name:"かい",color:"#5f6368",tier:0,time:"21:07",text:"ありがとうございます！助かりました。",verified:false},
+ {name:"システム",color:"#5f6368",tier:-1,time:"21:08",text:"この投稿はシステムにより削除されました",verified:false}
+];
+var PATTERNS=[
+ {id:"full",label:"バッジ全体",note:"名前の横に「Tier 2」のようなバッジ全体を表示する案。役割が一番分かりやすい一方、名前の行が長くなります。"},
+ {id:"icon",label:"アイコンのみ",note:"盾アイコンだけを表示し、色でTierを表す案。マウスを乗せる／タップすると説明が出ます。すっきりする代わり、色の意味を覚える必要があります。"},
+ {id:"verified",label:"認証マーク併記",note:"認証マークとTierバッジを両方表示する案。認証済みかどうかとモデレーター権限を区別できます。"},
+ {id:"bubble",label:"吹き出し強調",note:"モデレーターの投稿だけ吹き出しで強調する案。対応の告知が見つけやすくなりますが、通常の会話でも目立ちます。"}
 ];
 var LOGS=[
- {who:"れん", tier:3, what:"ユーザーをブロック（制限回避）", when:"2026-12-22 21:05"},
- {who:"ゆき", tier:2, what:"投稿を削除（連投）", when:"2026-12-22 21:03"},
- {who:"はる", tier:1, what:"通報をTier 2へエスカレーション", when:"2026-12-22 21:02"},
- {who:"すとばなな", tier:810, what:"はる に Tier 1 を付与", when:"2026-12-15 19:40"}
+ {who:"れん",tier:3,kind:"制限",what:"ユーザーをブロック（制限回避）",when:"2026-12-22 21:05"},
+ {who:"ゆき",tier:2,kind:"対応",what:"投稿を削除（連投）",when:"2026-12-22 21:03"},
+ {who:"はる",tier:1,kind:"対応",what:"通報 R-1033 をTier 2へエスカレーション",when:"2026-12-22 16:25"},
+ {who:"ゆき",tier:2,kind:"制限",what:"botっぽい人 をミュート（自動投稿の疑い）",when:"2026-12-22 18:07"},
+ {who:"れん",tier:3,kind:"対応",what:"不適切画像を削除（R-1031）",when:"2026-12-21 19:18"},
+ {who:"すとばなな",tier:810,kind:"Tier変更",what:"そら に Tier 1 を付与",when:"2026-12-21 20:14"},
+ {who:"すとばなな",tier:810,kind:"Tier変更",what:"はる に Tier 1 を付与",when:"2026-12-15 19:40"},
+ {who:"システム",tier:0,kind:"システム",what:"連投検知で自動ミュート（5分）",when:"2026-12-22 20:58"},
+ {who:"システム",tier:0,kind:"システム",what:"不適切画像を安全確認でブロック",when:"2026-12-22 20:52"}
 ];
+var LOG_KINDS=["すべて","対応","制限","Tier変更","システム"];
 
-var current=810;
+var current=810, pattern="full";
+var catFilter="すべて", statusFilter="すべて", reportQuery="", reportSort="new";
+var rosterFilter="すべて", rosterQuery="";
+var logFilter="すべて", logQuery="";
+var openReportId=null, undoFn=null, dialogFn=null;
+
 function tierOf(id){for(var i=0;i<TIERS.length;i++)if(TIERS[i].id===id)return TIERS[i];return TIERS[0];}
 function can(min){return current>=min;}
-function badge(id,big){
+function esc(s){return String(s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
+function badge(id,big,iconOnly){
   var t=tierOf(id);
   if(id===0)return '<span class="badge none'+(big?" big":"")+'">一般</span>';
+  if(iconOnly)return '<span class="badge '+t.cls+' icon-only" aria-label="'+esc(t.name)+'">'+SHIELD+'</span>';
   return '<span class="badge '+t.cls+(big?" big":"")+'">'+SHIELD+(id===810?"Tier 810":t.label)+'</span>';
 }
-function esc(s){return String(s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
 var snackTimer=null;
-function snack(msg){
+function snack(msg,undo){
   var el=document.getElementById("snackbar");
-  el.textContent=msg;el.classList.add("show");
+  document.getElementById("snackText").textContent=msg;
+  undoFn=undo||null;
+  document.getElementById("snackUndo").hidden=!undo;
+  el.classList.add("show");
   clearTimeout(snackTimer);
-  snackTimer=setTimeout(function(){el.classList.remove("show");},3400);
+  snackTimer=setTimeout(function(){el.classList.remove("show");undoFn=null;},5200);
 }
-function addLog(what){
-  LOGS.unshift({who:"あなた（デモ）",tier:current,what:what,when:"いま"});
+function addLog(kind,what){
+  LOGS.unshift({who:"あなた（デモ）",tier:current,kind:kind,what:what,when:"いま"});
   renderLog();
 }
+function openCount(){return REPORTS.filter(function(r){return r.status==="open";}).length;}
 
-function renderSwitch(){
-  var html="";
-  TIERS.forEach(function(t){
-    html+='<button type="button" data-tier="'+t.id+'" aria-pressed="'+(current===t.id)+'">'
-      +'<span class="check">'+CHECK+'</span>'+esc(t.label)+'</button>';
-  });
-  document.getElementById("tierSwitch").innerHTML=html;
+/* ---------- Dashboard ---------- */
+function renderStats(){
+  var open=openCount();
+  var escN=REPORTS.filter(function(r){return r.status==="esc";}).length;
+  var done=REPORTS.filter(function(r){return r.status==="done";}).length;
+  var mods=PEOPLE.filter(function(p){return p.tier>0;}).length;
+  var stats=[
+   {ic:"red",icon:IC.flag,num:open,lbl:"未対応の通報",delta:"<b class='bad'>重要度 高 "+REPORTS.filter(function(r){return r.status==='open'&&r.sev===3;}).length+"件</b> を含む"},
+   {ic:"purple",icon:IC.esc,num:escN,lbl:"エスカレーション中",delta:"上位Tierの対応待ち"},
+   {ic:"green",icon:IC.done,num:done,lbl:"対応済み（表示中）",delta:"今日の対応 <b>9件</b>"},
+   {ic:"amber",icon:IC.block,num:7,lbl:"制限中のユーザー",delta:"ミュート 5人 ・ ブロック 2人"},
+   {ic:"blue",icon:IC.people,num:mods,lbl:"モデレーター",delta:"Tier 810 が "+PEOPLE.filter(function(p){return p.tier===810;}).length+"人"},
+   {ic:"sky",icon:IC.clock,num:"18分",lbl:"平均の初動",delta:"昨日より <b>6分短縮</b>"}
+  ];
+  document.getElementById("statGrid").innerHTML=stats.map(function(s){
+    return '<div class="stat"><div class="ic '+s.ic+'">'+icon(s.icon)+'</div>'
+      +'<div class="num">'+s.num+'</div><div class="lbl">'+s.lbl+'</div>'
+      +'<div class="delta">'+s.delta+'</div></div>';
+  }).join("");
+  document.getElementById("railCount").textContent=open;
+  document.getElementById("railCount").style.display=open?"":"none";
+  document.getElementById("bellDot").style.display=open?"":"none";
 }
-function renderCurrent(){
+
+/* ---------- Tier / matrix ---------- */
+function renderSwitch(){
+  document.getElementById("tierSwitch").innerHTML=TIERS.map(function(t){
+    return '<button type="button" data-tier="'+t.id+'" aria-pressed="'+(current===t.id)+'">'
+      +'<span class="check">'+CHECK+'</span>'+esc(t.label)+'</button>';
+  }).join("");
   var t=tierOf(current);
   document.getElementById("currentBadge").innerHTML=badge(current,true);
   document.getElementById("currentName").textContent=t.name+" として表示中";
   document.getElementById("currentDesc").textContent=t.desc;
 }
 function renderMatrix(){
-  var head='<th>操作</th>';
-  TIERS.slice(1).forEach(function(t){
-    head+='<th class="c">'+badge(t.id)+'</th>';
-  });
+  var head='<th>操作</th>'+TIERS.slice(1).map(function(t){return '<th class="c">'+badge(t.id)+'</th>';}).join("");
   document.getElementById("matrixHead").innerHTML=head;
   var html="";
-  PERMS.forEach(function(p){
-    html+='<tr'+(can(p.min)?' class="hl"':"")+'>'
-      +'<td><span class="op">'+esc(p.op)+'<small>'+esc(p.sub)+'</small></span></td>';
-    TIERS.slice(1).forEach(function(t){
-      html+='<td class="c">'+(t.id>=p.min
-        ?'<span class="yes" aria-label="可能">'+CHECK+'</span>'
-        :'<span class="no" aria-label="不可">—</span>')+'</td>';
+  PERM_GROUPS.forEach(function(g){
+    html+='<tr class="group"><td colspan="5">'+esc(g.group)+'</td></tr>';
+    g.perms.forEach(function(p){
+      html+='<tr'+(can(p.min)?' class="hl"':"")+'>'
+        +'<td><span class="op">'+esc(p.op)+'<small>'+esc(p.sub)+'</small></span></td>'
+        +TIERS.slice(1).map(function(t){
+          return '<td class="c">'+(t.id>=p.min
+            ?'<span class="yes" aria-label="可能">'+CHECK+'</span>'
+            :'<span class="no" aria-label="不可">—</span>')+'</td>';
+        }).join("")+'</tr>';
     });
-    html+="</tr>";
   });
   document.getElementById("matrixBody").innerHTML=html;
 }
-function actionBtn(label,min,cls,act){
-  var ok=can(min);
-  return '<button type="button" class="btn '+cls+'" data-act="'+esc(act)+'" data-min="'+min+'"'
-    +(ok?"":" disabled")+' aria-disabled="'+(!ok)+'">'+esc(label)+'</button>';
+
+/* ---------- Reports ---------- */
+function chipRow(elId,items,active,attr,counts){
+  document.getElementById(elId).innerHTML=items.map(function(it){
+    var n=counts?counts(it):null;
+    return '<button type="button" class="fchip" data-'+attr+'="'+esc(it)+'" aria-pressed="'+(active===it)+'">'
+      +esc(it)+(n===null?"":'<span class="n">'+n+'</span>')+'</button>';
+  }).join("");
+}
+function filteredReports(){
+  var list=REPORTS.filter(function(r){
+    if(catFilter!=="すべて"&&r.cat!==catFilter)return false;
+    if(statusFilter!=="すべて"&&STATUS[r.status].label!==statusFilter)return false;
+    if(reportQuery){
+      var q=reportQuery.toLowerCase();
+      var hay=(r.target+" "+r.body+" "+r.post+" "+r.room+" "+r.cat+" "+r.id).toLowerCase();
+      if(hay.indexOf(q)<0)return false;
+    }
+    return true;
+  });
+  list.sort(function(a,b){
+    if(reportSort==="count")return b.count-a.count;
+    if(reportSort==="sev")return b.sev-a.sev||a.ageMin-b.ageMin;
+    if(reportSort==="old")return b.ageMin-a.ageMin;
+    return a.ageMin-b.ageMin;
+  });
+  return list;
+}
+function assigneeHtml(r){
+  if(!r.assignee)return '<span class="assignee">担当なし</span>';
+  var p=PEOPLE.filter(function(x){return x.name===r.assignee;})[0];
+  var color=p?p.color:"#5f6368";
+  return '<span class="assignee"><span class="mini" style="background:'+color+'">'+esc(r.assignee[0])+'</span>'+esc(r.assignee)+' が担当</span>';
 }
 function renderReports(){
-  var html="";
-  REPORTS.forEach(function(r,i){
-    html+='<article class="report">'
-      +'<div class="head"><div class="ava" style="background:'+r.color+'">'+esc(r.name[0])+'</div>'
-      +'<div><div class="name">'+esc(r.name)+'</div><div class="meta">'+esc(r.meta)+'</div></div></div>'
-      +'<span class="chip '+r.chip+'">'+esc(r.chipText)+'</span>'
-      +'<div class="body">'+esc(r.body)+'</div>'
-      +'<div class="reason">'+esc(r.reason)+'</div>'
-      +'<div class="actions">'
-      +actionBtn("対応済みにする",1,"tonal","通報を対応済みにしました（デモ）")
-      +actionBtn("エスカレーション",1,"outline","上位Tierへエスカレーションしました（デモ）")
-      +actionBtn("投稿を削除",2,"outline","投稿を削除しました（デモ）")
-      +actionBtn("ミュート",2,"outline","ミュートしました（デモ）")
-      +actionBtn("ブロック",3,"danger-tonal","ブロックしました（デモ）")
-      +'</div>';
-    if(!can(3)){
-      var need=current<1?"Tier 1":(current<2?"Tier 2":"Tier 3");
-      html+='<div class="lock-note">'+LOCK+'<span>'+need+'以上で使える操作があります</span></div>';
-    }
-    html+="</article>";
+  chipRow("catChips",CATS,catFilter,"cat",function(c){
+    return c==="すべて"?REPORTS.length:REPORTS.filter(function(r){return r.cat===c;}).length;
   });
-  document.getElementById("reportGrid").innerHTML=html;
+  var statuses=["すべて"].concat(Object.keys(STATUS).map(function(k){return STATUS[k].label;}));
+  chipRow("statusChips",statuses,statusFilter,"status",function(s){
+    return s==="すべて"?REPORTS.length:REPORTS.filter(function(r){return STATUS[r.status].label===s;}).length;
+  });
+  var list=filteredReports();
+  document.getElementById("reportCount").textContent=
+    REPORTS.length+"件中 "+list.length+"件を表示（未対応 "+openCount()+"件）";
+  document.getElementById("reportGrid").innerHTML=list.map(function(r){
+    return '<button type="button" class="report" data-report="'+r.id+'" aria-label="通報 '+r.id+' の詳細を開く">'
+      +'<span class="head"><span class="ava" style="background:'+r.color+'">'+esc(r.target[0])+'</span>'
+      +'<span><span class="name">'+esc(r.target)+'</span>'
+      +'<span class="meta" style="display:block">'+esc(r.room)+' ・ '+esc(r.ago)+' ・ '+r.id+'</span></span></span>'
+      +'<span class="chips"><span class="chip '+(r.sev===3?"danger":r.sev===2?"warn":"")+'">'+esc(r.cat)+'</span>'
+      +'<span class="chip '+SEV[r.sev].cls+'">'+SEV[r.sev].label+'</span>'
+      +'<span class="chip '+STATUS[r.status].cls+'">'+STATUS[r.status].label+'</span></span>'
+      +'<span class="body">'+esc(r.body)+'</span>'
+      +'<span class="reason">通報理由：'+esc(r.reasons.join("・"))+'（通報 '+r.count+'件）</span>'
+      +'<span class="foot">'+assigneeHtml(r)+'<span class="spacer"></span>'
+      +'<span class="chip">詳細を開く</span></span>'
+      +'</button>';
+  }).join("");
+  document.getElementById("reportEmpty").innerHTML=list.length?""
+    :'<div class="empty">条件に合う通報はありません。<br>フィルターや検索を変えてみてください。</div>';
 }
+
+/* ---------- Detail sheet ---------- */
+function actionBtn(label,min,cls,act,confirmText){
+  var ok=can(min);
+  return '<button type="button" class="btn '+cls+'" data-act="'+esc(act)+'" data-min="'+min+'"'
+    +(confirmText?' data-confirm="'+esc(confirmText)+'"':"")
+    +(ok?"":" disabled")+' aria-disabled="'+(!ok)+'"'
+    +(ok?"":' title="Tier '+min+'以上で使えます"')+'>'+esc(label)+'</button>';
+}
+function renderSheet(){
+  var r=REPORTS.filter(function(x){return x.id===openReportId;})[0];
+  if(!r)return;
+  document.getElementById("sheetTitle").textContent="通報の詳細 "+r.id;
+  var need=current<1?"Tier 1":(current<2?"Tier 2":(current<3?"Tier 3":null));
+  document.getElementById("sheetBody").innerHTML=
+    '<div class="detail-target"><div class="ava" style="background:'+r.color+'">'+esc(r.target[0])+'</div>'
+    +'<div style="flex:1;min-width:0"><div style="font-weight:600;font-size:16px">'+esc(r.target)+'</div>'
+    +'<div style="color:var(--on-variant);font-size:12.5px;margin-top:2px">'+esc(r.room)+' ・ '+esc(r.ago)+' ・ 登録 '+esc(r.hist.joined)+'</div></div>'
+    +'<span class="chip '+STATUS[r.status].cls+'">'+STATUS[r.status].label+'</span></div>'
+    +'<div class="chips" style="display:flex;flex-wrap:wrap;gap:6px">'
+    +'<span class="chip '+(r.sev===3?"danger":r.sev===2?"warn":"")+'">'+esc(r.cat)+'</span>'
+    +'<span class="chip '+SEV[r.sev].cls+'">'+SEV[r.sev].label+'</span>'
+    +'<span class="chip">通報 '+r.count+'件</span>'+assigneeHtml(r)+'</div>'
+    +'<section><h4>対象の投稿と前後の文脈</h4><div class="context">'
+    +'<div class="ctx"><div class="who">みお<span>'+esc(r.room)+' ・ 直前</span></div>こんばんは、今日の話題は…</div>'
+    +'<div class="ctx target-post"><div class="who">'+esc(r.target)+'<span>対象投稿 ・ '+esc(r.ago)+'</span></div>'+esc(r.post)+'</div>'
+    +'<div class="ctx"><div class="who">かい<span>'+esc(r.room)+' ・ 直後</span></div>通報しました。対応お願いします。</div>'
+    +'</div></section>'
+    +'<section><h4>通報の内容</h4><div class="context"><div class="ctx">'+esc(r.body)
+    +'<div style="color:var(--on-variant);font-size:12.5px;margin-top:8px">通報理由：'+esc(r.reasons.join("・"))+'</div></div></div></section>'
+    +'<section><h4>対象ユーザーの履歴</h4><div class="kv">'
+    +'<div class="cell"><div class="v">'+r.hist.reports+'</div><div class="k">過去の通報</div></div>'
+    +'<div class="cell"><div class="v">'+r.hist.mutes+'</div><div class="k">ミュート回数</div></div>'
+    +'<div class="cell"><div class="v">'+r.hist.blocks+'</div><div class="k">ブロック回数</div></div>'
+    +'</div><div class="timeline" style="margin-top:12px">'
+    +r.timeline.map(function(ev){return '<div class="ev"><time>'+esc(ev[0])+'</time><div>'+esc(ev[1])+'</div></div>';}).join("")
+    +'</div></section>'
+    +'<section><h4>対応メモ（内部用・デモ）</h4>'
+    +'<textarea class="note-area" id="noteArea" placeholder="対応方針や引き継ぎを書く（デモでは保存されません）" '+(can(1)?"":"disabled")+'></textarea></section>'
+    +'<section><h4>対応</h4><div class="sheet-actions">'
+    +actionBtn("自分が担当する",1,"tonal","assign")
+    +actionBtn("確認中にする",1,"outline","check")
+    +actionBtn("対応済みにする",1,"tonal","done")
+    +actionBtn("エスカレーション",1,"outline","esc")
+    +actionBtn("投稿を削除",2,"outline","delete","対象の投稿をシステム削除として表示します。")
+    +actionBtn("ミュート（5分）",2,"outline","mute")
+    +actionBtn("ミュート（1日）",3,"outline","mute-long","1日間の投稿制限をかけます。")
+    +actionBtn("ブロック",3,"danger-tonal","block","無期限のブロックをかけます。制限回避の疑いがある場合の重い措置です。")
+    +actionBtn("制限を解除",3,"outline","unblock")
+    +'</div>'
+    +(need?'<div class="lock-note" style="margin-top:14px">'+LOCK+'<span>'+need+'以上で使える操作があります（いまは '+tierOf(current).name+'）</span></div>':"")
+    +'</section>';
+}
+function openSheet(id){
+  openReportId=id;renderSheet();
+  document.getElementById("scrim").classList.add("show");
+  var sheet=document.getElementById("sheet");
+  sheet.classList.add("show");sheet.setAttribute("aria-hidden","false");
+  document.getElementById("sheetClose").focus();
+}
+function closeSheet(){
+  openReportId=null;
+  document.getElementById("scrim").classList.remove("show");
+  var sheet=document.getElementById("sheet");
+  sheet.classList.remove("show");sheet.setAttribute("aria-hidden","true");
+}
+function doReportAction(act){
+  var r=REPORTS.filter(function(x){return x.id===openReportId;})[0];
+  if(!r)return;
+  var prev={status:r.status,assignee:r.assignee};
+  var labels={assign:"担当を割り当てました",check:"確認中にしました",done:"対応済みにしました",
+    esc:"上位Tierへエスカレーションしました",delete:"投稿を削除しました",mute:"ミュートしました（5分）",
+    "mute-long":"ミュートしました（1日）","block":"ブロックしました",unblock:"制限を解除しました"};
+  var kinds={assign:"対応",check:"対応",done:"対応",esc:"対応",delete:"対応",mute:"制限","mute-long":"制限",block:"制限",unblock:"制限"};
+  if(act==="assign"){r.assignee="あなた";if(r.status==="open")r.status="check";}
+  if(act==="check")r.status="check";
+  if(act==="done")r.status="done";
+  if(act==="esc")r.status="esc";
+  if(act==="delete"||act==="mute"||act==="mute-long"||act==="block")r.status="done";
+  renderReports();renderStats();renderSheet();
+  snack(labels[act]+"（デモ）",function(){
+    r.status=prev.status;r.assignee=prev.assignee;
+    renderReports();renderStats();if(openReportId)renderSheet();
+    snack("元に戻しました（デモ）");
+  });
+  addLog(kinds[act],r.target+" への対応："+labels[act]+"（"+r.id+"・デモ操作）");
+}
+
+/* ---------- Chat preview ---------- */
 function renderChat(){
-  var html="";
-  CHAT.forEach(function(m){
-    html+='<div class="msg"><div class="ava" style="background:'+m.color+'">'+esc(m.name[0])+'</div>'
-      +'<div><div class="line"><span class="name">'+esc(m.name)+'</span>'
-      +(m.tier?badge(m.tier):"")
+  document.getElementById("patternSwitch").innerHTML=PATTERNS.map(function(p){
+    return '<button type="button" data-pattern="'+p.id+'" aria-pressed="'+(pattern===p.id)+'">'
+      +'<span class="check">'+CHECK+'</span>'+esc(p.label)+'</button>';
+  }).join("");
+  document.getElementById("patternNote").textContent=
+    PATTERNS.filter(function(p){return p.id===pattern;})[0].note;
+  document.getElementById("chatPreview").innerHTML=CHAT.map(function(m){
+    var badgeHtml="";
+    if(m.tier>0){
+      if(pattern==="icon"){
+        badgeHtml='<span class="tooltip-wrap" tabindex="0">'+badge(m.tier,false,true)
+          +'<span class="tip">'+esc(tierOf(m.tier).name)+'</span></span>';
+      }else{
+        badgeHtml=badge(m.tier);
+      }
+    }
+    var verifiedHtml=(pattern==="verified"&&m.verified)?VERIFIED:"";
+    var isMod=m.tier>0;
+    var inner='<div class="line"><span class="name">'+esc(m.name)+'</span>'+verifiedHtml+badgeHtml
       +'<span class="time">'+esc(m.time)+'</span></div>'
-      +'<div class="text">'+esc(m.text)+'</div></div></div>';
-  });
-  document.getElementById("chatPreview").innerHTML=html;
+      +'<div class="text'+(m.tier===-1?" deleted":"")+'">'+esc(m.text)+'</div>';
+    if(pattern==="bubble"&&isMod)inner='<div class="bubble">'+inner+'</div>';
+    return '<div class="msg'+(isMod?" mod":"")+'"><div class="ava" style="background:'+m.color+'">'+esc(m.name[0])+'</div>'
+      +'<div style="min-width:0">'+inner+'</div></div>';
+  }).join("");
 }
+
+/* ---------- Roster ---------- */
 function renderRoster(){
-  var html="";
-  PEOPLE.forEach(function(p,i){
-    html+='<div class="person"><div class="ava" style="background:'+p.color+'">'+esc(p.name[0])+'</div>'
-      +'<div class="info"><div class="name">'+esc(p.name)+(p.tier?badge(p.tier):badge(0))+'</div>'
-      +'<div class="meta">'+esc(p.meta)+'</div></div>'
-      +'<div class="tier-select" role="group" aria-label="'+esc(p.name)+'のTierを変更（デモ）">';
-    [0,1,2,3,810].forEach(function(id){
-      html+='<button type="button" data-person="'+i+'" data-set-tier="'+id+'" aria-pressed="'+(p.tier===id)+'"'
-        +(can(810)?"":" disabled")+'>'+(id===0?"なし":"Tier "+id)+'</button>';
-    });
-    html+="</div></div>";
+  var filters=["すべて","Tier 810","Tier 3","Tier 2","Tier 1","一般"];
+  chipRow("rosterChips",filters,rosterFilter,"roster-tier",function(f){
+    if(f==="すべて")return PEOPLE.length;
+    if(f==="一般")return PEOPLE.filter(function(p){return p.tier===0;}).length;
+    var id=Number(f.replace("Tier ",""));
+    return PEOPLE.filter(function(p){return p.tier===id;}).length;
   });
-  if(!can(810)){
-    html+='<div class="lock-note" style="padding-top:14px">'+LOCK+'<span>Tierの付与・剥奪はアドミン（Tier 810）だけができます</span></div>';
-  }
-  document.getElementById("rosterList").innerHTML=html;
+  var list=PEOPLE.filter(function(p){
+    if(rosterFilter==="一般"&&p.tier!==0)return false;
+    if(rosterFilter.indexOf("Tier ")===0&&p.tier!==Number(rosterFilter.replace("Tier ","")))return false;
+    if(rosterQuery&&p.name.toLowerCase().indexOf(rosterQuery.toLowerCase())<0)return false;
+    return true;
+  });
+  document.getElementById("rosterList").innerHTML=list.map(function(p){
+    var i=PEOPLE.indexOf(p);
+    return '<div class="person"><div class="ava" style="background:'+p.color+'">'+esc(p.name[0])
+      +'<span class="presence'+(p.on?" on":"")+'" title="'+(p.on?"オンライン":"オフライン")+'"></span></div>'
+      +'<div class="info"><div class="name">'+esc(p.name)+(p.verified?VERIFIED:"")+badge(p.tier)+'</div>'
+      +'<div class="meta">'+esc(p.meta)+' ・ 最終活動 '+esc(p.active)
+      +(p.tier>0?' ・ 対応 '+p.handled+'件':"")+'</div></div>'
+      +'<div class="tier-select" role="group" aria-label="'+esc(p.name)+'のTierを変更（デモ）">'
+      +[0,1,2,3,810].map(function(id){
+        return '<button type="button" data-person="'+i+'" data-set-tier="'+id+'" aria-pressed="'+(p.tier===id)+'"'
+          +(can(810)?"":" disabled")+'>'+(id===0?"なし":"Tier "+id)+'</button>';
+      }).join("")+'</div></div>';
+  }).join("")
+  +(!can(810)?'<div class="lock-note" style="padding-top:14px">'+LOCK+'<span>Tierの付与・剥奪はアドミン（Tier 810）だけができます</span></div>':"");
+  document.getElementById("rosterEmpty").innerHTML=list.length?""
+    :'<div class="empty">条件に合うメンバーはいません。</div>';
 }
+
+/* ---------- Log ---------- */
 function renderLog(){
-  var html="";
-  LOGS.forEach(function(l){
-    html+='<div class="log-row"><div class="dot">'+SHIELD.replace("<svg",'<svg width="18" height="18"')+'</div>'
-      +'<div><div class="what"><b>'+esc(l.who)+'</b> '+(l.tier?badge(l.tier):"")+' '+esc(l.what)+'</div>'
-      +'<div class="when">'+esc(l.when)+'</div></div></div>';
+  chipRow("logChips",LOG_KINDS,logFilter,"log-kind",function(k){
+    return k==="すべて"?LOGS.length:LOGS.filter(function(l){return l.kind===k;}).length;
   });
-  document.getElementById("logList").innerHTML=html;
+  var list=LOGS.filter(function(l){
+    if(logFilter!=="すべて"&&l.kind!==logFilter)return false;
+    if(logQuery&&(l.who+" "+l.what).toLowerCase().indexOf(logQuery.toLowerCase())<0)return false;
+    return true;
+  });
+  var dotCls={"対応":"blue","制限":"red","Tier変更":"purple","システム":"green"};
+  document.getElementById("logList").innerHTML=list.map(function(l){
+    return '<div class="log-row"><div class="dot '+(dotCls[l.kind]||"")+'">'
+      +SHIELD.replace("<svg",'<svg width="18" height="18"')+'</div>'
+      +'<div style="flex:1;min-width:0"><div class="what"><b>'+esc(l.who)+'</b> '
+      +(l.tier?badge(l.tier):"")+' '+esc(l.what)+'</div>'
+      +'<div class="when">'+esc(l.when)+'</div></div>'
+      +'<span class="chip tag">'+esc(l.kind)+'</span></div>';
+  }).join("");
+  document.getElementById("logEmpty").innerHTML=list.length?""
+    :'<div class="empty">条件に合うログはありません。</div>';
 }
+
+/* ---------- Dialog ---------- */
+function confirmDialog(title,text,fn){
+  document.getElementById("dialogTitle").textContent=title;
+  document.getElementById("dialogText").textContent=text;
+  dialogFn=fn;
+  document.getElementById("scrim").classList.add("show");
+  document.getElementById("dialog").classList.add("show");
+  document.getElementById("dialogOk").focus();
+}
+function closeDialog(){
+  dialogFn=null;
+  document.getElementById("dialog").classList.remove("show");
+  if(!openReportId)document.getElementById("scrim").classList.remove("show");
+}
+
+/* ---------- Theme ---------- */
+function setTheme(dark){
+  document.documentElement.setAttribute("data-theme",dark?"dark":"light");
+  document.getElementById("themeBtn").innerHTML=icon(dark?IC.light:IC.dark);
+  document.querySelector('meta[name="theme-color"]').setAttribute("content",dark?"#131314":"#f0f4f9");
+}
+setTheme(window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches);
+document.getElementById("themeBtn").addEventListener("click",function(){
+  var dark=document.documentElement.getAttribute("data-theme")!=="dark";
+  setTheme(dark);
+  snack(dark?"ダークモードにしました（デモ）":"ライトモードにしました（デモ）");
+});
+
+/* ---------- Events ---------- */
 function renderAll(){
-  renderSwitch();renderCurrent();renderMatrix();renderReports();renderChat();renderRoster();renderLog();
+  renderStats();renderSwitch();renderMatrix();renderReports();renderChat();renderRoster();renderLog();
+  if(openReportId)renderSheet();
 }
 document.addEventListener("click",function(ev){
-  var t=ev.target.closest("[data-tier],[data-act],[data-set-tier],[data-demo]");
+  var t=ev.target.closest("[data-tier],[data-act],[data-set-tier],[data-demo],[data-cat],[data-status],[data-pattern],[data-roster-tier],[data-log-kind],[data-report]");
   if(!t)return;
   if(t.hasAttribute("data-demo")){snack(t.getAttribute("data-demo"));return;}
+  if(t.hasAttribute("data-report")){openSheet(t.getAttribute("data-report"));return;}
   if(t.hasAttribute("data-tier")){
     current=Number(t.getAttribute("data-tier"));
     renderAll();
     snack(tierOf(current).name+" の見え方に切り替えました（デモ）");
     return;
   }
+  if(t.hasAttribute("data-cat")){catFilter=t.getAttribute("data-cat");renderReports();return;}
+  if(t.hasAttribute("data-status")){statusFilter=t.getAttribute("data-status");renderReports();return;}
+  if(t.hasAttribute("data-pattern")){pattern=t.getAttribute("data-pattern");renderChat();return;}
+  if(t.hasAttribute("data-roster-tier")){rosterFilter=t.getAttribute("data-roster-tier");renderRoster();return;}
+  if(t.hasAttribute("data-log-kind")){logFilter=t.getAttribute("data-log-kind");renderLog();return;}
   if(t.hasAttribute("data-act")){
     if(t.disabled)return;
-    snack(t.getAttribute("data-act"));
-    addLog(t.textContent.trim()+"（デモ操作）");
+    var act=t.getAttribute("data-act");
+    var confirmText=t.getAttribute("data-confirm");
+    if(confirmText){
+      confirmDialog("実行しますか？（デモ）",confirmText+" 実際の措置は行われません。",function(){doReportAction(act);});
+    }else{
+      doReportAction(act);
+    }
     return;
   }
   if(t.hasAttribute("data-set-tier")){
@@ -477,12 +1016,75 @@ document.addEventListener("click",function(ev){
     var p=PEOPLE[Number(t.getAttribute("data-person"))];
     var id=Number(t.getAttribute("data-set-tier"));
     if(p.tier===id)return;
-    p.tier=id;
-    p.meta=id===0?"一般ユーザー":"アカウント付与 ・ いま（デモ）";
-    renderRoster();
-    snack(p.name+" を "+(id===0?"一般ユーザー":"Tier "+id)+" にしました（デモ）");
-    addLog(p.name+" のTierを "+(id===0?"剥奪":"Tier "+id+" に変更")+"（デモ操作）");
+    var apply=function(){
+      var prevTier=p.tier,prevMeta=p.meta;
+      p.tier=id;
+      p.meta=id===0?"一般ユーザー":"アカウント付与 ・ いま（デモ）";
+      renderRoster();renderStats();
+      snack(p.name+" を "+(id===0?"一般ユーザー":"Tier "+id)+" にしました（デモ）",function(){
+        p.tier=prevTier;p.meta=prevMeta;renderRoster();renderStats();
+        snack("元に戻しました（デモ）");
+      });
+      addLog("Tier変更",p.name+" のTierを "+(id===0?"剥奪":"Tier "+id+" に変更")+"（デモ操作）");
+    };
+    if(id===810){
+      confirmDialog("Tier 810（アドミン）を付与しますか？",
+        p.name+" は全権限を持ち、Tierの付与・剥奪や管理設定もできるようになります。（デモでは実際には付与されません）",apply);
+    }else if(p.tier===810&&id===0){
+      confirmDialog("アドミン権限を剥奪しますか？",
+        p.name+" のTier 810を剥奪します。Slack／Discord参加による管理者は、参加をやめるまで810のままです。（デモ）",apply);
+    }else{
+      apply();
+    }
   }
+});
+document.getElementById("sheetClose").addEventListener("click",closeSheet);
+document.getElementById("scrim").addEventListener("click",function(){
+  if(document.getElementById("dialog").classList.contains("show"))closeDialog();
+  else closeSheet();
+});
+document.getElementById("dialogCancel").addEventListener("click",closeDialog);
+document.getElementById("dialogOk").addEventListener("click",function(){
+  var fn=dialogFn;closeDialog();if(fn)fn();
+});
+document.getElementById("snackUndo").addEventListener("click",function(){
+  var fn=undoFn;undoFn=null;
+  document.getElementById("snackbar").classList.remove("show");
+  if(fn)fn();
+});
+document.getElementById("reportSort").addEventListener("change",function(ev){
+  reportSort=ev.target.value;renderReports();
+});
+function bindSearch(id,fn){
+  document.getElementById(id).addEventListener("input",function(ev){fn(ev.target.value.trim());});
+}
+bindSearch("reportSearch",function(v){reportQuery=v;renderReports();});
+bindSearch("rosterSearch",function(v){rosterQuery=v;renderRoster();});
+bindSearch("logSearch",function(v){logQuery=v;renderLog();});
+bindSearch("globalSearch",function(v){
+  reportQuery=v;rosterQuery=v;logQuery=v;
+  document.getElementById("reportSearch").value=v;
+  document.getElementById("rosterSearch").value=v;
+  document.getElementById("logSearch").value=v;
+  renderReports();renderRoster();renderLog();
+});
+document.addEventListener("keydown",function(ev){
+  if(ev.key==="Escape"){
+    if(document.getElementById("dialog").classList.contains("show"))closeDialog();
+    else if(openReportId)closeSheet();
+  }
+  if(ev.key==="/"&&!/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)){
+    ev.preventDefault();
+    document.getElementById("globalSearch").focus();
+  }
+});
+/* Nav rail active state */
+var railLinks=document.querySelectorAll(".rail a");
+railLinks.forEach(function(a){
+  a.addEventListener("click",function(){
+    railLinks.forEach(function(x){x.classList.remove("active");});
+    a.classList.add("active");
+  });
 });
 renderAll();
 </script>
