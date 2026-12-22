@@ -25,6 +25,7 @@
   <button class="nav" data-tab="ngwords">NGワード</button>
   <button class="nav" data-tab="announce">お知らせ</button>
   <button class="nav" data-tab="accounts">アカウント</button>
+  <button class="nav" data-tab="moderators" id="moderatorsNav" hidden>モデレーター権限</button>
   <button class="nav" data-tab="verification">認証申請 <span id="vfyBadge" class="bdg" style="display:none">0</span></button>
   <button class="nav" data-tab="tools">ツール</button>
   <button class="nav" data-tab="system">システム</button>
@@ -106,6 +107,24 @@
   <div class="card"><h3>一覧（最大100件）</h3>
     <p class="frm"><input id="acQ" placeholder="アカウントIDの一部で絞り込み" style="width:240px"> <button id="acLoadBtn" class="btn-p">読み込む</button> <button id="acCsvBtn">CSVで保存</button></p>
     <table class="tbl"><thead><tr><th>アカウントID</th><th>公開ID</th><th>表示名</th><th>Discord</th><th>パスキー</th><th>作成</th><th>更新</th></tr></thead><tbody id="acBody"><tr><td colspan="7">未読み込み</td></tr></tbody></table>
+  </div>
+</section>
+
+
+<section class="panel" id="tab-moderators">
+  <h3 class="pt">モデレーター権限</h3>
+  <p class="lead">アカウントへのTier（Tier 1 / 2 / 3）の付与・剥奪は、ここadmin管理コンソールからだけ行います。モデレーター画面（<a href="/dash">/dash</a>）では変更できません。一般ユーザーには通報の内容は表示されません。</p>
+  <p class="lead">Tier 810（アドミン）はDiscordサーバー／指定Slackワークスペースの参加による管理者で、ここでは付与しません。Tier 810の表示はadminログイン時のみです。</p>
+  <div class="card"><h3>Tierを付与する</h3>
+    <p class="frm"><input id="modAccountId" placeholder="アカウントID" style="width:240px">
+    <select id="modTierSel"><option value="1">Tier 1</option><option value="2">Tier 2</option><option value="3">Tier 3</option></select>
+    <button id="modGrantBtn" class="btn-p">付与する</button></p>
+    <p class="dim" id="modNote">本番連携前のUIです。ここでの変更はまだ保存されません。</p>
+  </div>
+  <div class="card"><h3>モデレーター一覧</h3>
+    <p class="frm"><input id="modFilter" placeholder="アカウントID・表示名で絞り込み" style="width:280px"></p>
+    <table class="tbl"><thead><tr><th>アカウントID</th><th>表示名</th><th>Tier</th><th>付与日</th><th>変更</th></tr></thead>
+    <tbody id="modBody"></tbody></table>
   </div>
 </section>
 

@@ -42,3 +42,11 @@ details.json pre{background:var(--bg);border-radius:8px;padding:10px;font-size:1
 
 /* Verification request text: preserve user line breaks and prevent overflow. */
 .verification-statement{white-space:pre-wrap;overflow-wrap:anywhere;word-break:break-word;padding:12px;border-radius:12px;background:var(--surface-2,rgba(127,127,127,.08));}
+
+/* モデレーターTierバッジ */
+.badge.tier1{background:#e6f4ea;color:#137333}
+.badge.tier2{background:#e8f0fe;color:#174ea6}
+.badge.tier3{background:#f3e8fd;color:#681da8}
+html[data-dark="1"] .badge.tier1{background:#0d3d1e;color:#a8dab5}
+html[data-dark="1"] .badge.tier2{background:#0b305f;color:#a8c7fa}
+html[data-dark="1"] .badge.tier3{background:#3c3550;color:#d0bcff}

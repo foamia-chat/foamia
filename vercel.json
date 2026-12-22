@@ -311,6 +311,16 @@
       "source": "/chat",
       "destination": "/products/chat",
       "permanent": true
+    },
+    {
+      "source": "/demo/moderator",
+      "destination": "/dash",
+      "permanent": true
+    },
+    {
+      "source": "/demo/moderator/:path*",
+      "destination": "/dash/:path*",
+      "permanent": true
     }
   ],
   "rewrites": [
@@ -730,6 +740,32 @@
         {
           "key": "Referrer-Policy",
           "value": "strict-origin-when-cross-origin"
+        }
+      ]
+    },
+    {
+      "source": "/dash",
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, nofollow"
+        },
+        {
+          "key": "Cache-Control",
+          "value": "no-cache, must-revalidate"
+        }
+      ]
+    },
+    {
+      "source": "/dash/:path*",
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, nofollow"
+        },
+        {
+          "key": "Cache-Control",
+          "value": "no-cache, must-revalidate"
         }
       ]
     }

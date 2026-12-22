@@ -55,7 +55,7 @@ if (window.parent !== window) { ['https://foamia.web.app', 'https://foamia-chat.
 var gatePassed = false;
 function loadOverview() {
   return api('/__ctl/admin/overview').then(function (d) {
-    gatePassed = true; var g = $('gate'); if (g) g.classList.add('hide');
+    gatePassed = true; var g = $('gate'); if (g) g.classList.add('hide'); var mn = $('moderatorsNav'); if (mn) mn.hidden = false; /* モデレーター権限はadminログイン時のみ表示 */
     if (d.adminName) $('whoName').textContent = d.adminName + ' さん';
     $('statPosts').textContent = d.totalMessages;
     $('statOnline').textContent = d.totalOnline;
@@ -715,3 +715,68 @@ function loadRenewalMode() {
 }
 var renewalRefresh = $('renewalModeRefresh');
 if (renewalRefresh) renewalRefresh.addEventListener('click', loadRenewalMode);
+
+/* ===== モデレーター権限（Tier付与・剥奪） =====
+   付与・剥奪はadmin管理コンソールからだけ行う。/dash では変更できない。
+   一般ユーザーには通報内容を表示しない。Tier 810 はDiscord/Slack参加による
+   管理者で、ここでは付与しない。本番連携前: 変更は保存されない。 */
+var MODERATORS = [
+  { accountId: 'ren', name: 'れん', tier: 3, granted: '2026-12-20' },
+  { accountId: 'yuki', name: 'ゆき', tier: 2, granted: '2026-12-18' },
+  { accountId: 'haru', name: 'はる', tier: 1, granted: '2026-12-15' },
+  { accountId: 'sora', name: 'そら', tier: 1, granted: '2026-12-21' }
+];
+function modTierBadge(tier) {
+  return '<span class="badge tier' + tier + '">Tier ' + tier + '</span>';
+}
+function renderModerators() {
+  var body = $('modBody'); if (!body) return;
+  var q = (($('modFilter') || {}).value || '').trim().toLowerCase();
+  var list = MODERATORS.filter(function (m) {
+    return !q || m.accountId.toLowerCase().indexOf(q) >= 0 || m.name.indexOf(q) >= 0;
+  });
+  body.innerHTML = list.length ? list.map(function (m) {
+    var opts = [1, 2, 3].map(function (n) {
+      return '<option value="' + n + '"' + (m.tier === n ? ' selected' : '') + '>Tier ' + n + '</option>';
+    }).join('');
+    return '<tr><td>' + esc(m.accountId) + '</td><td>' + esc(m.name) + '</td><td>' + modTierBadge(m.tier) + '</td><td>' + esc(m.granted) + '</td>'
+      + '<td><select data-mod-tier="' + esc(m.accountId) + '" aria-label="' + esc(m.name) + 'のTier">' + opts + '</select> '
+      + '<button data-mod-revoke="' + esc(m.accountId) + '">剥奪</button></td></tr>';
+  }).join('') : '<tr><td colspan="5">モデレーターはいません。</td></tr>';
+  body.querySelectorAll('[data-mod-tier]').forEach(function (sel) {
+    sel.addEventListener('change', function () {
+      var m = MODERATORS.find(function (x) { return x.accountId === sel.getAttribute('data-mod-tier'); });
+      if (!m) return;
+      m.tier = Number(sel.value);
+      renderModerators();
+      toast(m.name + ' を Tier ' + m.tier + ' にしました（未保存）');
+    });
+  });
+  body.querySelectorAll('[data-mod-revoke]').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      var id = btn.getAttribute('data-mod-revoke');
+      var m = MODERATORS.find(function (x) { return x.accountId === id; });
+      if (!m || !confirm(m.name + ' のTier ' + m.tier + ' を剥奪しますか？')) return;
+      MODERATORS = MODERATORS.filter(function (x) { return x.accountId !== id; });
+      renderModerators();
+      toast(m.name + ' の権限を剥奪しました（未保存）');
+    });
+  });
+}
+(function () {
+  var grant = $('modGrantBtn');
+  if (grant) grant.addEventListener('click', function () {
+    var id = ($('modAccountId').value || '').trim();
+    var tier = Number($('modTierSel').value);
+    if (!id) { toast('アカウントIDを入力してください'); return; }
+    var existing = MODERATORS.find(function (x) { return x.accountId === id; });
+    if (existing) { existing.tier = tier; }
+    else MODERATORS.push({ accountId: id, name: id, tier: tier, granted: new Date().toISOString().slice(0, 10) });
+    $('modAccountId').value = '';
+    renderModerators();
+    toast(id + ' に Tier ' + tier + ' を付与しました（未保存）');
+  });
+  var filter = $('modFilter');
+  if (filter) filter.addEventListener('input', renderModerators);
+  renderModerators();
+})();
