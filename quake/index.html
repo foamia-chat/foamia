@@ -46,7 +46,7 @@ h1 small{display:block;font-size:12px;color:var(--variant);font-weight:400;line-
 .iconbtn{width:40px;height:40px;border:0;border-radius:50%;background:none;cursor:pointer;display:grid;place-items:center;color:var(--variant);transition:background .15s}
 .iconbtn:hover{background:var(--hover)}
 .iconbtn svg{width:22px;height:22px;fill:currentColor}
-main{display:grid;grid-template-columns:400px 1fr;gap:16px;padding:8px 16px 24px;max-width:1440px;margin:auto;align-items:start}
+main{display:grid;grid-template-columns:330px 1fr;gap:58px;padding:8px 14px 24px;max-width:none;margin:auto;align-items:start}
 .card{background:var(--card);border-radius:24px;box-shadow:var(--shadow);padding:20px}
 .card h2{font-size:16px;font-weight:500;margin-bottom:4px}
 .card h3{font-size:14px;font-weight:500;margin:16px 0 4px}
@@ -56,22 +56,22 @@ main{display:grid;grid-template-columns:400px 1fr;gap:16px;padding:8px 16px 24px
 .hero .i{min-width:76px;height:76px;border-radius:20px;font-size:30px}
 .hero b{font-size:20px;font-weight:500;display:block;line-height:1.35}
 .i{min-width:48px;height:48px;border-radius:14px;display:grid;place-items:center;font-weight:700;font-size:17px;flex:none}
-.viewer{padding:20px 20px 16px}
+.viewer{padding:18px 20px 16px;background:linear-gradient(160deg,#0d2138,#081627 70%);color:#e8f1fb;position:sticky;top:72px}.viewer .sub{color:#a9c2da}.viewer .iconbtn{color:#cfe2f5}.viewer .seg{background:rgba(255,255,255,.12)}.viewer .seg button{color:#cfe2f5}.viewer .seg button.on{background:#e8f1fb;color:#0d2138}.viewer .ticks{color:#a9c2da}.viewer .outline{color:#a8c7fa;border-color:#5b7a99}
 .viewer .head{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 .viewer .head h2{flex:1}
 .live{display:inline-flex;align-items:center;gap:6px;background:var(--econt);color:var(--onecont);border-radius:8px;padding:3px 10px;font-size:12px;font-weight:700;letter-spacing:.6px}
 .live i{width:8px;height:8px;border-radius:50%;background:#d93025;animation:pulse 1.2s infinite}
 .live.paused{background:var(--container);color:var(--variant)}
 .live.paused i{background:var(--variant);animation:none}
-.stage{background:#fff;border:1px solid var(--soft);border-radius:20px;margin:14px auto 0;max-width:560px;overflow:hidden;position:relative;box-shadow:var(--shadow)}
+.stage{background:#fff;border:0;border-radius:16px;margin:14px auto 0;max-width:min(720px,calc((100vh - 300px)*.88));min-width:min(100%,420px);overflow:hidden;position:relative;box-shadow:var(--shadow)}
 #cv{width:100%;display:block;aspect-ratio:352/400;transition:transform .25s ease;touch-action:none}
 .stage.zoomed{cursor:grab}
 .stage.zoomed:active{cursor:grabbing}
-.stage .zoomctl{position:absolute;left:10px;top:10px;display:flex;gap:2px;background:rgba(32,33,36,.82);border-radius:999px;padding:2px;backdrop-filter:blur(4px)}
-.stage .zoomctl button{width:32px;height:32px;border:0;border-radius:50%;background:none;color:#fff;cursor:pointer;display:grid;place-items:center;transition:background .15s}
+.stage .zoomctl{position:absolute;left:10px;bottom:10px;z-index:3;display:flex;flex-direction:column;gap:6px}
+.stage .zoomctl button{width:38px;height:38px;border:0;border-radius:10px;background:rgba(10,16,24,.88);box-shadow:var(--shadow);color:#fff;cursor:pointer;display:grid;place-items:center;transition:background .15s}
 .stage .zoomctl button:hover{background:rgba(255,255,255,.18)}
 .stage .zoomctl svg{width:19px;height:19px;fill:currentColor}
-.stage .stamp{position:absolute;left:10px;bottom:10px;background:rgba(32,33,36,.82);color:#fff;border-radius:8px;padding:3px 10px;font-size:12px;font-variant-numeric:tabular-nums;backdrop-filter:blur(4px)}
+.stage .stamp{position:absolute;left:58px;bottom:10px;background:rgba(32,33,36,.82);color:#fff;border-radius:8px;padding:3px 10px;font-size:12px;font-variant-numeric:tabular-nums;backdrop-filter:blur(4px)}
 .stage .delay{position:absolute;right:10px;bottom:10px;background:rgba(32,33,36,.82);color:#fff;border-radius:8px;padding:3px 10px;font-size:12px;font-variant-numeric:tabular-nums;backdrop-filter:blur(4px)}
 .stage .vstat{position:absolute;right:10px;top:10px;display:inline-flex;align-items:center;gap:6px;background:rgba(32,33,36,.82);color:#fff;border-radius:999px;padding:3px 11px;font-size:12px;font-weight:500;backdrop-filter:blur(4px);transition:background .25s}
 .stage .vstat i{width:8px;height:8px;border-radius:50%;background:#81c995;animation:pulse 1.6s ease-in-out infinite}
@@ -81,7 +81,7 @@ main{display:grid;grid-template-columns:400px 1fr;gap:16px;padding:8px 16px 24px
 .stage .skel2.gone{opacity:0;pointer-events:none}
 .viewer:fullscreen{background:var(--card);overflow:auto;padding:24px}
 .viewer:fullscreen .stage,.viewer:fullscreen .controls,.viewer:fullscreen .legend{max-width:min(92vw,calc((100vh - 260px)*.88))}
-.seg{display:flex;gap:4px;max-width:560px;margin:12px auto 0;background:var(--container);border-radius:999px;padding:4px}
+.seg{display:flex;gap:4px;max-width:640px;margin:12px auto 0;background:var(--container);border-radius:999px;padding:4px}
 .seg button{flex:1;border:0;background:none;border-radius:999px;padding:7px 2px;cursor:pointer;color:var(--variant);font-weight:500;font-size:13px;transition:background .2s,color .2s,box-shadow .2s;white-space:nowrap}
 .seg button:hover{background:var(--hover)}
 .seg button.on{background:var(--card);color:var(--on);box-shadow:var(--shadow)}
@@ -95,10 +95,10 @@ input[type=range]::-moz-range-thumb{width:20px;height:20px;border:0;border-radiu
 #lv{display:none;align-items:center;gap:8px;max-width:560px;margin:12px auto 0;background:var(--econt);color:var(--onecont);border-radius:14px;padding:10px 14px;font-weight:700;animation:fade .3s}
 #lv.on{display:flex}
 #lv svg{width:20px;height:20px;fill:currentColor;flex:none}
-.legendwrap{max-width:560px;margin:14px auto 0}
+.legendwrap{max-width:640px;margin:14px auto 0}
 .legendwrap .sub{display:block;margin-bottom:5px}
 .legendwrap .legend{margin:0;max-width:none}
-.controls{display:flex;align-items:center;gap:8px;max-width:560px;margin:12px auto 0;flex-wrap:wrap}
+.controls{display:flex;align-items:center;gap:8px;max-width:640px;margin:12px auto 0;flex-wrap:wrap}
 .filled{background:var(--primary);color:#fff;border:0;border-radius:20px;padding:9px 20px;min-height:40px;cursor:pointer;font-weight:500;display:inline-flex;gap:8px;align-items:center;transition:box-shadow .15s,background .15s}
 [data-d] .filled{color:#062e6f}
 .filled:hover{box-shadow:var(--shadow2)}
@@ -136,6 +136,15 @@ input[type=checkbox]{width:18px;height:18px;accent-color:var(--primary);vertical
 .chk label{display:flex;gap:10px;align-items:center;padding:9px 10px;border-radius:12px;cursor:pointer}
 .chk label:hover{background:var(--hover)}
 footer{max-width:1440px;margin:auto;padding:0 16px 28px;color:var(--variant);font-size:12px}
+.col-side .card{background:#0a1a2e;color:#e8f1fb;position:relative}
+.col-side .sub{color:#a9c2da}.col-side select,.col-side input[type=search]{background:#12283f;color:#e8f1fb;border-color:#2c4a66}
+.col-side .q:hover{background:rgba(255,255,255,.08)}.col-side #det{background:#12283f}
+.hero{background:linear-gradient(135deg,#19b8d6,#0e7fa8)!important;color:#fff}
+.hero .i{background:rgba(255,255,255,.22)!important;color:#fff!important;font-size:34px}
+.hero .sub{color:#dff6fc}
+@media(min-width:1100px){nav.tabs{position:absolute;right:-50px;top:6px;flex-direction:column;border:0;margin:0;padding:0;gap:8px}
+nav.tabs button{writing-mode:vertical-rl;background:#0a1a2e;color:#cfe2f5;border:0;border-radius:12px;padding:14px 9px;font-size:12px;letter-spacing:2px}
+nav.tabs button.on{background:#0b57d0;color:#fff}}
 @media(max-width:1099px){
  main{grid-template-columns:1fr;padding:4px 12px 88px}
  .col-side{display:none}
@@ -167,8 +176,8 @@ footer{max-width:1440px;margin:auto;padding:0 16px 28px;color:var(--variant);fon
   <section class="card hero" id="hero" role="button" tabindex="0" aria-label="最新の地震の詳細">読み込み中…</section>
   <div class="card">
    <nav class="tabs">
-    <button data-t="hist" class="on">地震履歴</button>
-    <button data-t="set">通知</button>
+    <button data-t="hist" class="on">地震情報</button>
+    <button data-t="set">通知・津波</button>
     <button data-t="prep">防災</button>
    </nav>
    <section class="tab on" id="hist">
@@ -208,13 +217,13 @@ footer{max-width:1440px;margin:auto;padding:0 16px 28px;color:var(--variant);fon
    <div class="head">
     <h2>リアルタイム震度</h2>
     <span class="live" id="live"><i></i>LIVE</span>
-    <button class="iconbtn" id="fs" aria-label="全画面表示"><svg viewBox="0 0 24 24"><path d="M7 14H5v5h5v-2H7v-3zm-2-4h2V7h3V5H5v5zm12 7h-3v2h5v-5h-2v3zM14 5v2h3v3h2V5h-5z"/></svg></button>
+    
    </div>
-   <p class="sub">防災科研 強震モニタの揺れを、ほぼリアルタイムで表示します。色は参考情報です。</p>
+   <p class="sub">防災科研 強震モニタの揺れを、ほぼリアルタイムで表示します。緊急地震速報を受信すると自動でこの画面に切り替わります。拡大した表示は60秒で元に戻ります。色は参考情報です。</p>
    <div class="stage">
     <canvas id="cv" width="352" height="400" aria-label="強震モニタのリアルタイム震度画像"></canvas>
-    <span class="zoomctl"><button id="zin" aria-label="拡大"><svg viewBox="0 0 24 24"><path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z"/></svg></button><button id="zout" aria-label="縮小"><svg viewBox="0 0 24 24"><path d="M19 13H5v-2h14v2z"/></svg></button><button id="zreset" aria-label="表示をリセット"><svg viewBox="0 0 24 24"><path d="M12 5V1L7 6l5 5V7a5 5 0 1 1-5 5H5a7 7 0 1 0 7-7z"/></svg></button></span>
-    <span class="vstat" id="vstat"><i></i><span id="vstatTx">接続中…</span></span>
+    <span class="zoomctl"><button id="zin" aria-label="拡大"><svg viewBox="0 0 24 24"><path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z"/></svg></button><button id="zout" aria-label="縮小"><svg viewBox="0 0 24 24"><path d="M19 13H5v-2h14v2z"/></svg></button><button id="fs" aria-label="全画面表示"><svg viewBox="0 0 24 24"><path d="M7 14H5v5h5v-2H7v-3zm-2-4h2V7h3V5H5v5zm12 7h-3v2h5v-5h-2v3zM14 5v2h3v3h2V5h-5z"/></svg></button><button id="zreset" aria-label="表示をリセット"><svg viewBox="0 0 24 24"><path d="M12 5V1L7 6l5 5V7a5 5 0 1 1-5 5H5a7 7 0 1 0 7-7z"/></svg></button></span>
+    <span class="stamp" id="clock" style="left:10px;bottom:auto;top:10px;font-size:14px;font-weight:600"></span><span class="vstat" id="vstat"><i></i><span id="vstatTx">接続中…</span></span>
     <div class="skel2" id="vskel">リアルタイム震度を取得中…</div>
     <span class="stamp" id="tm">取得中…</span>
     <span class="delay" id="delay" hidden></span>
@@ -231,7 +240,7 @@ footer{max-width:1440px;margin:auto;padding:0 16px 28px;color:var(--variant);fon
    </div>
    <div class="ticks" aria-hidden="true"><span>現在</span><span>1分前</span><span>2分前</span><span>3分前</span><span>4分前</span><span>5分前</span></div>
    <div class="legendwrap"><span class="sub">震度</span><div class="legend" id="leg2" aria-label="震度の色"></div></div>
-   <p class="sub" style="max-width:560px;margin:10px auto 0">出典: 防災科学技術研究所 強震モニタ。スライダーで最大5分前まで戻せます。</p>
+   <p class="sub" style="max-width:640px;margin:10px auto 0">出典: 防災科学技術研究所 強震モニタ。スライダーで最大5分前まで戻せます。</p>
   </section>
   <section class="card" style="margin-top:16px">
    <h2>震源マップ</h2>
@@ -252,7 +261,7 @@ try{S=JSON.parse(localStorage.sonaberu||"{}")}catch(e){}
 function save(){try{localStorage.sonaberu=JSON.stringify(S)}catch(e){}}
 function bar(on){$("bar").classList.toggle("on",!!on)}
 function sc(v){return({10:"1",20:"2",30:"3",40:"4",45:"5弱",46:"5弱以上",50:"5強",55:"6弱",60:"6強",70:"7",99:"以上"})[v]||"?"}
-function col(v){return({10:"#f2f2ff",20:"#0af",30:"#0041ff",40:"#fae696",45:"#ffe600",46:"#ffe600",50:"#f90",55:"#ff2800",60:"#a50021",70:"#b40068"})[v]||"#cbd5e1"}
+function col(v){return({10:"#35c4e8",20:"#1faa59",30:"#0041ff",40:"#fae696",45:"#ffe600",46:"#ffe600",50:"#f90",55:"#ff2800",60:"#a50021",70:"#b40068"})[v]||"#cbd5e1"}
 function paint(e,v){e.style.background=col(v);e.style.color=(v==30||v>=55)?"#fff":"#000"}
 function el(tag,text,cls){var e=document.createElement(tag);e.textContent=text;if(cls)e.className=cls;return e}
 var P="北海道,青森県,岩手県,宮城県,秋田県,山形県,福島県,茨城県,栃木県,群馬県,埼玉県,千葉県,東京都,神奈川県,新潟県,富山県,石川県,福井県,山梨県,長野県,岐阜県,静岡県,愛知県,三重県,滋賀県,京都府,大阪府,兵庫県,奈良県,和歌山県,鳥取県,島根県,岡山県,広島県,山口県,徳島県,香川県,愛媛県,高知県,福岡県,佐賀県,長崎県,熊本県,大分県,宮崎県,鹿児島県,沖縄県".split(",");
@@ -416,6 +425,7 @@ function frame(){
    else vstat("warn","再接続中…")});
 }
 setInterval(function(){if(playing)frame()},1000);frame();backLabel();
+function tickClock(){var d=new Date();$('clock').textContent=d.getFullYear()+'/'+String(d.getMonth()+1).padStart(2,'0')+'/'+String(d.getDate()).padStart(2,'0')+' '++d.toTimeString().slice(0,8)}tickClock();setInterval(tickClock,1000);
 $("back").oninput=function(){backLabel();frame()};
 document.querySelectorAll(".seg button").forEach(function(b){b.onclick=function(){$("back").value=b.dataset.back;backLabel();frame()}});
 $("now").onclick=function(){$("back").value=0;backLabel();frame()};
@@ -432,15 +442,16 @@ $("play").onclick=function(){
 var zoom=1,panX=0,panY=0,drag=null;
 function applyZoom(){var cv=$("cv");cv.style.transform="translate("+panX+"px,"+panY+"px) scale("+zoom+")";
  document.querySelector(".stage").classList.toggle("zoomed",zoom>1)}
-function setZoom(z){zoom=Math.min(4,Math.max(1,z));if(zoom==1){panX=panY=0}applyZoom()}
+var idleT=null;function armReturn(){clearTimeout(idleT);if(zoom>1)idleT=setTimeout(function(){setZoom(1)},60000)}
+function setZoom(z){zoom=Math.min(4,Math.max(1,z));if(zoom==1){panX=panY=0}applyZoom();armReturn()}
 $("zin").onclick=function(){setZoom(zoom*1.4)};
 $("zout").onclick=function(){setZoom(zoom/1.4)};
 $("zreset").onclick=function(){setZoom(1)};
 (function(){var st=document.querySelector(".stage");
- st.addEventListener("wheel",function(e){if(!e.ctrlKey&&zoom==1)return;e.preventDefault();setZoom(zoom*(e.deltaY<0?1.15:1/1.15))},{passive:false});
+ st.addEventListener("wheel",function(e){e.preventDefault();setZoom(zoom*(e.deltaY<0?1.15:1/1.15))},{passive:false});
  st.addEventListener("dblclick",function(){setZoom(zoom>1?1:2)});
  st.addEventListener("pointerdown",function(e){if(zoom<=1)return;drag={x:e.clientX-panX,y:e.clientY-panY};st.setPointerCapture(e.pointerId)});
- st.addEventListener("pointermove",function(e){if(!drag)return;panX=e.clientX-drag.x;panY=e.clientY-drag.y;applyZoom()});
+ st.addEventListener("pointermove",function(e){if(!drag)return;panX=e.clientX-drag.x;panY=e.clientY-drag.y;applyZoom();armReturn()});
  st.addEventListener("pointerup",function(){drag=null});
  st.addEventListener("pointercancel",function(){drag=null});
 })();
