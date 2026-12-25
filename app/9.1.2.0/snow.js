@@ -1,4 +1,4 @@
-/* 雪 UI オーバーレイ v8: 物理ベースの雪。Claude風に、積雪を掴んで雪玉を転がし・投げ、2つ重ねると雪だるまになる。
+/* 雪 UI オーバーレイ v9: 物理ベースの雪。Claude風に、積雪を掴んで雪玉を転がし・投げ、2つ重ねると雪だるまになる。
    - v7: 雪だるまの組み立て演出、呼吸・視線・手振り・小ジャンプ、ばねによる揺れと着地のつぶれ、崩壊時のパーツ飛散。タッチ操作を改善
    - 奥行きを連続値で持つ（遠い雪ほど小さく・遅く・淡い。近い雪は大きくぼける）
    - 空気の流れ: 全体の風 + 画面を横切る突風 + 渦を巻く乱流（カールノイズ）。雪は質量に応じて遅れて追従する
@@ -10,7 +10,7 @@
    prefers-reduced-motion: reduce / data-motion="reduced" / 非表示タブでは自動停止。 */
 (function () {
   'use strict';
-  if (window.__fmSnow && window.__fmSnow.version >= 7) return;
+  if (window.__fmSnow && window.__fmSnow.version >= 9) return;
   if (window.__fmSnow && typeof window.__fmSnow.stop === 'function') { try { window.__fmSnow.stop(); } catch (e) {} }
   var ID = 'fmSnowCanvas', KEY_ON = 'f-snow', KEY_DENSITY = 'f-snow-density';
   var SCALE = { light: 0.6, normal: 1, heavy: 1.45 };
@@ -21,7 +21,7 @@
   var quality = 1, budget = 1, frameAvg = 16, slowFor = 0, fastFor = 0;
   var ptr = { x: -9999, y: -9999, vx: 0, vy: 0, at: 0 }, scrollKick = 0;
   var gust = { t: 0, next: 6, dur: 0, power: 0, dir: 1, front: 0 }, windBase = 0;
-  var balls = [], men = [], held = null, cursorSet = false, bits = [];
+  var balls = [], men = [], held = null, pending = null, cursorSet = false, bits = [];
   var holdId = null, hold = { x: 0, y: 0, vx: 0, vy: 0, at: 0 };
 
   try { mq = window.matchMedia('(prefers-reduced-motion: reduce)'); } catch (e) {}
@@ -346,7 +346,7 @@
     if (surf && x > surf.x && x < surf.x + surf.w && Math.abs(y - (surf.y - 4)) < 22) {
       if (speed > 500 && Math.random() < 0.25) puff(x, surf.y - capAt(x), 2, 35, ptr.vx * 0.1);
     }
-    else if (y > H - MAX_PILE - 14) sweep(pile, x, x, y, clamp(speed / 900, 0.25, 1) * 0.12);
+    else if (y > H - MAX_PILE - 14 && speed > 700 && Math.random() < 0.2) puff(x, H - (pile[clamp(Math.round(x / COL), 0, Math.max(0, pile.length - 1))] || 0), 2, 35, ptr.vx * 0.1);
   }
   /* 突風が積雪の上をなでると、少しだけ雪煙が上がる */
   function spindrift(windX, dt) {
@@ -571,7 +571,7 @@
   }
   function grabbable(x, y) {
     if (hitToy(x, y)) return true;
-    if (surf && x > surf.x + 2 && x < surf.x + surf.w - 2 && y > surf.y - CAP_MAX - 18 && y < surf.y + 10 && capAt(x) > 0.7) return true;
+    if (surf && x > surf.x + 2 && x < surf.x + surf.w - 2 && capAt(x) > 0.7 && y > capTop(x - surf.x) - 16 && y < surf.y + 6) return true;
     return y > H - 26 && (pile[clamp(Math.round(x / COL), 0, Math.max(0, pile.length - 1))] || 0) > 3;
   }
   function trimToys() {
@@ -635,8 +635,8 @@
           for (j = 0; j < balls.length; j++) {
             var o = balls[j];
             if (o === b || !o.rest || b.vy < 30) continue;
-            if (Math.abs(b.x - o.x) < (b.r + o.r) * 0.58 && b.y + b.r > o.y - o.r * 0.55 && b.y < o.y) {
-              if (b.vy < 680) { makeSnowman(o, b); stacked = true; }
+            if (Math.abs(b.x - o.x) < (b.r + o.r) * 0.82 && b.y + b.r > o.y - o.r * 0.95 && b.y < o.y + o.r * 0.25) {
+              if (b.vy < 760) { makeSnowman(o, b); stacked = true; }
               else { puff(b.x, b.y, 18, 110, b.vx * 0.3); balls.splice(i, 1); stacked = true; }
               break;
             }
@@ -944,37 +944,46 @@
   }, true);
 
   window.addEventListener('pointerdown', function (e) {
-    if (!running || held || (e.button != null && e.button !== 0)) return;
+    if (!running || held || pending || (e.button != null && e.button !== 0)) return;
     var p = local(e.clientX, e.clientY);
     /* 入力欄などの操作は奪わない。ただし積雪の上（入力欄より上）では、真下のハンドル等のボタンに阻まれず雪を掴める */
     var tg = e.target;
     if (tg && tg.closest && tg.closest('input,textarea,select,[contenteditable]')) return;
     if (tg && tg.closest && tg.closest('button,a,label,summary,[role="button"]') && !grabbable(p.x, p.y)) return;
     var toyHit = hitToy(p.x, p.y, e.pointerType === 'touch' ? 18 : 8);
-    if (toyHit) { held = toyHit; held.rest = false; held.vx = held.vy = 0; if (!held.man && !held.surface) held.surface = surfaceAt(held.x, held.y, held.r); if (held.man) { held.targetX = held.x; held.targetLift = 0; } }
+    if (toyHit) { held = toyHit; held.rest = false; held.vx = held.vy = 0; held.stackTarget = null; if (!held.man) { held.grabDx = held.x - p.x; held.grabDy = held.y - p.y; if (!held.surface) held.surface = surfaceAt(held.x, held.y, held.r); } if (held.man) { held.targetX = held.x; held.targetLift = 0; } }
     else if (grabbable(p.x, p.y)) {
-      var r = clamp(12 + capAt(p.x) * 0.35, 15, 20);
-      scoop(p.x, 3.2);
-      held = { x: p.x, y: Math.min(p.y, groundAt(p.x) - r), r: r, vx: 0, vy: 0, rot: 0, rest: false, born: 0, surface: surf && p.y < surf.y + 8 ? 'cap' : 'floor' };
-      balls.push(held); trimToys();
-      puff(p.x, groundAt(p.x), 8, 45, 0);
+      /* 触れただけでは玉にしない。横に引きずって雪を集めて初めて小さな塊になる */
+      pending = { id: e.pointerId, x: p.x, y: p.y, touch: e.pointerType === 'touch', surface: surf && p.y < surf.y + 8 ? 'cap' : 'floor' };
     } else return;
     
     cursorSet = true;
     holdId = e.pointerId;
     hold.x = p.x; hold.y = p.y; hold.vx = hold.vy = 0; hold.at = e.timeStamp || 0;
-    if (held.man) { held.sv += 1.2; held.scared = 0.5; held.hopT = held.hop = 0; held.grabDx = held.x - p.x; }
+    if (held && held.man) { held.sv += 1.2; held.scared = 0.5; held.hopT = held.hop = 0; held.grabDx = held.x - p.x; }
     e.preventDefault(); e.stopPropagation();
   }, { capture: true, passive: false });
   window.addEventListener('pointermove', function (e) {
-    if (held && e.pointerId !== holdId) return;
+    if ((held || pending) && e.pointerId !== holdId) return;
     var p = local(e.clientX, e.clientY);
-    if (held) {
+    if (held || pending) {
       /* タッチの投げ速度は掴んでいる指で測る（ptr は指を離すと先にリセットされる） */
       var now = e.timeStamp || 0, el = Math.max(8, now - hold.at);
       hold.vx += (clamp((p.x - hold.x) / el * 1000, -2500, 2500) - hold.vx) * 0.5;
       hold.vy += (clamp((p.y - hold.y) / el * 1000, -2500, 2500) - hold.vy) * 0.5;
       hold.x = p.x; hold.y = p.y; hold.at = now;
+    }
+    if (!held && pending) {
+      var pdx = p.x - pending.x, pdy = p.y - pending.y, dist = Math.sqrt(pdx * pdx + pdy * pdy);
+      if (dist > (pending.touch ? 22 : 16) && Math.abs(pdx) > Math.abs(pdy) * 0.6) {
+        var r0 = 10 + Math.min(4, dist * 0.06);
+        scoop(p.x, 2.2);
+        held = { x: p.x, y: Math.min(p.y, groundAt(p.x) - r0), r: r0, vx: 0, vy: 0, rot: 0, rest: false, born: 0, surface: pending.surface, grabDx: 0, grabDy: 0, stackTarget: null };
+        balls.push(held); trimToys();
+        puff(p.x, groundAt(p.x), 6, 40, 0);
+        pending = null;
+      } else if (dist > 46) { pending = null; return; }
+      else { e.preventDefault(); return; }
     }
     if (!held) {
       var can = running && grabbable(p.x, p.y);
@@ -984,19 +993,33 @@
     }
     var dx = p.x - held.x, g = groundAt(p.x);
     if (!held.man) {
-      held.x = clamp(p.x, -held.r, W + held.r);
+      held.x = clamp(p.x + (held.grabDx || 0), -held.r, W + held.r);
       var edge = held.surface === 'cap' ? beyondCapEdge(held.x) : (held.x <= 2 ? -1 : held.x >= W - 2 ? 1 : 0);
       /* 積雪の上を転がすと雪玉が育つ。端を越えたら、支えを失って落下して消える。 */
-      if (!edge && p.y > g - held.r * 2.4 && Math.abs(dx) > 0.5) {
-        held.r = Math.min(27.5, held.r + Math.abs(dx) * 0.014);
-        scoop(p.x, Math.abs(dx) * 0.02);
+      if (!edge && p.y + (held.grabDy || 0) > g - held.r * 2.4 && Math.abs(dx) > 0.5) {
+        held.r = Math.min(27.5, held.r + Math.abs(dx) * 0.03);
+        scoop(p.x, Math.abs(dx) * 0.03);
         held.y = g - held.r;
       } else if (edge) {
         var over = edge < 0 ? (surf && held.surface === 'cap' ? surf.x + 2 - held.x : 2 - held.x) : (surf && held.surface === 'cap' ? held.x - (surf.x + surf.w - 2) : held.x - (W - 2));
         held.y = Math.max(p.y, (surf && held.surface === 'cap' ? surf.y : H) - held.r + Math.min(held.r, over * 0.7));
         if (over > held.r * 0.55) { var falling = held; held = null; dropOut(falling, edge); }
-      } else held.y = p.y;
-      if (held) held.rot += dx / held.r;
+      } else held.y = p.y + (held.grabDy || 0);
+      if (held) {
+        /* 休んでいる玉の上へ運んだら、吸い付くように中心へ寄せて重ねやすくする */
+        held.stackTarget = null;
+        for (var si = 0; si < balls.length; si++) {
+          var so = balls[si];
+          if (so === held || !so.rest || so.fallOut) continue;
+          if (Math.abs(held.x - so.x) < (held.r + so.r) * 0.95 && held.y + held.r < so.y + so.r * 0.45 && held.y < so.y) {
+            held.stackTarget = so;
+            held.x += (so.x - held.x) * 0.4;
+            held.y += ((so.y - so.r - held.r * 0.82) - held.y) * 0.4;
+            break;
+          }
+        }
+        held.rot += dx / held.r;
+      }
     } else {
       /* 雪だるまは持ち上げ切らず、地面を少し滑らせるように動かせる。 */
       var lo = held.surface === 'cap' && surf ? surf.x + held.r1 * 0.55 : held.r1;
@@ -1009,11 +1032,17 @@
   window.addEventListener('touchstart', function (e) { if (held && e.cancelable) e.preventDefault(); }, { capture: true, passive: false });
   window.addEventListener('touchmove', function (e) { if (held && e.cancelable) e.preventDefault(); }, { capture: true, passive: false });
   function releaseToy(e) {
+    if (pending && (!e || e.pointerId === holdId)) { pending = null; if (document.body) document.body.style.cursor = ''; cursorSet = false; return; }
     if (!held || (e && e.pointerId !== holdId)) return;
     /* 止めてから離した・中断された場合は投げない */
     var still = !e || e.type === 'pointercancel' || (e.timeStamp || 0) - hold.at > 120;
     var vx = still ? 0 : hold.vx, vy = still ? 0 : hold.vy;
     if (!held.man) {
+      var so2 = held.stackTarget;
+      if (so2 && balls.indexOf(so2) >= 0 && so2.rest && Math.abs(held.x - so2.x) < (held.r + so2.r) * 0.95 && held.y + held.r < so2.y + so2.r * 0.6 && held.y < so2.y) {
+        var headBall = held; held = null; makeSnowman(so2, headBall);
+        if (document.body) document.body.style.cursor = ''; cursorSet = false; return;
+      }
       var edge = held.surface === 'cap' ? beyondCapEdge(held.x) : (held.x <= 2 ? -1 : held.x >= W - 2 ? 1 : 0);
       if (edge) { var falling = held; held = null; dropOut(falling, edge); if (document.body) document.body.style.cursor = ''; cursorSet = false; return; }
     } else if ((held.lift || 0) < 24) {
@@ -1040,7 +1069,7 @@
   } catch (e) {}
 
   window.__fmSnow = {
-    version: 8,
+    version: 9,
     start: start, stop: stop,
     burst: function (x, y) { if (running) puff(x, y, 26, 150, 0); },
     gust: function (power) { gust.dur = 4; gust.t = 0; gust.power = clamp(Number(power) || 70, 10, 140); gust.dir = 1; gust.front = -W * 0.3; },

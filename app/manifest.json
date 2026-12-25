@@ -1,11 +1,11 @@
 {
-  "appJsSha256": "0d902e2b67058a0a6df3c02d5be263dabf23e2c2a9b4bc41379df2ac40611e51",
+  "appJsSha256": "1b06a8bcddf0b8d7b850d419b8083152abf0d25b45f92d15e895fabaedb7e4bf",
   "appJsUrl": "/app/9.1.2.0/app.js",
   "appVersion": "9.1.2.0",
   "generatedAt": "2026-12-25T00:00:00Z",
   "hosting": "firebase-static",
   "modalsUrl": "/app/9.1.2.0/modals",
-  "source": "FoamSpark / Foamia Chat 9.1.9.202 — PCで雪塊ができずに消える問題を修正",
-  "modalsSha256": "9f0dd206fcf9de7d8ecfd3ac89eb74564c76d905061afbd325e2ae70551cd7fd",
-  "version": "9.1.9.202"
+  "source": "FoamSpark / Foamia Chat 9.1.9.203 — 雪玉・雪だるまの操作感を修正",
+  "modalsSha256": "e3370534752e752a9cc22f21a7ab46da81fdd0f4e7ab1cb0315207c85b507647",
+  "version": "9.1.9.203"
 }
