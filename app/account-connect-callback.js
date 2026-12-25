@@ -1,4 +1,4 @@
-/* Foamia Account connection callback page (9.1.9.194).
+/* Foamia Account connection callback page (9.1.9.195).
  * The callback runs on the same origin as the chat window, so the one-time
  * code is handed over via BroadcastChannel/localStorage as well as
  * window.opener. OAuth provider pages (COOP) can sever window.opener during
@@ -26,7 +26,9 @@
   var finished = false;
   var bc = null;
   try { bc = typeof BroadcastChannel === 'function' ? new BroadcastChannel('foamia-account-connect') : null; } catch (_) { bc = null; }
+  var resendTimer = 0;
   function cleanup() {
+    if (resendTimer) { clearInterval(resendTimer); resendTimer = 0; }
     window.removeEventListener('message', onMessage);
     window.removeEventListener('storage', onStorage);
     try { localStorage.removeItem('foamia-connect-callback'); } catch (_) {}
@@ -60,12 +62,17 @@
   window.addEventListener('storage', onStorage);
   if (bc) bc.onmessage = function (event) { onAck(event.data); };
   var payload = { type: 'foamia-connect:callback', code: code, state: state, ts: Date.now() };
-  /* Same-origin handover that survives a severed window.opener. */
-  try { localStorage.setItem('foamia-connect-callback', JSON.stringify(payload)); } catch (_) {}
-  if (bc) { try { bc.postMessage(payload); } catch (_) {} }
-  if (opener && !opener.closed) {
-    try { opener.postMessage(payload, location.origin); } catch (_) {}
-  }
+  /* Same-origin handover that survives a severed window.opener. Resend until
+     acknowledged: a single BroadcastChannel/storage event can be missed. */
+  var sendPayload = function () {
+    try { localStorage.setItem('foamia-connect-callback', JSON.stringify(payload)); } catch (_) {}
+    if (bc) { try { bc.postMessage(payload); } catch (_) {} }
+    if (opener && !opener.closed) {
+      try { opener.postMessage(payload, location.origin); } catch (_) {}
+    }
+  };
+  sendPayload();
+  resendTimer = setInterval(function () { if (!finished) sendPayload(); }, 2000);
   setTimeout(function () {
     if (!finished && status && !status.classList.contains('error')) show('接続の確認に時間がかかっています。元のチャット画面が開いているかご確認ください。', true);
   }, 25000);

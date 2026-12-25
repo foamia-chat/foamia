@@ -135,3 +135,9 @@
   X-Frame-Options: DENY
   Content-Security-Policy: frame-ancestors 'none'
   Referrer-Policy: no-referrer
+
+/app/account-connect.js
+  Cache-Control: no-cache, must-revalidate
+
+/app/account-connect-callback.js
+  Cache-Control: no-cache, must-revalidate

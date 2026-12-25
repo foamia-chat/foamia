@@ -1,11 +1,11 @@
 {
-  "appJsSha256": "20b0ccfcb5532b817463716d9fcfcbe95e051471cf116813296f5da156b2c087",
+  "appJsSha256": "68f9ab7f84bac1f2603550c763240ff55a2cd355f55ed4a7c6efc90601ac9802",
   "appJsUrl": "/app/9.1.2.0/app.js",
   "appVersion": "9.1.2.0",
   "generatedAt": "2026-12-25T00:00:00Z",
   "hosting": "firebase-static",
   "modalsUrl": "/app/9.1.2.0/modals",
-  "source": "FoamSpark / Foamia Chat 9.1.9.194 — account connect callback handover fix",
-  "modalsSha256": "c1b231ca79adfa89d16a0967d189b44d361d1b9e43dce62c8fddaa38efbd5d8f",
-  "version": "9.1.9.194"
+  "source": "FoamSpark / Foamia Chat 9.1.9.195 — account connect cache fix",
+  "modalsSha256": "5a1494914fcb1f8d28067897df968a5ef904668dabc9025be0508318f3ecbe5e",
+  "version": "9.1.9.195"
 }

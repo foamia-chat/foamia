@@ -1,4 +1,4 @@
-/* Foamia Account cross-origin popup connection (9.1.9.194)
+/* Foamia Account cross-origin popup connection (9.1.9.195)
  * Opens the official account surface, then receives a one-time authorization code
  * on this origin's callback page. The PKCE verifier never leaves this window.
  */
@@ -76,7 +76,12 @@
   }
 
   function start() {
-    if (active) return Promise.resolve(false);
+    if (active) {
+      /* 9.1.9.195: 前回のポップアップが閉じられているのにセッションだけ残ると
+         再クリックが無反応になる（最大10分）。閉じていれば破棄して開始し直す。 */
+      if (active.popup && active.popup.closed && typeof active.cleanup === 'function') { active.cleanup(); active = null; }
+      else { try { active.popup.focus(); } catch (_) {} return Promise.resolve(false); }
+    }
     var popup;
     try { popup = window.open('about:blank', 'foamiaAccountConnect', POPUP_FEATURES); } catch (_) { popup = null; }
     if (!popup) {
@@ -99,7 +104,9 @@
       if (session.onStorage) window.removeEventListener('storage', session.onStorage); session.onStorage = null;
       if (session.onFocus) window.removeEventListener('focus', session.onFocus); session.onFocus = null;
       if (session.bc) { try { session.bc.close(); } catch (_) {} session.bc = null; }
+      if (session.pollTimer) { clearInterval(session.pollTimer); session.pollTimer = 0; }
     };
+    session.cleanup = function () { settleTimer(); removeListener(); };
     var fail = function (error, keepPopup) {
       settleTimer(); removeListener();
       if (!keepPopup) { try { if (!popup.closed) popup.close(); } catch (_) {} }
@@ -154,6 +161,8 @@
       if (session.bc) session.bc.onmessage = function (event) { handleCallback(event.data); };
     } catch (_) { session.bc = null; }
     session.timer = setTimeout(function () { fail(new Error('接続の有効期限が切れました。もう一度お試しください。')); }, 10 * 60 * 1000);
+    /* storage/BroadcastChannel イベントを取りこぼしても拾えるよう定期確認する */
+    session.pollTimer = setInterval(function () { session.onFocus(); }, 1000);
 
     try {
       popup.document.open();

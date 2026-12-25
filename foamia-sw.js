@@ -7,12 +7,12 @@
 const OFFLINE_CACHE = 'foamia-offline-v1';
 const SHELL_CACHE = 'foamspark-shell-v1';
 /* 9.1.9.173: preloadResponse を必ず待つよう修正（SW更新を確実に反映させるため版を記す） */
-const SW_REV = '9.1.9.194';
+const SW_REV = '9.1.9.195';
 const ASSET_CACHE = 'foamspark-assets-v1';
 const OFFLINE_URL = '/offline.html';
 const SHELL_KEYS = ['/ai', '/c'];
 const PRECACHE = [OFFLINE_URL, '/foamspark-192.png', '/foamspark-512.png', '/foamspark-maskable-512.png', '/icon-192.png', '/logo-512.png', '/foamia-chat-maskable-512.png'];
-const NEVER = /^\/(accounts|admin|__|api|forms|app\/(?:accounts|foamia-backend|emergency|login-popup|manifest\.json))/;
+const NEVER = /^\/(accounts|admin|__|api|forms|app\/(?:accounts|foamia-backend|emergency|login-popup|account-connect(?:-callback)?|account-handoff|manifest\.json))/;
 const KEEP = [OFFLINE_CACHE, SHELL_CACHE, ASSET_CACHE];
 
 self.addEventListener('install', function(event) {
