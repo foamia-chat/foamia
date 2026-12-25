@@ -1,11 +1,11 @@
 {
-  "appJsSha256": "b4519fe5b2432786e87082199cdf38b8365725bb6d797414420a97c536d7d7be",
+  "appJsSha256": "23f7c0727dc0b68e9d2b8387fe466931b23e6092cda6504aa11bc67b390c83d2",
   "appJsUrl": "/app/9.1.2.0/app.js",
   "appVersion": "9.1.2.0",
   "generatedAt": "2026-12-25T00:00:00Z",
   "hosting": "firebase-static",
   "modalsUrl": "/app/9.1.2.0/modals",
-  "source": "FoamSpark / Foamia Chat 9.1.9.199 — OAuth初回ログイン案内と連携ボタン追加",
-  "modalsSha256": "30862268fb90186bab667471abaa86b4f89a60756c093615b571617be75d1be7",
-  "version": "9.1.9.199"
+  "source": "FoamSpark / Foamia Chat 9.1.9.200 — 雪アニメーションをClaude実確認に合わせて高度化",
+  "modalsSha256": "c0aefd941d7d37ee0f4b226cfb190fc122d94102b87df9f670ee12b012c61d87",
+  "version": "9.1.9.200"
 }

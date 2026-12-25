@@ -1,4 +1,4 @@
-/* Foamia Account cross-origin popup connection (9.1.9.199)
+/* Foamia Account cross-origin popup connection (9.1.9.200)
  * Opens the official account surface, then receives a one-time authorization code
  * on this origin's callback page. The PKCE verifier never leaves this window.
  */
@@ -77,7 +77,7 @@
 
   function start() {
     if (active) {
-      /* 9.1.9.199: 前回のポップアップが閉じられているのにセッションだけ残ると
+      /* 9.1.9.200: 前回のポップアップが閉じられているのにセッションだけ残ると
          再クリックが無反応になる（最大10分）。閉じていれば破棄して開始し直す。 */
       if (active.popup && active.popup.closed && typeof active.cleanup === 'function') { active.cleanup(); active = null; }
       else { try { active.popup.focus(); } catch (_) {} return Promise.resolve(false); }
@@ -184,7 +184,7 @@
     }).catch(function (error) { return fail(error); });
   }
 
-  /* 9.1.9.199: ログイン入口は全画面で共通のログインポップアップを使うため、
+  /* 9.1.9.200: ログイン入口は全画面で共通のログインポップアップを使うため、
      ここではアカウントリンクを横取りしない。接続API自体は互換用に残す。 */
 
   window.__foamiaAccountConnectV2 = { start: start };
