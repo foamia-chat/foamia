@@ -1,11 +1,11 @@
 {
-  "appJsSha256": "23f7c0727dc0b68e9d2b8387fe466931b23e6092cda6504aa11bc67b390c83d2",
+  "appJsSha256": "3b1bc9d965d970f403d5efbb4cd8f161fde27b19dc5d656eef9686b2703338ce",
   "appJsUrl": "/app/9.1.2.0/app.js",
   "appVersion": "9.1.2.0",
   "generatedAt": "2026-12-25T00:00:00Z",
   "hosting": "firebase-static",
   "modalsUrl": "/app/9.1.2.0/modals",
-  "source": "FoamSpark / Foamia Chat 9.1.9.200 — 雪アニメーションをClaude実確認に合わせて高度化",
-  "modalsSha256": "c0aefd941d7d37ee0f4b226cfb190fc122d94102b87df9f670ee12b012c61d87",
-  "version": "9.1.9.200"
+  "source": "FoamSpark / Foamia Chat 9.1.9.201 — 雪だるまアニメーションを高度化",
+  "modalsSha256": "1864328408582713e53bdc4baabde77f744812a0cfb85110754246791387c365",
+  "version": "9.1.9.201"
 }

@@ -1,4 +1,5 @@
-/* 雪 UI オーバーレイ v5: 物理ベースの雪。Claude風に、積雪を掴んで雪玉を転がし・投げ、2つ重ねると雪だるまになる。
+/* 雪 UI オーバーレイ v7: 物理ベースの雪。Claude風に、積雪を掴んで雪玉を転がし・投げ、2つ重ねると雪だるまになる。
+   - v7: 雪だるまの組み立て演出、呼吸・視線・手振り・小ジャンプ、ばねによる揺れと着地のつぶれ、崩壊時のパーツ飛散。タッチ操作を改善
    - 奥行きを連続値で持つ（遠い雪ほど小さく・遅く・淡い。近い雪は大きくぼける）
    - 空気の流れ: 全体の風 + 画面を横切る突風 + 渦を巻く乱流（カールノイズ）。雪は質量に応じて遅れて追従する
    - 結晶は六方対称の樹枝・扇・角板・針などをその場で生成し、ひらひら傾きながら落ちる（傾くと薄く見え、光る）
@@ -9,7 +10,7 @@
    prefers-reduced-motion: reduce / data-motion="reduced" / 非表示タブでは自動停止。 */
 (function () {
   'use strict';
-  if (window.__fmSnow && window.__fmSnow.version >= 5) return;
+  if (window.__fmSnow && window.__fmSnow.version >= 7) return;
   if (window.__fmSnow && typeof window.__fmSnow.stop === 'function') { try { window.__fmSnow.stop(); } catch (e) {} }
   var ID = 'fmSnowCanvas', KEY_ON = 'f-snow', KEY_DENSITY = 'f-snow-density';
   var SCALE = { light: 0.6, normal: 1, heavy: 1.45 };
@@ -20,7 +21,8 @@
   var quality = 1, budget = 1, frameAvg = 16, slowFor = 0, fastFor = 0;
   var ptr = { x: -9999, y: -9999, vx: 0, vy: 0, at: 0 }, scrollKick = 0;
   var gust = { t: 0, next: 6, dur: 0, power: 0, dir: 1, front: 0 }, windBase = 0;
-  var balls = [], men = [], held = null, cursorSet = false;
+  var balls = [], men = [], held = null, cursorSet = false, bits = [];
+  var holdId = null, hold = { x: 0, y: 0, vx: 0, vy: 0, at: 0 };
 
   try { mq = window.matchMedia('(prefers-reduced-motion: reduce)'); } catch (e) {}
   try {
@@ -543,10 +545,26 @@
     for (var k = -4; k <= 4; k++) if (cap[i + k] != null) cap[i + k] = Math.max(0, cap[i + k] - amount / (1 + Math.abs(k) * 0.7));
   }
   function manTop(m) { return m.y - m.r1 * 2 - m.r2 * 1.65; }
-  function hitToy(x, y) {
-    var i, b, m;
-    for (i = men.length - 1; i >= 0; i--) { m = men[i]; if (Math.abs(x - m.x) < m.r1 + 8 && y > manTop(m) - 6 && y < m.y + 6) return m; }
-    for (i = balls.length - 1; i >= 0; i--) { b = balls[i]; var dx = x - b.x, dy = y - b.y; if (dx * dx + dy * dy < (b.r + 9) * (b.r + 9)) return b; }
+  function surfaceAt(x, y, r) {
+    if (surf && x > surf.x && x < surf.x + surf.w && Math.abs((y + r) - capTop(x - surf.x)) < 34) return 'cap';
+    return 'floor';
+  }
+  function beyondCapEdge(x) {
+    if (!surf) return 0;
+    if (x <= surf.x + 2) return -1;
+    if (x >= surf.x + surf.w - 2) return 1;
+    return 0;
+  }
+  function dropOut(toy, dir) {
+    toy.fallOut = true; toy.rest = false;
+    toy.vx = dir * Math.max(70, Math.abs(toy.vx || 0) * 0.45);
+    toy.vy = Math.max(toy.vy || 0, 30);
+    puff(toy.x, toy.man ? toy.y - toy.r1 : toy.y, 10, 55, dir * 45);
+  }
+  function hitToy(x, y, slop) {
+    var i, b, m, s = slop || 8;
+    for (i = men.length - 1; i >= 0; i--) { m = men[i]; if (!m.fallOut && Math.abs(x - m.x) < m.r1 + s && y > manTop(m) - s && y < m.y + s) return m; }
+    for (i = balls.length - 1; i >= 0; i--) { b = balls[i]; var dx = x - b.x, dy = y - b.y; if (!b.fallOut && dx * dx + dy * dy < (b.r + s) * (b.r + s)) return b; }
     return null;
   }
   function grabbable(x, y) {
@@ -565,8 +583,9 @@
   function makeSnowman(base, head) {
     var r1 = Math.max(base.r, head.r * 1.25), r2 = Math.min(head.r, r1 * 0.72);
     var m = { man: true, x: (base.x + head.x) / 2, y: groundAt(base.x), r1: r1, r2: Math.max(7, r2),
-      vx: 0, vy: 0, rest: true, born: performance.now() / 1000, seed: Math.random() * 10,
+      vx: 0, vy: 0, rest: true, lean: 0, lift: 0, targetX: null, surface: base.surface || surfaceAt(base.x, base.y, base.r), born: performance.now() / 1000, seed: Math.random() * 10,
       scarf: ['#d94f4f', '#3f7fbf', '#39a06b', '#e08a2e', '#8a5fc0'][Math.floor(Math.random() * 5)] };
+    m.px = m.x; m.sq = 0; m.sv = -1.6; m.tl = 0; m.tv = 0; m.hx = 0; m.hv = 0; m.look = 0; m.scared = 0; m.hopT = 0; m.hop = 0; m.wave = 0; m.next = rnd(3, 6); m.sparked = false;
     balls.splice(balls.indexOf(base), 1);
     if (balls.indexOf(head) >= 0) balls.splice(balls.indexOf(head), 1);
     men.push(m); trimToys();
@@ -575,6 +594,7 @@
   function breakMan(m, vx) {
     var i = men.indexOf(m); if (i < 0) return;
     men.splice(i, 1);
+    scatter(m, vx);
     puff(m.x, m.y - m.r1, 30, 130, vx * 0.25);
     balls.push({ x: m.x, y: m.y - m.r1, r: m.r1, vx: vx * 0.35 + rnd(-70, 70), vy: -140, rot: 0, rest: false, born: 0 });
     balls.push({ x: m.x + rnd(-8, 8), y: manTop(m) + m.r2, r: m.r2, vx: vx * 0.5 + rnd(-90, 90), vy: -190, rot: 0, rest: false, born: 0 });
@@ -584,8 +604,16 @@
     var i, j, b, m, g;
     for (i = balls.length - 1; i >= 0; i--) {
       b = balls[i];
-      if (b !== held) {
-        if (b.rest) { b.y = groundAt(b.x) - b.r; b.x += b.vx * dt; b.rot += b.vx * dt / b.r; b.vx *= Math.pow(0.12, dt); if (Math.abs(b.vx) < 4) b.vx = 0; }
+      if (!b) continue; /* 雪だるま化で2個減ると添字が範囲外になる */
+      if (b.fallOut) {
+        b.vy += 950 * dt; b.x += b.vx * dt; b.y += b.vy * dt; b.rot += b.vx * dt / b.r;
+        if (b.y - b.r > H + 50 || b.x < -b.r * 3 || b.x > W + b.r * 3) { balls.splice(i, 1); continue; }
+      } else if (b !== held) {
+        if (b.rest) {
+          b.x += b.vx * dt; b.rot += b.vx * dt / b.r; b.vx *= Math.pow(0.12, dt); if (Math.abs(b.vx) < 4) b.vx = 0;
+          var edge = b.surface === 'cap' ? beyondCapEdge(b.x) : 0;
+          if (edge) dropOut(b, edge); else b.y = groundAt(b.x) - b.r;
+        }
         else {
           b.vy += 950 * dt; b.x += b.vx * dt; b.y += b.vy * dt; b.rot += b.vx * dt / b.r;
           if (b.x < b.r) { b.x = b.r; b.vx = Math.abs(b.vx) * 0.55; }
@@ -595,7 +623,7 @@
             m = men[j];
             if (Math.abs(b.x - m.x) < m.r1 + b.r * 0.6 && b.y > manTop(m) && b.y < m.y) {
               if (Math.sqrt(b.vx * b.vx + b.vy * b.vy) > 520) { breakMan(m, b.vx); puff(b.x, b.y, 16, 100, b.vx * 0.3); balls.splice(i, 1); b = null; }
-              else { b.vx = (b.x < m.x ? -1 : 1) * Math.max(60, Math.abs(b.vx) * 0.5); b.x = m.x + (b.x < m.x ? -1 : 1) * (m.r1 + b.r * 0.6); }
+              else { m.tv += clamp(b.vx * 0.004, -2.2, 2.2); m.sv += 0.9; m.scared = 0.7; b.vx = (b.x < m.x ? -1 : 1) * Math.max(60, Math.abs(b.vx) * 0.5); b.x = m.x + (b.x < m.x ? -1 : 1) * (m.r1 + b.r * 0.6); }
               break;
             }
           }
@@ -615,8 +643,8 @@
           g = groundAt(b.x) - b.r;
           if (b.y >= g) {
             b.y = g;
-            if (Math.abs(b.vy) > 150) { b.vy = 0; b.vx *= 0.4; b.rest = true; puff(b.x, g + b.r, 8, 45, b.vx * 0.2); }
-            else { b.vy = 0; b.rest = true; heap(surf && b.x > surf.x && b.x < surf.x + surf.w ? cap : pile, surf && b.x > surf.x && b.x < surf.x + surf.w ? b.x - surf.x : b.x, 0.4, CAP_MAX); }
+            if (Math.abs(b.vy) > 150) { b.vy = 0; b.vx *= 0.4; b.rest = true; b.surface = surfaceAt(b.x, b.y, b.r); puff(b.x, g + b.r, 8, 45, b.vx * 0.2); }
+            else { b.vy = 0; b.rest = true; b.surface = surfaceAt(b.x, b.y, b.r); heap(surf && b.x > surf.x && b.x < surf.x + surf.w ? cap : pile, surf && b.x > surf.x && b.x < surf.x + surf.w ? b.x - surf.x : b.x, 0.4, CAP_MAX); }
           }
         }
       }
@@ -624,8 +652,25 @@
     }
     for (i = men.length - 1; i >= 0; i--) {
       m = men[i];
-      if (m !== held) {
-        if (m.rest) m.y = groundAt(m.x);
+      if (m.fallOut) {
+        m.vy += 950 * dt; m.x += m.vx * dt; m.y += m.vy * dt; m.lean = (m.lean || 0) + dt * (m.vx < 0 ? -0.7 : 0.7);
+        if (m.y - m.r1 * 3 > H + 60) { men.splice(i, 1); continue; }
+      } else if (m === held) {
+        var tx = m.targetX == null ? m.x : m.targetX, dxm = tx - m.x;
+        m.x += dxm * Math.min(1, dt * 10);
+        m.lean = clamp(dxm * 0.0035, -0.16, 0.16);
+        m.lift += ((m.targetLift || 0) - (m.lift || 0)) * Math.min(1, dt * 10);
+        m.y = groundAt(m.x) - (m.lift || 0);
+      } else if (m !== held) {
+        if (m.rest) {
+          m.x += (m.vx || 0) * dt;
+          var lim = slideRange(m);
+          if (m.x < lim.lo || m.x > lim.hi) { m.x = clamp(m.x, lim.lo, lim.hi); m.tv += clamp(m.vx * 0.006, -1.5, 1.5); m.vx *= -0.4; }
+          if (Math.abs(m.vx) > 35 && Math.random() < dt * 14) puff(m.x - (m.vx > 0 ? 1 : -1) * m.r1 * 0.8, m.y - 2, 2, 28, -m.vx * 0.15);
+          m.vx = (m.vx || 0) * Math.pow(0.08, dt); if (Math.abs(m.vx) < 3) m.vx = 0;
+          m.lean = (m.lean || 0) * Math.pow(0.02, dt) + clamp((m.vx || 0) * 0.00045, -0.08, 0.08);
+          m.lift = 0; m.y = groundAt(m.x);
+        }
         else {
           m.vy += 950 * dt; m.x += m.vx * dt; m.y += m.vy * dt;
           m.x = clamp(m.x, m.r1, W - m.r1);
@@ -633,12 +678,14 @@
           if (m.y >= g) {
             m.y = g;
             if (m.vy > 640) { breakMan(m, m.vx); continue; }
-            m.vy = 0; m.vx = 0; m.rest = true; puff(m.x, g, 10, 50, 0);
+            m.sv += clamp(m.vy * 0.006, 0.8, 3.5); m.vy = 0; m.vx = 0; m.rest = true; puff(m.x, g, 10, 50, 0);
           }
         }
       }
+      animateMan(m, dt, t);
       drawMan(m, t);
     }
+    drawBits(dt);
   }
   function drawBall(b) {
     ctx.globalAlpha = 1;
@@ -654,51 +701,173 @@
       ctx.beginPath(); ctx.arc(b.x + Math.cos(a) * d, b.y + Math.sin(a) * d * 0.8, Math.max(1, b.r * 0.07), 0, TAU); ctx.fill();
     }
   }
+  /* ---------- 雪だるまのアニメーション ---------- */
+  function slideRange(m) {
+    return m.surface === 'cap' && surf
+      ? { lo: surf.x + m.r1 * 0.55, hi: surf.x + surf.w - m.r1 * 0.55 }
+      : { lo: m.r1, hi: W - m.r1 };
+  }
+  function ease(p) { p = clamp(p, 0, 1); return p * p * (3 - 2 * p); }
+  /* 少し行き過ぎてから戻る */
+  function pop(p) { p = clamp(p, 0, 1); var q = p - 1; return 1 + 2.7 * q * q * q + 1.7 * q * q; }
+  function animateMan(m, dt, t) {
+    var age = t - m.born, isHeld = m === held;
+    var v = dt > 0 ? clamp((m.x - m.px) / dt, -900, 900) : 0;
+    m.px = m.x;
+    /* ばね: つぶれ・胴の揺れ・遅れてついてくる頭 */
+    m.sv += (-190 * m.sq - 11 * m.sv) * dt; m.sq = clamp(m.sq + m.sv * dt, -0.22, 0.22);
+    m.tv += (-70 * (m.tl - clamp(v * 0.00035, -0.12, 0.12)) - 6 * m.tv) * dt; m.tl = clamp(m.tl + m.tv * dt, -0.3, 0.3);
+    var hxTo = clamp(-v * 0.025, -m.r2 * 0.45, m.r2 * 0.45);
+    m.hv += (-150 * (m.hx - hxTo) - 10 * m.hv) * dt; m.hx = clamp(m.hx + m.hv * dt, -m.r2 * 0.6, m.r2 * 0.6);
+    /* 視線: 近くの指・カーソルを追う。いなければ時々きょろきょろ */
+    var near = ptr.x > -9000 && Math.abs(ptr.x - m.x) < 260 && Math.abs(ptr.y - m.y) < 220;
+    var lookTo = near ? clamp((ptr.x - m.x) / 110, -1, 1) : Math.sin(t * 0.45 + m.seed * 3) > 0.6 ? 1 : Math.sin(t * 0.45 + m.seed * 3) < -0.6 ? -1 : 0;
+    m.look += (lookTo - m.look) * Math.min(1, dt * 6);
+    m.scared = Math.max(0, m.scared - dt);
+    if (isHeld || Math.abs(v) > 120) m.scared = 0.35;
+    if (m.wave > 0) m.wave = Math.max(0, m.wave - dt);
+    if (m.hopT > 0) {
+      m.hopT = Math.max(0, m.hopT - dt);
+      m.hop = Math.sin((1 - m.hopT / 0.55) * Math.PI) * m.r1 * 0.55;
+      if (m.hopT === 0) { m.hop = 0; m.sv += 1.7; puff(m.x, m.y, 7, 40, 0); }
+    }
+    if (!m.sparked && age > 1.5) {
+      m.sparked = true; m.wave = 1.6; m.hopT = 0.55;
+      puff(m.x, manTop(m), 14, 70, 0);
+    }
+    if (m.rest && !isHeld && age > 2.5) {
+      m.next -= dt;
+      if (m.next <= 0) {
+        m.next = rnd(4, 9);
+        var roll = Math.random();
+        if (roll < 0.45) m.wave = 1.8;
+        else if (roll < 0.7) { m.hopT = 0.55; m.sv -= 1.1; }
+        else if (roll < 0.85) { m.tv += (Math.random() < 0.5 ? -1 : 1) * 1.4; puff(m.x, manTop(m), 6, 35, 0); }
+        else m.sv -= 1.5;
+      }
+    }
+  }
+  /* 崩れるときに、腕・目・鼻・ボタン・マフラーが散らばる */
+  function scatter(m, vx) {
+    var headY = m.y - m.r1 * 2 - m.r2 * 0.65;
+    function add(kind, x, y, size, color) {
+      bits.push({ kind: kind, x: x, y: y, s: size, c: color, vx: (x - m.x) * rnd(2, 4) + vx * 0.2 + rnd(-60, 60), vy: rnd(-280, -100), rot: rnd(0, TAU), spin: rnd(-9, 9), life: rnd(1.4, 2.1) });
+    }
+    [-1, 1].forEach(function (d) {
+      add('stick', m.x + d * m.r1 * 1.2, m.y - m.r1 * 1.8, m.r1, '#7a5230');
+      add('dot', m.x + d * m.r2 * 0.36, headY, Math.max(1.6, m.r2 * 0.11), '#26313c');
+    });
+    add('nose', m.x, headY, m.r2, '#e8762b');
+    add('dot', m.x, m.y - m.r1 * 0.55, Math.max(1.6, m.r1 * 0.1), '#26313c');
+    add('dot', m.x, m.y - m.r1 * 1.05, Math.max(1.6, m.r1 * 0.1), '#26313c');
+    add('scarf', m.x, headY + m.r2, m.r2, m.scarf);
+    if (bits.length > 60) bits.splice(0, bits.length - 60);
+  }
+  function drawBits(dt) {
+    for (var i = bits.length - 1; i >= 0; i--) {
+      var p = bits[i];
+      p.life -= dt;
+      if (p.life <= 0) { bits.splice(i, 1); continue; }
+      p.vy += 800 * dt; p.x += p.vx * dt; p.y += p.vy * dt; p.rot += p.spin * dt;
+      var g = groundAt(p.x);
+      if (p.y > g && p.vy > 0 && p.y < g + 24) { p.y = g; p.vy *= -0.35; p.vx *= 0.6; p.spin *= 0.5; }
+      ctx.save();
+      ctx.globalAlpha = Math.min(1, p.life / 0.6);
+      ctx.translate(p.x, p.y); ctx.rotate(p.rot);
+      ctx.fillStyle = p.c; ctx.strokeStyle = p.c; ctx.lineCap = 'round';
+      ctx.beginPath();
+      if (p.kind === 'stick') { ctx.lineWidth = Math.max(2, p.s * 0.11); ctx.moveTo(-p.s * 0.55, 0); ctx.lineTo(p.s * 0.55, 0); ctx.moveTo(p.s * 0.2, 0); ctx.lineTo(p.s * 0.45, -p.s * 0.3); ctx.stroke(); }
+      else if (p.kind === 'nose') { ctx.moveTo(-p.s * 0.45, -p.s * 0.16); ctx.lineTo(p.s * 0.5, 0); ctx.lineTo(-p.s * 0.45, p.s * 0.16); ctx.closePath(); ctx.fill(); }
+      else if (p.kind === 'scarf') { ctx.fillRect(-p.s, -p.s * 0.22, p.s * 2, p.s * 0.44); }
+      else { ctx.arc(0, 0, p.s, 0, TAU); ctx.fill(); }
+      ctx.restore();
+    }
+  }
   function drawMan(m, t) {
-    var age = t - m.born, squash = age < 0.5 ? 1 - Math.sin(age / 0.5 * Math.PI) * 0.13 : 1;
-    var sway = Math.sin(t * 1.3 + m.seed) * 0.02;
+    var age = Math.max(0, t - m.born), r1 = m.r1, r2 = m.r2;
+    var breathe = Math.sin(t * 2.1 + m.seed) * 0.012;
+    var sy = 1 - m.sq + breathe;
+    var sway = Math.sin(t * 1.3 + m.seed) * 0.02 + (m.lean || 0) + m.tl;
+    var wind = clamp((windBase + gustAt(m.x)) / 90, -1, 1);
+    var gy = groundAt(m.x), air = m.hop + (m.lift || 0);
     ctx.globalAlpha = 1;
-    ctx.beginPath(); ctx.ellipse(m.x, groundAt(m.x) + 2, m.r1 * 1.05, m.r1 * 0.24, 0, 0, TAU);
+    ctx.beginPath(); ctx.ellipse(m.x, gy + 2, r1 * 1.05 * clamp(1 - air / (r1 * 4), 0.6, 1), r1 * 0.24, 0, 0, TAU);
     ctx.fillStyle = dark ? 'rgba(0,0,0,0.3)' : 'rgba(90,130,165,0.28)'; ctx.fill();
     ctx.save();
-    ctx.translate(m.x, m.y); ctx.scale(1, squash); ctx.rotate(sway);
+    ctx.translate(m.x, m.y - m.hop); ctx.rotate(sway); ctx.scale(1 / Math.sqrt(sy), sy);
     function ballShape(cx, cy, r) {
       var rg = ctx.createRadialGradient(cx - r * 0.35, cy - r * 0.4, r * 0.15, cx, cy, r);
       rg.addColorStop(0, '#ffffff'); rg.addColorStop(0.75, '#f2f8fc'); rg.addColorStop(1, '#c4d9ec');
       ctx.beginPath(); ctx.arc(cx, cy, r, 0, TAU); ctx.fillStyle = rg; ctx.fill();
       ctx.strokeStyle = 'rgba(130,170,205,0.45)'; ctx.lineWidth = 1; ctx.stroke();
     }
-    /* 枝の腕 */
-    ctx.strokeStyle = '#7a5230'; ctx.lineCap = 'round'; ctx.lineWidth = Math.max(2, m.r1 * 0.11);
-    [-1, 1].forEach(function (dir) {
-      var sx = dir * m.r1 * 0.72, sy = -m.r1 * 1.55, ex = dir * m.r1 * 1.75, ey = -m.r1 * 2.05;
-      ctx.beginPath(); ctx.moveTo(sx, sy); ctx.lineTo(ex, ey);
-      ctx.moveTo(ex - dir * m.r1 * 0.28, ey + m.r1 * 0.14); ctx.lineTo(ex - dir * m.r1 * 0.05, ey - m.r1 * 0.34);
-      ctx.moveTo(ex - dir * m.r1 * 0.45, ey + m.r1 * 0.22); ctx.lineTo(ex - dir * m.r1 * 0.62, ey - m.r1 * 0.18);
-      ctx.stroke();
-    });
-    ballShape(0, -m.r1, m.r1);
-    var headY = -m.r1 * 2 - m.r2 * 0.65;
-    ballShape(0, headY, m.r2);
-    /* マフラー */
-    ctx.fillStyle = m.scarf;
-    ctx.beginPath(); ctx.ellipse(0, headY + m.r2 * 0.82, m.r2 * 0.98, m.r2 * 0.34, 0, 0, TAU); ctx.fill();
-    ctx.fillRect(m.r2 * 0.42, headY + m.r2 * 0.9, m.r2 * 0.42, m.r1 * 0.85);
-    ctx.fillStyle = 'rgba(255,255,255,0.35)';
-    ctx.fillRect(m.r2 * 0.42, headY + m.r2 * 0.9 + m.r1 * 0.55, m.r2 * 0.42, m.r1 * 0.14);
-    /* 目・鼻・口・ボタン */
-    var blink = (t + m.seed) % 4.2 < 0.13;
-    ctx.fillStyle = '#26313c'; ctx.strokeStyle = '#26313c'; ctx.lineWidth = Math.max(1.4, m.r2 * 0.09);
-    [-1, 1].forEach(function (dir) {
-      if (blink) { ctx.beginPath(); ctx.moveTo(dir * m.r2 * 0.36 - m.r2 * 0.13, headY - m.r2 * 0.18); ctx.lineTo(dir * m.r2 * 0.36 + m.r2 * 0.13, headY - m.r2 * 0.18); ctx.stroke(); }
-      else { ctx.beginPath(); ctx.arc(dir * m.r2 * 0.36, headY - m.r2 * 0.18, Math.max(1.6, m.r2 * 0.11), 0, TAU); ctx.fill(); }
-    });
-    ctx.fillStyle = '#e8762b';
-    ctx.beginPath(); ctx.moveTo(0, headY - m.r2 * 0.02); ctx.lineTo(m.r2 * 0.95, headY + m.r2 * 0.14); ctx.lineTo(0, headY + m.r2 * 0.3); ctx.closePath(); ctx.fill();
-    ctx.fillStyle = 'rgba(240,140,150,0.55)';
-    [-1, 1].forEach(function (dir) { ctx.beginPath(); ctx.arc(dir * m.r2 * 0.62, headY + m.r2 * 0.32, m.r2 * 0.17, 0, TAU); ctx.fill(); });
+    /* 出現の順番: 胴 → 頭が乗る → 腕が伸びる → マフラー → 顔 → ボタン */
+    var drop = clamp((age - 0.1) / 0.45, 0, 1);
+    var headY = -r1 * 2 - r2 * 0.65 - (1 - drop * drop) * r2 * 1.4 - (drop >= 1 && age < 0.85 ? Math.sin((age - 0.55) / 0.3 * Math.PI) * r2 * 0.22 : 0);
+    var headX = m.hx * drop;
+    var arm = pop((age - 0.55) / 0.35);
+    if (arm > 0.02) {
+      ctx.strokeStyle = '#7a5230'; ctx.lineCap = 'round'; ctx.lineWidth = Math.max(2, r1 * 0.11);
+      [-1, 1].forEach(function (dir) {
+        var raise = Math.sin(t * 1.7 + m.seed + dir) * 0.05 + wind * dir * 0.05;
+        if (m === held || m.fallOut) raise = -0.55 + Math.sin(t * 17 + dir * 1.6) * 0.4;
+        else if (m.scared > 0) raise = -0.4;
+        else if (m.wave > 0 && dir === 1) raise = -(0.55 + Math.sin(t * 11) * 0.3) * ease(m.wave / 0.3);
+        else if (m.hopT > 0) raise = -0.5 * m.hop / (r1 * 0.55);
+        ctx.save();
+        ctx.translate(dir * r1 * 0.72, -r1 * 1.55); ctx.scale(dir * arm, arm); ctx.rotate(raise);
+        ctx.beginPath();
+        ctx.moveTo(0, 0); ctx.lineTo(r1 * 1.03, -r1 * 0.5);
+        ctx.moveTo(r1 * 0.75, -r1 * 0.36); ctx.lineTo(r1 * 0.98, -r1 * 0.84);
+        ctx.moveTo(r1 * 0.58, -r1 * 0.28); ctx.lineTo(r1 * 0.41, -r1 * 0.68);
+        ctx.stroke();
+        ctx.restore();
+      });
+    }
+    ballShape(0, -r1, r1);
+    var btn = [pop((age - 1.3) / 0.2), pop((age - 1.15) / 0.2)];
     ctx.fillStyle = '#26313c';
-    [0.55, 1.05].forEach(function (f) { ctx.beginPath(); ctx.arc(0, -m.r1 * f, Math.max(1.6, m.r1 * 0.1), 0, TAU); ctx.fill(); });
+    [0.55, 1.05].forEach(function (f, i) { if (btn[i] > 0.02) { ctx.beginPath(); ctx.arc(0, -r1 * f, Math.max(1.6, r1 * 0.1) * btn[i], 0, TAU); ctx.fill(); } });
+    ctx.save();
+    ctx.translate(headX, headY);
+    ctx.rotate(m.look * 0.07 + clamp(-m.hv * 0.002, -0.15, 0.15));
+    ballShape(0, 0, r2);
+    /* マフラー: 端は風と移動でなびく */
+    var sc = pop((age - 0.8) / 0.3);
+    if (sc > 0.02) {
+      var flow = clamp(wind * 0.7 + m.hx / r2, -1.1, 1.1) + Math.sin(t * 6 + m.seed) * 0.08;
+      ctx.fillStyle = m.scarf;
+      ctx.beginPath(); ctx.ellipse(0, r2 * 0.82, r2 * 0.98 * sc, r2 * 0.34 * sc, 0, 0, TAU); ctx.fill();
+      ctx.save();
+      ctx.translate(r2 * 0.6, r2 * 0.9); ctx.rotate(-flow * 0.8);
+      ctx.fillRect(-r2 * 0.21, 0, r2 * 0.42, r1 * 0.85 * sc);
+      ctx.fillStyle = 'rgba(255,255,255,0.35)';
+      ctx.fillRect(-r2 * 0.21, r1 * 0.55 * sc, r2 * 0.42, r1 * 0.14 * sc);
+      ctx.restore();
+    }
+    /* 顔: 視線の方向へ少し寄る */
+    var fx = m.look * r2 * 0.2, eye = pop((age - 0.95) / 0.2), nose = pop((age - 1.05) / 0.3);
+    var blink = (t + m.seed) % 4.2 < 0.13, happy = (m.wave > 0 || m.hopT > 0) && !m.scared;
+    ctx.fillStyle = '#26313c'; ctx.strokeStyle = '#26313c'; ctx.lineWidth = Math.max(1.4, r2 * 0.09); ctx.lineCap = 'round';
+    if (eye > 0.02) [-1, 1].forEach(function (dir) {
+      var ex = fx + dir * r2 * 0.36, ey = -r2 * 0.18;
+      ctx.beginPath();
+      if (happy && !blink) { ctx.arc(ex, ey + r2 * 0.05, r2 * 0.14, Math.PI * 1.1, Math.PI * 1.9); ctx.stroke(); }
+      else if (blink && !m.scared) { ctx.moveTo(ex - r2 * 0.13, ey); ctx.lineTo(ex + r2 * 0.13, ey); ctx.stroke(); }
+      else { ctx.arc(ex, ey, Math.max(1.6, r2 * (m.scared > 0 ? 0.15 : 0.11)) * eye, 0, TAU); ctx.fill(); }
+    });
+    if (age > 1.2) {
+      ctx.beginPath();
+      if (m.scared > 0) { ctx.arc(fx, r2 * 0.52, r2 * 0.14, 0, TAU); ctx.fill(); }
+      else { ctx.arc(fx, r2 * 0.3, r2 * 0.3, Math.PI * 0.25, Math.PI * 0.75); ctx.stroke(); }
+    }
+    ctx.fillStyle = 'rgba(240,140,150,0.55)';
+    if (eye > 0.02) [-1, 1].forEach(function (dir) { ctx.beginPath(); ctx.arc(fx + dir * r2 * 0.62, r2 * 0.2, r2 * 0.17 * eye, 0, TAU); ctx.fill(); });
+    if (nose > 0.02) {
+      ctx.fillStyle = '#e8762b';
+      ctx.beginPath(); ctx.moveTo(fx, -r2 * 0.02); ctx.lineTo(fx + (r2 * 0.25 + m.look * r2 * 0.65) * nose, r2 * 0.14); ctx.lineTo(fx, r2 * 0.3); ctx.closePath(); ctx.fill();
+    }
+    ctx.restore();
     ctx.restore();
   }
   /* 重い端末では数を減らし、余裕が戻ったら少しずつ戻す */
@@ -774,22 +943,36 @@
 
   window.addEventListener('pointerdown', function (e) {
     if (!running || held || (e.button != null && e.button !== 0)) return;
+    /* 入力欄やボタンなどの操作は奪わない */
+    var tg = e.target;
+    if (tg && tg.closest && tg.closest('input,textarea,select,button,a,label,summary,[contenteditable],[role="button"]')) return;
     var p = local(e.clientX, e.clientY);
-    var toyHit = hitToy(p.x, p.y);
-    if (toyHit) { held = toyHit; held.rest = false; held.vx = held.vy = 0; }
+    var toyHit = hitToy(p.x, p.y, e.pointerType === 'touch' ? 18 : 8);
+    if (toyHit) { held = toyHit; held.rest = false; held.vx = held.vy = 0; if (!held.man && !held.surface) held.surface = surfaceAt(held.x, held.y, held.r); if (held.man) { held.targetX = held.x; held.targetLift = 0; } }
     else if (grabbable(p.x, p.y)) {
       var r = clamp(12 + capAt(p.x) * 0.35, 15, 20);
       scoop(p.x, 3.2);
-      held = { x: p.x, y: Math.min(p.y, groundAt(p.x) - r), r: r, vx: 0, vy: 0, rot: 0, rest: false, born: 0 };
+      held = { x: p.x, y: Math.min(p.y, groundAt(p.x) - r), r: r, vx: 0, vy: 0, rot: 0, rest: false, born: 0, surface: surf && p.y < surf.y + 8 ? 'cap' : 'floor' };
       balls.push(held); trimToys();
       puff(p.x, groundAt(p.x), 8, 45, 0);
     } else return;
     
     cursorSet = true;
+    holdId = e.pointerId;
+    hold.x = p.x; hold.y = p.y; hold.vx = hold.vy = 0; hold.at = e.timeStamp || 0;
+    if (held.man) { held.sv += 1.2; held.scared = 0.5; held.hopT = held.hop = 0; held.grabDx = held.x - p.x; }
     e.preventDefault(); e.stopPropagation();
   }, { capture: true, passive: false });
   window.addEventListener('pointermove', function (e) {
+    if (held && e.pointerId !== holdId) return;
     var p = local(e.clientX, e.clientY);
+    if (held) {
+      /* タッチの投げ速度は掴んでいる指で測る（ptr は指を離すと先にリセットされる） */
+      var now = e.timeStamp || 0, el = Math.max(8, now - hold.at);
+      hold.vx += (clamp((p.x - hold.x) / el * 1000, -2500, 2500) - hold.vx) * 0.5;
+      hold.vy += (clamp((p.y - hold.y) / el * 1000, -2500, 2500) - hold.vy) * 0.5;
+      hold.x = p.x; hold.y = p.y; hold.at = now;
+    }
     if (!held) {
       var can = running && grabbable(p.x, p.y);
       if (can) { cursorSet = true; }
@@ -798,23 +981,46 @@
     }
     var dx = p.x - held.x, g = groundAt(p.x);
     if (!held.man) {
-      /* 積雪の上を転がすと雪玉が育つ */
-      if (p.y > g - held.r * 2.4 && Math.abs(dx) > 0.5) {
+      held.x = clamp(p.x, -held.r, W + held.r);
+      var edge = held.surface === 'cap' ? beyondCapEdge(held.x) : (held.x <= 2 ? -1 : held.x >= W - 2 ? 1 : 0);
+      /* 積雪の上を転がすと雪玉が育つ。端を越えたら、支えを失って落下して消える。 */
+      if (!edge && p.y > g - held.r * 2.4 && Math.abs(dx) > 0.5) {
         held.r = Math.min(27.5, held.r + Math.abs(dx) * 0.014);
         scoop(p.x, Math.abs(dx) * 0.02);
         held.y = g - held.r;
+      } else if (edge) {
+        var over = edge < 0 ? (surf && held.surface === 'cap' ? surf.x + 2 - held.x : 2 - held.x) : (surf && held.surface === 'cap' ? held.x - (surf.x + surf.w - 2) : held.x - (W - 2));
+        held.y = Math.max(p.y, (surf && held.surface === 'cap' ? surf.y : H) - held.r + Math.min(held.r, over * 0.7));
+        if (over > held.r * 0.55) { var falling = held; held = null; dropOut(falling, edge); }
       } else held.y = p.y;
-      held.rot += dx / held.r;
-    } else held.y = p.y + held.r1;
-    held.x = clamp(p.x, 8, W - 8);
+      if (held) held.rot += dx / held.r;
+    } else {
+      /* 雪だるまは持ち上げ切らず、地面を少し滑らせるように動かせる。 */
+      var lo = held.surface === 'cap' && surf ? surf.x + held.r1 * 0.55 : held.r1;
+      var hi = held.surface === 'cap' && surf ? surf.x + surf.w - held.r1 * 0.55 : W - held.r1;
+      held.targetX = clamp(p.x + (held.grabDx || 0), lo, hi);
+      held.targetLift = clamp(groundAt(held.x) - (p.y + held.r1), 0, 20);
+    }
     e.preventDefault();
   }, { passive: false });
-  function releaseToy() {
-    if (!held) return;
-    held.vx = clamp(ptr.vx, -1350, 1350);
-    held.vy = clamp(ptr.vy, -1200, 900);
+  window.addEventListener('touchstart', function (e) { if (held && e.cancelable) e.preventDefault(); }, { capture: true, passive: false });
+  window.addEventListener('touchmove', function (e) { if (held && e.cancelable) e.preventDefault(); }, { capture: true, passive: false });
+  function releaseToy(e) {
+    if (!held || (e && e.pointerId !== holdId)) return;
+    /* 止めてから離した・中断された場合は投げない */
+    var still = !e || e.type === 'pointercancel' || (e.timeStamp || 0) - hold.at > 120;
+    var vx = still ? 0 : hold.vx, vy = still ? 0 : hold.vy;
+    if (!held.man) {
+      var edge = held.surface === 'cap' ? beyondCapEdge(held.x) : (held.x <= 2 ? -1 : held.x >= W - 2 ? 1 : 0);
+      if (edge) { var falling = held; held = null; dropOut(falling, edge); if (document.body) document.body.style.cursor = ''; cursorSet = false; return; }
+    } else if ((held.lift || 0) < 24) {
+      held.rest = true; held.vx = clamp(vx * 0.28, -190, 190); held.sv += 1; held.vy = 0; held.targetX = null; held.targetLift = 0;
+      held = null; if (document.body) document.body.style.cursor = ''; cursorSet = false; return;
+    }
+    held.vx = clamp(vx, -1350, 1350);
+    held.vy = clamp(vy, -1200, 900);
     if (Math.abs(held.vx) + Math.abs(held.vy) < 90 && Math.abs((held.man ? held.y : held.y + held.r) - groundAt(held.x)) < 26) {
-      held.rest = true; held.vx = held.vy = 0;
+      held.rest = true; held.vx = held.vy = 0; if (!held.man) held.surface = surfaceAt(held.x, held.y, held.r);
       if (held.man) held.y = groundAt(held.x); else held.y = groundAt(held.x) - held.r;
     }
     held = null;
@@ -831,7 +1037,7 @@
   } catch (e) {}
 
   window.__fmSnow = {
-    version: 5,
+    version: 7,
     start: start, stop: stop,
     burst: function (x, y) { if (running) puff(x, y, 26, 150, 0); },
     gust: function (power) { gust.dur = 4; gust.t = 0; gust.power = clamp(Number(power) || 70, 10, 140); gust.dir = 1; gust.front = -W * 0.3; },
