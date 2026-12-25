@@ -26,7 +26,8 @@
   var icons = {
     line: '<img src="/assets/logo-line.svg" width="28" height="28" alt="LINE">',
     discord: '<img src="/assets/logo-discord.svg" width="28" height="28" alt="Discord">',
-    github: '<img src="/assets/logo-github.svg" width="28" height="28" alt="GitHub">'
+    github: '<img src="/assets/logo-github.svg" width="28" height="28" alt="GitHub">',
+    for314: '<img src="/assets/logo-for314.png" width="28" height="28" alt="For314Chat" style="border-radius:7px">'
   };
   function api(path, body) {
     var ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
@@ -65,7 +66,7 @@
       (notice ? '<p id="fmLpNotice" role="status" style="margin:0 0 16px;font-size:13px;line-height:1.6;background:rgba(18,181,165,.12);border-radius:10px;padding:10px 12px;text-align:left"></p>' : '') +
       '<p style="margin:0 0 22px;font-size:14px"><span id="fmLpSwitchText">登録していませんか？</span> <button type="button" id="fmLpSwitch" style="color:#0f9d91;font-weight:700;background:none;border:0;cursor:pointer;font-size:14px;padding:0">新規登録</button></p>' +
       '<div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-bottom:22px">' +
-      ['line', 'discord', 'github'].map(function (p) {
+      ['line', 'discord', 'github', 'for314'].map(function (p) {
         return '<button type="button" data-provider="' + p + '" aria-label="' + p + 'でログイン" style="width:56px;height:56px;border-radius:16px;border:1px solid var(--border,#ddd);background:var(--surface,#fff);color:var(--text,#111);cursor:pointer;display:flex;align-items:center;justify-content:center">' + icons[p] + '</button>';
       }).join('') + '</div>' +
       '<div style="display:flex;align-items:center;gap:12px;color:var(--muted,#888);font-size:13px;margin-bottom:18px"><span style="flex:1;border-top:1px solid var(--border,#ddd)"></span>OR<span style="flex:1;border-top:1px solid var(--border,#ddd)"></span></div>' +

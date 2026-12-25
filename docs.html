@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Foamia API ドキュメント | Foamia（フォアミア）</title>
+<meta name="description" content="Foamiaのルーム別オンライン人数とルームランキングを取得できる読み取り専用APIの使い方。認証不要・個人情報なし。">
+<link rel="canonical" href="https://foamia.web.app/docs">
+<link rel="icon" href="/favicon.ico">
+<style>
+:root{color-scheme:light dark}*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,"Hiragino Sans","Noto Sans JP",sans-serif;line-height:1.7;background:#f8fafd;color:#1f1f1f}
+@media(prefers-color-scheme:dark){body{background:#131314;color:#e3e3e3}code,pre{background:#1e1f20!important}.card{background:#1e1f20!important;border-color:#444746!important}a{color:#a8c7fa}}
+main{max-width:860px;margin:0 auto;padding:32px 20px 64px}h1{font-size:30px;margin:8px 0}h2{font-size:21px;margin:36px 0 8px}
+.card{background:#fff;border:1px solid #dadce0;border-radius:16px;padding:18px 20px;margin:14px 0}
+code{background:#eef2f7;border-radius:6px;padding:2px 6px;word-break:break-all}pre{background:#eef2f7;border-radius:12px;padding:14px;overflow:auto}
+.method{display:inline-block;background:#0b57d0;color:#fff;border-radius:999px;padding:1px 10px;font-weight:700;font-size:13px}
+a{color:#0b57d0}button{font:inherit;border:0;border-radius:999px;padding:8px 18px;background:#0b57d0;color:#fff;cursor:pointer}
+.muted{opacity:.75;font-size:14px}table{border-collapse:collapse;width:100%}th,td{text-align:left;padding:6px 10px;border-bottom:1px solid #8884}
+</style></head><body><main>
+<p class="muted"><a href="/">Foamia（フォアミア）</a> / APIドキュメント</p>
+<h1>Foamia 統計API</h1>
+<p>すべてのルームの現在のオンライン人数と、ルームランキングを取得できる読み取り専用APIです。認証は不要で、個人情報（名前・ID・投稿内容など）は返しません。外部サイトに「今◯人オンライン」と表示する用途などに使えます。</p>
+<p>ベースURL: <code>https://foamia-ai.stpr.workers.dev</code><br>
+<span class="muted">https://foamia.web.app/api/topic-api/v1/get/roomnow のように公式サイトのURLからもアクセスできます（APIへ転送されます）。CORSは全オリジン許可です。</span></p>
+
+<h2>現在のオンライン人数</h2>
+<div class="card"><p><span class="method">GET</span> <code>/api/topic-api/v1/get/roomnow</code></p>
+<p>全ルームのオンライン人数を、オンライン人数の多い順に返します。</p>
+<pre>{
+  "ok": true,
+  "updatedAt": "2026-12-25T05:53:40.000Z",
+  "totalOnline": 12,
+  "roomCount": 8,
+  "rooms": [
+    { "id": "default", "name": "ラウンジ", "topic": "",
+      "online": 7, "messages24h": 123,
+      "lastMessageAt": "2026-12-25T05:50:00.000Z" }
+  ]
+}</pre></div>
+
+<h2>ルームランキング</h2>
+<div class="card"><p><span class="method">GET</span> <code>/api/topic-api/v1/get/ranking</code></p>
+<p>オンライン人数の多い順（同数の場合は直近24時間の投稿数が多い順）のランキングを返します。<code>?limit=</code> で件数を指定できます（既定20、最大100）。</p>
+<pre>GET /api/topic-api/v1/get/ranking?limit=5
+{
+  "ok": true,
+  "updatedAt": "2026-12-25T05:53:40.000Z",
+  "criteria": "online desc, then messages24h desc",
+  "totalOnline": 12,
+  "ranking": [
+    { "rank": 1, "id": "default", "name": "ラウンジ", "topic": "",
+      "online": 7, "messages24h": 123,
+      "lastMessageAt": "2026-12-25T05:50:00.000Z" }
+  ]
+}</pre></div>
+
+<h2>フィールド</h2>
+<div class="card"><table>
+<tr><th>フィールド</th><th>意味</th></tr>
+<tr><td><code>ok</code></td><td>成功かどうか</td></tr>
+<tr><td><code>updatedAt</code></td><td>集計時刻（ISO 8601 / UTC）</td></tr>
+<tr><td><code>totalOnline</code></td><td>全ルーム合計のオンライン人数</td></tr>
+<tr><td><code>id</code> / <code>name</code> / <code>topic</code></td><td>ルームID・ルーム名・トピック</td></tr>
+<tr><td><code>online</code></td><td>そのルームの現在のオンライン人数</td></tr>
+<tr><td><code>messages24h</code></td><td>直近24時間の投稿数</td></tr>
+<tr><td><code>lastMessageAt</code></td><td>直近24時間以内の最終投稿時刻（なければ null）</td></tr>
+<tr><td><code>rank</code></td><td>順位（ランキングのみ）</td></tr>
+</table></div>
+
+<h2>利用上の注意</h2>
+<div class="card"><ul>
+<li>集計は最大15秒キャッシュされます。ポーリングは15秒以上の間隔を推奨します。</li>
+<li>1IPあたり毎分120回まで。超えると <code>429</code> を返します。</li>
+<li>オンライン人数は在室情報に基づく概数です（ステルス設定の人は含まれません）。</li>
+<li>仕様は予告なく変更・終了する場合があります。過度な負荷をかける利用は禁止です。</li>
+</ul></div>
+
+<h2>試してみる</h2>
+<div class="card"><p><button id="tryBtn" type="button">roomnow を取得</button></p><pre id="out">（結果がここに表示されます）</pre></div>
+<p class="muted"><a href="/c/">チャットを開く</a> ・ <a href="/features">機能紹介</a> ・ <a href="/terms">利用規約</a> ・ <a href="/privacy">プライバシーポリシー</a></p>
+</main>
+<script>
+document.getElementById('tryBtn').addEventListener('click', async () => {
+  const out = document.getElementById('out'); out.textContent = '取得中…';
+  try {
+    const r = await fetch('https://foamia-ai.stpr.workers.dev/api/topic-api/v1/get/roomnow');
+    out.textContent = JSON.stringify(await r.json(), null, 2);
+  } catch (e) { out.textContent = '取得できませんでした: ' + e; }
+});
+</script></body></html>

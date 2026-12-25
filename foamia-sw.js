@@ -7,7 +7,7 @@
 const OFFLINE_CACHE = 'foamia-offline-v1';
 const SHELL_CACHE = 'foamspark-shell-v1';
 /* 9.1.9.173: preloadResponse を必ず待つよう修正（SW更新を確実に反映させるため版を記す） */
-const SW_REV = '9.1.9.195';
+const SW_REV = '9.1.9.197';
 const ASSET_CACHE = 'foamspark-assets-v1';
 const OFFLINE_URL = '/offline.html';
 const SHELL_KEYS = ['/ai', '/c'];
