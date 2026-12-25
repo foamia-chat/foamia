@@ -1,0 +1,4 @@
+/ai/* /ai 200
+/community /blocks 301
+/demo/moderator /dash 301
+/demo/moderator/* /dash/:splat 301

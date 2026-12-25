@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ja" data-foamia-ai-standalone="true" data-theme="light" data-boot-theme="light">
 <head><script id="fm-error-debug">/* 9.1.9.153 エラーデバッグ: システムエラー（構文エラー・初期化失敗・未捕捉例外）を既定でサーバーへ送信し、修正に使う。設定「エラーデバッグ」で止められる（localStorage f-error-debug=0）。投稿内容・個人情報・トークンは送らない。ロック中は送らない。 */
-(function(){try{if(window.__fmErrorDebug)return;var VER='9.1.9.172',END='https://foamia-ai.stpr.workers.dev/__ctl/error-debug/report',seen={},sentCount=0,queue=[],timer=0;
+(function(){try{if(window.__fmErrorDebug)return;var VER='9.1.9.189',END='https://foamia-ai.stpr.workers.dev/__ctl/error-debug/report',seen={},sentCount=0,queue=[],timer=0;
 function enabled(){try{return localStorage.getItem('f-error-debug')!=='0'}catch(e){return false}}
 function locked(){try{var o=document.getElementById('lockOverlay');if(o&&o.classList.contains('open'))return true;return Boolean(window.__fmLockBoot&&!window.__FOAMIA_BOOTED__)}catch(e){return false}}
 function clean(s,max){s=String(s==null?'':s).slice(0,Math.max(max||500,1000));s=s.replace(/https?:\/\/[^\s'")]+/g,function(u){try{var x=new URL(u);return x.origin+x.pathname}catch(e){return '[url]'}});s=s.replace(/[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/g,'[mail]');s=s.replace(/\beyJ[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+/g,'[jwt]');s=s.replace(/\b(Bearer|Basic)\s+[A-Za-z0-9._~+\/=\-]+/gi,'$1 [redacted]');s=s.replace(/(["']?[A-Za-z0-9_-]*(?:token|password|passwd|pwd|secret|authorization|api[_-]?key|cookie|session|proof|credential|private[_-]?key|recovery[_-]?phrase)[A-Za-z0-9_-]*["']?\s*(?:[:=]|%3[da])\s*)(?:"[^"]*"|'[^']*'|[^\s,;}\]]+)/gi,'$1[redacted]');s=s.replace(/\b(pin|otp)\s*[:=]\s*(?:"[^"]*"|'[^']*'|[^\s,;]+)/gi,'$1=[redacted]');s=s.replace(/\b(password|passwd|pwd|secret|api[_-]?key|access[_-]?token|refresh[_-]?token|id[_-]?token|custom[_-]?token)\s+(?:"[^"]*"|'[^']*'|[^\s,;]+)/gi,'$1 [redacted]');s=s.replace(/\btk_[A-Fa-f0-9]{16,}\b/g,'[token]');s=s.replace(/[A-Fa-f0-9]{32,}/g,'[hex]');s=s.replace(/[A-Za-z0-9+/=_-]{40,}/g,'[long]');return s.slice(0,max||500)}
@@ -2312,7 +2312,13 @@ html[data-motion="reduced"] .fsSide .fsNav .nav,html[data-motion="reduced"] .fsS
   function deviceToken(){try{var t=(window.__foamiaChatIdentity&&typeof window.__foamiaChatIdentity.getToken==="function")?window.__foamiaChatIdentity.getToken():"";return /^tk_[a-f0-9]{48}$/.test(String(t))?String(t):""}catch(_){return ""}}
   function active(){return Boolean(session&&session.expiresAt>Date.now())}
   function publish(){try{window.dispatchEvent(new CustomEvent("foamia:account-auth-changed",{detail:{authenticated:active(),bridge:true}}))}catch(_){}}
-  function sendDevice(){var token=deviceToken();if(token&&popup&&!popup.closed){try{popup.postMessage({type:"foamia-gas-device",deviceToken:token},'https://foamia.web.app')}catch(_){}}}
+  function sendDevice(){
+    var token=deviceToken();if(!token||!popup||popup.closed)return;
+    function send(){if(!popup||popup.closed)return;var h=window.__foamiaHandoff&&window.__foamiaHandoff.challenge();try{popup.postMessage({type:"foamia-gas-device",deviceToken:token,handoffChallenge:h?h.challenge:undefined,handoffMode:h?h.mode:undefined},'https://foamia.web.app')}catch(_){}}
+    var hand=window.__foamiaHandoff,challenge=hand&&hand.challenge();
+    if(challenge){send();return;}
+    if(hand&&typeof hand.prepare==="function")Promise.resolve(hand.prepare()).then(send,send);else send();
+  }
   function takeOver(){
     if(session||popup){window.__foamiaAccountBridgeHandoff={popup:popup,session:session}}
   }
@@ -2341,11 +2347,16 @@ html[data-motion="reduced"] .fsSide .fsNav .nav,html[data-motion="reduced"] .fsS
   }
   window.__foamiaOpenAccountBridge=window.__foamiaOpenAccountBridge||openBridge;
   document.addEventListener("click",function(ev){
-    if(!embedded||window.__foamiaAccountBridgeOwner==="module")return;
+    if(window.__foamiaAccountBridgeOwner==="module")return;
     var link=ev.target&&ev.target.closest?ev.target.closest("a.accounts-trigger"):null;
     if(!link)return;
+    if(!embedded&&location.origin==="https://foamia.web.app")return;
     ev.preventDefault();
-    if(!openBridge()){try{window.open(link.href,"_blank","noopener")}catch(_){window.location.href=link.href}}
+    if(ev.stopImmediatePropagation)ev.stopImmediatePropagation();
+    if(!openBridge()){
+      if(typeof window.__fmOpenLoginPopup==="function")window.__fmOpenLoginPopup("アカウント接続を開始できませんでした。ログイン画面からもう一度お試しください。");
+      else try{window.dispatchEvent(new CustomEvent("foamia:account-login-error",{detail:{message:"アカウント接続用のポップアップを開けませんでした。ポップアップを許可して再試行してください。"}}))}catch(_){}
+    }
   },true);
   setTimeout(function(){
     if(window.__foamiaAccountSession)return;
@@ -2380,7 +2391,26 @@ import { getAuth, onAuthStateChanged, setPersistence, browserLocalPersistence, b
   if (bridgeHandoff) { bridgePopup = bridgeHandoff.popup || null; bridgeSession = bridgeHandoff.session || null; }
   const bridgeDeviceToken = () => { try { const t = (window.__foamiaChatIdentity && typeof window.__foamiaChatIdentity.getToken === 'function' ? window.__foamiaChatIdentity.getToken() : '') || localStorage.getItem('foamia-secret-token') || ''; return /^tk_[a-f0-9]{48}$/.test(String(t)) ? String(t) : ''; } catch (_) { return ''; } };
   const bridgeSendDevice = () => { const token = bridgeDeviceToken(); if (token && bridgePopup && !bridgePopup.closed) { try { bridgePopup.postMessage({ type: 'foamia-gas-device', deviceToken: token }, 'https://foamia.web.app'); } catch (_) {} } };
-  const bridgeActive = () => Boolean(bridgeSession && bridgeSession.expiresAt > Date.now());
+  const restoreBridgeFromStorage = () => {
+    if (bridgeSession) return true;
+    try {
+      const token = bridgeDeviceToken();
+      if (!token) return false;
+      const saved = JSON.parse(localStorage.getItem('foamia-bridge-session') || 'null');
+      if (saved && saved.device && saved.device === token && typeof saved.proof === 'string' && saved.proof && saved.proof.length <= 4096) {
+        if (saved.expiresAt > Date.now() && saved.expiresAt <= Date.now() + 11100000) {
+          bridgeSession = { device: saved.device, proof: saved.proof, authorId: String(saved.authorId || ''), expiresAt: saved.expiresAt };
+          bridgeExpiredAtBoot = false;
+          bridgeWatchExpiry();
+          return true;
+        }
+        bridgeExpiredAtBoot = true;
+        localStorage.removeItem('foamia-bridge-session');
+      }
+    } catch (_) {}
+    return false;
+  };
+  const bridgeActive = () => { restoreBridgeFromStorage(); return Boolean(bridgeSession && bridgeSession.expiresAt > Date.now()); };
   const bridgePublish = () => { try { window.dispatchEvent(new CustomEvent('foamia:account-auth-changed', { detail: { authenticated: Boolean(currentUser || bridgeActive()), bridge: true } })); } catch (_) {} };
   /* 9.1.9.147: ミラーで受け取った接続証明は再読み込み後も復元する（期限内・端末一致のみ）。
      期限切れ・上限超過（proof 4096字 / 期限は現在+約3時間5分まで）の保存証明は破棄し、
@@ -2426,11 +2456,8 @@ import { getAuth, onAuthStateChanged, setPersistence, browserLocalPersistence, b
   const ready = new Promise(resolve => { resolveInitial = resolve; });
   window.__foamiaAccountSessionReady = ready;
   window.__foamiaAccountSessionResolveReady = resolveInitial;
-  window.__foamiaAccountSession = {
-    isAuthenticated: () => Boolean(currentUser || bridgeActive()),
-    /* 9.1.9.145: 「未確定」と「未ログイン」を区別する。未確定の間はゲスト固定の判定をしない。 */
-    isAuthKnown: () => Boolean(window.__foamiaAuthKnown),
-    getChatSession: async (clientToken) => {
+  let sessionInflight = null;
+  const getChatSessionImpl = async (clientToken) => {
       await ready;
       const device = String(clientToken || '');
       if (!/^tk_[a-f0-9]{48}$/.test(device)) throw Object.assign(new Error('チャット端末の識別情報を確認できません。'), { code:'account_session' });
@@ -2468,7 +2495,13 @@ import { getAuth, onAuthStateChanged, setPersistence, browserLocalPersistence, b
       if (owner !== currentUser) throw Object.assign(new Error('ログイン状態が変わりました。もう一度操作してください。'), { code:'account_session', httpStatus:401 });
       cachedSession = { device, user:owner, token:String(data.chatSession.token), authorId:String(data.chatSession.authorId), expiresAt:Number(data.chatSession.expiresAt) || 0 };
       return cachedSession;
-    },
+  };
+  window.__foamiaAccountSession = {
+    isAuthenticated: () => Boolean(currentUser || bridgeActive()),
+    /* 9.1.9.145: 「未確定」と「未ログイン」を区別する。未確定の間はゲスト固定の判定をしない。 */
+    isAuthKnown: () => Boolean(window.__foamiaAuthKnown),
+    clearCachedChatSession: () => { cachedSession = null; },
+    getChatSession: (clientToken) => { const k=String(clientToken||''); if(sessionInflight&&sessionInflight.key===k)return sessionInflight.promise; const p=getChatSessionImpl(clientToken); sessionInflight={key:k,promise:p}; p.then(()=>{if(sessionInflight&&sessionInflight.promise===p)sessionInflight=null},()=>{if(sessionInflight&&sessionInflight.promise===p)sessionInflight=null}); return p; },
     signOut: async () => {
       if (auth) { try { await signOut(auth); } catch (_) {} }
       currentUser = null; cachedSession = null; bridgeSession = null;
@@ -2630,7 +2663,13 @@ import { getAuth, onAuthStateChanged, setPersistence, browserLocalPersistence, b
       if (user) checkAccountSession(user);
       else if (isRestore && !fmLockBoot && bridgeExpiredAtBoot && !bridgeActive()) redirectToAccountLogin('bridge_expired', true);
       else if (isRestore && !fmLockBoot) persistedAtBoot.then((had) => {
-        if (had && !currentUser && !auth.currentUser && !bridgeActive()) return redirectToAccountLogin('session_invalid_on_restore', true);
+        if (!had || currentUser || auth.currentUser || bridgeActive()) return;
+        const waitReady = typeof auth.authStateReady === 'function' ? auth.authStateReady().catch(() => {}) : Promise.resolve();
+        waitReady.then(() => {
+          setTimeout(() => {
+            if (!currentUser && !auth.currentUser && !bridgeActive()) redirectToAccountLogin('session_invalid_on_restore', true);
+          }, 1500);
+        });
       }).catch(() => {});
     }, error => {
       console.error('[Foamia Account] 認証状態の復元に失敗しました。', error);

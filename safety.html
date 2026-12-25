@@ -6,7 +6,7 @@
 <link rel="canonical" href="https://foamia.web.app/safety">
 <meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>安全への取り組み｜学生も安心な無料チャット Foamia Chat</title>
+<title>安全への取り組み｜学生も安心な無料チャットFoamia Chat</title>
 <meta name="description" content="無料ブラウザチャット「Foamia Chat」の安全への取り組みです。AIによる投稿チェック、荒らし対策、通報・ブロック、学生が安心して友達と話せるための仕組みを紹介します。">
 <meta property="og:title" content="安全への取り組み｜学生も安心な無料チャット Foamia Chat">
 <meta name="twitter:title" content="安全への取り組み｜学生も安心な無料チャット Foamia Chat">
@@ -50,7 +50,7 @@
 <link rel="stylesheet" href="https://foamia.pages.dev/assets/css/page-dark.1816370f.css" onerror="__fmAssetFb(this,'href',1)">
 <link rel="stylesheet" href="https://foamia.pages.dev/assets/css/page-extra.55d707b3.css" onerror="__fmAssetFb(this,'href',1)">
 <script defer src="https://foamia.pages.dev/assets/js/page-extra.e5eed5d7.js" onerror="__fmAssetFb(this,'src',1)"></script>
-<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://foamia.web.app/#org","name":"Foamia","alternateName":["Foamia Chat","フォーミア","フォーミアチャット"],"url":"https://foamia.web.app/","logo":{"@type":"ImageObject","@id":"https://foamia.web.app/#logo","url":"https://foamia.web.app/foamia-logo-512.png","contentUrl":"https://foamia.web.app/foamia-logo-512.png","width":512,"height":512,"caption":"Foamia ロゴ"},"image":"https://foamia.web.app/foamia-logo-512.png","email":"support.stprlove@proton.me"}]}</script></head>
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://foamia.web.app/#org","name":"Foamia","alternateName":["Foamia Chat","フォーミア","フォーミアチャット"],"url":"https://foamia.web.app/","logo":{"@type":"ImageObject","@id":"https://foamia.web.app/#logo","url":"https://foamia.web.app/foamia-logo-512.png","contentUrl":"https://foamia.web.app/foamia-logo-512.png","width":512,"height":512,"caption":"Foamia ロゴ"},"image":"https://foamia.web.app/foamia-logo-512.png","email":"support.stprlove@proton.me"}]}</script><style>@media (prefers-reduced-motion:no-preference){@view-transition{navigation:auto}}</style></head>
 <body id="top">
 <a class="skip-link" href="#main">本文へスキップ</a>
 <div id="unsupportedWarning" class="support-warning" role="alert">
@@ -79,17 +79,17 @@
   <header class="hero page-hero">
     <h1>安全への取り組み</h1>
     <p class="lead">オープンなチャットを安心して使うために用意している仕組みと、利用者のみなさんへのお願いです。</p>
-  <div class="page-toc" role="navigation" aria-label="このページの目次"><a href="#sec-1">安心して使っていただくために</a><a href="#sec-2">AI による安全チェック</a><a href="#sec-3">NGワード</a><a href="#sec-4">連投の制限</a><a href="#sec-5">通報と運営の対応</a><a href="#sec-6">データの保存期間</a><a href="#sec-7">公開ID について</a><a href="#sec-8">利用者へのお願い</a></div>
+  <div class="page-toc" role="navigation" aria-label="このページの目次"><a href="#sec-1">安心して使っていただくために</a><a href="#sec-2">AIによる安全チェック</a><a href="#sec-3">NGワード</a><a href="#sec-4">連投の制限</a><a href="#sec-5">通報と運営の対応</a><a href="#sec-6">データの保存期間</a><a href="#sec-7">公開IDについて</a><a href="#sec-8">利用者へのお願い</a></div>
 </header>
   <main id="main">
   <section class="page-sec"><div class="inner"><h2 id="sec-1">安心して使っていただくために</h2><p>Foamia Chat（試用版）は誰でも参加できるオープンなチャットです。そのぶん、安全に使えるよう、いくつかの仕組みを用意しています。</p></div></section>
-  <section class="page-sec"><div class="inner"><h2 id="sec-2">AI による安全チェック</h2><p>通常のチャットでは、テキスト本文と投票の質問・選択肢をサーバー側のSarashina 3 Nanoで送信時に確認し、確認できない場合のみ端末内のModernBERT JAで確認します。端末内モデルの取得や推論に失敗した場合は、テキストを送信できません。チャット画像とプロフィール画像は、投稿前にSarashina 3.2v nano thinking（reasoning effort: low）へ画像データを送信して判定します。画面上部に判定中の状態を表示し、判定完了前の送信をクライアントとWorkerの両方で拒否します。判定は明白に露骨な性的画像等に限定し、水着・コスプレ・芸術・漫画やアニメ・医療や教育資料・曖昧な画像は明確な該当が確認できない限り許可します。モデル障害や応答不明の場合は画像を送信できません。動画は、送信前に端末内で複数の場面（フレーム）を抜き出して端末内の画像分類モデルで確認し、高リスクと判定された場合や確認を完了できない場合は送信できません。Foamia AIの質問文は通常チャットとは別に、回答生成前にサーバー側のSarashina Guardで確認します。</p><p>問題が検出されたテキスト投稿は送信されません。テキストの判定は明らかに有害な内容を対象とし、冗談や軽い愚痴、相談・議論の文脈まで止めないよう調整しています。有害と判定された場合も、別のモデルで再確認してから送信を止めます。テキストAIチェックが一時的に使えないときも、安全のため投稿は送信されません。画像の判定には誤りや見落としがあり、安全性を保証するものではありません。</p><p>AIの判定だけで、ミュートなどの処分が行われることはありません。</p></div></section>
-  <section class="page-sec"><div class="inner"><h2 id="sec-3">NGワード</h2><p>NGワードには2種類あります。</p><ul><li><strong>運営が設定した NGワード</strong>：その言葉を含む投稿は送信できません。</li><li><strong>個人の NGワード</strong>：見たくない言葉を自分で登録し、表示を控えめにする設定です。ほかの人の投稿には影響しません。</li></ul></div></section>
+  <section class="page-sec"><div class="inner"><h2 id="sec-2">AIによる安全チェック</h2><p>通常のチャットでは、テキスト本文と投票の質問・選択肢をサーバー側のSarashina 3 Nanoで送信時に確認し、確認できない場合のみ端末内のModernBERT JAで確認します。端末内モデルの取得や推論に失敗した場合は、テキストを送信できません。チャット画像とプロフィール画像は、投稿前にSarashina 3.2v nano thinking（reasoning effort: low）へ画像データを送信して判定します。画面上部に判定中の状態を表示し、判定完了前の送信をクライアントとWorkerの両方で拒否します。判定は明白に露骨な性的画像等に限定し、水着・コスプレ・芸術・漫画やアニメ・医療や教育資料・曖昧な画像は明確な該当が確認できない限り許可します。モデル障害や応答不明の場合は画像を送信できません。動画は、送信前に端末内で複数の場面（フレーム）を抜き出して端末内の画像分類モデルで確認し、高リスクと判定された場合や確認を完了できない場合は送信できません。Foamia AIの質問文は通常チャットとは別に、回答生成前にサーバー側のSarashina Guardで確認します。</p><p>問題が検出されたテキスト投稿は送信されません。テキストの判定は明らかに有害な内容を対象とし、冗談や軽い愚痴、相談・議論の文脈まで止めないよう調整しています。有害と判定された場合も、別のモデルで再確認してから送信を止めます。テキストAIチェックが一時的に使えないときも、安全のため投稿は送信されません。画像の判定には誤りや見落としがあり、安全性を保証するものではありません。</p><p>AIの判定だけで、ミュートなどの処分が行われることはありません。</p></div></section>
+  <section class="page-sec"><div class="inner"><h2 id="sec-3">NGワード</h2><p>NGワードには2種類あります。</p><ul><li><strong>運営が設定したNGワード</strong>：その言葉を含む投稿は送信できません。</li><li><strong>個人のNGワード</strong>：見たくない言葉を自分で登録し、表示を控えめにする設定です。ほかの人の投稿には影響しません。</li></ul></div></section>
   <section class="page-sec"><div class="inner"><h2 id="sec-4">連投の制限</h2><p>同じ内容の投稿を繰り返すこと自体は制限していません。ただし、1分間に20回を超えて投稿すると、荒らし対策として5分間ミュートされ、投稿できなくなります。名前やアカウントを変えても、同じ端末からは制限が続きます。制限中は理由と目安時間を示す利用制限画面が表示され、制限が終わると自動でチャットへ戻ります。非常制限モードでも同じ制限がかかります。繰り返し違反した場合は、ミュート時間が15分、60分と段階的に長くなります。画像投稿を1分間に8回を超えて行った場合、メンション付き投稿を1分間に10回を超えて行った場合、同一内容を5分間に8回以上投稿した場合も、同じミュートの対象になります。不適切な画像が直近10分間に2回以上検出された場合は、10分間ミュートされます。ミュート中に名前やIDを変えて同じ端末から投稿を繰り返し試みると、制限回避として無期限の利用制限になる場合があります。</p></div></section>
   <section class="page-sec"><div class="inner"><h2 id="sec-5">通報と運営の対応</h2><p>不適切な投稿は通報できます。通報できる回数は利用状況に応じて調整されます（具体的な数は公開していません）。</p><p>通報の内容は、通報者以外には表示されません。運営が内容を確認します。運営の対応はリアルタイムではないため、確認までに時間がかかることがあります。</p><p>規約に違反する行為には、投稿の削除、ミュート、一時的な利用制限などの対応を行うことがあります。</p></div></section>
   <section class="page-sec"><div class="inner"><h2 id="sec-6">データの保存期間</h2><ul><li><strong>投稿</strong>：サーバーに通常48時間保存され、その後は自動処理で完全に削除されます（誰もいなくなって24時間が経過した場合も削除され、最大でも72時間を超えて保存されません）。</li><li><strong>管理記録</strong>：通報や制限などの記録は90日を上限に保持し、経過後は同じ自動処理で削除されます。</li><li><strong>エラーデバッグ記録</strong>：システムエラーの内容・発生ページ・版・ブラウザ情報だけを既定で送信し（設定「プライバシー」タブでオフ可、投稿内容・個人情報・トークンは送りません）、最後の発生から30日で削除します。閲覧は運営者に限ります。</li></ul></div></section>
-  <section class="page-sec"><div class="inner"><h2>モデレーター制度</h2><p>通報への対応は、運営が任命したモデレーター（Tier 1〜3）と運営者（アドミン、Tier 810）が行います。Tier 1は優先度・放置表示を見ながらの通報の確認・対応済み化・担当・メモ・引き継ぎコメント・エスカレーション（却下や他者の対応を覆す操作はTier 2以上で、投稿者の内部IDはTier 1には表示されません）、Tier 2は加えて却下・未対応に戻す操作、投稿の削除、短時間のミュート、再発ユーザーや監視ワードのヒット投稿の確認、Tier 3は加えて長期のミュート・ブロック・制限の解除と期限調整（アドミンが掛けた制限を除く）、一括削除・検索・NGワードの追加/削除・非常制限モードをオンにすること・1つのルームへのお知らせなど日常運用の重い操作ができます。NGワードの全置換、非常制限の解除、全ルームへのお知らせはアドミンだけが行います。モデレーターの名前の横にはTierバッジが付きます。通報の内容はモデレーターと運営者だけが確認でき、一般の利用者には表示されません。誰がいつ対応したかは記録され、運営者が確認できます。専用画面では対応の統計やルームの状況と健全性、キーワード監視なども確認できます（定型文や監視ワードの編集はTier 3、対象ユーザーの詳細・再発ユーザー一覧・利用制限の一覧はTier 2以上）。</p></div></section>
-  <section class="page-sec"><div class="inner"><h2 id="sec-7">公開ID について</h2><p>公開ID は、表示用の12桁の番号です。匿名ID から算出されたもので、パスワードではありません。試用版とレガシー版で同じ番号になります。</p></div></section>
+  <section class="page-sec"><div class="inner"><h2>モデレーター制度</h2><p>通報への対応は、運営が任命したモデレーター（Tier 1〜3）と運営者（アドミン、Tier 810）が行います。Tier 1は優先度・放置表示を見ながらの通報の確認・対応済み化・担当・メモ・引き継ぎコメント・エスカレーション（却下や他者の対応を覆す操作はTier 2以上で、投稿者の内部IDはTier 1には表示されません）、Tier 2は加えて却下・未対応に戻す操作、投稿の削除、短時間のミュート、再発ユーザーや監視ワードのヒット投稿の確認、Tier 3は加えて長期のミュート・ブロック・制限の解除と期限調整（アドミンが掛けた制限を除く）、一括削除・検索・NGワードの追加/削除・非常制限モードをオンにすること・1つのルームへのお知らせなど日常運用の重い操作ができます。NGワードの全置換、非常制限の解除、全ルームへのお知らせはアドミンだけが行います。モデレーターはチャット上では「Tier 1」などの文字を出さず、認証マークの上にチェックマークを重ねて表示します（Tier 810は表示されません）。通報の内容はモデレーターと運営者だけが確認でき、一般の利用者には表示されません。誰がいつ対応したかは記録され、運営者が確認できます。専用画面では対応の統計やルームの状況と健全性、キーワード監視なども確認できます（定型文や監視ワードの編集はTier 3、対象ユーザーの詳細・再発ユーザー一覧・利用制限の一覧はTier 2以上）。</p></div></section>
+  <section class="page-sec"><div class="inner"><h2 id="sec-7">公開IDについて</h2><p>公開IDは、表示用の12桁の番号です。匿名IDから算出されたもので、パスワードではありません。試用版とレガシー版で同じ番号になります。</p></div></section>
   <section class="page-sec"><div class="inner"><h2 id="sec-8">利用者へのお願い</h2><ul><li>氏名・住所・電話番号・メールアドレスなどの個人情報は書き込まないでください。同じルームの全員が見られます。</li><li>ルームにはパスワードがありません。URLを知っている人は誰でも入れるため、他人に知られたくない話はしないでください。</li><li>他の人が不快になる投稿や、迷惑になる連投は控えてください。</li><li>困った投稿を見かけたら、通報にご協力ください。</li></ul></div></section>
   </main>
   <section class="final" id="finalCta">
@@ -105,10 +105,10 @@
     <div class="sf-in">
       <div class="sf-about">
         <a class="brand" href="/"><img src="/foamia-logo-96.png" alt="Foamiaのロゴ" width="32" height="32" style="width:32px;height:32px;object-fit:contain" onerror="__fmAssetFb(this,'src',2)">Foamia</a>
-        <p>Foamia Chat は、登録なしで誰でもすぐに使える、軽くて速いチャットサービスです。広告なし・無料・試用版です。</p>
-        <p class="sf-meta">運営：Foamia Chat 運営（個人）<br>お問い合わせ：<a href="mailto:support.stprlove@proton.me">support.stprlove@proton.me</a></p>
+        <p>Foamia Chatは、登録なしで誰でもすぐに使える、軽くて速いチャットサービスです。広告なし・無料・試用版です。</p>
+        <p class="sf-meta">運営：Foamia Chat運営（個人）<br>お問い合わせ：<a href="mailto:support.stprlove@proton.me">support.stprlove@proton.me</a></p>
       </div>
-      <nav aria-label="サービス"><span class="label">サービス</span><a href="/">Foamia トップ</a><a href="/products/chat">Foamia Chat について</a><a href="/products/blocks">Foamia Blocks について</a><a href="/products/canvas">Foamia Canvas について</a><a href="/features">機能紹介</a><a href="/rooms">ルーム案内</a><a href="/free-chat">登録不要の無料チャットの始め方</a><a href="/study-chat">勉強ルームの使い方</a><a href="/game-chat">ゲームルームの使い方</a><a href="/c/">チャットを開く</a><a href="/diag">接続診断</a></nav>
+      <nav aria-label="サービス"><span class="label">サービス</span><a href="/">Foamiaトップ</a><a href="/products/chat">Foamia Chatについて</a><a href="/products/blocks">Foamia Blocksについて</a><a href="/products/canvas">Foamia Canvasについて</a><a href="/features">機能紹介</a><a href="/rooms">ルーム案内</a><a href="/free-chat">登録不要の無料チャットの始め方</a><a href="/study-chat">勉強ルームの使い方</a><a href="/game-chat">ゲームルームの使い方</a><a href="/c/">チャットを開く</a><a href="/diag">接続診断</a></nav>
       <nav aria-label="ヘルプ"><span class="label">ヘルプ</span><a href="/cookies">Cookieについて</a><a href="/troubleshooting">困ったときは</a><a href="/parents">保護者・先生の方へ</a><a href="/security">セキュリティ</a><a href="/guide">使い方ガイド</a><a href="/faq">よくある質問</a><a href="/contact">お問い合わせ</a><a href="/changelog">更新情報</a><a href="/sitemap">サイトマップ</a></nav>
       <nav aria-label="規約"><span class="label">規約</span><a href="/terms">利用規約</a><a href="/privacy">プライバシーポリシー</a><a href="/rules">利用ルール</a><a href="/safety">安全への取り組み</a></nav>
       <div class="sf-bottom"><span>© Foamia Chat</span><span>広告なし・無料・登録不要</span></div>

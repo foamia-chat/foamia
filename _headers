@@ -1,0 +1,131 @@
+# Foamia セキュリティヘッダ (2026-12-11 総合監査で再構成)
+# 既定: クリックジャッキング・MIME スニッフィング・漏えい Referrer を抑止
+
+/*
+  X-Content-Type-Options: nosniff
+  X-Frame-Options: SAMEORIGIN
+  Referrer-Policy: strict-origin-when-cross-origin
+  Strict-Transport-Security: max-age=31536000; includeSubDomains
+  Cross-Origin-Opener-Policy: same-origin-allow-popups
+  Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=(), interest-cohort=()
+  Content-Security-Policy: frame-ancestors 'self'; object-src 'none'; base-uri 'self'
+
+# 公開アセットのみ CORS を許可 (全パス ACAO:* は廃止)
+
+/assets/*
+  Access-Control-Allow-Origin: *
+  Cache-Control: public, max-age=31536000, immutable
+
+# blocks 面 (自前コードだけで完結するため外部スクリプトを禁止)
+
+/blocks/index.html
+  Content-Security-Policy: frame-ancestors 'self'; object-src 'none'; base-uri 'self'; script-src 'self' 'unsafe-inline' https://www.gstatic.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: https: blob:; connect-src 'self' https://foamia-ai.stpr.workers.dev https://*.googleapis.com
+
+/blocks/player/index.html
+  Content-Security-Policy: frame-ancestors 'self'; object-src 'none'; base-uri 'self'; script-src 'self' 'unsafe-inline' https://www.gstatic.com 'unsafe-eval'; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; img-src 'self' data: https: blob:; media-src 'self' data: blob:; connect-src 'self' https://foamia-ai.stpr.workers.dev https://*.googleapis.com
+
+/blocks/fullscreen.html
+  Content-Security-Policy: frame-ancestors 'self'; object-src 'none'; base-uri 'self'; script-src 'self' 'unsafe-inline' https://www.gstatic.com 'unsafe-eval'; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; img-src 'self' data: https: blob:; media-src 'self' data: blob:; connect-src 'self' https://foamia-ai.stpr.workers.dev https://*.googleapis.com
+
+/blocks/preview.html
+  Content-Security-Policy: frame-ancestors 'self'; object-src 'none'; base-uri 'self'; script-src 'self' 'unsafe-inline' https://www.gstatic.com 'unsafe-eval'; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; img-src 'self' data: https: blob:; media-src 'self' data: blob:; connect-src 'self' https://foamia-ai.stpr.workers.dev https://*.googleapis.com
+
+# アカウント画面 (ログインフォーム): iframe 埋め込み禁止
+/accounts/*
+  X-Frame-Options: DENY
+  Content-Security-Policy: frame-ancestors 'none'
+  Referrer-Policy: no-referrer
+
+# 管理画面: iframe 埋め込みは同一オリジンのチャット画面のみ
+/admin/*
+  Content-Security-Policy: frame-ancestors 'self'; object-src 'none'; base-uri 'self'
+  Cache-Control: no-store, max-age=0
+
+/app/history-vault.js
+  X-Content-Type-Options: nosniff
+  Cache-Control: no-cache, must-revalidate
+
+/foamspark.webmanifest
+  Content-Type: application/manifest+json; charset=utf-8
+  Cache-Control: no-cache
+
+/foamia-chat.webmanifest
+  Content-Type: application/manifest+json; charset=utf-8
+  Cache-Control: no-cache
+
+/foamia-sw.js
+  Cache-Control: no-cache
+
+# Bingガイドライン対応: HTML/サイトマップは再検証必須。
+# ETag/Last-Modifiedは配信基盤が自動付与するため静的値は設定しない。
+/sitemap.xml
+  Cache-Control: no-cache, must-revalidate
+
+/robots.txt
+  Cache-Control: no-cache, must-revalidate
+
+# 9.1.9.20 セキュリティ: 端末内Python（Pyodide）の隔離実行ページ。
+# CSP sandbox で不透明オリジン化し（Foamiaの保存データ・Cookieに触れない）、通信先はPyodide配布元のみ。
+/py-sandbox
+  Content-Security-Policy: default-src 'none'; script-src 'sha256-8oefGoCS6N/wASUwcFHAxKlgcFl5xuY52PQTvcO6BRA=' https://cdn.jsdelivr.net/pyodide/v0.28.3/full/ 'wasm-unsafe-eval' 'unsafe-eval'; worker-src blob:; connect-src https://cdn.jsdelivr.net/pyodide/v0.28.3/full/; img-src data:; style-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'self'; sandbox allow-scripts
+  X-Robots-Tag: noindex, nofollow
+  Cache-Control: no-cache, must-revalidate
+  Referrer-Policy: no-referrer
+
+/py-sandbox.html
+  Content-Security-Policy: default-src 'none'; script-src 'sha256-8oefGoCS6N/wASUwcFHAxKlgcFl5xuY52PQTvcO6BRA=' https://cdn.jsdelivr.net/pyodide/v0.28.3/full/ 'wasm-unsafe-eval' 'unsafe-eval'; worker-src blob:; connect-src https://cdn.jsdelivr.net/pyodide/v0.28.3/full/; img-src data:; style-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'self'; sandbox allow-scripts
+  X-Robots-Tag: noindex, nofollow
+  Cache-Control: no-cache, must-revalidate
+  Referrer-Policy: no-referrer
+
+
+# Foamia OS (/os): Linuxイメージ等の大きな静的アセットは1週間キャッシュ
+/os/*.js
+  Cache-Control: public, max-age=604800
+
+/os/*.wasm
+  Cache-Control: public, max-age=604800
+
+/os/*.bin
+  Cache-Control: public, max-age=604800
+
+# Foamia OS 本体HTMLは古い版が残らないよう毎回確認する
+/os
+  Cache-Control: no-cache, must-revalidate
+
+/os/
+  Cache-Control: no-cache, must-revalidate
+
+/os/index.html
+  Cache-Control: no-cache, must-revalidate
+
+# Foamia Browser (/browser, Tinybrowser版): 本体HTMLは毎回確認、
+# app.jsはファイル名固定のため1日、wasm/フォントは大きな静的アセットとして1週間
+/browser
+  Cache-Control: no-cache, must-revalidate
+
+/browser/
+  Cache-Control: no-cache, must-revalidate
+
+/browser/index.html
+  Cache-Control: no-cache, must-revalidate
+
+/browser/app.js
+  Cache-Control: public, max-age=86400, must-revalidate
+
+/browser/wasm/*.wasm
+  Cache-Control: public, max-age=604800
+
+/browser/fonts/*.woff2
+  Cache-Control: public, max-age=604800
+
+/app/image-convert.js
+  Cache-Control: no-cache, must-revalidate
+
+/dash
+  X-Robots-Tag: noindex, nofollow
+  Cache-Control: no-cache, must-revalidate
+
+/dash/*
+  X-Robots-Tag: noindex, nofollow
+  Cache-Control: no-cache, must-revalidate

@@ -361,7 +361,7 @@ input:not([type=checkbox]):not([type=radio]):not([type=file]),select,#accountPan
 #accountPanel *{min-width:0;overflow-wrap:anywhere}
 }
 </style>
-<link rel="icon" href="/foamia-favicon.ico" sizes="48x48"><link rel="icon" href="/foamia-logo-192.png" type="image/png" sizes="192x192"></head>
+<link rel="icon" href="/foamia-favicon.ico" sizes="48x48"><link rel="icon" href="/foamia-logo-192.png" type="image/png" sizes="192x192"><style>@media (prefers-reduced-motion:no-preference){@view-transition{navigation:auto}}</style></head>
 <body>
   <div id="fmLoad" role="status" aria-live="polite"><svg viewBox="0 0 50 50" aria-hidden="true"><circle cx="25" cy="25" r="20"/></svg><p id="fmLoadText">読み込み中…</p><div id="fmLoadActions" hidden><button type="button" onclick="location.reload()">再読み込み</button><button type="button" onclick="fmLoaded()">このまま表示</button></div></div>
   <script>window.fmLoaded=function(){var e=document.getElementById('fmLoad');if(e)e.remove();};setTimeout(function(){var a=document.getElementById('fmLoadActions');if(a){a.hidden=false;document.getElementById('fmLoadText').textContent='読み込みに時間がかかっています';}},15000);</script>
@@ -391,7 +391,7 @@ input:not([type=checkbox]):not([type=radio]):not([type=file]),select,#accountPan
               </div>
               <form id="authForm" novalidate>
                 <div class="field">
-                  <label class="form-label" for="accountIdInput">Foamia Account ID または公開ID</label>
+                  <label class="form-label" for="accountIdInput">Foamia Account IDまたは公開ID</label>
                   <input class="auth-input" id="accountIdInput" name="accountId" type="text" minlength="3" maxlength="24" autocomplete="username" autocapitalize="off" spellcheck="false" placeholder="アカウントIDまたは公開ID" required>
                 </div>
                 <div class="field" id="publicIdField">
@@ -402,7 +402,7 @@ input:not([type=checkbox]):not([type=radio]):not([type=file]),select,#accountPan
                 <div class="field">
                   <label class="form-label" for="passwordInput">パスワード</label>
                   <div class="pw-wrap"><input class="auth-input" id="passwordInput" name="password" type="password" minlength="10" maxlength="128" autocomplete="current-password" placeholder="10文字以上" required aria-describedby="pwCount capsHint"><button type="button" class="pw-toggle" data-pw-toggle="passwordInput" aria-controls="passwordInput" aria-pressed="false">表示</button></div>
-                  <div class="caps-hint" id="capsHint" role="status" aria-live="polite" hidden>Caps Lock がオンになっています。</div>
+                  <div class="caps-hint" id="capsHint" role="status" aria-live="polite" hidden>Caps Lockがオンになっています。</div>
                   <div class="pw-count" id="pwCount" aria-live="polite" hidden></div>
                 </div>
                 <label class="terms" id="termsRow"><input id="termsCheck" type="checkbox" required><span><a href="/terms" target="_blank" rel="noopener">利用規約</a>・<a href="/privacy" target="_blank" rel="noopener">プライバシーポリシー</a>に同意する。</span></label>
@@ -465,7 +465,7 @@ input:not([type=checkbox]):not([type=radio]):not([type=file]),select,#accountPan
                   <button class="link-btn" id="switchTabLink" type="button">新規登録はこちら</button>
                 </div>
               </div>
-              <p class="safety-note">パスワードや復元フレーズは、運営を名乗る相手を含め、誰にも教えないでください。入力前に、上に表示されている接続先が foamia.web.app であることを確認してください。</p>
+              <p class="safety-note">パスワードや復元フレーズは、運営を名乗る相手を含め、誰にも教えないでください。入力前に、上に表示されている接続先がfoamia.web.appであることを確認してください。</p>
             </section>
           </section>
 
@@ -528,7 +528,7 @@ input:not([type=checkbox]):not([type=radio]):not([type=file]),select,#accountPan
                   <a href="#security" data-nav="security"><svg class="gi"><use href="#gi-shield"/></svg><span>セキュリティ</span></a>
                   <a href="#verification" data-nav="verification"><svg class="gi"><use href="#gi-verified"/></svg><span>認証</span></a>
                   <a href="#data" data-nav="data"><svg class="gi"><use href="#gi-lock"/></svg><span>データとプライバシー</span></a>
-                  <div class="ga-nav-foot"><a href="/">Foamia Chat について</a><a href="/privacy">プライバシー</a><a href="/terms">規約</a></div>
+                  <div class="ga-nav-foot"><a href="/">Foamia Chatについて</a><a href="/privacy">プライバシー</a><a href="/terms">規約</a></div>
                 </nav>
 
                 <main class="ga-main" id="gaMain" tabindex="-1">
@@ -539,12 +539,12 @@ input:not([type=checkbox]):not([type=radio]):not([type=file]),select,#accountPan
                     <div class="ga-hero">
                       <div class="ga-hero-avatar" aria-hidden="true"><img class="ga-av-img" hidden alt="アカウントのアバター画像"><span class="ga-av-init">F</span></div>
                       <h2 id="gaHomeTitle">ようこそ、<span class="ga-name">ユーザー</span>さん</h2>
-                      <p>Foamia アカウントの情報、セキュリティ、認証をここで管理できます。</p>
+                      <p>Foamiaアカウントの情報、セキュリティ、認証をここで管理できます。</p>
                     </div>
                     <div class="ga-cards">
                       <a class="ga-card" href="#personal">
                         <h2>個人情報</h2>
-                        <p>Foamia Chat で表示される名前・画像・公開IDを確認・変更します。</p>
+                        <p>Foamia Chatで表示される名前・画像・公開IDを確認・変更します。</p>
                         <div class="ga-card-who"><div class="ga-hero-avatar xs" aria-hidden="true"><img class="ga-av-img" hidden alt="アカウントのアバター画像"><span class="ga-av-init">F</span></div><div><b class="ga-name">ユーザー</b><small>公開ID <span class="ga-pid">—</span></small></div></div>
                         <span class="ga-card-go">個人情報を管理<svg class="gi"><use href="#gi-chev"/></svg></span>
                       </a>
@@ -579,7 +579,7 @@ input:not([type=checkbox]):not([type=radio]):not([type=file]),select,#accountPan
 
                   <!-- 個人情報 -->
                   <section class="ga-view" data-view="personal" aria-labelledby="gaPersonalTitle" hidden>
-                    <div class="ga-title"><h2 id="gaPersonalTitle">個人情報</h2><p>Foamia のサービスで使われる、あなたの基本情報です。</p></div>
+                    <div class="ga-title"><h2 id="gaPersonalTitle">個人情報</h2><p>Foamiaのサービスで使われる、あなたの基本情報です。</p></div>
                     <section class="ga-panel" id="gaProfilePanel">
                       <div class="ga-panel-head"><h2>プロフィール</h2><p>Foamia Chatで表示する名前と画像を設定します。</p></div>
                       <div class="ga-pad">
@@ -606,12 +606,12 @@ input:not([type=checkbox]):not([type=radio]):not([type=file]),select,#accountPan
                       <div class="ga-panel-head"><h2>ID</h2><p>チャットで使われる公開IDと、ログイン用の非公開IDです。</p></div>
                       <div class="ga-pad ga-ids">
                         <div>
-                          <span class="account-id-label">Foamia Chat 公開ID</span>
+                          <span class="account-id-label">Foamia Chat公開ID</span>
                           <div class="id-box"><code id="publicIdDisplay">—</code><button class="small-btn primary" id="copyPublicId" type="button" disabled>コピー</button></div>
                           <span class="account-id-note">この12桁がチャットで表示される公開IDです。アカウントに固定され、端末が変わっても同じ番号を使います。</span>
                         </div>
                         <div>
-                          <span class="account-id-label">非公開 Foamia Account ID</span>
+                          <span class="account-id-label">非公開Foamia Account ID</span>
                           <div class="id-box"><code id="accountIdDisplay" class="id-mask">—</code><button class="mask-btn" id="maskAccountId" type="button" data-mask-target="accountIdDisplay" aria-pressed="false" aria-controls="accountIdDisplay">表示</button><button class="small-btn primary" id="copyAccountId" type="button" disabled>コピー</button></div>
                           <span class="account-id-note" id="idVerificationNote">こちらはログイン・アカウント管理用の非公開IDです。第三者に見えないよう、ふだんはぼかして表示します。</span>
                         </div>
@@ -634,7 +634,7 @@ input:not([type=checkbox]):not([type=radio]):not([type=file]),select,#accountPan
 
                   <!-- セキュリティ -->
                   <section class="ga-view" data-view="security" aria-labelledby="gaSecTitle" hidden>
-                    <div class="ga-title"><h2 id="gaSecTitle">セキュリティ</h2><p>Foamia へのログイン方法と、アカウントを守るための設定です。</p></div>
+                    <div class="ga-title"><h2 id="gaSecTitle">セキュリティ</h2><p>Foamiaへのログイン方法と、アカウントを守るための設定です。</p></div>
                     <section class="ga-panel" id="gaScorePanel">
                       <div class="ga-panel-head"><h2>セキュリティスコア</h2><p>ログイン方法の設定状況とパスワードの更新時期から、アカウントの安全度を100点満点で計算します。</p></div>
                       <div class="ga-pad">
@@ -648,7 +648,7 @@ input:not([type=checkbox]):not([type=radio]):not([type=file]),select,#accountPan
                       </div>
                     </section>
                     <section class="ga-panel" id="gaLoginPanel">
-                      <div class="ga-panel-head"><h2>Foamia へのログイン方法</h2><p>利用できるログイン方法を確認・追加できます。</p></div>
+                      <div class="ga-panel-head"><h2>Foamiaへのログイン方法</h2><p>利用できるログイン方法を確認・追加できます。</p></div>
                       <div class="ga-row">
                         <svg class="gi ga-row-ic"><use href="#gi-link"/></svg>
                         <div class="ga-row-main"><strong>Discord</strong><span id="discordStatus">連携状態を確認しています…</span></div>
@@ -780,12 +780,12 @@ input:not([type=checkbox]):not([type=radio]):not([type=file]),select,#accountPan
 
                   <!-- データとプライバシー -->
                   <section class="ga-view" data-view="data" aria-labelledby="gaDataTitle" hidden>
-                    <div class="ga-title"><h2 id="gaDataTitle">データとプライバシー</h2><p>Foamia が扱う情報の確認と、アカウントの削除ができます。</p></div>
+                    <div class="ga-title"><h2 id="gaDataTitle">データとプライバシー</h2><p>Foamiaが扱う情報の確認と、アカウントの削除ができます。</p></div>
                     <section class="ga-panel">
                       <div class="ga-panel-head"><h2>ポリシーと設定</h2><p>情報の取り扱いについて確認できます。</p></div>
                       <a class="ga-row ga-link-row" id="gaLinkPrivacy" href="/privacy"><svg class="gi ga-row-ic"><use href="#gi-doc"/></svg><div class="ga-row-main"><strong>プライバシーポリシー</strong><span>収集する情報と利用目的を説明しています。</span></div><svg class="gi ga-chev"><use href="#gi-chev"/></svg></a>
                       <a class="ga-row ga-link-row" id="gaLinkCookies" href="/cookies"><svg class="gi ga-row-ic"><use href="#gi-lock"/></svg><div class="ga-row-main"><strong>Cookieとアナリティクス</strong><span>保存されているCookieの確認と、計測の停止ができます。</span></div><svg class="gi ga-chev"><use href="#gi-chev"/></svg></a>
-                      <a class="ga-row ga-link-row" href="/terms"><svg class="gi ga-row-ic"><use href="#gi-doc"/></svg><div class="ga-row-main"><strong>利用規約</strong><span>Foamia のサービスを利用するときのルールです。</span></div><svg class="gi ga-chev"><use href="#gi-chev"/></svg></a>
+                      <a class="ga-row ga-link-row" href="/terms"><svg class="gi ga-row-ic"><use href="#gi-doc"/></svg><div class="ga-row-main"><strong>利用規約</strong><span>Foamiaのサービスを利用するときのルールです。</span></div><svg class="gi ga-chev"><use href="#gi-chev"/></svg></a>
                     </section>
                     <section class="ga-panel" id="gaPrefsPanel">
                       <div class="ga-panel-head"><h2>プライバシー・表示設定</h2><p>フレンド機能やログイン警告、表示の好みを管理します。</p></div>
@@ -858,12 +858,17 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     let lastHistoryEvents = [];
     let authSubmitBlocked = false, profileDirty = false, loadAccountMetaInflight = null;
     const gasBridgeParams = new URLSearchParams(location.search);
-    const gasBridgeOrigin = (() => { const raw=gasBridgeParams.get('return_origin')||''; try { const u=new URL(raw); const okHost = u.hostname==='script.google.com' || u.hostname==='script.googleusercontent.com' || /^[a-z0-9-]+-script\.googleusercontent\.com$/i.test(u.hostname) || ['foamia.web.app','foamia-chat.web.app','nexora.stpr.workers.dev','foamia.f5.si','foamia-f5.pages.dev','foamia.pages.dev','foamia.vercel.app','foamia-chat.github.io'].includes(u.hostname); return u.origin===raw && okHost ? u.origin : ''; } catch { return ''; } })();
+    const connectPathMatch = /^\/connect\/account\/([a-f0-9]{64})\/?$/.exec(location.pathname);
+    const connectSessionId = connectPathMatch ? connectPathMatch[1] : (/^[a-f0-9]{64}$/.test(gasBridgeParams.get('connect_id') || '') ? gasBridgeParams.get('connect_id') : '');
+    let connectCompletionPromise = null, connectRecoveryPending = false;
+    const gasBridgeOrigin = (() => { const raw=gasBridgeParams.get('return_origin')||''; try { const u=new URL(raw); const okHost = u.hostname==='script.google.com' || u.hostname==='script.googleusercontent.com' || /^[a-z0-9-]+-script\.googleusercontent\.com$/i.test(u.hostname) || ['foamia.web.app','foamia-chat.web.app','keshigomu.web.app','keshigomu.firebaseapp.com','foamia-chat.firebaseapp.com','nexora.stpr.workers.dev','foamia.f5.si','foamia-f5.pages.dev','foamia.pages.dev','foamia.vercel.app','foamia-chat.github.io'].includes(u.hostname); return u.origin===raw && okHost ? u.origin : ''; } catch { return ''; } })();
     let gasBridgeDeviceToken = '', gasBridgeSending = false;
+    /* 9.1.9.189: 開いた側の PKCE challenge（verifier は開いた側から出ない）。1回使ったら捨てる。 */
+    let gasBridgeHandoff = null;
     /* 2026-12 セキュリティ: script.google.com / *.script.googleusercontent.com はGASの全開発者が共有するorigin。
        第三者のGASページが任意のdeviceTokenでこのポップアップを開き、ログイン済みユーザーのチャット証明を
        無確認で奪えないよう、自社origin以外へ証明を渡す前に本人の明示同意を必須にする。 */
-    const gasBridgeFirstParty = (() => { try { return ['foamia.web.app','foamia-chat.web.app','nexora.stpr.workers.dev','foamia.f5.si','foamia-f5.pages.dev','foamia.pages.dev','foamia.vercel.app','foamia-chat.github.io'].includes(new URL(gasBridgeOrigin).hostname); } catch { return false; } })();
+    const gasBridgeFirstParty = (() => { try { return ['foamia.web.app','foamia-chat.web.app','keshigomu.web.app','keshigomu.firebaseapp.com','foamia-chat.firebaseapp.com','nexora.stpr.workers.dev','foamia.f5.si','foamia-f5.pages.dev','foamia.pages.dev','foamia.vercel.app','foamia-chat.github.io'].includes(new URL(gasBridgeOrigin).hostname); } catch { return false; } })();
     let gasBridgeConsent = gasBridgeFirstParty;
     let accountMeta = null, profileAvatarData = '', stepupResolver = null, lastAccountUid = '';
     const reauthDialog = $('reauthDialog');
@@ -939,7 +944,22 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
            proof が undefined になり受信側で破棄され、ブリッジでは永遠に未ログインだった。 */
         const cs = session && session.chatSession;
         if (!cs || typeof cs.token !== 'string' || !cs.token) throw new Error('chat session missing');
-        window.opener.postMessage({ type: 'foamia-gas-account-session', deviceToken: gasBridgeDeviceToken, proof: cs.token, authorId: String(cs.authorId || ''), expiresAt: cs.expiresAt }, gasBridgeOrigin);
+        let profile = null; /* 別ドメインのチャットにも名前とアイコンを反映する */
+        try { const me = await api('me', {}, await currentIdToken()); if (me && me.profile) profile = { name: String(me.profile.name || ''), avatar: String(me.profile.avatar || '') }; } catch (_) {}
+        /* 9.1.9.189: 別ドメイン版でも「ログインしたまま」にするための引き継ぎコード（1回きり・120秒・この宛先専用） */
+        let handoffCode = '', handoffMode = '';
+        const hand = gasBridgeHandoff; gasBridgeHandoff = null;
+        if (hand) {
+          try {
+            const h = await api('handoff/create', { challenge: hand.challenge, mode: hand.mode, targetOrigin: gasBridgeOrigin, clientToken: gasBridgeDeviceToken }, await currentIdToken());
+            if (h && /^[a-f0-9]{64}$/.test(String(h.code || ''))) { handoffCode = String(h.code); handoffMode = String(h.mode || hand.mode); }
+          } catch (_) {}
+        }
+        window.opener.postMessage({ type: 'foamia-gas-account-session', deviceToken: gasBridgeDeviceToken, proof: cs.token, authorId: String(cs.authorId || ''), expiresAt: cs.expiresAt, profile, handoffCode, handoffMode }, gasBridgeOrigin);
+        if (handoffCode && handoffMode === 'firebase') {
+          setStatus('accountStatus', '元の画面でログインしました。この画面は自動で閉じます。', 'success');
+          setTimeout(() => { try { window.close(); } catch (_) {} }, 1500);
+        }
       } catch (e) {
         setStatus('accountStatus', 'GAS版Foamia Chatとの接続を更新できませんでした。再接続してください。', 'error');
       } finally { gasBridgeSending = false; }
@@ -950,6 +970,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
         const data = event.data;
         if (data.type === 'foamia-gas-device' && /^tk_[a-f0-9]{48}$/.test(String(data.deviceToken || ''))) {
           gasBridgeDeviceToken = String(data.deviceToken);
+          if (/^[A-Za-z0-9_-]{43}$/.test(String(data.handoffChallenge || ''))) gasBridgeHandoff = { challenge: String(data.handoffChallenge), mode: data.handoffMode === 'bridge' ? 'bridge' : 'firebase' };
           sendGasBridgeSession();
         } else if (data.type === 'foamia-gas-session-refresh') sendGasBridgeSession();
       });
@@ -958,6 +979,28 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     async function currentIdToken() {
       if (!currentUser) throw new Error('ログインしてください。');
       return currentUser.getIdToken();
+    }
+    async function finishAccountConnect() {
+      if (!connectSessionId || connectRecoveryPending || !currentUser) return false;
+      if (connectCompletionPromise) return connectCompletionPromise;
+      connectCompletionPromise = (async () => {
+        setStatus('accountStatus', '元のチャットへ安全に接続しています…');
+        const result = await api('connect/complete', { id: connectSessionId }, await currentIdToken());
+        const callback = new URL(String(result.callbackUrl || ''));
+        const allowed = new Set(['https://keshigomu.web.app','https://foamia.web.app','https://foamia-chat.web.app','https://foamia.pages.dev','https://foamia.f5.si','https://foamia-f5.pages.dev','https://foamia.vercel.app','https://foamia-chat.github.io','https://keshigomu.firebaseapp.com','https://foamia-chat.firebaseapp.com']);
+        const fragment = new URLSearchParams(callback.hash.replace(/^#/, ''));
+        const code = fragment.get('code') || '', state = fragment.get('state') || '';
+        if (callback.protocol !== 'https:' || !allowed.has(callback.origin) || callback.pathname !== '/connect/account/callback' || state !== connectSessionId || !/^[a-f0-9]{64}$/.test(code) || fragment.get('foamia_connect') !== '1') {
+          throw new Error('接続先の応答を確認できませんでした。チャット画面からやり直してください。');
+        }
+        location.replace(callback.toString());
+        return true;
+      })().catch(error => {
+        connectCompletionPromise = null;
+        setStatus('accountStatus', String(error && error.message || 'チャットへの接続に失敗しました。'), 'error');
+        throw error;
+      });
+      return connectCompletionPromise;
     }
     /* 端末トークン: localStorage に保存する端末ごとの乱数 (64桁16進)。サーバーはハッシュだけを保存する。 */
     function authDeviceToken() {
@@ -1025,12 +1068,15 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     }
     async function applyLogin(data, opts = {}) {
       if (!auth || !data.customToken) throw new Error('認証トークンを受け取れませんでした。');
+      connectRecoveryPending = Boolean(connectSessionId && data.recoveryPhrase);
       const result = await signInWithCustomToken(auth, data.customToken);
       currentUser = result.user;
       renderAccount(result.user);
       clearRecoveryDisplay();
       if (data.recoveryPhrase) revealRecovery(data.recoveryPhrase);
-      if (opts.redirectToChat && !data.recoveryPhrase) goToChatAfterLogin();
+      if (connectSessionId) {
+        if (!connectRecoveryPending) await finishAccountConnect();
+      } else if (opts.redirectToChat && !data.recoveryPhrase) goToChatAfterLogin();
       return result.user;
     }
     function revealRecovery(value) {
@@ -1055,6 +1101,9 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       const changed = lastAccountUid && lastAccountUid !== user.uid;
       currentUser = user;
       if (gasBridgeDeviceToken) sendGasBridgeSession();
+      if (connectSessionId && !connectRecoveryPending) {
+        Promise.resolve().then(() => finishAccountConnect()).catch(() => {});
+      }
       if (changed) { $('profileName').value = ''; if ($('profileBio')) $('profileBio').value = ''; profileAvatarData = ''; updateProfilePreview(); accountMeta = null; profileDirty = false; }
       profileDirty = false;
       /* サーバー照合が済むまでプロフィールの保存・削除はできない（既存画像の消失防止） */
@@ -1360,6 +1409,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
         const form=document.createElement('form'); form.method='POST'; form.action=apiBase+'/__account/discord/start';
         const add=(name,value)=>{const input=document.createElement('input');input.type='hidden';input.name=name;input.value=value;form.appendChild(input);};
         add('mode',flow); add('browserNonce',proof);
+        if (connectSessionId && flow === 'login') add('connectSessionId', connectSessionId);
         if (flow==='link') { add('idToken',await currentIdToken()); add('stepUpToken',await requestStepUpToken()); }
         document.body.appendChild(form); form.submit();
       } catch(e) { setBusy(false); setStatus(flow==='link'?'accountStatus':'authStatus',e.message,'error'); }
@@ -1372,6 +1422,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
         const form=document.createElement('form'); form.method='POST'; form.action=apiBase+'/__account/'+provider+'/start';
         const add=(name,value)=>{const input=document.createElement('input');input.type='hidden';input.name=name;input.value=value;form.appendChild(input);};
         add('mode',flow); add('browserNonce',proof);
+        if (connectSessionId && flow === 'login') add('connectSessionId', connectSessionId);
         if (flow==='link') { add('idToken',await currentIdToken()); add('stepUpToken',await requestStepUpToken()); }
         document.body.appendChild(form); form.submit();
       } catch(e) { setBusy(false); setStatus('authStatus',e.message,'error'); }
@@ -1391,7 +1442,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
           if (!/^\d{12}$/.test(publicId)) throw new Error('チャット公開IDは12桁の数字で入力してください。');
           const data=await api('register',{accountId:id,publicId,password,discordPending,discordProof,oauthPending,oauthProvider,oauthProof,termsAccepted:true,deviceToken:authDeviceToken(),deviceName:authDeviceName()});
           await applyLogin(data, { redirectToChat: true });
-          discordPending=''; discordProof=''; try{sessionStorage.removeItem('foamia-discord-browser-proof');}catch{} history.replaceState(null,'',location.pathname);
+          discordPending=''; discordProof=''; try{sessionStorage.removeItem('foamia-discord-browser-proof');}catch{} if (!connectSessionId) history.replaceState(null,'',location.pathname);
           $('authForm').reset();
         } else {
           const data=await api('login',{accountId:id,password,deviceToken:authDeviceToken(),deviceName:authDeviceName()});
@@ -1459,7 +1510,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       setStatus('accountStatus','復元フレーズをテキストファイルで保存しました。安全な場所で保管してください。','success');
     });
     $('savedRecoveryCheck').addEventListener('change',()=>{$('finishRecoverySave').disabled=!$('savedRecoveryCheck').checked||busy;});
-    $('finishRecoverySave').addEventListener('click',()=>{if(!$('savedRecoveryCheck').checked)return;$('recoveryCode').textContent='';$('recoveryReveal').hidden=true;setStatus('accountStatus','復元フレーズを保存済みとして確認しました。','success');});
+    $('finishRecoverySave').addEventListener('click',()=>{if(!$('savedRecoveryCheck').checked)return;$('recoveryCode').textContent='';$('recoveryReveal').hidden=true;setStatus('accountStatus','復元フレーズを保存済みとして確認しました。','success');if(connectSessionId){connectRecoveryPending=false;finishAccountConnect().catch(()=>{});}});
     $('unlinkDiscordButton').addEventListener('click', () => withBusy(async () => {
       if (!confirm('Discord連携を解除しますか？')) return;
       const stepUpToken = await requestStepUpToken();
@@ -1979,8 +2030,13 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
          * カスタムトークンによる無音のアカウント切替を行わない (トークンは消費して捨てる)。 */
         if (token) {
           try{sessionStorage.removeItem('foamia-discord-browser-proof');}catch{}
-          history.replaceState(null,'',location.pathname);
-          if (!currentUser && !linked) { await signInWithCustomToken(auth,token); goToChatAfterLogin(); }
+          history.replaceState(null,'',location.pathname + (connectSessionId && location.search ? location.search : ''));
+          if (!currentUser && !linked) {
+            const signed = await signInWithCustomToken(auth,token);
+            currentUser = signed.user;
+            renderAccount(signed.user);
+            if (connectSessionId) await finishAccountConnect(); else goToChatAfterLogin();
+          }
         }
         if (!discordPending) renderMode();
         if (params.get('discord_pending') && !discordProof) { authSubmitBlocked = true; $('submitAuth').disabled = true; }

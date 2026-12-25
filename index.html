@@ -65,7 +65,7 @@ body.fm-home-page a[href="/ai"]{display:inline-flex!important}
 .fm-fs-chat{padding:10px 12px;border-radius:13px;background:rgba(255,255,255,.82);border:1px solid rgba(134,133,207,.16);font-size:11px;line-height:1.65;color:#363850}.fm-fs-user{margin-left:34px;background:rgba(126,115,255,.11);border-color:rgba(126,115,255,.18);color:#3c3a74}.fm-fs-entry{display:flex;align-items:center;justify-content:space-between;padding:8px 10px;border:1px solid rgba(125,127,170,.2);border-radius:10px;background:rgba(255,255,255,.72);color:#888ba2;font-size:10px}.fm-fs-entry b{display:grid;place-items:center;width:23px;height:23px;border-radius:7px;background:linear-gradient(135deg,#7767ff,#4fa6ff);color:#fff}.fm-fs-entry svg{width:13px;height:13px}
 @media(prefers-color-scheme:dark){.fm-foamspark-mock{background:linear-gradient(145deg,rgba(30,31,62,.95),rgba(24,35,63,.92));border-color:rgba(150,146,255,.22)}.fm-fs-greeting{color:#eef0ff}.fm-fs-greeting small{color:#afb4d1}.fm-fs-chat{background:rgba(19,24,48,.92);border-color:rgba(162,164,232,.17);color:#e6e8fc}.fm-fs-user{background:rgba(126,115,255,.16);color:#e4e1ff}.fm-fs-entry{background:rgba(17,22,44,.78);color:#aab0ca;border-color:rgba(162,164,232,.18)}}
 </style>
-</head>
+<style>@media (prefers-reduced-motion:no-preference){@view-transition{navigation:auto}}</style></head>
 <body id="top" class="fm-home-page">
 <a class="skip-link" href="#main">本文へスキップ</a>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -120,7 +120,7 @@ body.fm-home-page a[href="/ai"]{display:inline-flex!important}
     <h1 id="fmHomeTitle">好きなことから、<br><em>もっと自由に。</em></h1>
     <p class="lead">Foamia（フォーミア）は、気軽に会話できる「Foamia Chat」、ブロックで創作できる「Foamia Blocks」、ブラウザで描ける「Foamia Canvas」、AIアシスタント「FoamSpark」を提供するWebサービスです。日常の「やってみたい」を、ひとつの場所から始められます。</p>
     <div class="cta">
-      <a class="btn btn-primary" href="/c/">Foamia Chat を始める <svg aria-hidden="true"><use href="#i-arrow"/></svg></a>
+      <a class="btn btn-primary" href="/c/">Foamia Chatを始める <svg aria-hidden="true"><use href="#i-arrow"/></svg></a>
       <a class="btn btn-glass" href="#services">サービスを見る</a>
     </div>
     <div class="chips" aria-label="Foamiaの特長">
@@ -169,7 +169,7 @@ body.fm-home-page a[href="/ai"]{display:inline-flex!important}
             <li><svg><use href="#i-check"/></svg>画像・動画・音楽や便利な情報を共有</li>
             <li><svg><use href="#i-check"/></svg>利用ルール・安全への取り組みを公開</li>
           </ul>
-          <div class="fm-card-actions"><a class="btn btn-primary" href="/c/">チャットを開く <svg><use href="#i-arrow"/></svg></a><a class="btn btn-glass" href="/products/chat">Foamia Chat について</a></div>
+          <div class="fm-card-actions"><a class="btn btn-primary" href="/c/">チャットを開く <svg><use href="#i-arrow"/></svg></a><a class="btn btn-glass" href="/products/chat">Foamia Chatについて</a></div>
         </div>
         <div class="stage" aria-hidden="true"><div class="mock fm-chat-mock">
           <div class="fm-mock-top"><span class="fm-mock-dot"></span><span>Foamia Chat</span><span class="fm-mock-status">ONLINE</span></div>
@@ -185,18 +185,18 @@ body.fm-home-page a[href="/ai"]{display:inline-flex!important}
         <div class="copy">
           <span class="label">SERVICE 02 / 04 · CREATION</span>
           <h3>Foamia Blocks｜ひらめきを、動く作品に。</h3>
-          <p>ブロックを組み合わせて、ゲームやアニメーション、ツールを作れるブラウザ向けエディターです。Scratch 3 の .sb3 や PenguinMod の .pmp 作品も読み込めます。</p>
+          <p>ブロックを組み合わせて、ゲームやアニメーション、ツールを作れるブラウザ向けエディターです。Scratch 3の .sb3やPenguinModの .pmp作品も読み込めます。</p>
           <ul>
             <li><svg><use href="#i-check"/></svg>日本語で使えるブロックプログラミング</li>
-            <li><svg><use href="#i-check"/></svg>ブロック生成 AI や豊富な拡張機能</li>
+            <li><svg><use href="#i-check"/></svg>ブロック生成AIや豊富な拡張機能</li>
             <li><svg><use href="#i-check"/></svg>作品の閲覧・試遊はログイン不要</li>
           </ul>
-          <div class="fm-card-actions"><a class="btn btn-primary" href="/blocks/editor">エディターを開く <svg><use href="#i-arrow"/></svg></a><a class="btn btn-glass" href="/products/blocks">Foamia Blocks について</a></div>
+          <div class="fm-card-actions"><a class="btn btn-primary" href="/blocks/editor">エディターを開く <svg><use href="#i-arrow"/></svg></a><a class="btn btn-glass" href="/products/blocks">Foamia Blocksについて</a></div>
           <p class="fm-card-note">作品の公開・いいね・コメントには Foamia Account が必要です。</p>
         </div>
         <div class="stage" aria-hidden="true"><div class="mock fm-blocks-mock">
           <div class="fm-mock-top"><span class="fm-mock-dot"></span><span>Foamia Blocks</span><span class="fm-mock-status">EDITOR</span></div>
-          <div class="fm-block-stack"><div class="fm-block fm-block-event">旗が押されたとき</div><div class="fm-block fm-block-motion">10 歩動かす</div><div class="fm-block fm-block-look">こんにちは！と言う</div></div>
+          <div class="fm-block-stack"><div class="fm-block fm-block-event">旗が押されたとき</div><div class="fm-block fm-block-motion">10歩動かす</div><div class="fm-block fm-block-look">こんにちは！と言う</div></div>
           <div class="fm-stage-caption"><span>PROJECT</span><strong>はじめての作品</strong></div>
         </div></div>
       </article>
@@ -205,13 +205,13 @@ body.fm-home-page a[href="/ai"]{display:inline-flex!important}
         <div class="copy">
           <span class="label">SERVICE 03 / 04 · ILLUSTRATION</span>
           <h3>Foamia Canvas｜思い描いたものを、そのままに。</h3>
-          <p>ブラウザで使える無料のお絵描きアプリです。レイヤーや筆圧に対応し、描いた内容は自動で保存。完成した作品は PNG・JPG で書き出せます。</p>
+          <p>ブラウザで使える無料のお絵描きアプリです。レイヤーや筆圧に対応し、描いた内容は自動で保存。完成した作品はPNG・JPGで書き出せます。</p>
           <ul>
             <li><svg><use href="#i-check"/></svg>レイヤー・ブラシ・筆圧に対応</li>
             <li><svg><use href="#i-check"/></svg>自動保存とプロジェクトの復元</li>
-            <li><svg><use href="#i-check"/></svg>PNG・JPG で書き出し</li>
+            <li><svg><use href="#i-check"/></svg>PNG・JPGで書き出し</li>
           </ul>
-          <div class="fm-card-actions"><a class="btn btn-primary" href="/canvas">Canvas を開く <svg><use href="#i-arrow"/></svg></a><a class="btn btn-glass" href="/products/canvas">Foamia Canvas について</a></div>
+          <div class="fm-card-actions"><a class="btn btn-primary" href="/canvas">Canvasを開く <svg><use href="#i-arrow"/></svg></a><a class="btn btn-glass" href="/products/canvas">Foamia Canvasについて</a></div>
         </div>
         <div class="stage" aria-hidden="true"><div class="mock fm-canvas-mock">
           <div class="fm-mock-top"><span class="fm-mock-dot"></span><span>Foamia Canvas</span><span class="fm-mock-status">CANVAS</span></div>
@@ -257,7 +257,7 @@ body.fm-home-page a[href="/ai"]{display:inline-flex!important}
         <span class="fm-about-icon"><svg><use href="#i-browser"/></svg></span>
         <span class="label">ACCESS</span>
         <h3>ブラウザから、すぐに。</h3>
-        <p>専用アプリのインストールなしで、Webブラウザから利用できます。Foamia Chat と Canvas は登録不要で始められます。</p>
+        <p>専用アプリのインストールなしで、Webブラウザから利用できます。Foamia ChatとCanvasは登録不要で始められます。</p>
       </article>
       <article class="fm-about-card glass">
         <span class="fm-about-icon"><svg><use href="#i-book"/></svg></span>
@@ -286,18 +286,18 @@ body.fm-home-page a[href="/ai"]{display:inline-flex!important}
       <li class="fm-step glass"><span class="fm-step-no">02</span><h3>内容を確認する</h3><p>各サービスの使い方、利用条件、対応環境を確認します。</p></li>
       <li class="fm-step glass"><span class="fm-step-no">03</span><h3>ブラウザで始める</h3><p>サービスを開いて、できることから試してみましょう。</p></li>
     </ol>
-    <div class="fm-start-links"><a href="/help">ヘルプAIに質問</a><a href="/guide">Foamia Chat の使い方ガイド</a><a href="/faq">よくある質問</a><a href="/troubleshooting">困ったときは</a></div>
+    <div class="fm-start-links"><a href="/help">ヘルプAIに質問</a><a href="/guide">Foamia Chatの使い方ガイド</a><a href="/faq">よくある質問</a><a href="/troubleshooting">困ったときは</a></div>
   </section>
 
   <section class="faq fm-home-faq" id="faq">
     <div class="faq-in">
       <h2>よくある質問</h2>
       <div>
-        <details><summary>Foamia では何ができますか？<svg><use href="#i-plus"/></svg></summary><p>会話を楽しむ Foamia Chat、ブロックを組み合わせて作品を作る Foamia Blocks、ブラウザで絵を描く Foamia Canvas、AIアシスタント FoamSpark を利用できます。サービスごとの詳しい機能は、各紹介ページをご覧ください。</p></details>
-        <details><summary>利用料金はかかりますか？広告は表示されますか？<svg><use href="#i-plus"/></svg></summary><p>現在、紹介している各サービスは無料で利用でき、広告は表示していません。一部機能では Foamia Account へのログインが必要です。</p></details>
-        <details><summary>アカウント登録は必要ですか？<svg><use href="#i-plus"/></svg></summary><p>Foamia Chat と Foamia Canvas は登録不要です。Foamia Blocks は作品の閲覧・試遊はログイン不要ですが、作品の公開・いいね・コメントには Foamia Account が必要です。</p></details>
-        <details><summary>スマートフォンやタブレットでも使えますか？<svg><use href="#i-plus"/></svg></summary><p>ブラウザから利用できます。Foamia Chat の正式サポート環境には、Windows 10 以降、iOS 26 以降、Android 14 以降、ChromeOS があります。詳しくは<a href="/products/chat#support">Foamia Chat の対応環境</a>をご確認ください。</p></details>
-        <details><summary>Foamia Chat の会話は、ほかの人にも見えますか？<svg><use href="#i-plus"/></svg></summary><p>はい。同じルームにいる全員が同じ会話を見ます。個人宛のメッセージ（DM）はありません。公開の場で話すつもりで利用し、名前・住所・電話番号などの個人情報は書き込まないでください。</p></details>
+        <details><summary>Foamiaでは何ができますか？<svg><use href="#i-plus"/></svg></summary><p>会話を楽しむFoamia Chat、ブロックを組み合わせて作品を作るFoamia Blocks、ブラウザで絵を描くFoamia Canvas、AIアシスタントFoamSparkを利用できます。サービスごとの詳しい機能は、各紹介ページをご覧ください。</p></details>
+        <details><summary>利用料金はかかりますか？広告は表示されますか？<svg><use href="#i-plus"/></svg></summary><p>現在、紹介している各サービスは無料で利用でき、広告は表示していません。一部機能ではFoamia Accountへのログインが必要です。</p></details>
+        <details><summary>アカウント登録は必要ですか？<svg><use href="#i-plus"/></svg></summary><p>Foamia Chat と Foamia Canvas は登録不要です。Foamia Blocksは作品の閲覧・試遊はログイン不要ですが、作品の公開・いいね・コメントには Foamia Account が必要です。</p></details>
+        <details><summary>スマートフォンやタブレットでも使えますか？<svg><use href="#i-plus"/></svg></summary><p>ブラウザから利用できます。Foamia Chatの正式サポート環境には、Windows 10以降、iOS 26以降、Android 14以降、ChromeOSがあります。詳しくは<a href="/products/chat#support">Foamia Chatの対応環境</a>をご確認ください。</p></details>
+        <details><summary>Foamia Chatの会話は、ほかの人にも見えますか？<svg><use href="#i-plus"/></svg></summary><p>はい。同じルームにいる全員が同じ会話を見ます。個人宛のメッセージ（DM）はありません。公開の場で話すつもりで利用し、名前・住所・電話番号などの個人情報は書き込まないでください。</p></details>
         <details><summary>問い合わせや不具合の報告はどこからできますか？<svg><use href="#i-plus"/></svg></summary><p><a href="/contact">お問い合わせページ</a>からご連絡ください。接続できない・表示が崩れる場合は、<a href="/troubleshooting">困ったときの確認手順</a>もご利用いただけます。</p></details>
         <p class="fm-faq-more"><a class="btn btn-glass" href="/faq">すべての質問を見る <svg><use href="#i-arrow"/></svg></a></p>
       </div>
@@ -308,18 +308,18 @@ body.fm-home-page a[href="/ai"]{display:inline-flex!important}
     <p class="cta-eyebrow">START WITH FOAMIA</p>
     <h2>あなたの「やってみたい」から。</h2>
     <p>まずは気になるサービスをひとつ、開いてみてください。</p>
-    <div class="fm-final-actions"><a class="btn btn-primary" href="/c/">Foamia Chat を始める <svg><use href="#i-arrow"/></svg></a><a class="btn btn-glass" href="/blocks/editor">Foamia Blocks</a><a class="btn btn-glass" href="/canvas">Foamia Canvas</a><a class="btn btn-glass" href="/ai">FoamSpark AI</a></div>
-    <p class="cta-note">無料・広告表示なし。Foamia Blocks の一部機能にはアカウントが必要です。</p>
+    <div class="fm-final-actions"><a class="btn btn-primary" href="/c/">Foamia Chatを始める <svg><use href="#i-arrow"/></svg></a><a class="btn btn-glass" href="/blocks/editor">Foamia Blocks</a><a class="btn btn-glass" href="/canvas">Foamia Canvas</a><a class="btn btn-glass" href="/ai">FoamSpark AI</a></div>
+    <p class="cta-note">無料・広告表示なし。Foamia Blocksの一部機能にはアカウントが必要です。</p>
   </section>
 </main>
 <footer class="site-foot">
     <div class="sf-in">
       <div class="sf-about">
         <a class="brand" href="/"><img src="/foamia-logo-96.png" alt="Foamiaのロゴ" width="32" height="32" style="width:32px;height:32px;object-fit:contain" onerror="__fmAssetFb(this,'src',2)">Foamia</a>
-        <p>Foamia は「Foamia Chat」「Foamia Blocks」「Foamia Canvas」と、AIアシスタント「FoamSpark」を提供するWebサービスです。FoamSparkのAI機能はベータ版で、一部機能にはFoamia Accountが必要です。</p>
-        <p class="sf-meta">運営：Foamia Chat 運営（個人）<br>お問い合わせ：<a href="mailto:support.stprlove@proton.me">support.stprlove@proton.me</a></p>
+        <p>Foamiaは「Foamia Chat」「Foamia Blocks」「Foamia Canvas」と、AIアシスタント「FoamSpark」を提供するWebサービスです。FoamSparkのAI機能はベータ版で、一部機能にはFoamia Accountが必要です。</p>
+        <p class="sf-meta">運営：Foamia Chat運営（個人）<br>お問い合わせ：<a href="mailto:support.stprlove@proton.me">support.stprlove@proton.me</a></p>
       </div>
-      <nav aria-label="サービス"><span class="label">サービス</span><a href="/">Foamia トップ</a><a href="/products/chat">Foamia Chat について</a><a href="/products/blocks">Foamia Blocks について</a><a href="/products/canvas">Foamia Canvas について</a><a href="/foamspark">FoamSpark について</a><a href="/ai">FoamSpark を使う</a><a href="/features">機能紹介</a><a href="/rooms">ルーム案内</a><a href="/free-chat">登録不要の無料チャットの始め方</a><a href="/study-chat">勉強ルームの使い方</a><a href="/game-chat">ゲームルームの使い方</a><a href="/c/">チャットを開く</a><a href="/diag">接続診断</a><a href="/quake">そなベル（地震・津波情報）</a></nav>
+      <nav aria-label="サービス"><span class="label">サービス</span><a href="/">Foamiaトップ</a><a href="/products/chat">Foamia Chatについて</a><a href="/products/blocks">Foamia Blocksについて</a><a href="/products/canvas">Foamia Canvasについて</a><a href="/foamspark">FoamSparkについて</a><a href="/ai">FoamSparkを使う</a><a href="/features">機能紹介</a><a href="/rooms">ルーム案内</a><a href="/free-chat">登録不要の無料チャットの始め方</a><a href="/study-chat">勉強ルームの使い方</a><a href="/game-chat">ゲームルームの使い方</a><a href="/c/">チャットを開く</a><a href="/diag">接続診断</a><a href="/quake">そなベル（地震・津波情報）</a></nav>
       <nav aria-label="ヘルプ"><span class="label">ヘルプ</span><a href="/cookies">Cookieについて</a><a href="/troubleshooting">困ったときは</a><a href="/parents">保護者・先生の方へ</a><a href="/security">セキュリティ</a><a href="/guide">使い方ガイド</a><a href="/faq">よくある質問</a><a href="/help">ヘルプAI</a><a href="/contact">お問い合わせ</a><a href="/changelog">更新情報</a><a href="/sitemap">サイトマップ</a></nav>
       <nav aria-label="規約"><span class="label">規約</span><a href="/terms">利用規約</a><a href="/privacy">プライバシーポリシー</a><a href="/rules">利用ルール</a><a href="/safety">安全への取り組み</a></nav>
       <div class="sf-bottom"><span>© Foamia</span><span>広告なし・無料</span></div>

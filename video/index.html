@@ -1,0 +1,146 @@
+<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex,nofollow"><title>動画編集 | Foamia</title><link rel="icon" href="/favicon.ico"><meta name="description" content="Foamiaの動画編集。動画・画像・音声・文字をタイムラインで並べて、ブラウザ上でMP4に書き出せる無料の編集ツールです。素材は端末内で処理されます。">
+<link rel="canonical" href="https://foamia.web.app/video"><meta property="og:title" content="動画編集 | Foamia"><meta property="og:description" content="Foamiaの動画編集。動画・画像・音声・文字をタイムラインで並べて、ブラウザ上でMP4に書き出せる無料の編集ツールです。素材は端末内で処理されます。"><meta property="og:site_name" content="Foamia Chat（試用版）"><meta property="og:url" content="https://foamia.web.app/video"><meta property="og:locale" content="ja_JP"><meta name="twitter:card" content="summary_large_image"><meta property="og:image" content="https://foamia.web.app/og.png"><meta property="og:type" content="website"><script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "Organization", "@id": "https://foamia.web.app/#org", "name": "Foamia", "alternateName": ["Foamia Chat", "フォアミア", "フォアミアチャット"], "url": "https://foamia.web.app/", "logo": {"@type": "ImageObject", "@id": "https://foamia.web.app/#logo", "url": "https://foamia.web.app/foamia-logo-512.png", "contentUrl": "https://foamia.web.app/foamia-logo-512.png", "width": 512, "height": 512, "caption": "Foamia ロゴ"}, "image": "https://foamia.web.app/foamia-logo-512.png", "email": "support.stprlove@proton.me"}, {"@type": "WebSite", "@id": "https://foamia.web.app/#website", "url": "https://foamia.web.app/", "name": "Foamia", "alternateName": ["Foamia Chat", "フォアミア", "フォアミアチャット"], "inLanguage": "ja", "publisher": {"@id": "https://foamia.web.app/#org"}}]}</script>
+<style>
+*{box-sizing:border-box}body{margin:0;height:100dvh;display:grid;grid-template:52px minmax(0,1fr) 290px/220px minmax(0,1fr) 270px;font:13px system-ui,sans-serif;background:#f3f4f8;color:#1b1d2a}
+button,select,input,textarea{font:inherit;color:inherit}button,select{border:1px solid #dcdfe9;border-radius:8px;background:#fff;padding:7px 11px;cursor:pointer}button:hover{border-color:#6c4cf5}
+header{grid-column:1/-1;display:flex;gap:8px;align-items:center;padding:0 12px;background:#2b2167;color:#fff}header b{font-size:16px;margin-right:auto}header select,header button{color:#1b1d2a}#exp{background:#8b6cff;color:#fff;border:0;font-weight:700}
+aside{background:#fff;padding:12px;overflow:auto;display:flex;flex-direction:column;gap:8px;border-right:1px solid #e1e3ec}
+#insp{border-left:1px solid #e1e3ec}#insp label{display:grid;grid-template-columns:76px 1fr;gap:6px;align-items:center}#insp input,#insp select,#insp textarea{width:100%;min-width:0}
+.asset{display:block;text-align:left;width:100%;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+main{display:flex;flex-direction:column;min-width:0;min-height:0;padding:10px;gap:8px}#stage{flex:1;min-height:0;display:flex;align-items:center;justify-content:center}canvas{max-width:100%;max-height:100%;background:#000;touch-action:none;box-shadow:0 6px 24px #1b174033}
+.row{display:flex;gap:6px;align-items:center;justify-content:center;flex-wrap:wrap}
+footer{grid-column:1/-1;background:#fff;border-top:1px solid #e1e3ec;display:flex;flex-direction:column;min-height:0;padding:6px}
+#tl{flex:1;overflow:auto;position:relative;background:#f7f8fb}#in{position:relative;min-height:100%}
+#ruler{position:sticky;top:0;height:24px;background:#eceef5;cursor:ew-resize;z-index:3;touch-action:none}#ruler span{position:absolute;border-left:1px solid #aab;padding-left:3px;font-size:10px;height:24px}
+.tr{position:relative;height:44px;border-bottom:1px solid #e1e3ec}
+.clip{position:absolute;top:3px;height:38px;border-radius:8px;padding:0 12px;line-height:34px;overflow:hidden;white-space:nowrap;color:#fff;border:2px solid transparent;cursor:grab;touch-action:none;background:#6c4cf5}
+.clip.audio{background:#0f8f7a}.clip.text{background:#c2557a}.clip.image{background:#3577d4}.clip.sel{border-color:#ffb300;box-shadow:0 0 0 2px #ffb300}
+.clip i{position:absolute;top:0;bottom:0;width:9px;background:#fff6;cursor:ew-resize}.clip i:first-child{left:0}.clip i:last-child{right:0}
+#head{position:absolute;top:0;bottom:0;width:2px;background:#e0243a;z-index:4;pointer-events:none}
+#prog{position:fixed;inset:0;background:#110d2ecc;color:#fff;display:none;place-content:center;gap:12px;text-align:center;z-index:9}#prog progress{width:min(420px,80vw)}
+@media(max-width:860px){body{display:block;height:auto}header{height:auto;flex-wrap:wrap;padding:8px}main{height:52vh}footer{height:300px}}
+</style></head><body>
+<header><h1 style="font-size:16px;margin:0 auto 0 0">動画編集</h1><button id="undo">元に戻す</button><button id="redo">やり直す</button><select id="ratio" aria-label="比率"><option value="1920x1080">16:9</option><option value="1080x1920">9:16</option><option value="1080x1080">1:1</option></select><select id="res" aria-label="画質"><option value="720">720p</option><option value="1080" selected>1080p</option><option value="1440">1440p</option><option value="2160">4K</option><option value="4320">8K</option></select><select id="fps" aria-label="FPS"><option>24</option><option selected>30</option><option>60</option><option>120</option><option>240</option></select><button id="exp">MP4を書き出す</button></header>
+<aside><button id="pick">＋ 動画・画像・音声</button><input id="file" type="file" accept="video/*,image/*,audio/*" multiple hidden><button data-add="text">＋ テキスト</button><button data-add="rect">＋ 四角</button><button data-add="ellipse">＋ 丸</button><label>背景色 <input type="color" id="bg"></label><small>素材一覧（押すと再生位置に追加）</small><div id="assets"></div></aside>
+<main><div id="stage"><canvas id="c" aria-label="プレビュー"></canvas></div><div class="row"><button data-act="home">⏮</button><button id="play">▶ 再生</button><span id="time"></span></div></main>
+<aside id="insp"></aside>
+<footer><div class="row" style="justify-content:flex-start;padding-bottom:6px"><button data-act="split">分割 (S)</button><button data-act="dup">複製</button><button data-act="del">削除</button><label style="margin-left:auto">拡大 <input id="zoom" type="range" min="10" max="300" value="70"></label></div><div id="tl"><div id="in"><div id="ruler"></div><div id="rows"></div><div id="head"></div></div></div></footer>
+<div id="prog"><b id="ptx"></b><progress id="pbar" max="1"></progress><button id="cancel">中止</button></div>
+<script src="/video/mediabunny.min.js"></script>
+<script>
+var $=function(i){return document.getElementById(i)},cv=$("c"),cx=cv.getContext("2d");
+var P={w:1920,h:1080,bg:"#000000",clips:[]},A={},els={},sel=null,t=0,playing=false,busy=false,pps=70,uid=Date.now(),hist=[JSON.stringify(P)],hp=0,T0=0;
+var clip=function(){return P.clips.find(function(c){return c.id==sel})};
+var len=function(){return P.clips.reduce(function(m,c){return Math.max(m,c.s+c.d)},0)};
+var tracks=function(){return Math.max(4,P.clips.reduce(function(m,c){return Math.max(m,c.tr+2)},0))};
+var media=function(c){return c.k=="video"||c.k=="audio"};
+function el(c){if(!els[c.id]){var e=document.createElement(c.k);e.src=A[c.a].url;e.preload="auto";e.playsInline=true;e.preservesPitch=false;e.onseeked=e.onloadeddata=function(){if(!playing&&!busy)draw()};els[c.id]=e}return els[c.id]}
+function commit(){var j=JSON.stringify(P);if(j!=hist[hp]){hist=hist.slice(Math.max(0,hp-99),hp+1);hist.push(j);hp=hist.length-1}ui()}
+function travel(d){if(!hist[hp+d])return;stop();hp+=d;P=JSON.parse(hist[hp]);ui()}
+function free(s,d){var n=0;while(P.clips.some(function(c){return c.tr==n&&c.s<s+d&&s<c.s+c.d}))n++;return n}
+function front(s,d){var m=Math.min.apply(null,P.clips.filter(function(c){return c.s<s+d&&s<c.s+c.d}).map(function(c){return c.tr}));if(m===Infinity)return 0;if(m>0)return m-1;P.clips.forEach(function(c){c.tr++});return 0}
+function add(k,a){var x=a&&A[a],d=x&&x.dur||5,c={id:++uid,k:k,a:a,s:t,d:d,tr:k=="audio"?free(t,d):front(t,d),in:0,x:0,y:0,z:k=="rect"||k=="ellipse"?.4:1,r:0,o:100,sp:1,v:100,fi:0,fo:0,br:100,ct:100,sa:100,bl:0,an:"none",text:"テキストを入力",size:96,color:k=="text"?"#ffffff":"#8b6cff"};P.clips.push(c);sel=c.id;commit()}
+/* 描画（プレビューと書き出しで共通） */
+function fade(c,u){return Math.max(0,Math.min(1,c.fi?u/c.fi:1,c.fo?(c.d-u)/c.fo:1))}
+function render(g,time,k){
+ g.setTransform(k,0,0,k,0,0);g.filter="none";g.globalAlpha=1;g.fillStyle=P.bg;g.fillRect(0,0,P.w,P.h);
+ P.clips.filter(function(c){return c.k!="audio"&&time>=c.s&&time<c.s+c.d}).sort(function(a,b){return b.tr-a.tr}).forEach(function(c){
+  var u=time-c.s,p=playing||busy?Math.min(1,u/.6):1,e=1-Math.pow(1-p,3),src=null,w,h,x=c.x,z=c.z;
+  if(c.k=="video"){src=el(c);w=src.videoWidth;h=src.videoHeight}else if(c.k=="image"){src=A[c.a].img;w=src.width;h=src.height}
+  if(src){if(!w)return;var f=Math.min(P.w/w,P.h/h);w*=f;h*=f}
+  if(c.an=="slide")x-=(1-e)*P.w;if(c.an=="zoom")z*=1+.2*u/c.d;if(c.an=="pop")z*=e;
+  g.save();g.globalAlpha=c.o/100*fade(c,u);g.filter="brightness("+c.br+"%) contrast("+c.ct+"%) saturate("+c.sa+"%) blur("+c.bl*k+"px)";
+  g.translate(P.w/2+x,P.h/2+c.y);g.rotate(c.r*Math.PI/180);g.scale(z,z);
+  if(c.k=="text"){g.font="bold "+c.size+"px sans-serif";g.textAlign="center";g.textBaseline="middle";var L=c.text.split("\n");w=Math.max.apply(null,L.map(function(l){return g.measureText(l).width}));h=L.length*c.size*1.25;
+   g.lineJoin="round";g.lineWidth=c.size/10;g.strokeStyle="#000a";g.fillStyle=c.color;L.forEach(function(l,i){var y=(i-(L.length-1)/2)*c.size*1.25;g.strokeText(l,0,y);g.fillText(l,0,y)})}
+  else if(src)g.drawImage(src,-w/2,-h/2,w,h);
+  else{w=P.w;h=P.h;g.fillStyle=c.color;g.beginPath();if(c.k=="rect")g.rect(-w/2,-h/2,w,h);else g.ellipse(0,0,h/2,h/2,0,0,7);g.fill();if(c.k=="ellipse")w=h}
+  g.restore();c._w=w;c._h=h});
+}
+function draw(){if(busy)return;var k=Math.min(1,1280/Math.max(P.w,P.h));if(cv.width!=Math.round(P.w*k)||cv.height!=Math.round(P.h*k)){cv.width=Math.round(P.w*k);cv.height=Math.round(P.h*k)}render(cx,t,k);
+ var c=clip();if(c&&!playing&&c.k!="audio"&&c._w&&t>=c.s&&t<c.s+c.d){cx.setTransform(k,0,0,k,0,0);cx.translate(P.w/2+c.x,P.h/2+c.y);cx.rotate(c.r*Math.PI/180);var w=c._w*c.z,h=c._h*c.z;cx.strokeStyle="#ffb300";cx.lineWidth=4;cx.strokeRect(-w/2,-h/2,w,h);cx.fillStyle="#ffb300";cx.fillRect(w/2-16,h/2-16,32,32)}
+ $("head").style.left=t*pps+"px";var f=function(s){return Math.floor(s/60)+":"+(s%60).toFixed(2).padStart(5,"0")};$("time").textContent=f(t)+" / "+f(len())}
+function sync(){P.clips.filter(media).forEach(function(c){var e=el(c),on=t>=c.s&&t<c.s+c.d,at=c.in+(t-c.s)*c.sp;
+ if(!on){e.pause();return}e.playbackRate=c.sp;e.volume=Math.min(1,c.v/100*fade(c,t-c.s));if(Math.abs(e.currentTime-at)>(playing?.3:.02))e.currentTime=at;if(playing){if(e.paused)e.play().catch(function(){})}else e.pause()})}
+function seek(x){t=Math.max(0,x);T0=performance.now()-t*1000;sync();draw()}
+function stop(){if(!playing)return;playing=false;$("play").textContent="▶ 再生";sync();draw()}
+function play(){if(!len())return;if(t>=len()-.02)t=0;playing=true;T0=performance.now()-t*1000;$("play").textContent="⏸ 停止";(function f(){if(!playing)return;t=(performance.now()-T0)/1000;if(t>=len()){t=len();stop();return}sync();draw();requestAnimationFrame(f)})()}
+/* タイムラインと設定欄 */
+function ui(){
+ var end=len()+10,step=pps<30?10:pps<80?5:1,h="";for(var s=0;s<end;s+=step)h+='<span style="left:'+s*pps+'px">'+s+"秒</span>";$("ruler").innerHTML=h;$("in").style.width=end*pps+"px";
+ $("rows").textContent="";for(var i=0;i<tracks();i++){var r=document.createElement("div");r.className="tr";$("rows").append(r)}
+ P.clips.forEach(function(c){var d=document.createElement("div");d.className="clip "+c.k+(c.id==sel?" sel":"");d.style.left=c.s*pps+"px";d.style.width=c.d*pps+"px";d.textContent=c.k=="text"?c.text:c.a?A[c.a].name:c.k=="rect"?"四角":"丸";d.prepend(document.createElement("i"));d.append(document.createElement("i"));d.onpointerdown=function(ev){grab(ev,c,d)};$("rows").children[c.tr].append(d)});
+ $("bg").value=P.bg;$("ratio").value=P.w+"x"+P.h;inspector();sync();draw()}
+function drag(move,up){function m(e){move(e)}function u(){removeEventListener("pointermove",m);removeEventListener("pointerup",u);removeEventListener("pointercancel",u);up()}addEventListener("pointermove",m);addEventListener("pointerup",u);addEventListener("pointercancel",u)}
+function snap(v){var pts=[0,t];P.clips.forEach(function(c){if(c.id!=sel)pts.push(c.s,c.s+c.d)});var n=pts.find(function(p){return Math.abs(p-v)*pps<7});return n===undefined?v:n}
+function grab(ev,c,d){ev.preventDefault();stop();sel=c.id;inspector();d.classList.add("sel");var o=Object.assign({},c),x=ev.clientX,y=ev.clientY,side=ev.target.tagName=="I"?(ev.target==d.firstChild?-1:1):0,max=media(c)?A[c.a].dur:1e9;
+ drag(function(e){var dx=(e.clientX-x)/pps;
+  if(!side){var s=o.s+dx,a=snap(s),b=snap(s+o.d)-o.d;c.s=Math.max(0,a!=s?a:b);c.tr=Math.max(0,Math.min(tracks()-1,o.tr+Math.round((e.clientY-y)/44)));$("rows").children[c.tr].append(d)}
+  else if(side>0)c.d=Math.max(.1,Math.min(snap(o.s+o.d+dx)-o.s,(max-o.in)/o.sp));
+  else{var n=snap(o.s+dx)-o.s;n=Math.max(-o.s,media(c)?-o.in/o.sp:-o.s,Math.min(o.d-.1,n));c.s=o.s+n;c.d=o.d-n;if(media(c))c.in=o.in+n*o.sp}
+  d.style.left=c.s*pps+"px";d.style.width=c.d*pps+"px";draw()},commit)}
+var F={s:["開始(秒)",0,3600,.1],d:["長さ(秒)",.1,3600,.1],x:["横位置",-4000,4000,1],y:["縦位置",-4000,4000,1],z:["大きさ",.05,8,.05],r:["回転",-180,180,1],o:["不透明度",0,100,1],sp:["速度",.25,4,.05],v:["音量",0,100,1],fi:["フェードイン",0,5,.1],fo:["フェードアウト",0,5,.1],br:["明るさ",0,200,1],ct:["コントラスト",0,200,1],sa:["彩度",0,300,1],bl:["ぼかし",0,40,1],size:["文字サイズ",12,400,1]};
+function inspector(){var box=$("insp"),c=clip();box.textContent="";if(!c){box.textContent="タイムラインか画面の素材を選ぶと、ここで細かく調整できます。";return}
+ function field(label,e,key){var l=document.createElement("label");l.append(label,e);box.append(l);e.value=c[key];e.oninput=function(){var v=e.type=="range"||e.type=="number"?+e.value:e.value;if(e.value==="")return;if(key=="d")v=Math.max(.1,media(c)?Math.min(v,(A[c.a].dur-c.in)/c.sp):v);if(key=="s")v=Math.max(0,v);if(key=="sp"&&media(c))c.d=Math.min(c.d*c.sp/v,(A[c.a].dur-c.in)/v);c[key]=v;sync();draw()};e.onchange=commit}
+ function input(key,type){var e=document.createElement("input"),f=F[key];e.type=type;if(f){e.min=f[1];e.max=f[2];e.step=f[3]}field(f?f[0]:"色",e,key)}
+ if(c.k=="text"){field("文字",document.createElement("textarea"),"text");input("size","number")}
+ if(c.k=="text"||c.k=="rect"||c.k=="ellipse")input("color","color");
+ input("s","number");input("d","number");
+ if(media(c)){input("sp","range");input("v","range")}
+ input("fi","number");input("fo","number");
+ if(c.k!="audio"){["x","y"].forEach(function(k){input(k,"number")});["z","r","o","br","ct","sa","bl"].forEach(function(k){input(k,"range")});var s=document.createElement("select");[["none","なし"],["slide","スライドイン"],["pop","ポップ"],["zoom","ゆっくり拡大"]].forEach(function(o){s.add(new Option(o[1],o[0]))});field("動き",s,"an")}}
+var ACT={home:function(){seek(0)},del:function(){var c=clip();if(!c)return;if(els[c.id])els[c.id].pause();P.clips.splice(P.clips.indexOf(c),1);sel=null;commit()},
+ dup:function(){var c=clip();if(!c)return;var n=Object.assign({},c,{id:++uid,s:c.s+c.d});n.tr=P.clips.some(function(o){return o.tr==c.tr&&o.s<n.s+n.d&&n.s<o.s+o.d})?free(n.s,n.d):c.tr;P.clips.push(n);sel=n.id;commit()},
+ split:function(){var c=clip();if(!c||t<=c.s+.05||t>=c.s+c.d-.05)return;var u=t-c.s,n=Object.assign({},c,{id:++uid,s:t,d:c.d-u,in:c.in+(media(c)?u*c.sp:0),fi:0});c.d=u;c.fo=0;P.clips.push(n);sel=n.id;commit()}};
+document.querySelectorAll("[data-act]").forEach(function(b){b.onclick=function(){stop();ACT[b.dataset.act]()}});
+document.querySelectorAll("[data-add]").forEach(function(b){b.onclick=function(){stop();add(b.dataset.add)}});
+/* 画面上の移動と拡大縮小 */
+cv.onpointerdown=function(ev){stop();var r=cv.getBoundingClientRect(),q=P.w/r.width,px=(ev.clientX-r.left)*q-P.w/2,py=(ev.clientY-r.top)*q-P.h/2;
+ var local=function(c){var a=-c.r*Math.PI/180,dx=px-c.x,dy=py-c.y;return[dx*Math.cos(a)-dy*Math.sin(a),dx*Math.sin(a)+dy*Math.cos(a)]};
+ var s=clip(),size=false;if(s&&s._w){var l=local(s);size=Math.hypot(l[0]-s._w*s.z/2,l[1]-s._h*s.z/2)<40}
+ var c=size?s:P.clips.filter(function(c){if(c.k=="audio"||t<c.s||t>=c.s+c.d)return false;var l=local(c);return Math.abs(l[0])<c._w*c.z/2&&Math.abs(l[1])<c._h*c.z/2}).sort(function(a,b){return a.tr-b.tr})[0];
+ sel=c?c.id:null;ui();if(!c)return;var ox=c.x,oy=c.y,oz=c.z,d0=Math.hypot(px-c.x,py-c.y);
+ drag(function(e){var x=(e.clientX-r.left)*q-P.w/2,y=(e.clientY-r.top)*q-P.h/2;if(size)c.z=Math.max(.05,oz*Math.hypot(x-c.x,y-c.y)/d0);else{c.x=Math.round(ox+x-px);c.y=Math.round(oy+y-py);if(Math.abs(c.x)<15)c.x=0;if(Math.abs(c.y)<15)c.y=0}draw()},commit)};
+$("ruler").onpointerdown=function(ev){stop();var go=function(e){seek((e.clientX-$("in").getBoundingClientRect().left)/pps)};go(ev);drag(go,function(){})};
+/* 素材の読み込み */
+function load(f){var kind=f.type.split("/")[0];if(!/video|image|audio/.test(kind))return;var id="a"+(++uid),url=URL.createObjectURL(f),x=A[id]={url:url,file:f,name:f.name,kind:kind};
+ function ready(){var b=document.createElement("button");b.className="asset";b.textContent=f.name;b.onclick=function(){stop();add(kind,id)};$("assets").append(b);add(kind,id)}
+ if(kind=="image"){x.img=new Image();x.img.onload=ready;x.img.src=url}else{var m=document.createElement(kind);m.onloadedmetadata=function(){x.dur=m.duration;if(isFinite(x.dur))ready();else alert(f.name+"は長さを読み取れません")};m.onerror=function(){alert(f.name+"はこのブラウザで読み込めません")};m.src=url}}
+$("pick").onclick=function(){$("file").click()};$("file").onchange=function(){[].forEach.call(this.files,load);this.value=""};
+addEventListener("dragover",function(e){e.preventDefault()});addEventListener("drop",function(e){e.preventDefault();if(!busy)[].forEach.call(e.dataTransfer.files,load)});
+/* 書き出し：1コマずつ描いてエンコード */
+function frameAt(e,at){return new Promise(function(ok){if(e.readyState>=2&&Math.abs(e.currentTime-at)<1e-4)return ok();var n=setTimeout(ok,5000),done=function(){clearTimeout(n);e.removeEventListener("seeked",done);ok()};e.addEventListener("seeked",done);e.currentTime=at})}
+async function mix(total){var list=P.clips.filter(function(c){return media(c)&&c.v>0});if(!list.length)return null;var ac=new OfflineAudioContext(2,Math.ceil(total*48000),48000),cache={},any=false;
+ for(var c of list){if(!(c.a in cache))cache[c.a]=await ac.decodeAudioData(await A[c.a].file.arrayBuffer()).catch(function(){return null});if(!cache[c.a])continue;any=true;
+  var s=ac.createBufferSource(),g=ac.createGain(),v=c.v/100;s.buffer=cache[c.a];s.playbackRate.value=c.sp;g.gain.setValueAtTime(c.fi?0:v,c.s);if(c.fi)g.gain.linearRampToValueAtTime(v,c.s+c.fi);if(c.fo){g.gain.setValueAtTime(v,c.s+c.d-c.fo);g.gain.linearRampToValueAtTime(0,c.s+c.d)}s.connect(g).connect(ac.destination);s.start(c.s,c.in,c.d*c.sp)}
+ return any?ac.startRendering():null}
+var cancelled=false;$("cancel").onclick=function(){cancelled=true};
+$("exp").onclick=async function(){
+ var total=len(),M=window.Mediabunny;if(!total)return alert("先に素材を追加してください");if(!window.VideoEncoder)return alert("このブラウザは書き出しに対応していません。PC版のChromeかEdgeをお使いください");
+ var k=+$("res").value/1080,w=Math.round(P.w*k/2)*2,h=Math.round(P.h*k/2)*2,fps=+$("fps").value,rate=Math.round(Math.min(4e8,w*h*fps*.08)),out,handle;
+ stop();try{if(window.showSaveFilePicker)handle=await showSaveFilePicker({suggestedName:"video.mp4",types:[{accept:{"video/mp4":[".mp4"]}}]})}catch(e){return}
+ busy=true;cancelled=false;$("prog").style.display="grid";$("pbar").value=0;$("ptx").textContent="準備中…";
+ try{
+  var codec=await M.getFirstEncodableVideoCodec(["avc","hevc","vp9","av1"],{width:w,height:h,bitrate:rate});if(!codec)throw new Error("この端末は "+w+"×"+h+" を書き出せません");
+  var target=handle?new M.StreamTarget(await handle.createWritable(),{chunked:true}):new M.BufferTarget();
+  out=new M.Output({format:new M.Mp4OutputFormat(),target:target});
+  var big=document.createElement("canvas");big.width=w;big.height=h;var g=big.getContext("2d",{alpha:false});
+  var vs=new M.CanvasSource(big,{codec:codec,bitrate:rate});out.addVideoTrack(vs,{frameRate:fps});
+  var sound=await mix(total),as,pending;if(sound){var ac=await M.getFirstEncodableAudioCodec(["aac","opus"],{numberOfChannels:2,sampleRate:48000,bitrate:192e3});if(!ac)throw new Error("音声を書き出せません");as=new M.AudioBufferSource({codec:ac,bitrate:192e3});out.addAudioTrack(as)}
+  var wm=null,lv=+$("wm").value;if(lv){$("ptx").textContent="透かしを準備中…";try{wm=await (await WM.prepare(lv));}catch(e){if(!confirm(e.message+"\n透かしなしで書き出しますか？"))throw e}}
+  await out.start();if(as)pending=as.add(sound);
+  var n=Math.ceil(total*fps);for(var i=0;i<n&&!cancelled;i++){var time=i/fps;
+   for(var c of P.clips)if(c.k=="video"&&time>=c.s&&time<c.s+c.d)await frameAt(el(c),c.in+(time-c.s)*c.sp);
+   render(g,time,w/P.w);if(wm)await wm.apply(g,big,time);await vs.add(time,1/fps);
+   if(i%10==0){$("pbar").value=i/n;$("ptx").textContent=w+"×"+h+" / "+fps+"FPS　"+i+" / "+n+"コマ";await new Promise(requestAnimationFrame)}}
+  if(cancelled)await out.cancel();else{await pending;await out.finalize();if(!handle){var a=document.createElement("a");a.href=URL.createObjectURL(new Blob([target.buffer],{type:"video/mp4"}));a.download="video.mp4";a.click()}}
+ }catch(e){if(out)await out.cancel().catch(function(){});alert("書き出せませんでした。画質かFPSを下げてください。\n"+e.message)}
+ busy=false;$("prog").style.display="none";seek(t)};
+$("play").onclick=function(){playing?stop():play()};$("undo").onclick=function(){travel(-1)};$("redo").onclick=function(){travel(1)};
+$("bg").oninput=function(){P.bg=this.value;draw()};$("bg").onchange=commit;
+$("ratio").onchange=function(){var v=this.value.split("x");P.w=+v[0];P.h=+v[1];commit()};
+$("zoom").oninput=function(){pps=+this.value;ui()};
+addEventListener("keydown",function(e){if(busy||/INPUT|TEXTAREA|SELECT/.test(e.target.tagName))return;var k=e.key.toLowerCase();
+ if(k==" "){e.preventDefault();playing?stop():play()}else if((e.ctrlKey||e.metaKey)&&k=="z"){e.preventDefault();travel(e.shiftKey?1:-1)}else if(k=="s")ACT.split();else if(k=="delete"||k=="backspace")ACT.del();else if(k=="arrowleft"||k=="arrowright"){e.preventDefault();stop();seek(t+(k=="arrowleft"?-1:1)/+$("fps").value)}});
+ui();
+</script><script src="https://cdn.jsdelivr.net/npm/onnxruntime-web@1.31.1/dist/ort.wasm.min.js"></script><script src="/video/extra.js"></script></body></html>

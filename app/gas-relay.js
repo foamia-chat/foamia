@@ -1,4 +1,4 @@
-/* Foamia Chat 9.1.9.172 — Worker直結がフィルタリング等で失敗したときだけGAS経由で中継する。
+/* Foamia Chat 9.1.9.192 — Worker直結がフィルタリング等で失敗したときだけGAS経由で中継する。
  * 通常時は一切介入しない(直接fetchの結果をそのまま返す)。
  * - GAS版(script.google.com配信): google.script.run.foamiaWorkerRelay(Batch) でCode.gs→UrlFetchApp→Worker。
  * - Firebase版: config.js の FOAMIA_GAS_RELAY_URL(GASウェブアプリexec URL)が設定されている場合のみ中継する。
@@ -289,6 +289,7 @@
       var timer = setTimeout(function () { cleanup(); reject(new Error('gas_relay_iframe_timeout')); }, RELAY_TIMEOUT_LONG_MS);
       var onMessage = function (ev) {
         if (!ev || !ev.data || ev.data.__foamiaRelayNonce !== nonce) return;
+        if (!iframe.contentWindow || ev.source !== iframe.contentWindow) return;
         /* HtmlServiceの応答は *-script.googleusercontent.com（サブドメイン付き）から届く。9.1.9.121 */
         if (!/^https:\/\/(?:script\.google\.com|(?:[a-z0-9-]+-)?script\.googleusercontent\.com)$/i.test(String(ev.origin || ''))) return;
         cleanup();

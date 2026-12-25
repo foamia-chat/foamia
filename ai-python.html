@@ -50,7 +50,7 @@
 <link rel="stylesheet" href="https://foamia.pages.dev/assets/css/page-dark.1816370f.css" onerror="__fmAssetFb(this,'href',1)">
 <link rel="stylesheet" href="https://foamia.pages.dev/assets/css/page-extra.55d707b3.css" onerror="__fmAssetFb(this,'href',1)">
 <script defer src="https://foamia.pages.dev/assets/js/page-extra.e5eed5d7.js" onerror="__fmAssetFb(this,'src',1)"></script>
-<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://foamia.web.app/#org","name":"Foamia","alternateName":["Foamia Chat","フォーミア","フォーミアチャット"],"url":"https://foamia.web.app/","logo":{"@type":"ImageObject","@id":"https://foamia.web.app/#logo","url":"https://foamia.web.app/foamia-logo-512.png","contentUrl":"https://foamia.web.app/foamia-logo-512.png","width":512,"height":512,"caption":"Foamia ロゴ"},"image":"https://foamia.web.app/foamia-logo-512.png","email":"support.stprlove@proton.me"}]}</script></head>
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://foamia.web.app/#org","name":"Foamia","alternateName":["Foamia Chat","フォーミア","フォーミアチャット"],"url":"https://foamia.web.app/","logo":{"@type":"ImageObject","@id":"https://foamia.web.app/#logo","url":"https://foamia.web.app/foamia-logo-512.png","contentUrl":"https://foamia.web.app/foamia-logo-512.png","width":512,"height":512,"caption":"Foamia ロゴ"},"image":"https://foamia.web.app/foamia-logo-512.png","email":"support.stprlove@proton.me"}]}</script><style>@media (prefers-reduced-motion:no-preference){@view-transition{navigation:auto}}</style></head>
 <body id="top">
 <a class="skip-link" href="#main">本文へスキップ</a>
 <div id="unsupportedWarning" class="support-warning" role="alert">
@@ -77,31 +77,31 @@
   <a class="btn btn-glass" href="/c/">チャットを開く</a>
 </nav>
   <header class="hero page-hero">
-    <p class="crumbs"><a href="/">Foamia トップ</a> › AIでPython実行</p>
+    <p class="crumbs"><a href="/">Foamiaトップ</a> › AIでPython実行</p>
     <h1>AIにPythonを動かしてもらう</h1>
-    <p class="lead">FoamSpark では、AI が回答の途中で Python のコードを書き、それをあなたのブラウザの中でそのまま実行できます。計算やデータの整理を「頼むだけ」で終わらせるための機能です。</p>
+    <p class="lead">FoamSparkでは、AIが回答の途中でPythonのコードを書き、それをあなたのブラウザの中でそのまま実行できます。計算やデータの整理を「頼むだけ」で終わらせるための機能です。</p>
   <div class="page-toc" role="navigation" aria-label="このページの目次"><a href="#sec-1">できること</a><a href="#sec-2">使い方（3ステップ）</a><a href="#sec-3">安全のしくみ</a><a href="#sec-4">自動実行をオフにする</a><a href="#sec-5">できないこと</a><a href="#sec-faq">よくある質問</a></div>
 </header>
   <main id="main">
   <section class="page-sec"><div class="inner">
     <h2 id="sec-1">できること</h2>
-    <div class="doc"><p>AI は文章を書くのが得意な一方で、大きな数の計算や表の集計を頭の中だけで行うと間違えることがあります。FoamSpark の Python 実行（ベータ）は、AI に実際にコードを書かせて結果を確かめさせることで、この弱点を補います。</p><ul><li>四則演算や統計（平均・中央値・標準偏差など）を正確に計算する</li><li>CSV・TSV・JSON などの表データを読み込み、並べ替え・集計・抽出をする</li><li>zip ファイルを展開して、中に入っているファイルの一覧や内容を調べる</li><li>結果を新しい CSV やテキストファイルとして書き出し、ダウンロードする</li></ul><p>たとえば「この売上CSVを月ごとに合計して」「1から1000までの素数をすべて足すといくつ？」と頼むと、AI がコードを書いて実行し、出力を読んだうえで答えをまとめます。</p></div>
+    <div class="doc"><p>AIは文章を書くのが得意な一方で、大きな数の計算や表の集計を頭の中だけで行うと間違えることがあります。FoamSparkのPython実行（ベータ）は、AIに実際にコードを書かせて結果を確かめさせることで、この弱点を補います。</p><ul><li>四則演算や統計（平均・中央値・標準偏差など）を正確に計算する</li><li>CSV・TSV・JSONなどの表データを読み込み、並べ替え・集計・抽出をする</li><li>zipファイルを展開して、中に入っているファイルの一覧や内容を調べる</li><li>結果を新しいCSVやテキストファイルとして書き出し、ダウンロードする</li></ul><p>たとえば「この売上CSVを月ごとに合計して」「1から1000までの素数をすべて足すといくつ？」と頼むと、AIがコードを書いて実行し、出力を読んだうえで答えをまとめます。</p></div>
   </div></section>
   <section class="page-sec"><div class="inner">
     <h2 id="sec-2">使い方（3ステップ）</h2>
-    <div class="doc"><ol><li><strong>FoamSpark を開く</strong>：<a href="/ai">FoamSpark</a> を開きます。設定の「Python自動実行（ベータ）」は初期状態でオンです。</li><li><strong>ファイルを添付する（任意）</strong>：入力欄の添付ボタンから、テキスト・CSV・TSV・JSON・Markdown・zip などを選びます。1ファイル8MBまで、一度に5ファイルまで添付できます。</li><li><strong>やりたいことを日本語で書く</strong>：「列Bの平均を出して」「重複している行を消したCSVを作って」のように書いて送信します。AI のコードが自動で実行され、結果が回答に反映されます。</li></ol><p>添付したファイルは Python から <code>/mnt/</code> に置かれ、AI が作ったファイルは <code>/output/</code> に保存されます。実行結果の下に表示されるファイル名から、そのまま端末へ保存できます。</p></div>
+    <div class="doc"><ol><li><strong>FoamSparkを開く</strong>：<a href="/ai">FoamSpark</a> を開きます。設定の「Python自動実行（ベータ）」は初期状態でオンです。</li><li><strong>ファイルを添付する（任意）</strong>：入力欄の添付ボタンから、テキスト・CSV・TSV・JSON・Markdown・zipなどを選びます。1ファイル8MBまで、一度に5ファイルまで添付できます。</li><li><strong>やりたいことを日本語で書く</strong>：「列Bの平均を出して」「重複している行を消したCSVを作って」のように書いて送信します。AIのコードが自動で実行され、結果が回答に反映されます。</li></ol><p>添付したファイルはPythonから <code>/mnt/</code> に置かれ、AIが作ったファイルは <code>/output/</code> に保存されます。実行結果の下に表示されるファイル名から、そのまま端末へ保存できます。</p></div>
   </div></section>
   <section class="page-sec"><div class="inner">
     <h2 id="sec-3">安全のしくみ</h2>
-    <div class="doc"><p>AI が書いたコードは、あなたの端末の中にある<strong>隔離された実行環境</strong>で動きます。この環境は Foamia のページとは別のオリジンとして扱われるため、ログイン情報・会話履歴・Cookie・画面の内容を読むことはできません。さらに通信先は Python 本体（Pyodide）の配布元だけに制限されており、コードから外部のサーバーへデータを送ることもできません。</p><p>無限ループのように終わらない処理は、60秒を超えると実行環境ごと停止します。Python の実行はサーバーではなく端末の中で行われます。なお、AI が内容を把握できるように、添付ファイルの名前・サイズと先頭部分（小さなテキストは全文）は質問文と一緒に AI へ送られます。</p></div>
+    <div class="doc"><p>AIが書いたコードは、あなたの端末の中にある<strong>隔離された実行環境</strong>で動きます。この環境はFoamiaのページとは別のオリジンとして扱われるため、ログイン情報・会話履歴・Cookie・画面の内容を読むことはできません。さらに通信先はPython本体（Pyodide）の配布元だけに制限されており、コードから外部のサーバーへデータを送ることもできません。</p><p>無限ループのように終わらない処理は、60秒を超えると実行環境ごと停止します。Pythonの実行はサーバーではなく端末の中で行われます。なお、AIが内容を把握できるように、添付ファイルの名前・サイズと先頭部分（小さなテキストは全文）は質問文と一緒にAIへ送られます。</p></div>
   </div></section>
   <section class="page-sec"><div class="inner">
     <h2 id="sec-4">自動実行をオフにする</h2>
-    <div class="doc"><p>コードを自分で確かめてから動かしたい場合は、設定で「Python自動実行（ベータ）」をオフにします。オフにすると AI のコードは自動では実行されず、コードの横にある実行ボタンを押したときだけ動きます。画像以外のファイル添付も、設定の「画像以外のファイル添付（ベータ）」で切り替えられます。</p></div>
+    <div class="doc"><p>コードを自分で確かめてから動かしたい場合は、設定で「Python自動実行（ベータ）」をオフにします。オフにするとAIのコードは自動では実行されず、コードの横にある実行ボタンを押したときだけ動きます。画像以外のファイル添付も、設定の「画像以外のファイル添付（ベータ）」で切り替えられます。</p></div>
   </div></section>
   <section class="page-sec"><div class="inner">
     <h2 id="sec-5">できないこと</h2>
-    <div class="doc"><ul><li>インターネットからのダウンロードや、外部の API を呼び出す処理</li><li>pip による追加パッケージのインストール</li><li>60秒を超える長い計算</li><li>パソコンの中の、添付していないファイルを読むこと</li></ul><p>この機能はベータ版です。初回は Python 環境の読み込みに数秒から数十秒かかります。結果が期待と違うときは、条件を具体的に書き直して再度頼んでみてください。</p></div>
+    <div class="doc"><ul><li>インターネットからのダウンロードや、外部のAPIを呼び出す処理</li><li>pipによる追加パッケージのインストール</li><li>60秒を超える長い計算</li><li>パソコンの中の、添付していないファイルを読むこと</li></ul><p>この機能はベータ版です。初回はPython環境の読み込みに数秒から数十秒かかります。結果が期待と違うときは、条件を具体的に書き直して再度頼んでみてください。</p></div>
   </div></section>
   <section class="faq" id="sec-faq"><div class="faq-in">
     <h2>よくある質問</h2>
@@ -113,7 +113,7 @@
   </div></section>
   <section class="page-sec"><div class="inner">
     <h2>関連ページ</h2>
-    <div class="doc"><ul><li><a href="/foamspark">FoamSpark について</a></li><li><a href="/ai">FoamSpark を開く</a></li><li><a href="/security">セキュリティ</a></li><li><a href="/faq">よくある質問</a></li></ul></div>
+    <div class="doc"><ul><li><a href="/foamspark">FoamSparkについて</a></li><li><a href="/ai">FoamSparkを開く</a></li><li><a href="/security">セキュリティ</a></li><li><a href="/faq">よくある質問</a></li></ul></div>
   </div></section>
   </main>
   <section class="final" id="finalCta">
@@ -129,10 +129,10 @@
     <div class="sf-in">
       <div class="sf-about">
         <a class="brand" href="/"><img src="/foamia-logo-96.png" alt="Foamiaのロゴ" width="32" height="32" style="width:32px;height:32px;object-fit:contain" onerror="__fmAssetFb(this,'src',2)">Foamia</a>
-        <p>Foamia は、登録なしで話せるチャット「Foamia Chat」、ブロックでつくる「Foamia Blocks」、ブラウザで描ける「Foamia Canvas」、AIアシスタント「FoamSpark」をそろえた、広告なし・無料のWebサービスです。</p>
-        <p class="sf-meta">運営：Foamia Chat 運営（個人）<br>お問い合わせ：<a href="mailto:support.stprlove@proton.me">support.stprlove@proton.me</a></p>
+        <p>Foamiaは、登録なしで話せるチャット「Foamia Chat」、ブロックでつくる「Foamia Blocks」、ブラウザで描ける「Foamia Canvas」、AIアシスタント「FoamSpark」をそろえた、広告なし・無料のWebサービスです。</p>
+        <p class="sf-meta">運営：Foamia Chat運営（個人）<br>お問い合わせ：<a href="mailto:support.stprlove@proton.me">support.stprlove@proton.me</a></p>
       </div>
-      <nav aria-label="サービス"><span class="label">サービス</span><a href="/">Foamia トップ</a><a href="/products/chat">Foamia Chat について</a><a href="/products/blocks">Foamia Blocks について</a><a href="/products/canvas">Foamia Canvas について</a><a href="/features">機能紹介</a><a href="/rooms">ルーム案内</a><a href="/free-chat">登録不要の無料チャットの始め方</a><a href="/study-chat">勉強ルームの使い方</a><a href="/game-chat">ゲームルームの使い方</a><a href="/c/">チャットを開く</a><a href="/diag">接続診断</a></nav>
+      <nav aria-label="サービス"><span class="label">サービス</span><a href="/">Foamiaトップ</a><a href="/products/chat">Foamia Chatについて</a><a href="/products/blocks">Foamia Blocksについて</a><a href="/products/canvas">Foamia Canvasについて</a><a href="/features">機能紹介</a><a href="/rooms">ルーム案内</a><a href="/free-chat">登録不要の無料チャットの始め方</a><a href="/study-chat">勉強ルームの使い方</a><a href="/game-chat">ゲームルームの使い方</a><a href="/c/">チャットを開く</a><a href="/diag">接続診断</a></nav>
       <nav aria-label="ヘルプ"><span class="label">ヘルプ</span><a href="/cookies">Cookieについて</a><a href="/troubleshooting">困ったときは</a><a href="/parents">保護者・先生の方へ</a><a href="/security">セキュリティ</a><a href="/guide">使い方ガイド</a><a href="/faq">よくある質問</a><a href="/contact">お問い合わせ</a><a href="/changelog">更新情報</a><a href="/sitemap">サイトマップ</a></nav>
       <nav aria-label="規約"><span class="label">規約</span><a href="/terms">利用規約</a><a href="/privacy">プライバシーポリシー</a><a href="/rules">利用ルール</a><a href="/safety">安全への取り組み</a></nav>
       <div class="sf-bottom"><span>© Foamia Chat</span><span>広告なし・無料・登録不要</span></div>

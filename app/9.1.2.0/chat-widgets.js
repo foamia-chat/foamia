@@ -213,3 +213,17 @@ const rows = clean(v.csv).split('\n').map(parseCsvLine); if (rows.length < 2 || 
   }
   return { version: '1.0.0', widgets, byId, categories: [...new Set(widgets.map(w => w.category))], execute };
 });
+
+/* 言語を切り替えても日本語のままだったボタンの説明を翻訳する */
+(function(){'use strict';
+var T={ja:['フレンド','このルームをお気に入りに登録','タップして今すぐ最新にする','メッセージを検索','このルームのメニュー'],
+en:['Friends','Add this room to favorites','Tap to refresh now','Search messages','Room menu'],
+zh:['好友','收藏此房间','点按立即刷新','搜索消息','房间菜单'],'zh-TW':['好友','收藏此房間','點按立即更新','搜尋訊息','房間選單'],
+ko:['친구','이 방을 즐겨찾기에 추가','눌러서 지금 새로고침','메시지 검색','방 메뉴'],es:['Amigos','Añadir la sala a favoritos','Toca para actualizar','Buscar mensajes','Menú de la sala'],
+fr:['Amis','Ajouter le salon aux favoris','Toucher pour actualiser','Rechercher des messages','Menu du salon'],de:['Freunde','Raum zu Favoriten hinzufügen','Tippen zum Aktualisieren','Nachrichten suchen','Raummenü']};
+function apply(){var to=T[(window.__fmUi&&window.__fmUi.lang())||'ja'];if(!to)return;
+document.querySelectorAll('button[title]').forEach(function(b){for(var k in T){var i=T[k].indexOf(b.title);if(i>=0){if(to[i]!==b.title)b.title=to[i];return}}})}
+function init(){new MutationObserver(apply).observe(document.body,{subtree:true,attributes:true,attributeFilter:['title']});
+document.addEventListener('change',function(e){if(/lang/i.test(e.target.id||''))setTimeout(apply,60)},true);setTimeout(apply,2500)}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
+})();

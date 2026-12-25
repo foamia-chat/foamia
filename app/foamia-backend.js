@@ -226,7 +226,7 @@
     var TTL = 15000;
     var STATIC_REV = 'static-' + env.config.appVersion;
     var SEED = [
-      { id: 'default', name: 'デフォルト', topic: 'ようこそ！自由に会話しましょう' },
+      { id: 'default', name: 'ラウンジ', topic: 'ようこそ！自由に会話しましょう' },
       { id: 'game', name: 'ゲーム', topic: 'ゲームの話題はこちら' },
       { id: 'study', name: '勉強', topic: '勉強・作業・読書' },
       { id: 'inmu-chat', name: 'INMU CHAT', topic: '野獣るーむ' }
@@ -234,15 +234,18 @@
     var cache = { at: 0, list: [], rev: '', loading: null };
     var gen = 0;
 
+    function normId(id) { var s = String(id || '').trim(); return /^lounge$/i.test(s) ? 'default' : s; }
+    function normName(id, name) { var s = String(name || '').trim(); return id === 'default' && (!s || s === 'デフォルト' || s === 'デフォルトルーム') ? 'ラウンジ' : (s || id); }
     function build(r) {
+      var rid = normId(r.id);
       return {
-        id: String(r.id), name: String(r.name || r.id), createdAt: Number(r.createdAt) || 0, pinnedMessageId: '', topic: String(r.topic || ''),
+        id: rid, name: normName(rid, r.name), createdAt: Number(r.createdAt) || 0, pinnedMessageId: '', topic: String(r.topic || ''),
         slowModeSec: Number(r.slowModeSec) || 0, updatedAt: Number(r.updatedAt) || 0, lastPresenceAt: 0, lastMessageAt: 0,
         ownerId: String(r.ownerId || ''), autoDeleteSeconds: Number(r.autoDeleteSeconds) || 0
       };
     }
     function seedRooms() { return SEED.map(build); }
-    function isSeed(id) { return SEED.some(function (r) { return r.id === id; }); }
+    function isSeed(id) { var nid = normId(id); return SEED.some(function (r) { return r.id === nid; }); }
     /* サーバー(ctl.mjs)と同じ式。ローカル更新後にサーバーのリビジョンと食い違わないようにする */
     function revOf(list) {
       var max = 0; list.forEach(function (r) { if (r.updatedAt > max) max = r.updatedAt; });
@@ -275,7 +278,7 @@
     }
     function all() { return seedRooms().concat(ctl.configured() ? snapshot().list : []); }
     function rev() { return ctl.configured() ? STATIC_REV + '|' + snapshot().rev : STATIC_REV; }
-    function meta(id) { var l = all(); for (var i = 0; i < l.length; i++) if (l[i].id === id) return l[i]; return null; }
+    function meta(id) { var nid = normId(id), l = all(); for (var i = 0; i < l.length; i++) if (l[i].id === nid) return l[i]; return null; }
 
     function validate(name, topic) {
       name = String(name || '').trim(); topic = String(topic || '').trim();

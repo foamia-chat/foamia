@@ -13,7 +13,11 @@
   function startOAuth(provider) {
     var form = document.createElement('form');
     form.method = 'POST'; form.target = '_blank'; form.action = WORKER + '/__account/' + provider + '/start';
-    [['mode', 'login'], ['browserNonce', nonce()]].forEach(function (kv) {
+    var fields = [['mode', 'login'], ['browserNonce', nonce()]];
+    /* 9.1.9.189: 別ドメイン版から始めたときは、ログイン後にこの画面へ引き継ぎコード付きで戻す */
+    var hand = window.__foamiaHandoff && typeof window.__foamiaHandoff.oauthFields === 'function' ? window.__foamiaHandoff.oauthFields() : null;
+    if (hand) fields.push(['returnOrigin', hand.returnOrigin], ['returnPath', hand.returnPath], ['handoffChallenge', hand.handoffChallenge]);
+    fields.forEach(function (kv) {
       var i = document.createElement('input'); i.type = 'hidden'; i.name = kv[0]; i.value = kv[1]; form.appendChild(i);
     });
     document.body.appendChild(form); form.submit(); setTimeout(function () { if (form.parentNode) form.parentNode.removeChild(form); }, 1000);
@@ -103,7 +107,14 @@
         if (!opts.publicKey.allowCredentials || !opts.publicKey.allowCredentials.length) return false;
         var pk = { challenge: b64ToBuf(opts.publicKey.challenge), rpId: opts.publicKey.rpId, timeout: 60000, userVerification: 'required',
           allowCredentials: opts.publicKey.allowCredentials.map(function (c) { return { type: 'public-key', id: b64ToBuf(c.id), transports: c.transports }; }) };
-        return navigator.credentials.get({ publicKey: pk }).then(function (assertion) {
+        var getCred = function () {
+          return navigator.credentials.get({ publicKey: pk }).catch(function (e) {
+            /* 9.1.9.189: 関連オリジン（/.well-known/webauthn）に未対応のブラウザでは、このサイト自身の RP ID で再試行する */
+            if (e && e.name === 'SecurityError' && opts.rpIdFallback && opts.rpIdFallback !== pk.rpId) { pk.rpId = opts.rpIdFallback; return navigator.credentials.get({ publicKey: pk }); }
+            throw e;
+          });
+        };
+        return getCred().then(function (assertion) {
           return api('passkey/login/verify', { challengeId: opts.challengeId, credentialId: assertion.id,
             clientDataJSON: bufToB64(assertion.response.clientDataJSON), authenticatorData: bufToB64(assertion.response.authenticatorData),
             signature: bufToB64(assertion.response.signature), origin: location.origin }).then(function (data) {
@@ -145,6 +156,10 @@
         req = api('login', { accountId: id, password: pw });
       }
       req.then(function (data) {
+        /* 9.1.9.189: 二段階認証を有効にしたアカウントは、ここで確認コードを入力する（以前は「トークンを受け取れません」で止まっていた） */
+        if (data && data.mfaRequired && data.mfaToken) return askMfa(data.mfaToken);
+        return data;
+      }).then(function (data) {
         if (!data.customToken) throw new Error('認証トークンを受け取れませんでした。');
         return applyToken(data.customToken).then(function () { return data; });
       }).then(function (data) {
@@ -163,6 +178,38 @@
         }
       }).catch(function (e) { btn.disabled = false; showErr(e.message || '失敗しました。'); });
     });
+    function askMfa(mfaToken) {
+      return new Promise(function (resolve, reject) {
+        var pwWrap = ov.querySelector('#fmLpPwWrap'), submit = ov.querySelector('#fmLpSubmit');
+        var box = document.createElement('div');
+        box.style.cssText = 'text-align:left;font-size:13px';
+        var label = document.createElement('label'); label.textContent = '確認コード（認証アプリの6桁、またはバックアップコード）';
+        var input = document.createElement('input');
+        input.id = 'fmLpMfa'; input.type = 'text'; input.inputMode = 'numeric'; input.autocomplete = 'one-time-code'; input.maxLength = 32;
+        input.style.cssText = 'width:100%;box-sizing:border-box;padding:13px 14px;border:1px solid var(--border,#ccc);border-radius:12px;font-size:20px;letter-spacing:.2em;text-align:center;background:var(--surface,#fff);color:var(--text,#111);margin-top:5px';
+        var go = document.createElement('button');
+        go.type = 'button'; go.textContent = '確認してログイン';
+        go.style.cssText = 'width:100%;padding:13px;margin-top:12px;border:0;border-radius:12px;background:#12b5a5;color:#fff;font-weight:700;font-size:16px;cursor:pointer';
+        label.appendChild(input); box.appendChild(label); box.appendChild(go);
+        pwWrap.style.display = 'none'; submit.style.display = 'none';
+        pwWrap.parentNode.insertBefore(box, pwWrap.nextSibling);
+        err.style.display = 'none';
+        input.focus();
+        function send() {
+          var code = input.value.replace(/\s+/g, '');
+          if (!code) { showErr('確認コードを入力してください。'); return; }
+          go.disabled = true; err.style.display = 'none';
+          api('login/mfa', { mfaToken: mfaToken, code: code }).then(function (d) { box.remove(); submit.style.display = ''; resolve(d); }, function (e) {
+            go.disabled = false;
+            if (/期限|もう一度ログイン/.test(String(e && e.message || ''))) { box.remove(); submit.style.display = ''; pwWrap.style.display = 'block'; reject(e); return; }
+            showErr(e.message || '確認コードが正しくありません。'); input.select();
+          });
+        }
+        go.addEventListener('click', send);
+        input.addEventListener('keydown', function (ev) { if (ev.key === 'Enter') { ev.preventDefault(); send(); } });
+        input.addEventListener('input', function () { if (/^\d{6}$/.test(input.value.trim())) send(); });
+      });
+    }
     escHandler = function (ev) { if (ev.key === 'Escape') close(); };
     document.addEventListener('keydown', escHandler);
     ['#fmLpId', '#fmLpPw'].forEach(function (sel) { ov.querySelector(sel).addEventListener('keydown', function (ev) { if (ev.key === 'Enter') { ev.preventDefault(); ov.querySelector('#fmLpSubmit').click(); } }); });
@@ -171,15 +218,22 @@
   }
   window.__fmOpenLoginPopup = open;
   document.addEventListener('click', function (e) {
+    if (window.__foamiaConnectV2Active) return;
     var a = e.target.closest && e.target.closest('a.accounts-trigger,a[href="/accounts/"],a[href="/accounts"],a[href="https://foamia.web.app/accounts/"]');
     if (a && !a.closest('#fmLoginPopup')) {
       /* 9.1.9.147: GAS版は専用ブリッジが処理する（二重に開かない） */
       if (window.__foamiaAccountBridgeOwner === 'gas') return;
       e.preventDefault(); e.stopPropagation(); e.stopImmediatePropagation();
-      /* 9.1.9.147: web.app以外（Pages・f5等のミラー）では、そのオリジンで
-         ログインし直すのではなく、web.appのアカウントをポップアップで開いて
-         接続証明を受け取り、この画面へ反映する。 */
-      if (location.origin !== 'https://foamia.web.app' && typeof window.__foamiaOpenAccountBridge === 'function' && window.__foamiaOpenAccountBridge()) return;
+      /* 9.1.9.192: web.app以外ではアカウントへの直接遷移を禁止する。
+         先に opener 付きのアカウント接続ブリッジを試し、端末トークン未生成・
+         ポップアップ拒否などで開けない場合は、このページ内のログインUIへ戻す。
+         ここから /accounts/ へ遷移すると Hosting のリダイレクトで web.app に移り、
+         認証結果が元のチャット Origin に戻らないため。 */
+      if (location.origin !== 'https://foamia.web.app') {
+        if (typeof window.__foamiaOpenAccountBridge === 'function' && window.__foamiaOpenAccountBridge()) return;
+        open('アカウント接続を開始できませんでした。もう一度ログインしてください。');
+        return;
+      }
       /* 9.1.9.145: 既に確定しているログイン状態を先に見る。復元が遅いだけで
          ログイン済みユーザーにログインポップアップを出さない。 */
       var sess = window.__foamiaAccountSession;

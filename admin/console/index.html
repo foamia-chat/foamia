@@ -7,7 +7,7 @@
 <title>管理コンソール | Foamia Chat</title>
 <link rel="icon" href="/foamia-favicon.ico" onerror="__fmAssetFb(this,'href',2)">
 <link rel="stylesheet" href="/admin/console/console.css" onerror="__fmAssetFb(this,'href',2)">
-</head>
+<style>@media (prefers-reduced-motion:no-preference){@view-transition{navigation:auto}}</style></head>
 <body>
 <div id="gate"><img src="/foamia-logo-192.png" alt="Foamiaのロゴ" onerror="__fmAssetFb(this,'src',2)"><p id="gateMsg">ログインを確認しています…</p><p id="gateActions" hidden><button type="button" class="btn-p" onclick="location.reload()">再試行</button> <a class="btnlike" href="/admin">ログイン画面へ</a></p></div>
 <header class="topbar">
@@ -35,7 +35,7 @@
 <main>
 <section class="panel on" id="tab-overview">
   <h3 class="pt">ホーム</h3>
-  <p class="lead">Foamia Chat の運用状況と、よく使う操作へのショートカットです。<label class="dim"><input type="checkbox" id="autoRefresh"> 30秒ごとに自動更新</label></p>
+  <p class="lead">Foamia Chatの運用状況と、よく使う操作へのショートカットです。<label class="dim"><input type="checkbox" id="autoRefresh"> 30秒ごとに自動更新</label></p>
   <div class="stats"><div class="stat"><span class="n" id="statPosts">-</span><span class="l">投稿（保存期間内）</span></div><div class="stat"><span class="n" id="statOnline">-</span><span class="l">オンライン</span></div><div class="stat"><span class="n" id="statReports">-</span><span class="l">未対応の通報</span></div><div class="stat"><span class="n" id="statRestr">-</span><span class="l">有効な利用制限</span></div></div>
   <div class="shortcuts">
     <button class="sc" data-goto="reports"><span class="t">通報を確認する</span><span class="d">通報を見て、投稿の削除や制限を行います</span></button>
@@ -45,7 +45,7 @@
   </div>
   <div class="grid2">
     <div class="card"><h3>時間帯別の投稿（直近6時間・日本時間）</h3><div id="hourly"></div></div>
-    <div class="card"><h3>システム状態</h3><div id="health"></div><p class="dim">Worker バージョン: <span id="workerVer">-</span></p></div>
+    <div class="card"><h3>システム状態</h3><div id="health"></div><p class="dim">Workerバージョン: <span id="workerVer">-</span></p></div>
   </div>
   <div class="grid2">
     <div class="card"><h3>最近の通報</h3><div id="miniReports"><p class="dim">読み込み中…</p></div></div>
@@ -93,7 +93,7 @@
 
 <section class="panel" id="tab-announce">
   <h3 class="pt">お知らせ</h3>
-  <p class="lead">運営のお知らせをチャットに投稿します。通常の投稿としてルームの履歴に残り、開いている利用者には即時配信されます。表示名は省略すると「Foamia 運営」になります。</p>
+  <p class="lead">運営のお知らせをチャットに投稿します。通常の投稿としてルームの履歴に残り、開いている利用者には即時配信されます。表示名は省略すると「Foamia運営」になります。</p>
   <div class="card"><h3>送信内容</h3>
     <p class="frm"><select id="anTarget"><option value="room">1つのルームに送る</option><option value="all">全ての公式ルームに一斉送信</option></select> <span id="anRoomWrap"><select id="anRoom"></select></span></p>
     <p class="frm"><input id="anName" placeholder="表示名（任意・最大20字）" style="width:240px"></p>
@@ -167,19 +167,19 @@
 <section class="panel" id="tab-tools">
   <h3 class="pt">ツール</h3>
   <div class="grid2">
-    <div class="card"><h3>公開ID 計算機</h3><p class="frm"><input id="toolAuthor" placeholder="作者ID (u_…)" style="width:250px"> <button id="toolPidBtn" class="btn-p">計算</button></p><p>公開ID: <b id="toolPidOut">-</b> <button id="toolPidCopy">コピー</button></p></div>
+    <div class="card"><h3>公開ID計算機</h3><p class="frm"><input id="toolAuthor" placeholder="作者ID (u_…)" style="width:250px"> <button id="toolPidBtn" class="btn-p">計算</button></p><p>公開ID: <b id="toolPidOut">-</b> <button id="toolPidCopy">コピー</button></p></div>
     <div class="card"><h3>保存期限の計算</h3><p class="dim">投稿日時を入れると、削除予定（通常48時間後／無人24時間経過時、最大72時間）を計算します。</p><p class="frm"><input type="datetime-local" id="toolTs"> <button id="toolTsBtn" class="btn-p">計算</button></p><p id="toolTsOut" class="dim"></p></div>
     <div class="card"><h3>時刻変換</h3><p class="frm"><input id="toolEpoch" placeholder="エポックミリ秒"> <button id="toolEpochBtn" class="btn-p">日時に変換</button></p><p id="toolEpochOut" class="dim"></p><p class="dim">現在時刻: <span id="toolNow"></span></p></div>
-    <div class="card"><h3>JSON 整形</h3><textarea id="toolJson" rows="5" placeholder="JSONを貼り付け"></textarea><p class="frm"><button id="toolJsonBtn" class="btn-p">整形</button></p><p id="toolJsonOut" class="dim"></p></div>
+    <div class="card"><h3>JSON整形</h3><textarea id="toolJson" rows="5" placeholder="JSONを貼り付け"></textarea><p class="frm"><button id="toolJsonBtn" class="btn-p">整形</button></p><p id="toolJsonOut" class="dim"></p></div>
     <div class="card"><h3>ルームのリンク</h3><p class="frm"><input id="toolRoom" placeholder="ルームID"> <button id="toolRoomBtn" class="btn-p">リンクを作る</button></p><p id="toolRoomOut" class="dim"></p></div>
-    <div class="card"><h3>作者ID チェック</h3><p class="frm"><input id="toolChk" placeholder="作者ID (u_…)"> <button id="toolChkBtn" class="btn-p">形式チェック</button></p><p id="toolChkOut" class="dim"></p></div>
+    <div class="card"><h3>作者IDチェック</h3><p class="frm"><input id="toolChk" placeholder="作者ID (u_…)"> <button id="toolChkBtn" class="btn-p">形式チェック</button></p><p id="toolChkOut" class="dim"></p></div>
   </div>
 </section>
 
 <section class="panel" id="tab-system">
   <h3 class="pt">システム</h3>
-  <div class="card"><h3>状態</h3><div id="sysHealth"></div><p class="dim">Worker バージョン: <span id="sysVer">-</span> / コンソール: Firebase Hosting 版</p></div>
-  <div class="card" id="emergencyModeCard"><h3>非常制限モード</h3><p class="dim">全ユーザーの通常チャットを停止し、Firebase RTDB の非常用チャットへ切り替えます。設定はWorkerのD1に保存され、全ユーザーへ反映されます。</p><p id="emergencyModeStatus" class="dim">状態を確認しています…</p><p class="frm"><button id="emergencyModeToggle" class="btn-p" type="button" disabled>読み込み中…</button> <button id="emergencyModeRefresh" type="button">状態を更新</button></p><p id="emergencyModeUpdated" class="dim"></p></div>
+  <div class="card"><h3>状態</h3><div id="sysHealth"></div><p class="dim">Workerバージョン: <span id="sysVer">-</span> / コンソール: Firebase Hosting版</p></div>
+  <div class="card" id="emergencyModeCard"><h3>非常制限モード</h3><p class="dim">全ユーザーの通常チャットを停止し、Firebase RTDBの非常用チャットへ切り替えます。設定はWorkerのD1に保存され、全ユーザーへ反映されます。</p><p id="emergencyModeStatus" class="dim">状態を確認しています…</p><p class="frm"><button id="emergencyModeToggle" class="btn-p" type="button" disabled>読み込み中…</button> <button id="emergencyModeRefresh" type="button">状態を更新</button></p><p id="emergencyModeUpdated" class="dim"></p></div>
   <div class="card" id="renewalModeCard"><h3>リニューアル中画面</h3><p class="dim">全ユーザーに「リニューアル中」画面を表示し、通常チャットを停止します。設定はWorkerのD1に保存され、全ユーザーへ反映されます。</p><p id="renewalModeStatus" class="dim">状態を確認しています…</p><p class="frm"><button id="renewalModeToggle" class="btn-p" type="button" disabled>読み込み中…</button> <button id="renewalModeRefresh" type="button">状態を更新</button></p><p id="renewalModeUpdated" class="dim"></p></div>
   <div class="card"><h3>データの件数</h3><div id="sysCounts"><p class="dim">読み込み中…</p></div></div>
   <div class="card"><h3>管理者バッジ</h3><p class="dim">バッジを付けた人の名前の横に、チャットで青いチェックマーク（管理者マーク）が表示されます。表示のオン/オフはここでも、チャットの設定（管理者だけに表示）でも切り替えられます。</p><div id="badgeList"><p class="dim">読み込み中…</p></div></div>

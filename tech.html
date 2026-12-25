@@ -50,7 +50,7 @@
 <link rel="stylesheet" href="https://foamia.pages.dev/assets/css/page-dark.1816370f.css" onerror="__fmAssetFb(this,'href',1)">
 <link rel="stylesheet" href="https://foamia.pages.dev/assets/css/page-extra.55d707b3.css" onerror="__fmAssetFb(this,'href',1)">
 <script defer src="https://foamia.pages.dev/assets/js/page-extra.e5eed5d7.js" onerror="__fmAssetFb(this,'src',1)"></script>
-<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://foamia.web.app/#org","name":"Foamia","alternateName":["Foamia Chat","フォーミア","フォーミアチャット"],"url":"https://foamia.web.app/","logo":{"@type":"ImageObject","@id":"https://foamia.web.app/#logo","url":"https://foamia.web.app/foamia-logo-512.png","contentUrl":"https://foamia.web.app/foamia-logo-512.png","width":512,"height":512,"caption":"Foamia ロゴ"},"image":"https://foamia.web.app/foamia-logo-512.png","email":"support.stprlove@proton.me"}]}</script></head>
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://foamia.web.app/#org","name":"Foamia","alternateName":["Foamia Chat","フォーミア","フォーミアチャット"],"url":"https://foamia.web.app/","logo":{"@type":"ImageObject","@id":"https://foamia.web.app/#logo","url":"https://foamia.web.app/foamia-logo-512.png","contentUrl":"https://foamia.web.app/foamia-logo-512.png","width":512,"height":512,"caption":"Foamia ロゴ"},"image":"https://foamia.web.app/foamia-logo-512.png","email":"support.stprlove@proton.me"}]}</script><style>@media (prefers-reduced-motion:no-preference){@view-transition{navigation:auto}}</style></head>
 <body id="top">
 <a class="skip-link" href="#main">本文へスキップ</a>
 <div id="unsupportedWarning" class="support-warning" role="alert">
@@ -78,12 +78,12 @@
 </nav>
   <header class="hero page-hero">
     <h1>技術情報</h1>
-    <p class="lead">Foamia Chat の技術的な仕組みの概要です。</p>
+    <p class="lead">Foamia Chatの技術的な仕組みの概要です。</p>
   <div class="page-toc" role="navigation" aria-label="このページの目次"><a href="#sec-1">構成</a><a href="#sec-2">通信の仕組み</a><a href="#sec-3">安全の仕組み</a><a href="#sec-4">関連ページ</a></div>
 </header>
   <main id="main">
-  <section class="page-sec"><div class="inner"><h2 id="sec-1">構成</h2><div class="doc"><ul><li>チャット画面：開くとすぐ表示できる作りのページです。</li><li>メッセージの保存と配信：Foamiaのサーバーが担当します。</li><li>リアルタイム接続：投稿はその場で全員に届きます。</li><li>レガシー版：Google Apps Script の画面から、同じサーバーに直接つながります。</li></ul></div></div></section>
-  <section class="page-sec"><div class="inner"><h2 id="sec-2">通信の仕組み</h2><p>つながりにくいときは、別の接続方法に自動で切り替えます。人数が少ないルームでは、端末同士をつなぐ P2P も補助的に使います。人数や通信環境に応じてサーバー中心の方式へ切り替えます。実際の接続品質・処理性能は、利用人数、端末、回線、外部基盤の状態によって変わり、特定の同時利用人数での性能を保証するものではありません。</p></div></section>
+  <section class="page-sec"><div class="inner"><h2 id="sec-1">構成</h2><div class="doc"><ul><li>チャット画面：開くとすぐ表示できる作りのページです。</li><li>メッセージの保存と配信：Foamiaのサーバーが担当します。</li><li>リアルタイム接続：投稿はその場で全員に届きます。</li><li>レガシー版：Google Apps Scriptの画面から、同じサーバーに直接つながります。</li></ul></div></div></section>
+  <section class="page-sec"><div class="inner"><h2 id="sec-2">通信の仕組み</h2><p>つながりにくいときは、別の接続方法に自動で切り替えます。人数が少ないルームでは、端末同士をつなぐP2Pも補助的に使います。人数や通信環境に応じてサーバー中心の方式へ切り替えます。実際の接続品質・処理性能は、利用人数、端末、回線、外部基盤の状態によって変わり、特定の同時利用人数での性能を保証するものではありません。</p></div></section>
   <section class="page-sec"><div class="inner"><h2 id="sec-3">安全の仕組み</h2><div class="doc"><ul><li>テキスト本文と投票の質問文・選択肢は、サーバー側のNGワード確認とAIの安全チェックを通してから配信します。画像・動画そのものはサーバー側AIの対象ではなく、画像・動画の端末内チェックも補助機能です。</li><li>公開ID（12桁）は、Foamia Accountとは別の匿名セッション識別子から一方向のハッシュで生成します。チャット参加時に実名やメールアドレスの入力は求めませんが、匿名識別子、投稿内容、通信に伴う技術情報等は取り扱います。</li><li>投稿は通常48時間で（誰もいなくなって24時間が経過した場合も）物理削除され、最大でも72時間を超えて保存されません。通報・管理操作の記録は、90日経過後の定期処理で削除対象になります。障害時などには、削除が遅れる場合があります。</li><li>アクセス解析は公開の案内・製品紹介ページと一部のヘルプページに限定し、チャット、AI対話、アカウント、管理画面、エディター、サイト内検索、作品一覧では行っていません。</li></ul></div></div></section>
   <section class="page-sec"><div class="inner"><h2 id="sec-4">関連ページ</h2><p><a href="/safety">安全への取り組み</a>と<a href="/privacy">プライバシーポリシー</a>もあわせてご覧ください。サービスの状態は<a href="/status">稼働状況</a>で確認できます。</p></div></section>
   </main>
@@ -100,10 +100,10 @@
     <div class="sf-in">
       <div class="sf-about">
         <a class="brand" href="/"><img src="/foamia-logo-96.png" alt="Foamiaのロゴ" width="32" height="32" style="width:32px;height:32px;object-fit:contain" onerror="__fmAssetFb(this,'src',2)">Foamia</a>
-        <p>Foamia Chat は、登録なしで誰でもすぐに使える、軽くて速いチャットサービスです。広告なし・無料・試用版です。</p>
-        <p class="sf-meta">運営：Foamia Chat 運営（個人）<br>お問い合わせ：<a href="mailto:support.stprlove@proton.me">support.stprlove@proton.me</a></p>
+        <p>Foamia Chatは、登録なしで誰でもすぐに使える、軽くて速いチャットサービスです。広告なし・無料・試用版です。</p>
+        <p class="sf-meta">運営：Foamia Chat運営（個人）<br>お問い合わせ：<a href="mailto:support.stprlove@proton.me">support.stprlove@proton.me</a></p>
       </div>
-      <nav aria-label="サービス"><span class="label">サービス</span><a href="/">Foamia トップ</a><a href="/products/chat">Foamia Chat について</a><a href="/products/blocks">Foamia Blocks について</a><a href="/products/canvas">Foamia Canvas について</a><a href="/features">機能紹介</a><a href="/rooms">ルーム案内</a><a href="/free-chat">登録不要の無料チャットの始め方</a><a href="/study-chat">勉強ルームの使い方</a><a href="/game-chat">ゲームルームの使い方</a><a href="/c/">チャットを開く</a><a href="/diag">接続診断</a></nav>
+      <nav aria-label="サービス"><span class="label">サービス</span><a href="/">Foamiaトップ</a><a href="/products/chat">Foamia Chatについて</a><a href="/products/blocks">Foamia Blocksについて</a><a href="/products/canvas">Foamia Canvasについて</a><a href="/features">機能紹介</a><a href="/rooms">ルーム案内</a><a href="/free-chat">登録不要の無料チャットの始め方</a><a href="/study-chat">勉強ルームの使い方</a><a href="/game-chat">ゲームルームの使い方</a><a href="/c/">チャットを開く</a><a href="/diag">接続診断</a></nav>
       <nav aria-label="ヘルプ"><span class="label">ヘルプ</span><a href="/cookies">Cookieについて</a><a href="/troubleshooting">困ったときは</a><a href="/parents">保護者・先生の方へ</a><a href="/security">セキュリティ</a><a href="/guide">使い方ガイド</a><a href="/faq">よくある質問</a><a href="/contact">お問い合わせ</a><a href="/changelog">更新情報</a><a href="/sitemap">サイトマップ</a></nav>
       <nav aria-label="規約"><span class="label">規約</span><a href="/terms">利用規約</a><a href="/privacy">プライバシーポリシー</a><a href="/rules">利用ルール</a><a href="/safety">安全への取り組み</a></nav>
       <div class="sf-bottom"><span>© Foamia Chat</span><span>広告なし・無料・登録不要</span></div>

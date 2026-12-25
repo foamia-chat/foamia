@@ -23,13 +23,13 @@ p{color:#5f6368;font-size:13px;line-height:1.7}
 .warn{color:#a15c00;font-size:11px;line-height:1.7;margin:10px 0 0;background:#fdf6ea;border:1px solid #f2e3c4;border-radius:8px;padding:8px 10px}
 p a{color:#1a73e8}
 </style>
-</head>
+<style>@media (prefers-reduced-motion:no-preference){@view-transition{navigation:auto}}</style></head>
 <body>
 <div class="box">
 <img src="/foamia-logo-192.png" alt="Foamiaのロゴ" onerror="__fmAssetFb(this,'src',2)">
-<h1>Foamia Chat 管理コンソール</h1>
-<p>運営スタッフ専用のページです。Discord サーバー「foamia chat」、または指定Slackワークスペースのメンバーだけがログインできます。<br>一般利用者のログインは<a href="/accounts/">アカウントページ</a>から行ってください。</p>
-<a class="btn" id="loginBtn" href="https://foamia-ai.stpr.workers.dev/__ctl/auth/login">Discord でログイン</a>
+<h1>Foamia Chat管理コンソール</h1>
+<p>運営スタッフ専用のページです。Discordサーバー「foamia chat」、または指定Slackワークスペースのメンバーだけがログインできます。<br>一般利用者のログインは<a href="/accounts/">アカウントページ</a>から行ってください。</p>
+<a class="btn" id="loginBtn" href="https://foamia-ai.stpr.workers.dev/__ctl/auth/login">Discordでログイン</a>
 <a class="btn slack" id="slackLoginBtn" href="https://foamia-ai.stpr.workers.dev/__ctl/auth/slack/login" hidden>Slack でログイン</a>
 <p class="dim">ログイン後、この管理コンソールに戻ります。</p>
 <p class="secure-note" id="connNote"></p>
