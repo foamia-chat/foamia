@@ -1,4 +1,4 @@
-/* Foamia Account cross-origin popup connection (9.1.9.193)
+/* Foamia Account cross-origin popup connection (9.1.9.194)
  * Opens the official account surface, then receives a one-time authorization code
  * on this origin's callback page. The PKCE verifier never leaves this window.
  */
@@ -91,10 +91,15 @@
       return Promise.resolve(false);
     }
 
-    var session = { popup: popup, verifier: '', id: '', deviceToken: deviceToken(), timer: 0, onMessage: null };
+    var session = { popup: popup, verifier: '', id: '', deviceToken: deviceToken(), timer: 0, onMessage: null, onStorage: null, onFocus: null, bc: null, settled: false };
     active = session;
     var settleTimer = function () { if (session.timer) clearTimeout(session.timer); session.timer = 0; };
-    var removeListener = function () { if (session.onMessage) window.removeEventListener('message', session.onMessage); session.onMessage = null; };
+    var removeListener = function () {
+      if (session.onMessage) window.removeEventListener('message', session.onMessage); session.onMessage = null;
+      if (session.onStorage) window.removeEventListener('storage', session.onStorage); session.onStorage = null;
+      if (session.onFocus) window.removeEventListener('focus', session.onFocus); session.onFocus = null;
+      if (session.bc) { try { session.bc.close(); } catch (_) {} session.bc = null; }
+    };
     var fail = function (error, keepPopup) {
       settleTimer(); removeListener();
       if (!keepPopup) { try { if (!popup.closed) popup.close(); } catch (_) {} }
@@ -103,24 +108,51 @@
       return false;
     };
 
-    session.onMessage = function (event) {
-      if (event.origin !== location.origin || event.source !== popup || !event.data || typeof event.data !== 'object') return;
-      var data = event.data;
+    /* The callback page is same-origin with this chat window. OAuth provider
+       pages can sever window.opener during the round trip, so also accept the
+       one-time code via BroadcastChannel/localStorage (state must match this
+       session; the PKCE verifier never leaves this window). */
+    var ack = function (data) {
+      try { popup.postMessage(data, location.origin); } catch (_) {}
+      try { var ch = new BroadcastChannel('foamia-account-connect'); ch.postMessage(data); ch.close(); } catch (_) {}
+      try { localStorage.setItem('foamia-connect-ack', JSON.stringify(data)); } catch (_) {}
+    };
+    var handleCallback = function (data) {
+      if (session.settled || !data || typeof data !== 'object') return;
       if (data.type !== 'foamia-connect:callback' || data.state !== session.id || !/^[a-f0-9]{64}$/.test(String(data.code || ''))) return;
+      session.settled = true;
       removeListener();
+      try { localStorage.removeItem('foamia-connect-callback'); } catch (_) {}
       completeSession(session, String(data.code)).then(function () {
-        try { popup.postMessage({ type: 'foamia-connect:complete', state: session.id }, location.origin); } catch (_) {}
+        ack({ type: 'foamia-connect:complete', state: session.id });
         /* The callback page closes itself after receiving the acknowledgement; keep a fallback. */
         setTimeout(function () { try { if (!popup.closed) popup.close(); } catch (_) {} }, 1500);
         settleTimer();
         if (active === session) active = null;
         notify('Foamia Accountにログインしました。', false);
       }).catch(function (error) {
-        try { popup.postMessage({ type: 'foamia-connect:error', state: session.id, message: String(error && error.message || '') }, location.origin); } catch (_) {}
+        ack({ type: 'foamia-connect:error', state: session.id, message: String(error && error.message || '') });
         fail(error, true);
       });
     };
+    session.onMessage = function (event) {
+      if (event.origin !== location.origin || event.source !== popup || !event.data || typeof event.data !== 'object') return;
+      handleCallback(event.data);
+    };
+    session.onStorage = function (event) {
+      if (event.key !== 'foamia-connect-callback' || !event.newValue) return;
+      try { handleCallback(JSON.parse(event.newValue)); } catch (_) {}
+    };
+    session.onFocus = function () {
+      try { var raw = localStorage.getItem('foamia-connect-callback'); if (raw) handleCallback(JSON.parse(raw)); } catch (_) {}
+    };
     window.addEventListener('message', session.onMessage);
+    window.addEventListener('storage', session.onStorage);
+    window.addEventListener('focus', session.onFocus);
+    try {
+      session.bc = typeof BroadcastChannel === 'function' ? new BroadcastChannel('foamia-account-connect') : null;
+      if (session.bc) session.bc.onmessage = function (event) { handleCallback(event.data); };
+    } catch (_) { session.bc = null; }
     session.timer = setTimeout(function () { fail(new Error('接続の有効期限が切れました。もう一度お試しください。')); }, 10 * 60 * 1000);
 
     try {
