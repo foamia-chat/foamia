@@ -2010,7 +2010,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
         discordPending=params.get('discord_pending')||'';
         oauthPending=params.get('oauth_pending')||''; oauthProvider=params.get('oauth_provider')||'';
         if (oauthPending) { try{oauthProof=sessionStorage.getItem('foamia-oauth-browser-proof')||'';}catch{} }
-        const oauthError=params.get('line_error')||params.get('github_error')||'';
+        const oauthError=params.get('line_error')||params.get('github_error')||params.get('for314_error')||'';
         if (oauthError) setStatus('authStatus',oauthError,'error');
         if (oauthPending && oauthProof) { showPanel('auth'); switchMode('register'); setStatus('authStatus','認証が完了しました。Foamia Accountで使用するIDとパスワードを設定してください。','success'); }
         const linked=params.get('discord_linked');

@@ -1,11 +1,11 @@
 {
-  "appJsSha256": "231d74b072fb2dd5cd845755a79f67753aaf254f77eb673c366533242ae88f36",
+  "appJsSha256": "2e429d7df828d8f2b2910a33c0f5a05bf66f597e811328cb642b4fdf1baf099c",
   "appJsUrl": "/app/9.1.2.0/app.js",
   "appVersion": "9.1.2.0",
   "generatedAt": "2026-12-25T00:00:00Z",
   "hosting": "firebase-static",
   "modalsUrl": "/app/9.1.2.0/modals",
-  "source": "FoamSpark / Foamia Chat 9.1.9.197 — For314Chatログインを追加",
-  "modalsSha256": "3ea1666ad8896b88b4a30d54ae65612dfe422f034a7abe73470f1ba034871aea",
-  "version": "9.1.9.197"
+  "source": "FoamSpark / Foamia Chat 9.1.9.198 — 共通ログインポップアップとFor314Chatログイン専用アプリ",
+  "modalsSha256": "1d26fe14246003959bde93b360fde5bb51dd5c9afd70628f2bff5a522e16d8b1",
+  "version": "9.1.9.198"
 }

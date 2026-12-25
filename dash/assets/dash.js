@@ -770,7 +770,7 @@ function lockedHtml() {
     + '<p class="lead">通報の内容は、Tier 1以上のモデレーターだけが確認できます。<br>一般ユーザーには表示されません。</p>'
     + detail
     + '<div class="actions" style="margin-top:24px;justify-content:center">'
-    + '<a class="btn filled" href="/c">チャットでログインする</a>'
+    + '<a class="btn filled" href="/accounts/" data-foamia-login>ログインする</a>'
     + '<button type="button" class="btn outline" data-reload="1">再読み込み</button>'
     + '<a class="btn outline" href="/admin">/adminからログイン</a>'
     + '<a class="btn text" href="' + BASE + '/permissions">権限を見る</a></div></section>';

@@ -1,11 +1,11 @@
-/* Foamia Account cross-origin popup connection (9.1.9.197)
+/* Foamia Account cross-origin popup connection (9.1.9.198)
  * Opens the official account surface, then receives a one-time authorization code
  * on this origin's callback page. The PKCE verifier never leaves this window.
  */
 (function () {
   'use strict';
   if (window.__foamiaAccountConnectV2) return;
-  window.__foamiaConnectV2Active = true;
+  window.__foamiaConnectV2Active = false;
 
   var MAIN = 'https://foamia.web.app';
   var WORKER = 'https://foamia-ai.stpr.workers.dev';
@@ -77,7 +77,7 @@
 
   function start() {
     if (active) {
-      /* 9.1.9.197: 前回のポップアップが閉じられているのにセッションだけ残ると
+      /* 9.1.9.198: 前回のポップアップが閉じられているのにセッションだけ残ると
          再クリックが無反応になる（最大10分）。閉じていれば破棄して開始し直す。 */
       if (active.popup && active.popup.closed && typeof active.cleanup === 'function') { active.cleanup(); active = null; }
       else { try { active.popup.focus(); } catch (_) {} return Promise.resolve(false); }
@@ -184,16 +184,8 @@
     }).catch(function (error) { return fail(error); });
   }
 
-  document.addEventListener('click', function (event) {
-    if (location.origin === MAIN) return;
-    var target = event.target;
-    var link = target && target.closest ? target.closest('a.accounts-trigger,a[href="/accounts/"],a[href="/accounts"],a[href="https://foamia.web.app/accounts/"]') : null;
-    if (!link) return;
-    event.preventDefault();
-    event.stopPropagation();
-    if (event.stopImmediatePropagation) event.stopImmediatePropagation();
-    start();
-  }, true);
+  /* 9.1.9.198: ログイン入口は全画面で共通のログインポップアップを使うため、
+     ここではアカウントリンクを横取りしない。接続API自体は互換用に残す。 */
 
   window.__foamiaAccountConnectV2 = { start: start };
 })();

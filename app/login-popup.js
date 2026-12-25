@@ -219,8 +219,7 @@
   }
   window.__fmOpenLoginPopup = open;
   document.addEventListener('click', function (e) {
-    if (window.__foamiaConnectV2Active) return;
-    var a = e.target.closest && e.target.closest('a.accounts-trigger,a[href="/accounts/"],a[href="/accounts"],a[href="https://foamia.web.app/accounts/"]');
+    var a = e.target.closest && e.target.closest('a.accounts-trigger,a[href="/accounts/"],a[href="/accounts"],a[href="https://foamia.web.app/accounts/"],[data-foamia-login]');
     if (a && !a.closest('#fmLoginPopup')) {
       /* 9.1.9.147: GAS版は専用ブリッジが処理する（二重に開かない） */
       if (window.__foamiaAccountBridgeOwner === 'gas') return;
@@ -230,9 +229,16 @@
          ポップアップ拒否などで開けない場合は、このページ内のログインUIへ戻す。
          ここから /accounts/ へ遷移すると Hosting のリダイレクトで web.app に移り、
          認証結果が元のチャット Origin に戻らないため。 */
+      /* 9.1.9.198: ミラー・埋め込みでも別ウィンドウのアカウント画面へ送らず、
+         この画面の共通ログインポップアップで完結させる。ログイン済みの場合だけ
+         アカウント設定を開く。 */
       if (location.origin !== 'https://foamia.web.app') {
-        if (typeof window.__foamiaOpenAccountBridge === 'function' && window.__foamiaOpenAccountBridge()) return;
-        open('アカウント接続を開始できませんでした。もう一度ログインしてください。');
+        var mirrorSess = window.__foamiaAccountSession;
+        if (mirrorSess && typeof mirrorSess.isAuthenticated === 'function' && mirrorSess.isAuthenticated() && !a.hasAttribute('data-foamia-login')) {
+          location.href = 'https://foamia.web.app/accounts/';
+          return;
+        }
+        open();
         return;
       }
       /* 9.1.9.145: 既に確定しているログイン状態を先に見る。復元が遅いだけで

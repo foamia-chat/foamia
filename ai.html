@@ -2264,7 +2264,7 @@ html[data-motion="reduced"] .fsSide .fsNav .nav,html[data-motion="reduced"] .fsS
 </div>
 <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
 <script src="/app/config.js" onerror="__fmAssetFb(this,'src',2)"></script>
-<script src="/app/accounts-firebase-config.js" onerror="__fmAssetFb(this,'src',2)"></script>
+<script src="/app/accounts-firebase-config.js" onerror="__fmAssetFb(this,'src',2)"></script><script src="/app/account-handoff.js?v=9.1.9.198" onerror="__fmAssetFb(this,'src',2)"></script><script src="/app/login-popup.js?v=9.1.9.198" onerror="__fmAssetFb(this,'src',2)"></script>
 <script>
 (function(){
   var box=document.getElementById('fmMaintenanceScreen');
@@ -2554,10 +2554,10 @@ import { getAuth, onAuthStateChanged, setPersistence, browserLocalPersistence, b
     try { clearTimeout(window.__fmBridgeExpiryTimer); localStorage.removeItem('foamia-bridge-session'); } catch (_) {}
     window.__fmAuthExpiredPending = true;
     window.dispatchEvent(new CustomEvent('foamia:account-auth-changed', { detail:{ authenticated:false, expired:true } }));
-    if (embedded || location.origin !== 'https://foamia.web.app') {
-      redirectingToLogin = false;
-      if (openAccountBridge()) return;
-      if (embedded) { try { window.open('https://foamia.web.app/accounts/?session_expired=1', '_blank', 'noopener'); } catch (_) {} return; }
+    redirectingToLogin = false;
+    if (typeof window.__fmOpenLoginPopup === 'function') {
+      window.__fmOpenLoginPopup('ログインの有効期限が切れました。再ログインするか、閉じてゲストとして続けてください。');
+      return;
     }
     try { window.location.replace('https://foamia.web.app/accounts/?session_expired=1'); } catch (_) { window.location.href = 'https://foamia.web.app/accounts/?session_expired=1'; }
   };
@@ -4620,12 +4620,8 @@ function openAccount(){
   closeDrawer();
 }
 function doLogin(){
-  var embedded=false;
-  try{embedded=window.self!==window.top}catch(e){embedded=true}
-  if(embedded||location.origin!=='https://foamia.web.app'){
-    if(typeof window.__foamiaOpenAccountBridge==='function'&&window.__foamiaOpenAccountBridge())return;
-    try{window.open(ACCOUNTS_URL,'_blank','noopener');return}catch(e){}
-  }
+  /* 9.1.9.198: AI画面でも共通ログインポップアップを使う */
+  if(typeof window.__fmOpenLoginPopup==='function'){window.__fmOpenLoginPopup();return}
   try{window.location.href=ACCOUNTS_URL+'?return='+encodeURIComponent(location.href)}catch(e){window.location.href=ACCOUNTS_URL}
 }
 
