@@ -659,6 +659,21 @@ input:not([type=checkbox]):not([type=radio]):not([type=file]),select,#accountPan
                         </div>
                       </div>
                       <div class="ga-row">
+                        <svg class="gi ga-row-ic"><use href="#gi-link"/></svg>
+                        <div class="ga-row-main"><strong>LINE</strong><span id="lineStatus">連携状態を確認しています…</span></div>
+                        <div class="account-actions compact-actions"><button class="small-btn" id="linkLineButton" type="button">連携する</button></div>
+                      </div>
+                      <div class="ga-row">
+                        <svg class="gi ga-row-ic"><use href="#gi-link"/></svg>
+                        <div class="ga-row-main"><strong>GitHub</strong><span id="githubStatus">連携状態を確認しています…</span></div>
+                        <div class="account-actions compact-actions"><button class="small-btn" id="linkGithubButton" type="button">連携する</button></div>
+                      </div>
+                      <div class="ga-row">
+                        <svg class="gi ga-row-ic"><use href="#gi-link"/></svg>
+                        <div class="ga-row-main"><strong>For314Chat</strong><span id="for314Status">連携状態を確認しています…</span></div>
+                        <div class="account-actions compact-actions"><button class="small-btn" id="linkFor314Button" type="button">連携する</button></div>
+                      </div>
+                      <div class="ga-row">
                         <svg class="gi ga-row-ic"><use href="#gi-key"/></svg>
                         <div class="ga-row-main"><strong>パスキー</strong><span>端末のPIN・生体認証などを使ってログインします。</span></div>
                         <button class="small-btn" id="registerPasskeyButton" type="button">パスキーを追加</button>
@@ -1114,6 +1129,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       $('copyAccountId').disabled = true;
       $('idVerificationNote').textContent = 'サーバー上のFoamia Account IDと照合しています…';
       showPanel('account');
+      if (oauthProvider) setStatus('accountStatus','外部サービスの認証が完了しました。連携するには、セキュリティ設定の「Foamiaへのログイン方法」から「連携する」を押してください。','success');
       loadAccountMeta();
       registerDevice();
     }
@@ -1261,6 +1277,11 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
         $('discordStatus').textContent = meta.discordLinked ? 'Foamia Accountに連携済みです' : 'まだ連携していません';
         $('linkDiscordButton').hidden = !!meta.discordLinked;
         $('unlinkDiscordButton').hidden = !meta.discordLinked;
+        const oauthLinked = meta.oauthLinked || {};
+        [['line','lineStatus','linkLineButton'],['github','githubStatus','linkGithubButton'],['for314','for314Status','linkFor314Button']].forEach(([provider,statusId,buttonId]) => {
+          if ($(statusId)) $(statusId).textContent = oauthLinked[provider] ? 'Foamia Accountに連携済みです' : 'まだ連携していません';
+          if ($(buttonId)) $(buttonId).hidden = !!oauthLinked[provider];
+        });
         renderPasskeyList(meta.passkeys || []);
         renderVerification(meta.verification || {status:'none'});
         $('profileSaveButton').disabled = busy; $('profileAvatarClear').disabled = busy;
@@ -1468,6 +1489,9 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     });
     $('discordButton').addEventListener('click',()=>startDiscord('login'));
     $('linkDiscordButton').addEventListener('click',()=>startDiscord('link'));
+    $('linkLineButton').addEventListener('click',()=>startOAuth('line','link'));
+    $('linkGithubButton').addEventListener('click',()=>startOAuth('github','link'));
+    $('linkFor314Button').addEventListener('click',()=>startOAuth('for314','link'));
     $('passkeyLoginButton').addEventListener('click',()=>withBusy(async()=>{
       if (!window.PublicKeyCredential || !navigator.credentials) throw new Error('このブラウザーはパスキーに対応していません。');
       const id=$('accountIdInput').value.trim(); if(!id) throw new Error('先にIDを入力してください。');
@@ -2012,19 +2036,25 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
         if (oauthPending) { try{oauthProof=sessionStorage.getItem('foamia-oauth-browser-proof')||'';}catch{} }
         const oauthError=params.get('line_error')||params.get('github_error')||params.get('for314_error')||'';
         if (oauthError) setStatus('authStatus',oauthError,'error');
-        if (oauthPending && oauthProof) { showPanel('auth'); switchMode('register'); setStatus('authStatus','認証が完了しました。Foamia Accountで使用するIDとパスワードを設定してください。','success'); }
+        if (oauthPending) {
+          const oauthLabel = {line:'LINE',github:'GitHub',for314:'For314Chat'}[oauthProvider] || '外部サービス';
+          /* 9.1.9.199: 初回OAuthは先にID・パスワードで作成し、連携は後からアカウント設定で行う。
+             別タブ/別ドメイン開始ではbrowser proofが無く、従来は何も表示されなかった。 */
+          oauthPending=''; oauthProof=''; try{sessionStorage.removeItem('foamia-oauth-browser-proof');}catch{}
+          showPanel('auth'); switchMode('register');
+          setStatus('authStatus',oauthLabel+'認証が完了しました。初めての方は、まずIDとパスワードでアカウントを作成してください。作成後、アカウント設定の「Foamiaへのログイン方法」から'+oauthLabel+'を連携できます。すでにアカウントがある方は、ログイン後に同じ場所から連携してください。','success');
+        }
         const linked=params.get('discord_linked');
         const discordError=params.get('discord_error');
         if (discordPending) {
           try { discordProof = sessionStorage.getItem('foamia-discord-browser-proof') || ''; } catch { discordProof = ''; }
-          if (!/^[a-f0-9]{64}$/.test(discordProof)) {
-            discordPending = '';
-            setStatus('authStatus','Discord認証を開始したブラウザーと異なるため、登録を続けられません。最初からDiscordで続けてください。','error');
-          }
+          if (!/^[a-f0-9]{64}$/.test(discordProof)) discordPending = '';
         }
         if (params.has('discord_pending') || linked || discordError) history.replaceState(null,'',location.pathname+location.hash);
-        if (discordPending) { showPanel('auth'); switchMode('register'); setStatus('authStatus','Discord認証が完了しました。Foamia Accountで使用するIDとパスワードを設定してください。','success'); }
+        if (params.get('discord_pending')) { discordPending=''; discordProof=''; showPanel('auth'); switchMode('register'); setStatus('authStatus','Discord認証が完了しました。初めての方は、まずIDとパスワードでアカウントを作成してください。作成後、アカウント設定の「Foamiaへのログイン方法」からDiscordを連携できます。すでにアカウントがある方は、ログイン後に同じ場所から連携してください。','success'); }
         if (linked) { try{sessionStorage.removeItem('foamia-discord-browser-proof');}catch{} setStatus('accountStatus','Discordアカウントを連携しました。','success'); }
+        const oauthLinkedParam = ['line','github','for314'].find(provider => params.get(provider + '_linked'));
+        if (oauthLinkedParam) { history.replaceState(null,'',location.pathname+location.hash); setStatus('accountStatus',({line:'LINE',github:'GitHub',for314:'For314Chat'}[oauthLinkedParam])+'アカウントを連携しました。','success'); }
         if (discordError) { try{sessionStorage.removeItem('foamia-discord-browser-proof');}catch{} setStatus('authStatus',discordError,'error'); setStatus('accountStatus',discordError,'error'); }
         const hash=new URLSearchParams(location.hash.replace(/^#/,''));
         const token=hash.get('foamia_token');
@@ -2041,7 +2071,6 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
           }
         }
         if (!discordPending) renderMode();
-        if (params.get('discord_pending') && !discordProof) { authSubmitBlocked = true; $('submitAuth').disabled = true; }
         if (!window.PublicKeyCredential) $('passkeyLoginButton').title='このブラウザーではパスキーを利用できません。';
       } catch(e) { setStatus('authStatus',friendlyError(e)); }
     }

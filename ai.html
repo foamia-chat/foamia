@@ -2264,7 +2264,7 @@ html[data-motion="reduced"] .fsSide .fsNav .nav,html[data-motion="reduced"] .fsS
 </div>
 <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
 <script src="/app/config.js" onerror="__fmAssetFb(this,'src',2)"></script>
-<script src="/app/accounts-firebase-config.js" onerror="__fmAssetFb(this,'src',2)"></script><script src="/app/account-handoff.js?v=9.1.9.198" onerror="__fmAssetFb(this,'src',2)"></script><script src="/app/login-popup.js?v=9.1.9.198" onerror="__fmAssetFb(this,'src',2)"></script>
+<script src="/app/accounts-firebase-config.js" onerror="__fmAssetFb(this,'src',2)"></script><script src="/app/account-handoff.js?v=9.1.9.199" onerror="__fmAssetFb(this,'src',2)"></script><script src="/app/login-popup.js?v=9.1.9.199" onerror="__fmAssetFb(this,'src',2)"></script>
 <script>
 (function(){
   var box=document.getElementById('fmMaintenanceScreen');
@@ -4620,7 +4620,7 @@ function openAccount(){
   closeDrawer();
 }
 function doLogin(){
-  /* 9.1.9.198: AI画面でも共通ログインポップアップを使う */
+  /* 9.1.9.199: AI画面でも共通ログインポップアップを使う */
   if(typeof window.__fmOpenLoginPopup==='function'){window.__fmOpenLoginPopup();return}
   try{window.location.href=ACCOUNTS_URL+'?return='+encodeURIComponent(location.href)}catch(e){window.location.href=ACCOUNTS_URL}
 }
