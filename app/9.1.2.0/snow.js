@@ -1,4 +1,4 @@
-/* 雪 UI オーバーレイ v7: 物理ベースの雪。Claude風に、積雪を掴んで雪玉を転がし・投げ、2つ重ねると雪だるまになる。
+/* 雪 UI オーバーレイ v8: 物理ベースの雪。Claude風に、積雪を掴んで雪玉を転がし・投げ、2つ重ねると雪だるまになる。
    - v7: 雪だるまの組み立て演出、呼吸・視線・手振り・小ジャンプ、ばねによる揺れと着地のつぶれ、崩壊時のパーツ飛散。タッチ操作を改善
    - 奥行きを連続値で持つ（遠い雪ほど小さく・遅く・淡い。近い雪は大きくぼける）
    - 空気の流れ: 全体の風 + 画面を横切る突風 + 渦を巻く乱流（カールノイズ）。雪は質量に応じて遅れて追従する
@@ -341,10 +341,12 @@
     if (got > 1.2) puff(x, y, Math.min(9, Math.round(got / 1.6)), 70, ptr.vx * 0.15);
   }
   function brush(x, y, speed) {
-    if (!running) return;
-    var power = clamp(speed / 900, 0.25, 1);
-    if (surf && x > surf.x && x < surf.x + surf.w && Math.abs(y - (surf.y - 4)) < 22) sweep(cap, x - surf.x, x, y, power);
-    else if (y > H - MAX_PILE - 14) sweep(pile, x, x, y, power);
+    if (!running || held) return;
+    /* PCではホバー移動だけで積雪が削れて消えてしまうため、なでても積雪は減らさない（粉雪だけ舞う） */
+    if (surf && x > surf.x && x < surf.x + surf.w && Math.abs(y - (surf.y - 4)) < 22) {
+      if (speed > 500 && Math.random() < 0.25) puff(x, surf.y - capAt(x), 2, 35, ptr.vx * 0.1);
+    }
+    else if (y > H - MAX_PILE - 14) sweep(pile, x, x, y, clamp(speed / 900, 0.25, 1) * 0.12);
   }
   /* 突風が積雪の上をなでると、少しだけ雪煙が上がる */
   function spindrift(windX, dt) {
@@ -569,7 +571,7 @@
   }
   function grabbable(x, y) {
     if (hitToy(x, y)) return true;
-    if (surf && x > surf.x + 6 && x < surf.x + surf.w - 6 && y > surf.y - 20 && y < surf.y + 5 && capAt(x) > 1.6) return true;
+    if (surf && x > surf.x + 2 && x < surf.x + surf.w - 2 && y > surf.y - CAP_MAX - 18 && y < surf.y + 10 && capAt(x) > 0.7) return true;
     return y > H - 26 && (pile[clamp(Math.round(x / COL), 0, Math.max(0, pile.length - 1))] || 0) > 3;
   }
   function trimToys() {
@@ -943,10 +945,11 @@
 
   window.addEventListener('pointerdown', function (e) {
     if (!running || held || (e.button != null && e.button !== 0)) return;
-    /* 入力欄やボタンなどの操作は奪わない */
-    var tg = e.target;
-    if (tg && tg.closest && tg.closest('input,textarea,select,button,a,label,summary,[contenteditable],[role="button"]')) return;
     var p = local(e.clientX, e.clientY);
+    /* 入力欄などの操作は奪わない。ただし積雪の上（入力欄より上）では、真下のハンドル等のボタンに阻まれず雪を掴める */
+    var tg = e.target;
+    if (tg && tg.closest && tg.closest('input,textarea,select,[contenteditable]')) return;
+    if (tg && tg.closest && tg.closest('button,a,label,summary,[role="button"]') && !grabbable(p.x, p.y)) return;
     var toyHit = hitToy(p.x, p.y, e.pointerType === 'touch' ? 18 : 8);
     if (toyHit) { held = toyHit; held.rest = false; held.vx = held.vy = 0; if (!held.man && !held.surface) held.surface = surfaceAt(held.x, held.y, held.r); if (held.man) { held.targetX = held.x; held.targetLift = 0; } }
     else if (grabbable(p.x, p.y)) {
@@ -1037,7 +1040,7 @@
   } catch (e) {}
 
   window.__fmSnow = {
-    version: 7,
+    version: 8,
     start: start, stop: stop,
     burst: function (x, y) { if (running) puff(x, y, 26, 150, 0); },
     gust: function (power) { gust.dur = 4; gust.t = 0; gust.power = clamp(Number(power) || 70, 10, 140); gust.dir = 1; gust.front = -W * 0.3; },

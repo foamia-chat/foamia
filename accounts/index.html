@@ -2038,7 +2038,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
         if (oauthError) setStatus('authStatus',oauthError,'error');
         if (oauthPending) {
           const oauthLabel = {line:'LINE',github:'GitHub',for314:'For314Chat'}[oauthProvider] || '外部サービス';
-          /* 9.1.9.201: 初回OAuthは先にID・パスワードで作成し、連携は後からアカウント設定で行う。
+          /* 9.1.9.202: 初回OAuthは先にID・パスワードで作成し、連携は後からアカウント設定で行う。
              別タブ/別ドメイン開始ではbrowser proofが無く、従来は何も表示されなかった。 */
           oauthPending=''; oauthProof=''; try{sessionStorage.removeItem('foamia-oauth-browser-proof');}catch{}
           showPanel('auth'); switchMode('register');
