@@ -1,4 +1,4 @@
-/* Foamia Account connection callback page (9.1.9.192). */
+/* Foamia Account connection callback page (9.1.9.193). */
 (function () {
   'use strict';
   var status = document.getElementById('connectStatus');

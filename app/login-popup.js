@@ -224,7 +224,7 @@
       /* 9.1.9.147: GAS版は専用ブリッジが処理する（二重に開かない） */
       if (window.__foamiaAccountBridgeOwner === 'gas') return;
       e.preventDefault(); e.stopPropagation(); e.stopImmediatePropagation();
-      /* 9.1.9.192: web.app以外ではアカウントへの直接遷移を禁止する。
+      /* 9.1.9.193: web.app以外ではアカウントへの直接遷移を禁止する。
          先に opener 付きのアカウント接続ブリッジを試し、端末トークン未生成・
          ポップアップ拒否などで開けない場合は、このページ内のログインUIへ戻す。
          ここから /accounts/ へ遷移すると Hosting のリダイレクトで web.app に移り、
