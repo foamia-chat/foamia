@@ -1,11 +1,11 @@
 {
-  "appJsSha256": "1b06a8bcddf0b8d7b850d419b8083152abf0d25b45f92d15e895fabaedb7e4bf",
+  "appJsSha256": "e15429ac906522ef51e5acb08f9c8fe5daf8a71f74f07369a2b9651f994485df",
   "appJsUrl": "/app/9.1.2.0/app.js",
   "appVersion": "9.1.2.0",
   "generatedAt": "2026-12-25T00:00:00Z",
   "hosting": "firebase-static",
   "modalsUrl": "/app/9.1.2.0/modals",
-  "source": "FoamSpark / Foamia Chat 9.1.9.203 — 雪玉・雪だるまの操作感を修正",
-  "modalsSha256": "e3370534752e752a9cc22f21a7ab46da81fdd0f4e7ab1cb0315207c85b507647",
-  "version": "9.1.9.203"
+  "source": "FoamSpark / Foamia Chat 9.1.9.204 — 3.2 miniコーディングエージェント(_coding_)を追加",
+  "modalsSha256": "7c00ece2e16012b551e91f33acc1b8bf25ad411e19c50805ca08f64bb5f02f34",
+  "version": "9.1.9.204"
 }

@@ -1,4 +1,4 @@
-/* Foamia Account cross-origin popup connection (9.1.9.203)
+/* Foamia Account cross-origin popup connection (9.1.9.204)
  * Opens the official account surface, then receives a one-time authorization code
  * on this origin's callback page. The PKCE verifier never leaves this window.
  */

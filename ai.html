@@ -2111,7 +2111,7 @@ html[data-motion="reduced"] .fsSide .fsNav .nav,html[data-motion="reduced"] .fsS
               <button type="button" class="btn dg" id="acctLogoutBtn" hidden>ログアウト</button>
             </div>
           </div>
-          <p class="setHelp">Foamia Accountにログインすると、利用できる質問数とトークン数が増え、画像の添付や3.2 miniモデル、コード実行が利用できます。</p>
+          <p class="setHelp">Foamia Accountにログインすると、利用できる質問数とトークン数が増え、画像の添付や3.2 miniモデル、コード実行、コーディングエージェント（コード生成）が利用できます。</p>
           <div class="setGroup" id="quotaBox" hidden></div>
         </div>
         <div class="setCard setSub" data-sub="model" hidden>
@@ -2264,7 +2264,7 @@ html[data-motion="reduced"] .fsSide .fsNav .nav,html[data-motion="reduced"] .fsS
 </div>
 <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
 <script src="/app/config.js" onerror="__fmAssetFb(this,'src',2)"></script>
-<script src="/app/accounts-firebase-config.js" onerror="__fmAssetFb(this,'src',2)"></script><script src="/app/account-handoff.js?v=9.1.9.203" onerror="__fmAssetFb(this,'src',2)"></script><script src="/app/login-popup.js?v=9.1.9.203" onerror="__fmAssetFb(this,'src',2)"></script>
+<script src="/app/accounts-firebase-config.js" onerror="__fmAssetFb(this,'src',2)"></script><script src="/app/account-handoff.js?v=9.1.9.204" onerror="__fmAssetFb(this,'src',2)"></script><script src="/app/login-popup.js?v=9.1.9.204" onerror="__fmAssetFb(this,'src',2)"></script>
 <script>
 (function(){
   var box=document.getElementById('fmMaintenanceScreen');
@@ -3266,7 +3266,7 @@ function md(text,codeStore,sources,messageIndex){
 
 /* ===== メッセージ描画（STPR Whaleの見た目） ===== */
 var animatedMessages=new WeakSet();
-var TOOL_BADGES={translate:'Sarashina3.2 translate で翻訳しました',search:'Web検索を使用しました',open:'Webページ本文を確認しました',calculate:'計算ツールを使用しました',convert:'単位換算を実行しました',analyze:'文章を分析しました',json:'JSONを検証・整形しました',data:'データ形式を変換しました',table:'表データを操作しました',compare:'文章・コードの差分を比較しました',date:'日付計算を実行しました',code:'制限付きコード実行を使用しました'};
+var TOOL_BADGES={translate:'Sarashina3.2 translate で翻訳しました',search:'Web検索を使用しました',open:'Webページ本文を確認しました',calculate:'計算ツールを使用しました',convert:'単位換算を実行しました',analyze:'文章を分析しました',json:'JSONを検証・整形しました',data:'データ形式を変換しました',table:'表データを操作しました',compare:'文章・コードの差分を比較しました',date:'日付計算を実行しました',code:'制限付きコード実行を使用しました',coding:'コーディングエージェント（3.2 mini）を使用しました'};
 function nearBottom(){return feed.scrollHeight-feed.scrollTop-feed.clientHeight<96}
 function bindDetails(body,m){if(!body)return;body.querySelectorAll('details').forEach(function(d,i){if(m._detailsOpen&&m._detailsOpen[i])d.open=true;d.addEventListener('toggle',function(){(m._detailsOpen=m._detailsOpen||[])[i]=d.open})})}
 var FS_PREVIEW={view:'html',html:'html',htm:'html',css:'css',svg:'svg',md:'md',markdown:'md'};
