@@ -1,11 +1,11 @@
 {
-  "appJsSha256": "e15429ac906522ef51e5acb08f9c8fe5daf8a71f74f07369a2b9651f994485df",
+  "appJsSha256": "85ad59169cc381ceb4645f4ef39589946e8c6d46fd0fbc664b63c571268b458d",
   "appJsUrl": "/app/9.1.2.0/app.js",
   "appVersion": "9.1.2.0",
   "generatedAt": "2026-12-25T00:00:00Z",
   "hosting": "firebase-static",
   "modalsUrl": "/app/9.1.2.0/modals",
-  "source": "FoamSpark / Foamia Chat 9.1.9.204 — 3.2 miniコーディングエージェント(_coding_)を追加",
-  "modalsSha256": "7c00ece2e16012b551e91f33acc1b8bf25ad411e19c50805ca08f64bb5f02f34",
-  "version": "9.1.9.204"
+  "source": "FoamSpark / Foamia Chat 9.1.9.205 — セキュリティ強化とエラー12件の修正",
+  "modalsSha256": "50b0a356ce91643643c8038e4e49f4d3c649278d1bca26b627988975ef6049a9",
+  "version": "9.1.9.205"
 }

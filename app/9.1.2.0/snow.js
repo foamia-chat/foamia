@@ -574,22 +574,24 @@
     if (surf && x > surf.x + 2 && x < surf.x + surf.w - 2 && capAt(x) > 0.7 && y > capTop(x - surf.x) - 16 && y < surf.y + 6) return true;
     return y > H - 26 && (pile[clamp(Math.round(x / COL), 0, Math.max(0, pile.length - 1))] || 0) > 3;
   }
+  function removeToy(list, toy) { var k = list.indexOf(toy); if (k >= 0) list.splice(k, 1); }
   function trimToys() {
     while (balls.length + men.length > 14) {
-      var b = balls.filter(function (v) { return v !== held && v.rest; })[0];
+      var b = balls.filter(function (v) { return v && v !== held && v.rest; })[0];
       if (b) { puff(b.x, b.y, 10, 60, 0); balls.splice(balls.indexOf(b), 1); }
       else if (men.length && men[0] !== held) { puff(men[0].x, men[0].y - men[0].r1, 16, 80, 0); men.shift(); }
       else break;
     }
   }
   function makeSnowman(base, head) {
+    if (!base || !head || base === head || balls.indexOf(base) < 0) return;
     var r1 = Math.max(base.r, head.r * 1.25), r2 = Math.min(head.r, r1 * 0.72);
     var m = { man: true, x: (base.x + head.x) / 2, y: groundAt(base.x), r1: r1, r2: Math.max(7, r2),
       vx: 0, vy: 0, rest: true, lean: 0, lift: 0, targetX: null, surface: base.surface || surfaceAt(base.x, base.y, base.r), born: performance.now() / 1000, seed: Math.random() * 10,
       scarf: ['#d94f4f', '#3f7fbf', '#39a06b', '#e08a2e', '#8a5fc0'][Math.floor(Math.random() * 5)] };
     m.px = m.x; m.sq = 0; m.sv = -1.6; m.tl = 0; m.tv = 0; m.hx = 0; m.hv = 0; m.look = 0; m.scared = 0; m.hopT = 0; m.hop = 0; m.wave = 0; m.next = rnd(3, 6); m.sparked = false;
-    balls.splice(balls.indexOf(base), 1);
-    if (balls.indexOf(head) >= 0) balls.splice(balls.indexOf(head), 1);
+    removeToy(balls, base);
+    removeToy(balls, head);
     men.push(m); trimToys();
     puff(m.x, m.y - r1 * 1.6, 14, 55, 0);
   }
@@ -604,12 +606,13 @@
   }
   function updateToys(dt, t) {
     var i, j, b, m, g;
-    for (i = balls.length - 1; i >= 0; i--) {
-      b = balls[i];
-      if (!b) continue; /* 雪だるま化で2個減ると添字が範囲外になる */
+    var ballList = balls.slice(); /* 更新中の雪だるま化・崩れ・上限削除で配列が変わっても落ちないようにする */
+    for (i = ballList.length - 1; i >= 0; i--) {
+      b = ballList[i];
+      if (!b || balls.indexOf(b) < 0) continue;
       if (b.fallOut) {
         b.vy += 950 * dt; b.x += b.vx * dt; b.y += b.vy * dt; b.rot += b.vx * dt / b.r;
-        if (b.y - b.r > H + 50 || b.x < -b.r * 3 || b.x > W + b.r * 3) { balls.splice(i, 1); continue; }
+        if (b.y - b.r > H + 50 || b.x < -b.r * 3 || b.x > W + b.r * 3) { removeToy(balls, b); continue; }
       } else if (b !== held) {
         if (b.rest) {
           b.x += b.vx * dt; b.rot += b.vx * dt / b.r; b.vx *= Math.pow(0.12, dt); if (Math.abs(b.vx) < 4) b.vx = 0;
@@ -624,7 +627,7 @@
           for (j = 0; j < men.length; j++) {
             m = men[j];
             if (Math.abs(b.x - m.x) < m.r1 + b.r * 0.6 && b.y > manTop(m) && b.y < m.y) {
-              if (Math.sqrt(b.vx * b.vx + b.vy * b.vy) > 520) { breakMan(m, b.vx); puff(b.x, b.y, 16, 100, b.vx * 0.3); balls.splice(i, 1); b = null; }
+              if (Math.sqrt(b.vx * b.vx + b.vy * b.vy) > 520) { breakMan(m, b.vx); puff(b.x, b.y, 16, 100, b.vx * 0.3); removeToy(balls, b); b = null; }
               else { m.tv += clamp(b.vx * 0.004, -2.2, 2.2); m.sv += 0.9; m.scared = 0.7; b.vx = (b.x < m.x ? -1 : 1) * Math.max(60, Math.abs(b.vx) * 0.5); b.x = m.x + (b.x < m.x ? -1 : 1) * (m.r1 + b.r * 0.6); }
               break;
             }
@@ -634,10 +637,10 @@
           var stacked = false;
           for (j = 0; j < balls.length; j++) {
             var o = balls[j];
-            if (o === b || !o.rest || b.vy < 30) continue;
+            if (!o || o === b || !o.rest || b.vy < 30) continue;
             if (Math.abs(b.x - o.x) < (b.r + o.r) * 0.82 && b.y + b.r > o.y - o.r * 0.95 && b.y < o.y + o.r * 0.25) {
               if (b.vy < 760) { makeSnowman(o, b); stacked = true; }
-              else { puff(b.x, b.y, 18, 110, b.vx * 0.3); balls.splice(i, 1); stacked = true; }
+              else { puff(b.x, b.y, 18, 110, b.vx * 0.3); removeToy(balls, b); stacked = true; }
               break;
             }
           }
@@ -652,11 +655,13 @@
       }
       drawBall(b);
     }
-    for (i = men.length - 1; i >= 0; i--) {
-      m = men[i];
+    var manList = men.slice();
+    for (i = manList.length - 1; i >= 0; i--) {
+      m = manList[i];
+      if (!m || men.indexOf(m) < 0) continue;
       if (m.fallOut) {
         m.vy += 950 * dt; m.x += m.vx * dt; m.y += m.vy * dt; m.lean = (m.lean || 0) + dt * (m.vx < 0 ? -0.7 : 0.7);
-        if (m.y - m.r1 * 3 > H + 60) { men.splice(i, 1); continue; }
+        if (m.y - m.r1 * 3 > H + 60) { removeToy(men, m); continue; }
       } else if (m === held) {
         var tx = m.targetX == null ? m.x : m.targetX, dxm = tx - m.x;
         m.x += dxm * Math.min(1, dt * 10);

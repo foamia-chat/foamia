@@ -414,7 +414,7 @@ body{background:linear-gradient(160deg,#dff3f0,#cdeae6 55%,#d9f0ec)}
   </nav>
 </div>
 <div id="status" role="status" aria-live="polite"></div>
-<script src="/app/accounts-firebase-config.js"></script><script src="/app/account-handoff.js?v=9.1.9.204"></script><script src="/app/login-popup.js?v=9.1.9.204"></script>
+<script src="/app/accounts-firebase-config.js"></script><script src="/app/account-handoff.js?v=9.1.9.205"></script><script src="/app/login-popup.js?v=9.1.9.205"></script>
 <script type="module">
 import { initializeApp } from 'https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js';
 import { getAuth, onAuthStateChanged } from 'https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js';
@@ -461,6 +461,7 @@ function setBusy(button, busy, original = null) {
     delete button.dataset.originalHtml;
   }
 }
+let for314Confirm = '';
 async function api(path, body, retry = true) {
   if (!user) throw new Error('Foamia Accountにログインしてください。');
   const token = await user.getIdToken(!retry);
@@ -699,7 +700,13 @@ function setAuthenticated(account) {
   if (account) {
     const desired = ['home','mission','store','history'].includes(location.hash.slice(1)) ? location.hash.slice(1) : (new URLSearchParams(location.search).get('for314') ? 'store' : 'home');
     show(desired);
-    refresh();
+    if (for314Confirm) {
+      const confirm = for314Confirm; for314Confirm = '';
+      api('/__point/for314/complete', { confirm })
+        .then(() => setStatus('for314との連携が完了しました。'))
+        .catch(e => setStatus((e && e.message) || 'for314との連携を完了できませんでした。もう一度お試しください。'))
+        .finally(() => refresh());
+    } else refresh();
   } else {
     currentState = null;
     show('home');
@@ -718,6 +725,7 @@ try {
   $('signedOut').classList.remove('hidden');
 }
 const query = new URLSearchParams(location.search);
+if (query.get('for314') === 'confirm') for314Confirm = String(query.get('fc') || '');
 if (query.has('for314')) {
   if (query.get('for314') === 'linked') setStatus('for314との連携が完了しました。');
   else if (query.get('for314') === 'error') setStatus('for314との連携を完了できませんでした。もう一度お試しください。');

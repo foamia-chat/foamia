@@ -448,7 +448,7 @@ input:not([type=checkbox]):not([type=radio]):not([type=file]),select,#accountPan
                 <p class="secondary-label" id="providerLabel">ほかの方法でログイン</p>
                 <button class="provider-btn" id="lineButton" type="button" aria-label="LINEアカウントで続ける" style="background:#06C755;color:#fff"><span>LINEで続ける</span></button>
                 <button class="provider-btn" id="githubButton" type="button" aria-label="GitHubアカウントで続ける" style="background:#24292f;color:#fff"><span>GitHubで続ける</span></button>
-                <button class="provider-btn" id="for314Button" type="button" aria-label="For314Chatアカウントで続ける"><img src="/assets/logo-for314.png" width="22" height="22" alt="" style="border-radius:6px"><span>For314Chatで続ける</span></button>
+                <button class="provider-btn" id="for314Button" type="button" aria-label="For314Chatアカウントで続ける"><img src="/assets/logo-for314.png" width="22" height="22" alt="For314Chat" style="border-radius:6px"><span>For314Chatで続ける</span></button>
                 <button class="provider-btn discord-template" id="discordButton" type="button" aria-label="Discordアカウントで続ける">
                   <svg viewBox="0 0 24 24" role="img" aria-label="Discord" xmlns="http://www.w3.org/2000/svg"><path fill="#FFFFFF" d="M20.317 4.3698a19.7913 19.7913 0 0 0-4.8851-1.5152.0741.0741 0 0 0-.0785.0371c-.211.3753-.4447.8648-.6083 1.2495-1.8447-.2762-3.68-.2762-5.4868 0-.1636-.3933-.4058-.8742-.6177-1.2495a.077.077 0 0 0-.0785-.037 19.7363 19.7363 0 0 0-4.8852 1.515.0699.0699 0 0 0-.0321.0277C.5334 9.0458-.319 13.5799.0992 18.0578a.0824.0824 0 0 0 .0312.0561c2.0528 1.5076 4.0413 2.4228 5.9929 3.0294a.0777.0777 0 0 0 .0842-.0276c.4616-.6304.8731-1.2952 1.226-1.9942a.076.076 0 0 0-.0416-.1057c-.6528-.2476-1.2743-.5495-1.8722-.8923a.077.077 0 0 1-.0076-.1277c.1258-.0943.2517-.1923.3718-.2914a.0743.0743 0 0 1 .0776-.0105c3.9278 1.7933 8.18 1.7933 12.0614 0a.0739.0739 0 0 1 .0785.0095c.1202.099.246.1981.3728.2924a.077.077 0 0 1-.0066.1276 12.2986 12.2986 0 0 1-1.873.8914.0766.0766 0 0 0-.0407.1067c.36.698.7719 1.3628 1.225 1.9932a.076.076 0 0 0 .0842.0286c1.961-.6067 3.9495-1.5219 6.0023-3.0294a.077.077 0 0 0 .0313-.0552c.5004-5.177-.8382-9.6739-3.5485-13.6604a.061.061 0 0 0-.0312-.0286ZM8.02 15.3312c-1.1825 0-2.1569-1.0857-2.1569-2.419 0-1.333.9555-2.4189 2.157-2.4189 1.2108 0 2.1757 1.0956 2.1568 2.419 0 1.333-.9555 2.4189-2.1569 2.4189Zm7.9748 0c-1.1825 0-2.1569-1.0857-2.1569-2.419 0-1.333.9554-2.4189 2.1569-2.4189 1.2108 0 2.1757 1.0956 2.1569 2.419 0 1.333-.946 2.4189-2.1569 2.4189Z"/></svg>
                   <span>Discordで続ける</span>
@@ -877,14 +877,14 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     const connectPathMatch = /^\/connect\/account\/([a-f0-9]{64})\/?$/.exec(location.pathname);
     const connectSessionId = connectPathMatch ? connectPathMatch[1] : (/^[a-f0-9]{64}$/.test(gasBridgeParams.get('connect_id') || '') ? gasBridgeParams.get('connect_id') : '');
     let connectCompletionPromise = null, connectRecoveryPending = false;
-    const gasBridgeOrigin = (() => { const raw=gasBridgeParams.get('return_origin')||''; try { const u=new URL(raw); const okHost = u.hostname==='script.google.com' || u.hostname==='script.googleusercontent.com' || /^[a-z0-9-]+-script\.googleusercontent\.com$/i.test(u.hostname) || ['foamia.web.app','foamia-chat.web.app','keshigomu.web.app','keshigomu.firebaseapp.com','foamia-chat.firebaseapp.com','nexora.stpr.workers.dev','foamia.f5.si','foamia-f5.pages.dev','foamia.pages.dev','foamia.vercel.app','foamia-chat.github.io'].includes(u.hostname); return u.origin===raw && okHost ? u.origin : ''; } catch { return ''; } })();
+    const gasBridgeOrigin = (() => { const raw=gasBridgeParams.get('return_origin')||''; try { const u=new URL(raw); const okHost = u.hostname==='script.google.com' || u.hostname==='script.googleusercontent.com' || /^[a-z0-9-]+-script\.googleusercontent\.com$/i.test(u.hostname) || ['foamia.web.app','foamia-chat.web.app','keshigomu.web.app','keshigomu.firebaseapp.com','foamia-chat.firebaseapp.com','foamia.f5.si','foamia-f5.pages.dev','foamia.pages.dev','foamia.vercel.app','foamia-chat.github.io'].includes(u.hostname); return u.origin===raw && okHost ? u.origin : ''; } catch { return ''; } })();
     let gasBridgeDeviceToken = '', gasBridgeSending = false;
     /* 9.1.9.189: 開いた側の PKCE challenge（verifier は開いた側から出ない）。1回使ったら捨てる。 */
     let gasBridgeHandoff = null;
     /* 2026-12 セキュリティ: script.google.com / *.script.googleusercontent.com はGASの全開発者が共有するorigin。
        第三者のGASページが任意のdeviceTokenでこのポップアップを開き、ログイン済みユーザーのチャット証明を
        無確認で奪えないよう、自社origin以外へ証明を渡す前に本人の明示同意を必須にする。 */
-    const gasBridgeFirstParty = (() => { try { return ['foamia.web.app','foamia-chat.web.app','keshigomu.web.app','keshigomu.firebaseapp.com','foamia-chat.firebaseapp.com','nexora.stpr.workers.dev','foamia.f5.si','foamia-f5.pages.dev','foamia.pages.dev','foamia.vercel.app','foamia-chat.github.io'].includes(new URL(gasBridgeOrigin).hostname); } catch { return false; } })();
+    const gasBridgeFirstParty = (() => { try { return ['foamia.web.app','foamia-chat.web.app','keshigomu.web.app','keshigomu.firebaseapp.com','foamia-chat.firebaseapp.com','foamia.f5.si','foamia-f5.pages.dev','foamia.pages.dev','foamia.vercel.app','foamia-chat.github.io'].includes(new URL(gasBridgeOrigin).hostname); } catch { return false; } })();
     let gasBridgeConsent = gasBridgeFirstParty;
     let accountMeta = null, profileAvatarData = '', stepupResolver = null, lastAccountUid = '';
     const reauthDialog = $('reauthDialog');
@@ -965,7 +965,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
         /* 9.1.9.189: 別ドメイン版でも「ログインしたまま」にするための引き継ぎコード（1回きり・120秒・この宛先専用） */
         let handoffCode = '', handoffMode = '';
         const hand = gasBridgeHandoff; gasBridgeHandoff = null;
-        if (hand) {
+        if (hand && new URL(gasBridgeOrigin).hostname !== 'nexora.stpr.workers.dev') {
           try {
             const h = await api('handoff/create', { challenge: hand.challenge, mode: hand.mode, targetOrigin: gasBridgeOrigin, clientToken: gasBridgeDeviceToken }, await currentIdToken());
             if (h && /^[a-f0-9]{64}$/.test(String(h.code || ''))) { handoffCode = String(h.code); handoffMode = String(h.mode || hand.mode); }
@@ -1347,6 +1347,25 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       setStatus('authStatus','');
       renderMode();
     }
+    /* 9.1.9.205: 外部ログインの開始元ブラウザーを記録し、URLで渡るログイントークンを照合する（ログインCSRF対策）。 */
+    function rememberOAuth(provider, nonce) {
+      try { localStorage.setItem('foamia-oauth-nonce', JSON.stringify({ p: provider, n: nonce, t: Date.now() })); } catch {}
+    }
+    async function startedHere(browserHash) {
+      try {
+        const v = JSON.parse(localStorage.getItem('foamia-oauth-nonce') || 'null');
+        if (!v || Date.now() - v.t > 10 * 60 * 1000) return false;
+        const bytes = new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(v.p + '-browser:' + v.n)));
+        if (Array.from(bytes, b => b.toString(16).padStart(2, '0')).join('') !== browserHash) return false;
+        localStorage.removeItem('foamia-oauth-nonce');
+        return true;
+      } catch { return false; }
+    }
+    /* 連携開始のフォーム送信だけ Origin が届くようにする（このページは既定で no-referrer）。 */
+    function allowOriginForLink() {
+      const meta = document.createElement('meta'); meta.name = 'referrer'; meta.content = 'origin';
+      document.head.appendChild(meta);
+    }
     function enterMfaStep(token) {
       pendingMfa = token;
       $('authForm').hidden = true;
@@ -1427,12 +1446,14 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
         // Browser proof stays in this tab's sessionStorage; it is never put in the redirect URL.
         const proof = makeDiscordBrowserProof();
         sessionStorage.setItem('foamia-discord-browser-proof', proof);
+        rememberOAuth('discord', proof);
         // Top-level POST makes the OAuth state cookie first-party on the Worker domain.
         const form=document.createElement('form'); form.method='POST'; form.action=apiBase+'/__account/discord/start';
         const add=(name,value)=>{const input=document.createElement('input');input.type='hidden';input.name=name;input.value=value;form.appendChild(input);};
         add('mode',flow); add('browserNonce',proof);
         if (connectSessionId && flow === 'login') add('connectSessionId', connectSessionId);
         if (flow==='link') { add('idToken',await currentIdToken()); add('stepUpToken',await requestStepUpToken()); }
+        if (flow==='link') allowOriginForLink();
         document.body.appendChild(form); form.submit();
       } catch(e) { setBusy(false); setStatus(flow==='link'?'accountStatus':'authStatus',e.message,'error'); }
     }
@@ -1441,11 +1462,13 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       try {
         const proof = makeDiscordBrowserProof();
         sessionStorage.setItem('foamia-oauth-browser-proof', proof);
+        rememberOAuth(provider, proof);
         const form=document.createElement('form'); form.method='POST'; form.action=apiBase+'/__account/'+provider+'/start';
         const add=(name,value)=>{const input=document.createElement('input');input.type='hidden';input.name=name;input.value=value;form.appendChild(input);};
         add('mode',flow); add('browserNonce',proof);
         if (connectSessionId && flow === 'login') add('connectSessionId', connectSessionId);
         if (flow==='link') { add('idToken',await currentIdToken()); add('stepUpToken',await requestStepUpToken()); }
+        if (flow==='link') allowOriginForLink();
         document.body.appendChild(form); form.submit();
       } catch(e) { setBusy(false); setStatus('authStatus',e.message,'error'); }
     }
@@ -1482,6 +1505,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
         const token = pendingMfa;
         if (!token) throw new Error('認証リクエストがありません。もう一度ログインしてください。');
         const data=await api('login/mfa',{mfaToken:token,code:$('mfaCodeInput').value.trim(),deviceToken:authDeviceToken(),deviceName:authDeviceName()});
+        if (data && data.returnUrl) { location.replace(data.returnUrl); return; }
         pendingMfa = null; $('mfaStep').hidden = true; $('mfaForm').reset(); setStatus('mfaStatus','');
         await applyLogin(data, { redirectToChat: true }); $('authForm').reset();
         setStatus('accountStatus','ログインしました。','success');
@@ -1643,7 +1667,14 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       withBusy(async () => {
         if (!$('deleteConfirmCheck').checked) throw new Error('削除への同意が必要です。');
         if (!confirm('本当にアカウントを削除しますか？この操作は取り消せません。')) return;
-        await api('delete', { password: $('deletePassword').value }, await currentIdToken());
+        const payload = { password: $('deletePassword').value };
+        try { await api('delete', payload, await currentIdToken()); }
+        catch (e) {
+          if (!e || e.code !== 'mfa_required') throw e;
+          const totpCode = prompt('2段階認証コード（またはバックアップコード）を入力してください。');
+          if (!totpCode) return;
+          await api('delete', { ...payload, totpCode: totpCode.trim() }, await currentIdToken());
+        }
         try { await signOut(auth); } catch {}
         currentUser = null; accountMeta = null;
         $('deleteAccountForm').reset(); $('deleteConfirmCheck').checked = false; $('deleteAccountButton').disabled = true;
@@ -2057,13 +2088,20 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
         if (oauthLinkedParam) { history.replaceState(null,'',location.pathname+location.hash); setStatus('accountStatus',({line:'LINE',github:'GitHub',for314:'For314Chat'}[oauthLinkedParam])+'アカウントを連携しました。','success'); }
         if (discordError) { try{sessionStorage.removeItem('foamia-discord-browser-proof');}catch{} setStatus('authStatus',discordError,'error'); setStatus('accountStatus',discordError,'error'); }
         const hash=new URLSearchParams(location.hash.replace(/^#/,''));
+        const oauthMfa=hash.get('foamia_mfa');
+        if (oauthMfa && /^[a-f0-9]{32}$/.test(oauthMfa)) {
+          history.replaceState(null,'',location.pathname + (connectSessionId && location.search ? location.search : ''));
+          showPanel('auth'); switchMode('login'); enterMfaStep(oauthMfa);
+        }
         const token=hash.get('foamia_token');
         /* 深掘り監査 2026-12-11: ログインCSRF緩和 — 既にログイン済みの端末では URL 断片の
          * カスタムトークンによる無音のアカウント切替を行わない (トークンは消費して捨てる)。 */
         if (token) {
           try{sessionStorage.removeItem('foamia-discord-browser-proof');}catch{}
           history.replaceState(null,'',location.pathname + (connectSessionId && location.search ? location.search : ''));
-          if (!currentUser && !linked) {
+          if (!currentUser && !linked && !(await startedHere(hash.get('foamia_bh') || ''))) {
+            setStatus('authStatus','安全のため自動ログインを中止しました。もう一度ログインしてください。','error');
+          } else if (!currentUser && !linked) {
             const signed = await signInWithCustomToken(auth,token);
             currentUser = signed.user;
             renderAccount(signed.user);

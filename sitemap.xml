@@ -46,5 +46,5 @@
   <url><loc>https://foamia.web.app/rewards</loc><lastmod>2026-12-17</lastmod><priority>0.7</priority></url>
   <url><loc>https://foamia.web.app/quake</loc><lastmod>2026-12-23</lastmod></url>
 <url><loc>https://foamia.web.app/video</loc><lastmod>2026-12-24</lastmod></url>
-  <url><loc>https://foamia.web.app/docs</loc></url>
+  <url><loc>https://foamia.web.app/docs</loc><lastmod>2026-12-26</lastmod><priority>0.6</priority></url>
 </urlset>

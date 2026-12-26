@@ -1,6 +1,21 @@
 <!DOCTYPE html>
 <html lang="ja" data-theme="light" data-font="md" data-family="sans" data-density="normal" data-shape="round" data-boot-theme="light">
-<head><meta charset="UTF-8"><script id="fm-error-debug">/* 9.1.9.153 エラーデバッグ: システムエラー（構文エラー・初期化失敗・未捕捉例外）を既定でサーバーへ送信し、修正に使う。設定「エラーデバッグ」で止められる（localStorage f-error-debug=0）。投稿内容・個人情報・トークンは送らない。ロック中は送らない。 */
+<head><meta charset="UTF-8"><script id="fm-compat-guard">/* 9.1.9.205: 旧ブラウザ(Chrome 84系 Android TV 等)の不足API補完と、中断・省略された画面遷移の rejection 処理。全スクリプトより先に実行する。 */
+(function(){try{
+function def(o,n,f){if(o&&!o[n])try{Object.defineProperty(o,n,{value:f,configurable:true,writable:true});}catch(e){o[n]=f;}}
+function replaceChildren(){var d=this.ownerDocument||this,frag=d.createDocumentFragment(),i,n;for(i=0;i<arguments.length;i++){n=arguments[i];frag.appendChild(n instanceof Node?n:d.createTextNode(String(n)));}while(this.firstChild)this.removeChild(this.firstChild);this.appendChild(frag);}
+[window.Element,window.Document,window.DocumentFragment].forEach(function(C){if(C)def(C.prototype,'replaceChildren',replaceChildren);});
+function at(i){i=Math.trunc(i)||0;if(i<0)i+=this.length;return i<0||i>=this.length?void 0:this[i];}
+def(Array.prototype,'at',at);def(String.prototype,'at',function(i){var v=at.call(this,i);return v;});
+def(Object,'hasOwn',function(o,k){return Object.prototype.hasOwnProperty.call(Object(o),k);});
+var noop=function(){};
+function quiet(vt){if(vt)['ready','finished','updateCallbackDone'].forEach(function(k){try{var p=vt[k];if(p&&p.catch)p.catch(noop);}catch(e){}});}
+addEventListener('pageswap',function(e){quiet(e.viewTransition);});
+addEventListener('pagereveal',function(e){quiet(e.viewTransition);});
+if(typeof document.startViewTransition==='function'){var start=document.startViewTransition;document.startViewTransition=function(){var vt=start.apply(document,arguments);quiet(vt);return vt;};}
+addEventListener('unhandledrejection',function(e){var r=e.reason,m=String((r&&r.message)||r||'');if(/^(AbortError: |InvalidStateError: )?Transition was (skipped|aborted because of invalid state)/.test(m)){e.preventDefault();e.stopImmediatePropagation();}});
+}catch(e){}})();
+</script><script id="fm-error-debug">/* 9.1.9.153 エラーデバッグ: システムエラー（構文エラー・初期化失敗・未捕捉例外）を既定でサーバーへ送信し、修正に使う。設定「エラーデバッグ」で止められる（localStorage f-error-debug=0）。投稿内容・個人情報・トークンは送らない。ロック中は送らない。 */
 (function(){try{if(window.__fmErrorDebug)return;var VER='9.1.9.189',END='https://foamia-ai.stpr.workers.dev/__ctl/error-debug/report',seen={},sentCount=0,queue=[],timer=0;
 function enabled(){try{return localStorage.getItem('f-error-debug')!=='0'}catch(e){return false}}
 function locked(){try{var o=document.getElementById('lockOverlay');if(o&&o.classList.contains('open'))return true;return Boolean(window.__fmLockBoot&&!window.__FOAMIA_BOOTED__)}catch(e){return false}}
@@ -1627,8 +1642,8 @@ html[data-a11y-focus="on"] a:focus,html[data-a11y-focus="on"] button:focus,html[
 </script>
 <script defer src="/app/9.1.2.0/chat-widgets.js" onerror="__fmAssetFb(this,'src',2)"></script><script defer src="/app/9.1.2.0/room-drawer.js?v=3"></script><script defer src="/app/9.1.2.0/snow.js?v=9"></script><script defer src="/app/9.1.2.0/motion.js?v=1"></script>
 <script src="/app/foamia-backend.js" onerror="__fmAssetFb(this,'src',2)"></script>
-<script src="/app/accounts-firebase-config.js" onerror="__fmAssetFb(this,'src',2)"></script><script src="/app/account-handoff.js?v=9.1.9.204" onerror="__fmAssetFb(this,'src',2)"></script><script src="/app/account-connect.js?v=9.1.9.204" onerror="__fmAssetFb(this,'src',2)"></script>
-<script src="/app/login-popup.js?v=9.1.9.204" onerror="__fmAssetFb(this,'src',2)"></script>
+<script src="/app/accounts-firebase-config.js" onerror="__fmAssetFb(this,'src',2)"></script><script src="/app/account-handoff.js?v=9.1.9.205" onerror="__fmAssetFb(this,'src',2)"></script><script src="/app/account-connect.js?v=9.1.9.205" onerror="__fmAssetFb(this,'src',2)"></script>
+<script src="/app/login-popup.js?v=9.1.9.205" onerror="__fmAssetFb(this,'src',2)"></script>
 <script src="/app/emergency-chat.js" onerror="__fmAssetFb(this,'src',2)"></script>
 <script>
 /* Foamia Account bridge fallback (8.3.34): Firebase SDKの読み込みに失敗した環境でも

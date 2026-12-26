@@ -1,4 +1,4 @@
-/* Foamia Account connection callback page (9.1.9.204).
+/* Foamia Account connection callback page (9.1.9.205).
  * The callback runs on the same origin as the chat window, so the one-time
  * code is handed over via BroadcastChannel/localStorage as well as
  * window.opener. OAuth provider pages (COOP) can sever window.opener during

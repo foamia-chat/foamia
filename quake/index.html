@@ -402,6 +402,7 @@ main{margin-left:0;padding-bottom:calc(88px + env(safe-area-inset-bottom,0px))}
     <input type="range" id="back" min="0" max="300" step="1" value="0" aria-label="何秒前を表示するか">
     <span id="backTx" style="min-width:56px;text-align:center;color:var(--variant)">現在</span>
     <button class="btn out mini" id="now">現在に戻る</button>
+    <button class="btn out mini" id="fsBtn" aria-label="リアルタイム震度を全画面表示">全画面</button>
    </div>
    <div class="ctlrow" style="margin-top:10px">
     <div class="seg" role="group" aria-label="表示する時刻">
@@ -965,5 +966,6 @@ if(!S.helped){S.helped=1;save();helpPage(0);openM("helpM")}
 setTab(TABS[S.tab]?S.tab:"quake");
 hist();ws();
 </script>
+<script>document.getElementById("fsBtn")?.addEventListener("click",function(){var el=document.querySelector("#v-live .mapwrap");if(document.fullscreenElement)document.exitFullscreen();else if(el&&el.requestFullscreen)el.requestFullscreen();});</script>
 </body>
 </html>
